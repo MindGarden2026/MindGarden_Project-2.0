@@ -1,0 +1,56 @@
+// =============================================================
+// ProgressData.cs
+// "게임 진행 상황"(정원에 심은 식물 등)을 저장하는 데이터입니다.
+//
+// ※ 감정 기록(EmotionEntry)과 완전히 분리되어 있어요.
+//   - 감정 기록: 기기 안에서만, 암호화해서 저장 (서버로 보내지 않음)
+//   - 진행 상황: 지금은 기기에 저장하고, MVP 이후 서버로 옮길 수 있게 준비
+// =============================================================
+using System;
+using System.Collections.Generic;
+
+namespace MindGarden
+{
+    /// <summary>화분(밭) 한 칸의 저장 정보</summary>
+    [Serializable]
+    public class PlotSave
+    {
+        public int plotIndex;      // 몇 번째 밭인지
+        public string plantId;     // 심은 식물 종류 (PlantData.id)
+        public float growSeconds;  // 지금까지 자란 시간(초)
+        public long nextWaterUnix; // 물주기 보너스를 다시 받을 수 있는 시각 (UTC 초, 0이면 바로 가능)
+    }
+
+    [Serializable]
+    public class PlotCellSave
+    {
+        public int index;   // 몇 번째 밭인지
+        public int gx;      // 놓인 칸
+        public int gy;
+    }
+
+    /// <summary>저장 파일 하나에 들어가는 전체 진행 상황</summary>
+    [Serializable]
+    public class ProgressData
+    {
+        public int version = 1;                  // 저장 형식 번호
+        public long lastSeenUnixSeconds;         // 마지막으로 게임을 보던 시각 (UTC, 초)
+        public List<PlotSave> plots = new List<PlotSave>();
+        public InventoryData inventory = new InventoryData();   // 씨앗과 수확물
+        public int sunshine;                     // 햇살 재화 (물주기·수확으로 모여요)
+        public int expansionLevel;               // 땅을 넓힌 단계 (0=처음, 3=가장 넓음)
+        public int expansionStep;                // 넓히기 단계 (0~9: 밭 늘리기, 밭 늘리기, 정원 넓히기 순서)
+        public bool hasExpansionStep;
+        public int plotBuys;                     // 밭 늘리기를 한 횟수 (새 방식)
+        public int landLevel;                    // 정원 넓히기를 한 횟수 (새 방식)
+        public bool hasSplitExpansion;           // 위 두 값이 저장된 파일인지 (false면 예전 단계 값을 옮겨 써요)
+        public List<PlotCellSave> plotCells = new List<PlotCellSave>();   // 내가 놓은 밭의 칸 (놓지 않은 밭은 목록에 없어요)
+        public bool hasPlotLayout;
+        public int houseGx;                      // 내가 옮긴 집의 칸 (가장 뒤쪽 칸)
+        public int houseGy;
+        public bool hasHouseCell;                // 집을 옮긴 적이 있는지 (false면 기본 자리)               // plotCells가 저장된 파일인지 (false면 예전 저장: 기본 자리 그대로)            // expansionStep이 저장된 파일인지 (false면 예전 저장)
+        public ShopData shop = new ShopData();   // 산 아이템과 입고 있는 것
+        public List<string> metPlants = new List<string>();   // 도감: 심어 본 식물 (PlantData.id)
+        public List<string> metPets = new List<string>();     // 도감: 함께 지내 본 반려동물 종류 (PetDefinition.id)
+    }
+}

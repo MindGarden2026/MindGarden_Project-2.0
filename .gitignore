@@ -1,0 +1,45 @@
+# Unity (프로젝트가 "MindGarden 2.0" 하위 폴더에 있어서 앞에 / 를 붙이지 않음)
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+*_BurstDebugInformation_DoNotShip/
+*_BackUpThisFolder_ButDontShipItWithYourGame/
+
+# IDE
+.vs/
+.idea/
+.vscode/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.pidb
+*.booproj
+
+# 빌드 결과
+*.apk
+*.aab
+*.unitypackage
+crashlytics-build.properties
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Firebase 비밀 설정 (나중에 넣을 때 커밋 금지)
+google-services.json
+GoogleService-Info.plist
+
+# Astra 원본 작업 파일(용량 큼) - 필요하면 이 줄을 지우세요
+AstraExports/*.blend1
+
+# 레퍼런스 이미지(남의 저작물 포함) - 로컬에만 보관
+References/

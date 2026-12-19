@@ -1,0 +1,88 @@
+// =============================================================
+// ShopItem.cs
+// 상점에서 파는 물건 하나의 "정보 파일"입니다. (ScriptableObject)
+//  - 캐릭터 꾸미기 아이템(머리, 옷, 모자...)과 나중에 만들 가구가 같은 구조를 써요.
+//
+// ★ 디자이너 그림으로 바꾸는 방법 (코드 수정 없이)
+//   1) Project 창에서 Assets/Data/Shop/Item_○○ 파일을 클릭
+//   2) Inspector의 [Layer Sprite] 칸에 새 PNG를 끌어다 놓기
+//        - 캐릭터 층 그림은 모두 "같은 크기의 캔버스(256x320)"에 같은 자리에 그려야 서로 딱 맞아요.
+//        - 피벗(기준점)은 발 아래 가운데 (0.5, 0.125)
+//   3) [Icon] 칸에 목록용 작은 그림(128x128)을 넣기 (비워 두면 층 그림을 대신 보여 줘요)
+//   4) 색만 바꾸고 싶으면 [Tint] 색을 바꾸기 (머리카락은 회색 그림에 색을 입혀요)
+//   5) 가격은 [Price]
+// =============================================================
+using UnityEngine;
+
+namespace MindGarden
+{
+    public enum ShopItemKind
+    {
+        Avatar = 0,      // 내 캐릭터 꾸미기
+        Furniture = 1,   // 정원에 놓는 가구
+        RoomFurniture = 2, // 집 안(방)에 놓는 가구
+    }
+
+    /// <summary>방 가구 중 반려동물이 쓰는 물건의 종류</summary>
+    public enum PetUse
+    {
+        None = 0,   // 반려동물과 상관없는 가구
+        Bed = 1,    // 침대·방석: 반려동물이 와서 잠들어요
+        Toy = 2,    // 장난감: 반려동물이 와서 놀아요
+    }
+
+    /// <summary>캐릭터 꾸미기 부위. 숫자 순서가 그리는 순서예요 (작을수록 뒤, 클수록 앞).</summary>
+    public enum AvatarSlot
+    {
+        Skin = 0,   // 피부색 (필수)
+        Top = 1,    // 옷 (필수)
+        Hair = 2,   // 머리 (필수)
+        Face = 3,   // 얼굴 (안경 등)
+        Hat = 4,    // 모자
+        Hand = 5,   // 손에 든 것
+    }
+
+    [CreateAssetMenu(menuName = "MindGarden/상점 아이템", fileName = "Item_")]
+    public class ShopItem : ScriptableObject
+    {
+        [Header("기본 정보")]
+        public string id;                 // 저장에 쓰는 고유 이름 (바꾸지 마세요!)
+        public string displayName;        // 화면에 보이는 이름
+        public ShopItemKind kind = ShopItemKind.Avatar;
+        public AvatarSlot slot;           // (캐릭터 아이템) 어느 부위인지
+        public int price;                 // 햇살 가격 (0이면 공짜)
+        public int sortOrder;             // 목록에서의 순서 (작을수록 앞)
+
+        [Header("이미지 (디자이너 PNG를 끌어다 놓으세요)")]
+        public Sprite icon;               // 목록 칸의 작은 그림 (비워 두면 Layer Sprite 사용)
+        public Sprite layerSprite;        // 캐릭터 위에 겹쳐 그리는 층 그림 / 가구는 정원에 놓일 그림
+        public Color tint = Color.white;  // 그림에 곱하는 색
+
+        [Header("처음 지급")]
+        public bool freeAtStart;          // 처음부터 가지고 있는 아이템
+        public bool equipAtStart;         // 처음에 입고 시작 (부위별로 하나만 켜세요)
+
+        [Header("가구 전용")]
+        [Tooltip("차지하는 칸 수 (가로 x 세로). 그림 크기는 (가로+세로)x128+16 px, 피벗은 바닥 마름모의 가운데예요.")]
+        public Vector2Int footprint = Vector2Int.one;
+
+        [Tooltip("켜면 밤에 이 가구에서 따뜻한 불빛이 나와요. (가로등 같은 물건)")]
+        public bool glowsAtNight;
+
+        [Tooltip("켜면 캐릭터가 밟고 지나갈 수 있는 바닥 가구예요. (돌길) 길을 막지 않고, 풀·꽃 장식은 그 칸에서 사라져요.")]
+        public bool walkable;
+
+        [Tooltip("켜면 사지 않아도 개수 제한 없이 계속 놓을 수 있어요. (돌길)")]
+        public bool unlimited;
+
+        [Header("방 가구 전용 (종류가 '방 가구'일 때만 써요)")]
+        [Tooltip("러그처럼 바닥에 깔리는 물건. 켜면 다른 가구를 그 위에 놓을 수 있어요.")]
+        public bool flat;
+        [Tooltip("'처음 지급'이 켜져 있으면, 처음 방에 들어갔을 때 이 칸(가장 뒤쪽 칸)에 놓여 있어요. 방은 8x8칸이에요.")]
+        public Vector2Int roomStartCell;
+        [Tooltip("반려동물이 쓰는 물건이면 종류를 고르세요. 침대는 잠자러, 장난감은 놀러 와요. 이런 물건은 밟고 지나갈 수 있어요.")]
+        public PetUse petUse = PetUse.None;
+
+        public Sprite IconOrLayer { get { return icon != null ? icon : layerSprite; } }
+    }
+}
