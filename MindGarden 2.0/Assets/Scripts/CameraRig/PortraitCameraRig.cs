@@ -1,0 +1,119 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace MindGarden
+{
+    // 세로 화면용 정원 카메라.
+    //  - 위에서 비스듬히(기본 52도) 내려다보며 내 캐릭터를 부드럽게 따라가요.
+    //  - 두 손가락 벌리기·오므리기(핀치) 또는 마우스 휠로 확대·축소해요.
+    // 사용법: 빈 오브젝트에 붙이고 Cam 칸에 Main Camera, Target 칸에 내 캐릭터를 넣으세요.
+    public class PortraitCameraRig : MonoBehaviour
+    {
+        /// <summary>지금 두 손가락으로 확대·축소 중인지 (이때는 캐릭터가 움직이지 않아요)</summary>
+        public static bool IsPinching { get; private set; }
+
+        [Header("연결")]
+        [SerializeField] private Camera cam;
+        [SerializeField] private Transform target;
+
+        [Header("각도")]
+        [Tooltip("내려다보는 각도 (도). 클수록 위에서 내려다봐요.")]
+        [Range(20f, 80f)] [SerializeField] private float pitch = 52f;
+        [Tooltip("돌려 보는 각도 (도). 0이면 정원 정면.")]
+        [SerializeField] private float yaw = 0f;
+        [SerializeField] private float fieldOfView = 38f;
+
+        [Header("거리 (확대·축소)")]
+        [SerializeField] private float distance = 12f;
+        [SerializeField] private float minDistance = 6f;
+        [SerializeField] private float maxDistance = 18f;
+        [SerializeField] private float pinchSensitivity = 1f;
+        [SerializeField] private float wheelSensitivity = 0.001f;
+
+        [Header("따라가기")]
+        [SerializeField] private float followSmooth = 4f;
+        [Tooltip("화면 중심이 정원 밖으로 나가지 않게 막는 범위 (미터)")]
+        [SerializeField] private float lookClamp = 3f;
+        [SerializeField] private Vector3 lookOffset = new Vector3(0f, 0.6f, 0f);
+
+        private Vector3 focus;
+        private float pinchPrev = -1f;
+
+        public void SetTarget(Transform t) { target = t; }
+
+        private void Start()
+        {
+            if (cam == null) cam = Camera.main;
+            if (target != null) focus = ClampFocus(target.position);
+            Apply();
+        }
+
+        private void LateUpdate()
+        {
+            HandleZoom();
+            if (target != null)
+            {
+                Vector3 want = ClampFocus(target.position);
+                focus = Vector3.Lerp(focus, want, 1f - Mathf.Exp(-followSmooth * Time.deltaTime));
+            }
+            Apply();
+        }
+
+        private Vector3 ClampFocus(Vector3 p)
+        {
+            p.x = Mathf.Clamp(p.x, -lookClamp, lookClamp);
+            p.z = Mathf.Clamp(p.z, -lookClamp, lookClamp);
+            p.y = 0f;
+            return p;
+        }
+
+        private void Apply()
+        {
+            if (cam == null) return;
+            cam.fieldOfView = fieldOfView;
+            Quaternion rot = Quaternion.Euler(pitch, yaw, 0f);
+            Vector3 look = focus + lookOffset;
+            cam.transform.SetPositionAndRotation(look - rot * Vector3.forward * distance, rot);
+        }
+
+        private void HandleZoom()
+        {
+            IsPinching = false;
+
+            Touchscreen ts = Touchscreen.current;
+            if (ts != null)
+            {
+                int count = 0;
+                Vector2 a = Vector2.zero, b = Vector2.zero;
+                foreach (var t in ts.touches)
+                {
+                    if (!t.press.isPressed) continue;
+                    if (count == 0) a = t.position.ReadValue();
+                    else if (count == 1) b = t.position.ReadValue();
+                    count++;
+                }
+                if (count >= 2)
+                {
+                    IsPinching = true;
+                    float d = Vector2.Distance(a, b);
+                    if (pinchPrev > 0f)
+                    {
+                        float ratio = pinchPrev / Mathf.Max(d, 1f);
+                        distance = Mathf.Clamp(distance * Mathf.Pow(ratio, pinchSensitivity), minDistance, maxDistance);
+                    }
+                    pinchPrev = d;
+                    return;
+                }
+            }
+            pinchPrev = -1f;
+
+            Mouse mouse = Mouse.current;
+            if (mouse != null)
+            {
+                float s = mouse.scroll.ReadValue().y;
+                if (Mathf.Abs(s) > 0.01f)
+                    distance = Mathf.Clamp(distance - s * wheelSensitivity * distance, minDistance, maxDistance);
+            }
+        }
+    }
+}

@@ -1,0 +1,2 @@
+D:\DEV12(Mindgarden2.0)\MindGarden 2.0\Library\Bee\Android\Prj\IL2CPP\Gradle\unityLibrary\src\main\cpp\CMakeLists.txt
+D:\DEV12(Mindgarden2.0)\MindGarden 2.0\Library\Bee\Android\Prj\IL2CPP\Gradle\unityLibrary\src\main\cpp\GameActivity\CMakeLists.txt
