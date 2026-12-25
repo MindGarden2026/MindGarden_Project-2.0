@@ -15,8 +15,12 @@ namespace MindGarden
         public const int HalfCells = 8;     // 칸 번호는 -8 ~ 7
 
         [SerializeField] private GameObject plotPrefab;
-        [Tooltip("지금 놓을 수 있는 밭 수. 나중에 햇살로 늘려요.")]
+        [Tooltip("처음부터 놓을 수 있는 밭 수")]
         [SerializeField] private int maxPlots = 8;
+        [Tooltip("밭 늘리기를 한 번 할 때 늘어나는 밭 수")]
+        [SerializeField] private int plotsPerBuy = 4;
+        [Tooltip("밭 늘리기 비용(햇살). 칸 수만큼 할 수 있어요.")]
+        [SerializeField] private int[] plotCosts = { 40, 60, 60, 80, 90, 120, 200, 250, 300 };
         [Tooltip("섬 가운데에서 이 거리(미터) 안에 칸 전체가 들어와야 놓을 수 있어요.")]
         [SerializeField] private float placeRadius = 7.2f;
         [SerializeField, HideInInspector] private int[] blockedCells = new int[0];
@@ -40,7 +44,14 @@ namespace MindGarden
         public Func<Plot, bool> MovablePlant { get; set; }
 
         public int Count { get { return plots.Count; } }
-        public int MaxPlots { get { return maxPlots; } }
+        /// <summary>지금 놓을 수 있는 밭 수 (처음 밭 + 햇살로 늘린 밭)</summary>
+        public int MaxPlots { get { return maxPlots + plotsPerBuy * Buys; } }
+        public int PlotsPerBuy { get { return plotsPerBuy; } }
+        private int Buys { get { return Mathf.Clamp(ProgressStore.Data.plotBuys, 0, plotCosts.Length); } }
+        /// <summary>밭을 더 늘릴 수 있는지 (햇살과 빈 땅은 따지지 않아요)</summary>
+        public bool CanBuy { get { return Buys < plotCosts.Length; } }
+        /// <summary>다음 밭 늘리기 비용. 다 늘렸으면 -1.</summary>
+        public int NextCost { get { return CanBuy ? plotCosts[Buys] : -1; } }
         public IList<Plot> All { get { return plots; } }
 
         public static Vector2Int CellOf(Vector3 world)
@@ -70,7 +81,7 @@ namespace MindGarden
 
             foreach (PlotCellSave s in ProgressStore.Data.plotCells)
             {
-                if (s == null || s.index < 0 || s.index >= maxPlots || ByIndex(s.index) != null) continue;
+                if (s == null || s.index < 0 || s.index >= MaxPlots || ByIndex(s.index) != null) continue;
                 Vector2Int cell = new Vector2Int(s.gx, s.gy);
                 if (CanPlace(cell)) Create(s.index, cell, false);
             }
@@ -115,11 +126,33 @@ namespace MindGarden
             return false;
         }
 
+        // ---------- 늘리기 ----------
+
+        /// <summary>새 밭까지 모두 놓을 빈 땅이 남아 있는지</summary>
+        public bool HasRoomForMore()
+        {
+            int free = 0;
+            for (int x = -HalfCells; x < HalfCells; x++)
+                for (int z = -HalfCells; z < HalfCells; z++)
+                    if (CanPlace(new Vector2Int(x, z))) free++;
+            return free >= MaxPlots - plots.Count + plotsPerBuy;
+        }
+
+        /// <summary>햇살로 놓을 수 있는 밭을 늘려요. 햇살이나 빈 땅이 모자라면 아무것도 줄지 않고 false.</summary>
+        public bool TryBuyPlots()
+        {
+            if (!CanBuy || !HasRoomForMore() || !Sunshine.TrySpend(NextCost)) return false;
+            ProgressStore.Data.plotBuys = Buys + 1;
+            ProgressStore.Save();
+            Raise();
+            return true;
+        }
+
         // ---------- 놓기 · 옮기기 · 거두기 ----------
 
         public bool TryPlace(Vector2Int cell)
         {
-            if (plots.Count >= maxPlots || !CanPlace(cell)) return false;
+            if (plots.Count >= MaxPlots || !CanPlace(cell)) return false;
             int index = 0;
             while (ByIndex(index) != null) index++;
             Create(index, cell, true);

@@ -13,6 +13,7 @@ namespace MindGarden
         private GameObject openButton, shopButton, editPanel;
         private Text title, hint, doneText, removeText;
         private Button removeButton;
+        private string notice;      // 밭 늘리기 결과. 다음에 무언가를 누르면 원래 안내로 돌아가요
 
         private void OnEnable()
         {
@@ -35,6 +36,8 @@ namespace MindGarden
             openButton.SetActive(!editor.IsActive);
             shopButton.SetActive(!editor.IsActive);
             editPanel.SetActive(editor.IsActive);
+            string say = notice;
+            notice = null;
             if (!editor.IsActive) return;
 
             bool moving = editor.Transplanting != null;
@@ -53,16 +56,50 @@ namespace MindGarden
             bool selected = editor.Selected != null;
             bool planted = selected && p.HasPlant(editor.Selected);
             bool tree = editor.IsTreeSelected;
-            removeButton.interactable = tree || (selected && !planted);
-            removeText.text = tree ? "없애기" : "거두기";
+            // 아무것도 고르지 않았을 때 왼쪽 버튼은 [밭 늘리기]
+            bool nothing = !tree && !selected;
+            removeButton.interactable = tree || (selected && !planted) || (nothing && p.CanBuy);
+            removeText.text = tree ? "없애기" : selected ? "거두기" : p.CanBuy ? "밭 늘리기" : "모두 늘렸어요";
 
-            if (editor.SelectedTree != null) hint.text = "나무를 골랐어요.\n옮길 칸을 누르거나 없앨 수 있어요.";
+            if (say != null) hint.text = say;
+            else if (editor.SelectedTree != null) hint.text = "나무를 골랐어요.\n옮길 칸을 누르거나 없앨 수 있어요.";
             else if (tree) hint.text = "묘목이 자라는 밭이에요.\n옮길 칸을 누르거나 묘목을 없앨 수 있어요.";
             else if (planted) hint.text = "식물이 자라는 밭이에요. 수확한 뒤에 옮길 수 있어요.";
             else if (selected) hint.text = "옮길 칸을 누르거나 거둬 주세요.";
-            else if (p.Count >= p.MaxPlots) hint.text = "밭을 모두 놓았어요. 밭을 누르면 옮길 수 있어요.";
+            else if (p.Count >= p.MaxPlots) hint.text = p.CanBuy ? "밭을 모두 놓았어요.\n밭을 눌러 옮기거나, 햇살로 더 늘릴 수 있어요." : "밭을 모두 놓았어요. 밭을 누르면 옮길 수 있어요.";
             else if (p.Count == 0) hint.text = "밝은 칸을 누르면 밭이 놓여요.";
             else hint.text = "밝은 칸에 더 놓거나, 밭을 눌러 옮겨 보세요.";
+        }
+
+        private void OnLeftButton()
+        {
+            if (editor.IsTreeSelected || editor.Selected != null) OnRemove();
+            else OnBuyPlots();
+        }
+
+        // 밭 늘리기: 햇살이 꽤 들어서 한 번 물어봐요. 모자라면 얼마가 더 필요한지만 알려 줘요
+        private void OnBuyPlots()
+        {
+            GardenPlots p = editor.Plots;
+            if (!p.CanBuy) return;
+            int cost = p.NextCost, have = Sunshine.Amount;
+            if (!p.HasRoomForMore()) Say("새 밭을 놓을 빈 땅이 부족해요.");
+            else if (have < cost) Say("밭을 늘리려면 햇살 " + cost + "이 필요해요.\n" + (cost - have) + "만 더 모으면 돼요. 천천히 모아도 괜찮아요.");
+            else confirm.Open("밭을 " + p.PlotsPerBuy + "칸 늘릴까요?",
+                "햇살 " + cost + "을 써요. (내 햇살 " + have + ")\n늘린 밭은 바로 놓을 수 있어요.",
+                "늘리기", "나중에", BuyPlots);
+        }
+
+        private void BuyPlots()
+        {
+            if (editor.Plots.TryBuyPlots())
+                Say("새 밭 " + editor.Plots.PlotsPerBuy + "칸이 생겼어요!\n밝은 칸을 눌러 놓아 주세요.");
+        }
+
+        private void Say(string message)
+        {
+            notice = message;
+            Refresh();
         }
 
         // 나무는 오래 키운 것이라, 없애기 전에 한 번 더 물어봐요
@@ -102,8 +139,9 @@ namespace MindGarden
 
             removeButton = MakeButton("Remove", panel, "거두기", buttonSprite, disabledSprite, new Vector2(400f, 132f));
             Anchor(removeButton.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(80f, 60f));
-            removeButton.onClick.AddListener(OnRemove);
+            removeButton.onClick.AddListener(OnLeftButton);
             removeText = removeButton.GetComponentInChildren<Text>();
+            FitText(removeText, 30);
 
             Button done = MakeButton("Done", panel, "완료", buttonSprite, disabledSprite, new Vector2(400f, 132f));
             Anchor(done.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-80f, 60f));
