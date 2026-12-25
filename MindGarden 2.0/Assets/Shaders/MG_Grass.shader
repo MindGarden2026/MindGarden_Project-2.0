@@ -64,6 +64,7 @@ Shader "MindGarden/Grass"
             TEXTURE2D(_GroundLight); SAMPLER(sampler_GroundLight);
 
             float4 _MG_WindDir;
+            float  _MG_GrassFlatten;   // 정원 가꾸기 중 풀을 납작하게 (0~1, GardenPlotEditor가 보내요)
             float  _MG_WindStrength;
             float  _MG_WindGust;
             float  _MG_WindTime;
@@ -146,6 +147,7 @@ Shader "MindGarden/Grass"
                 posWS.xz += (dir * sway + perp * side) * bend * hWorld * 1.2;
                 posWS.xz += push * bend * hWorld * 1.5;
                 posWS.y  -= (sway * 0.25 + length(push) * 0.6) * bend * hWorld;
+                posWS.y   = lerp(posWS.y, pivotWS.y, _MG_GrassFlatten);
 
                 // 빛을 거의 위에서 받는 것처럼 (한 올 한 올 명암이 튀지 않게)
                 float3 nWS = TransformObjectToWorldNormal(v.normalOS);

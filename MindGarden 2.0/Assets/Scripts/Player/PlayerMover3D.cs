@@ -41,6 +41,8 @@ namespace MindGarden
 
         public float CurrentSpeed { get; private set; }
         public bool IsRunning { get; private set; }
+        /// <summary>켜면 화면을 눌러도 움직이지 않아요 (정원 가꾸기 중)</summary>
+        public bool InputLocked { get; set; }
         public float WalkSpeed { get { return walkSpeed; } }
         public float RunSpeed { get { return runSpeed; } }
         public float BoundsHalfSize { get { return boundsHalfSize; } }
@@ -106,6 +108,16 @@ namespace MindGarden
 
         private void ReadInput()
         {
+            if (InputLocked)
+            {
+                pressing = false;
+                runMode = false;
+                hasTarget = false;
+                IsRunning = false;
+                HideMarker();
+                return;
+            }
+
             Vector2 pos;
             bool down;
             if (!ReadPointer(out pos, out down))
@@ -158,7 +170,8 @@ namespace MindGarden
             }
         }
 
-        private static bool IsOverUI(Vector2 pos)
+        /// <summary>이 화면 위치에 버튼 같은 UI가 있는지</summary>
+        public static bool IsOverUI(Vector2 pos)
         {
             EventSystem es = EventSystem.current;
             if (es == null) return false;

@@ -36,10 +36,44 @@ namespace MindGarden
         [SerializeField] private float lookClamp = 3f;
         [SerializeField] private Vector3 lookOffset = new Vector3(0f, 0.6f, 0f);
 
+        [Header("정원 가꾸기 (위에서 보기)")]
+        [Range(40f, 85f)] [SerializeField] private float overviewPitch = 66f;
+        [SerializeField] private float overviewDistance = 26f;
+        [Tooltip("가꾸기 패널이 아래를 가려서, 화면 중심을 이만큼(미터) 앞으로 당겨요.")]
+        [SerializeField] private float overviewShift = -1.6f;
+
+        private bool overview;
+        private float overviewBlend;        // 0 = 평소, 1 = 위에서 보기
+        private float overviewZoom;
+        private Vector3 overviewFocus;
+
         private Vector3 focus;
         private float pinchPrev = -1f;
 
         public void SetTarget(Transform t) { target = t; }
+
+        /// <summary>정원 가꾸기: 위에서 내려다보기 시작</summary>
+        public void BeginOverview()
+        {
+            overview = true;
+            overviewZoom = Mathf.Clamp(overviewDistance, minDistance, maxDistance);
+            overviewFocus = focus;
+        }
+
+        /// <summary>평소 카메라로 돌아가기</summary>
+        public void EndOverview() { overview = false; }
+
+        /// <summary>위에서 보는 동안 화면을 끌어서 옮기기 (월드 미터)</summary>
+        public void Pan(Vector3 delta)
+        {
+            if (overview) overviewFocus = ClampFocus(overviewFocus + delta);
+        }
+
+        private float Zoom
+        {
+            get { return overview ? overviewZoom : distance; }
+            set { if (overview) overviewZoom = value; else distance = value; }
+        }
 
         private void Start()
         {
@@ -56,6 +90,7 @@ namespace MindGarden
                 Vector3 want = ClampFocus(target.position);
                 focus = Vector3.Lerp(focus, want, 1f - Mathf.Exp(-followSmooth * Time.deltaTime));
             }
+            overviewBlend = Mathf.MoveTowards(overviewBlend, overview ? 1f : 0f, Time.deltaTime * 2.5f);
             Apply();
         }
 
@@ -71,9 +106,12 @@ namespace MindGarden
         {
             if (cam == null) return;
             cam.fieldOfView = fieldOfView;
-            Quaternion rot = Quaternion.Euler(pitch, yaw, 0f);
-            Vector3 look = focus + lookOffset;
-            cam.transform.SetPositionAndRotation(look - rot * Vector3.forward * distance, rot);
+            float k = Mathf.SmoothStep(0f, 1f, overviewBlend);
+            Quaternion rot = Quaternion.Euler(Mathf.Lerp(pitch, overviewPitch, k), yaw, 0f);
+            Vector3 above = overviewFocus + new Vector3(0f, 0f, overviewShift);
+            Vector3 look = Vector3.Lerp(focus + lookOffset, above, k);
+            float dist = Mathf.Lerp(distance, overviewZoom, k);
+            cam.transform.SetPositionAndRotation(look - rot * Vector3.forward * dist, rot);
         }
 
         private void HandleZoom()
@@ -99,7 +137,7 @@ namespace MindGarden
                     if (pinchPrev > 0f)
                     {
                         float ratio = pinchPrev / Mathf.Max(d, 1f);
-                        distance = Mathf.Clamp(distance * Mathf.Pow(ratio, pinchSensitivity), minDistance, maxDistance);
+                        Zoom = Mathf.Clamp(Zoom * Mathf.Pow(ratio, pinchSensitivity), minDistance, maxDistance);
                     }
                     pinchPrev = d;
                     return;
@@ -112,7 +150,7 @@ namespace MindGarden
             {
                 float s = mouse.scroll.ReadValue().y;
                 if (Mathf.Abs(s) > 0.01f)
-                    distance = Mathf.Clamp(distance - s * wheelSensitivity * distance, minDistance, maxDistance);
+                    Zoom = Mathf.Clamp(Zoom - s * wheelSensitivity * Zoom, minDistance, maxDistance);
             }
         }
     }

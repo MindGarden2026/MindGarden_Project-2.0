@@ -61,12 +61,14 @@ namespace MindGarden
         {
             dirty = true;
             GraphicsTier.Changed += OnTierChanged;
+            GrassMask.Changed += OnMaskChanged;
             RenderPipelineManager.beginCameraRendering += OnBeginCamera;
         }
 
         private void OnDisable()
         {
             GraphicsTier.Changed -= OnTierChanged;
+            GrassMask.Changed -= OnMaskChanged;
             RenderPipelineManager.beginCameraRendering -= OnBeginCamera;
         }
 
@@ -83,6 +85,14 @@ namespace MindGarden
         }
 
         private void OnTierChanged(GraphicsTierLevel level) { dirty = true; }
+
+        // 밭이 놓이거나 옮겨졌을 때, 내 범위와 겹치면 다시 심어요
+        private void OnMaskChanged(Rect area)
+        {
+            Vector3 c = transform.position;
+            Rect mine = new Rect(c.x - areaSize.x * 0.5f, c.z - areaSize.y * 0.5f, areaSize.x, areaSize.y);
+            if (mine.Overlaps(area)) dirty = true;
+        }
 
         /// <summary>배치를 다시 만들어요 (범위·개수를 코드에서 바꿨을 때).</summary>
         public void MarkDirty() { dirty = true; }
@@ -160,7 +170,7 @@ namespace MindGarden
             float threshold = clumping * 0.75f;
 
             Matrix4x4[] current = null;
-            int n = 0, placed = 0, attempts = 0;
+            int n = 0, placed = 0, attempts = 0, masked = 0;
             int maxAttempts = target * 6 + 10;
 
             while (placed < target && attempts < maxAttempts)
@@ -190,6 +200,9 @@ namespace MindGarden
                     if (dx * dx + dz * dz > clipRadius * clipRadius) continue;
                 }
 
+                // 밭·돌길 자리는 비워요. 심은 셈 치고 넘어가서, 옆의 풀 배치는 그대로예요.
+                if (GrassMask.Blocked(pos.x, pos.z)) { placed++; masked++; continue; }
+
                 if (current == null || n == BatchSize)
                 {
                     if (current != null) { batches.Add(current); batchCounts.Add(n); }
@@ -201,7 +214,7 @@ namespace MindGarden
             }
 
             if (current != null && n > 0) { batches.Add(current); batchCounts.Add(n); }
-            InstanceCount = placed;
+            InstanceCount = placed - masked;
         }
 
         // ---------- 임시 메시 ----------

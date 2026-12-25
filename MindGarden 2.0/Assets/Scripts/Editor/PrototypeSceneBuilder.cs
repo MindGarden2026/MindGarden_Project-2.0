@@ -17,13 +17,20 @@ namespace MindGarden.EditorTools
     //            탭 이동, 세로 카메라, 바람, 시험용 표시
     //  - 풀밭은 4m 칸으로 나눠서, 화면 밖 칸은 그리지 않아요 (폰 성능)
     //  - Astra 원본 장면(MG16_Daylight.unity)은 건드리지 않아요.
-    // 다시 누르면 장면을 새로 만들어요.
+    //  - 밭 놓기: [정원 가꾸기] 버튼, 밭 프리팹, 풀이 나지 않는 자리(돌길·바위·벤치·밭)
+    // 다시 누르면 장면을 새로 만들어요. (놓은 밭은 저장 파일에 있어서 사라지지 않아요)
     public static class PrototypeSceneBuilder
     {
         private const string ScenePath = "Assets/Scenes/Prototype_Garden.unity";
         private const string MatFolder = "Assets/Materials/Prototype";
         private const string Art = "Assets/Art/";
         private const string Day = "Assets/MG_Daylight/";
+        // 밭 모양: MG_Plot_Wood(나무 틀) · MG_Plot_Stone(돌 테두리) · MG_Plot_Mound(흙 둔덕) 중 하나.
+        // 바꾸면 메뉴를 다시 눌러 주세요.
+        private const string PlotModel = "MG_Plot_Wood";
+        private const string GardenArt = "Assets/Art/Garden/";
+        private const string FontPath = "Assets/Fonts/NotoSansKR-Regular.ttf";
+        private const string UiKit = "Assets/Art/UI/MG_UI_Kit.png";
         private const string AstraScene = Day + "MG16_Daylight.unity";
 
         // ---------- Astra 색 기준표 (MG_ColorKey.png) ----------
@@ -43,7 +50,9 @@ namespace MindGarden.EditorTools
         {
             Shader grassShader = Shader.Find("MindGarden/Grass");
             Shader litShader = Shader.Find("Universal Render Pipeline/Simple Lit");
-            if (grassShader == null || litShader == null)
+            Shader dayShader = Shader.Find("MindGarden/Daylight/Meadow");
+            Shader cellShader = Shader.Find("MindGarden/CellOverlay");
+            if (grassShader == null || litShader == null || dayShader == null || cellShader == null)
             {
                 EditorUtility.DisplayDialog("마음 정원", "셰이더를 찾지 못했어요.\nConsole에 빨간 오류가 없는지 먼저 확인해 주세요.", "확인");
                 return;
@@ -57,6 +66,7 @@ namespace MindGarden.EditorTools
                 Art + "Flora/MG_Grass_Blade_01.fbx", Art + "Flora/MG_Grass_Blade_02.fbx", Art + "Flora/MG_Grass_Blade_03.fbx",
                 Art + "Flora/MG_Flower_White.fbx", Art + "Flora/MG_Flower_Blue.fbx", Art + "Flora/MG_Flower_Yellow.fbx", Art + "Flora/MG_Flower_Pink.fbx",
                 Art + "Flora/MG_Flowers.mat",
+                GardenArt + PlotModel + ".fbx", GardenArt + "MG_Plot.png", FontPath, UiKit,
             };
             List<string> missing = needed.Where(n => AssetDatabase.LoadMainAssetAtPath(n) == null).ToList();
             if (missing.Count > 0)
@@ -88,6 +98,16 @@ namespace MindGarden.EditorTools
             Material playerMat = AssetDatabase.LoadAssetAtPath<Material>(Day + "Char_PlayerMat.mat");
             Material mongiMat = AssetDatabase.LoadAssetAtPath<Material>(Day + "Pet_MongiMat.mat");
             Material marker = LitMat("MG_TapMarker", litShader, "#FFFFFF");
+
+            // 밭: Astra 땅과 같은 셰이더라 나무 그늘이 밭 위에도 이어져요
+            UsePaletteImport(GardenArt + "MG_Plot.png");
+            Material plotMat = LoadOrCreate("MG_Plot", dayShader, out _);
+            plotMat.shader = dayShader;
+            plotMat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(GardenArt + "MG_Plot.png"));
+            plotMat.SetTexture("_LightMap", groundLight);
+            EditorUtility.SetDirty(plotMat);
+            GameObject plotPrefab = MakePlotPrefab(plotMat);
+            Material cellMat = LoadOrCreate("MG_CellOverlay", cellShader, out _);
 
             // ---------- 애니메이션 컨트롤러 ----------
             RuntimeAnimatorController playerAnim = MakeController(Art + "Characters/MG_Char_Player.controller",
@@ -227,6 +247,32 @@ namespace MindGarden.EditorTools
             Set(wind, "companion", mongi.transform);
             world.AddComponent<DevOverlay>();
 
+            // 풀이 나지 않는 자리 + 밭 놓기 + 화면 버튼
+            byte[] mask = BakeGrassMask(statics.transform);
+            GrassMask grassMask = world.AddComponent<GrassMask>();
+            SetBytes(grassMask, "baked", mask);
+
+            GameObject gardenGo = new GameObject("GardenPlots");
+            GardenPlots plots = gardenGo.AddComponent<GardenPlots>();
+            Set(plots, "plotPrefab", plotPrefab);
+            SetInts(plots, "blockedCells", BlockedCells(mask));
+
+            GardenPlotEditor plotEditor = gardenGo.AddComponent<GardenPlotEditor>();
+            Set(plotEditor, "plots", plots);
+            Set(plotEditor, "mover", mover);
+            Set(plotEditor, "rig", rig);
+            Set(plotEditor, "cam", cam);
+            Set(plotEditor, "overlayMaterial", cellMat);
+
+            GardenEditUI ui = new GameObject("GardenUI").AddComponent<GardenEditUI>();
+            Set(ui, "editor", plotEditor);
+            Set(ui, "font", AssetDatabase.LoadAssetAtPath<Font>(FontPath));
+            Set(ui, "panelSprite", KitSprite("Panel"));
+            Set(ui, "buttonSprite", KitSprite("Button_Normal"));
+            Set(ui, "pressedSprite", KitSprite("Button_Pressed"));
+            Set(ui, "disabledSprite", KitSprite("Button_Disabled"));
+            Set(ui, "pillSprite", KitSprite("Pill"));
+
             // ---------- 저장·설정 ----------
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddSceneFirstInBuild(ScenePath);
@@ -238,10 +284,106 @@ namespace MindGarden.EditorTools
             EditorUtility.DisplayDialog("마음 정원",
                 "Astra 16m 정원과 합친 시험판 장면을 만들었어요.\n\n" +
                 "Game 창 위쪽 해상도를 세로(예: 1080x1920)로 바꾼 뒤 ▶(Play)를 눌러 보세요.\n" +
-                "· 땅 클릭: 걷기\n· 길게 누르기: 뛰기\n· 마우스 휠: 확대·축소", "확인");
+                "· [정원 가꾸기]: 밭 놓기\n· 땅 클릭: 걷기\n· 길게 누르기: 뛰기\n· 마우스 휠: 확대·축소", "확인");
         }
 
         // ---------- 도우미 ----------
+
+        private static GameObject MakePlotPrefab(Material mat)
+        {
+            GameObject go = Place(GardenArt + PlotModel + ".fbx", null, "MG_Plot", Vector3.zero, 0f, mat);
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(go, GardenArt + "MG_Plot.prefab");
+            Object.DestroyImmediate(go);
+            return prefab;
+        }
+
+        // 색 띠 그림: 멀리서 옆 색이 번지지 않게 밉맵을 꺼요
+        private static void UsePaletteImport(string path)
+        {
+            TextureImporter t = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (t == null || (!t.mipmapEnabled && t.wrapMode == TextureWrapMode.Clamp)) return;
+            t.mipmapEnabled = false;
+            t.wrapMode = TextureWrapMode.Clamp;
+            t.textureCompression = TextureImporterCompression.Uncompressed;
+            t.SaveAndReimport();
+        }
+
+        private static Sprite KitSprite(string name)
+        {
+            Sprite s = AssetDatabase.LoadAllAssetsAtPath(UiKit).OfType<Sprite>().FirstOrDefault(x => x.name == name);
+            if (s == null) Debug.LogWarning("[마음 정원] UI 키트에서 그림을 못 찾았어요: " + name);
+            return s;
+        }
+
+        // 고정된 물건(나무 밑동·바위·돌길·벤치)의 60cm 아래 부분이 덮는 자리를 10cm 칸으로 칠해요
+        private static byte[] BakeGrassMask(Transform statics)
+        {
+            const int res = GrassMask.Resolution;
+            byte[] bits = new byte[res * res / 8];
+            foreach (string name in new[] { "Canopy", "Moss_and_path", "Bench" })
+            {
+                Transform root = statics.Find(name);
+                if (root == null) { Debug.LogWarning("[마음 정원] 못 찾았어요: " + name); continue; }
+                foreach (MeshFilter mf in root.GetComponentsInChildren<MeshFilter>())
+                {
+                    Matrix4x4 m = mf.transform.localToWorldMatrix;
+                    Vector3[] v = mf.sharedMesh.vertices.Select(p => m.MultiplyPoint3x4(p)).ToArray();
+                    int[] tris = mf.sharedMesh.triangles;
+                    for (int i = 0; i < tris.Length; i += 3)
+                    {
+                        Vector3 a = v[tris[i]], b = v[tris[i + 1]], c = v[tris[i + 2]];
+                        if (Mathf.Min(a.y, Mathf.Min(b.y, c.y)) > 0.6f) continue;
+                        float longest = Mathf.Max((b - a).magnitude, Mathf.Max((c - a).magnitude, (c - b).magnitude));
+                        int n = Mathf.Max(1, Mathf.CeilToInt(longest / 0.05f));
+                        for (int s = 0; s <= n; s++)
+                            for (int t = 0; t <= n - s; t++)
+                            {
+                                Vector3 p = a + (b - a) * ((float)s / n) + (c - a) * ((float)t / n);
+                                int x = Mathf.FloorToInt((p.x + GrassMask.HalfSize) * GrassMask.CellsPerMeter);
+                                int z = Mathf.FloorToInt((p.z + GrassMask.HalfSize) * GrassMask.CellsPerMeter);
+                                if (x < 0 || z < 0 || x >= res || z >= res) continue;
+                                int k = z * res + x;
+                                bits[k >> 3] |= (byte)(1 << (k & 7));
+                            }
+                    }
+                }
+            }
+            return bits;
+        }
+
+        // 물건이 4% 넘게 걸친 1m 칸에는 밭을 놓지 못해요
+        private static int[] BlockedCells(byte[] bits)
+        {
+            const int res = GrassMask.Resolution;
+            List<int> list = new List<int>();
+            for (int gx = -GardenPlots.HalfCells; gx < GardenPlots.HalfCells; gx++)
+                for (int gz = -GardenPlots.HalfCells; gz < GardenPlots.HalfCells; gz++)
+                {
+                    int count = 0;
+                    for (int x = 0; x < 10; x++)
+                        for (int z = 0; z < 10; z++)
+                        {
+                            int k = ((gz + GardenPlots.HalfCells) * 10 + z) * res + (gx + GardenPlots.HalfCells) * 10 + x;
+                            if ((bits[k >> 3] & (1 << (k & 7))) != 0) count++;
+                        }
+                    if (count > 4) list.Add(GardenPlots.Encode(gx, gz));
+                }
+            return list.ToArray();
+        }
+
+        private static void SetBytes(Object target, string field, byte[] values)
+        {
+            SetInts(target, field, values.Select(b => (int)b).ToArray());
+        }
+
+        private static void SetInts(Object target, string field, int[] values)
+        {
+            SerializedObject so = new SerializedObject(target);
+            SerializedProperty p = so.FindProperty(field);
+            p.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++) p.GetArrayElementAtIndex(i).intValue = values[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
 
         // FBX를 장면에 놓고, 모든 렌더러에 머티리얼을 입혀요.
         private static GameObject Place(string path, Transform parent, string name, Vector3 pos, float yaw, Material mat)

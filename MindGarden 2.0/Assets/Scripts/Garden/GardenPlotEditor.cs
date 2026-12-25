@@ -1,0 +1,238 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace MindGarden
+{
+    // [정원 가꾸기] 화면: 위에서 내려다보며 밭을 놓고, 옮기고, 거둬요.
+    //  - 밝은 칸을 톡 누르면 밭이 놓여요.
+    //  - 놓인 밭을 톡 누르면 골라지고, 다른 밝은 칸을 누르면 그리로 옮겨요.
+    //  - 한 손가락으로 끌면 화면이 움직이고, 두 손가락으로 확대·축소해요.
+    //  - 가꾸는 동안 풀은 납작하게 눕고, 내 캐릭터는 움직이지 않아요.
+    public class GardenPlotEditor : MonoBehaviour
+    {
+        [SerializeField] private GardenPlots plots;
+        [SerializeField] private PlayerMover3D mover;
+        [SerializeField] private PortraitCameraRig rig;
+        [SerializeField] private Camera cam;
+        [Tooltip("놓을 수 있는 칸을 칠하는 머티리얼 (MindGarden/CellOverlay)")]
+        [SerializeField] private Material overlayMaterial;
+        [SerializeField] private Color freeColor = new Color(1f, 0.99f, 0.86f, 0.5f);
+        [SerializeField] private Color selectedColor = new Color(1f, 0.83f, 0.36f, 0.85f);
+
+        public bool IsActive { get; private set; }
+        public GardenPlots.Plot Selected { get; private set; }
+        public GardenPlots Plots { get { return plots; } }
+
+        /// <summary>안내 문구나 버튼을 다시 그려야 할 때</summary>
+        public event Action StateChanged;
+
+        private static readonly int FlattenId = Shader.PropertyToID("_MG_GrassFlatten");
+        private float flatten;
+        private Mesh mesh;
+        private GameObject overlay;
+        private bool pressing, dragging, ignorePress;
+        private Vector2 pressPos, lastPos;
+
+        private void OnEnable()
+        {
+            if (plots != null) plots.Changed += Refresh;
+            Shader.SetGlobalFloat(FlattenId, 0f);
+        }
+
+        private void OnDisable()
+        {
+            if (plots != null) plots.Changed -= Refresh;
+            Shader.SetGlobalFloat(FlattenId, 0f);
+        }
+
+        private void OnDestroy()
+        {
+            if (mesh != null) Destroy(mesh);
+        }
+
+        public void Enter()
+        {
+            if (IsActive) return;
+            IsActive = true;
+            Selected = null;
+            pressing = false;
+            ignorePress = true;     // 버튼을 누른 손가락이 떨어질 때까지 기다려요
+            if (mover != null) mover.InputLocked = true;
+            if (rig != null) rig.BeginOverview();
+            Refresh();
+        }
+
+        public void Exit()
+        {
+            if (!IsActive) return;
+            IsActive = false;
+            Selected = null;
+            if (mover != null) mover.InputLocked = false;
+            if (rig != null) rig.EndOverview();
+            Refresh();
+        }
+
+        public void RemoveSelected()
+        {
+            GardenPlots.Plot p = Selected;
+            Selected = null;
+            if (p == null || !plots.TryRemove(p)) Refresh();
+        }
+
+        private void Update()
+        {
+            float want = IsActive ? 0.8f : 0f;
+            if (!Mathf.Approximately(flatten, want))
+            {
+                flatten = Mathf.MoveTowards(flatten, want, Time.deltaTime * 3f);
+                Shader.SetGlobalFloat(FlattenId, flatten);
+            }
+            if (IsActive) ReadInput();
+        }
+
+        // ---------- 입력 ----------
+
+        private void ReadInput()
+        {
+            Vector2 pos = lastPos;
+            int count = 0;
+
+            Touchscreen ts = Touchscreen.current;
+            if (ts != null)
+                foreach (var t in ts.touches)
+                    if (t.press.isPressed)
+                    {
+                        if (count == 0) pos = t.position.ReadValue();
+                        count++;
+                    }
+            Mouse m = Mouse.current;
+            if (count == 0 && m != null && m.leftButton.isPressed)
+            {
+                pos = m.position.ReadValue();
+                count = 1;
+            }
+
+            if (count >= 2) { pressing = false; ignorePress = true; return; }   // 확대·축소 중
+            if (count == 0)
+            {
+                if (pressing && !dragging) Tap(lastPos);
+                pressing = false;
+                ignorePress = false;
+                return;
+            }
+            if (ignorePress) return;
+
+            if (!pressing)
+            {
+                if (PlayerMover3D.IsOverUI(pos) || DevOverlay.BlocksPointer(pos)) { ignorePress = true; return; }
+                pressing = true;
+                dragging = false;
+                pressPos = lastPos = pos;
+                return;
+            }
+
+            if (!dragging && (pos - pressPos).magnitude > Screen.width * 0.025f) dragging = true;
+            Vector3 a, b;
+            if (dragging && rig != null && Ground(lastPos, out a) && Ground(pos, out b)) rig.Pan(a - b);
+            lastPos = pos;
+        }
+
+        private bool Ground(Vector2 screenPos, out Vector3 point)
+        {
+            Ray ray = cam.ScreenPointToRay(screenPos);
+            float enter;
+            bool hit = new Plane(Vector3.up, Vector3.zero).Raycast(ray, out enter);
+            point = hit ? ray.GetPoint(enter) : Vector3.zero;
+            return hit;
+        }
+
+        private void Tap(Vector2 screenPos)
+        {
+            Vector3 p;
+            if (!Ground(screenPos, out p)) return;
+            Vector2Int cell = GardenPlots.CellOf(p);
+
+            GardenPlots.Plot hit = plots.At(cell);
+            if (hit != null)
+            {
+                Selected = hit == Selected ? null : hit;
+                Refresh();
+                return;
+            }
+            if (Selected != null)
+            {
+                GardenPlots.Plot moving = Selected;
+                if (!plots.CanPlace(cell)) { Selected = null; Refresh(); return; }
+                Selected = null;
+                if (!plots.TryMove(moving, cell)) Refresh();
+                return;
+            }
+            plots.TryPlace(cell);
+        }
+
+        // ---------- 칸 표시 ----------
+
+        private void Refresh()
+        {
+            DrawCells();
+            if (StateChanged != null) StateChanged();
+        }
+
+        private void DrawCells()
+        {
+            if (overlay == null)
+            {
+                overlay = new GameObject("CellOverlay");
+                overlay.transform.SetParent(transform, false);
+                mesh = new Mesh();
+                mesh.name = "CellOverlay";
+                overlay.AddComponent<MeshFilter>().sharedMesh = mesh;
+                MeshRenderer r = overlay.AddComponent<MeshRenderer>();
+                r.sharedMaterial = overlayMaterial;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+            }
+            overlay.SetActive(IsActive);
+            if (!IsActive) return;
+
+            List<Vector3> v = new List<Vector3>();
+            List<Vector2> uv = new List<Vector2>();
+            List<Color> col = new List<Color>();
+            List<int> tris = new List<int>();
+
+            bool locked = Selected != null && plots.HasPlant(Selected);
+            bool showFree = Selected != null ? !locked : plots.Count < plots.MaxPlots;
+            if (showFree)
+                for (int x = -GardenPlots.HalfCells; x < GardenPlots.HalfCells; x++)
+                    for (int z = -GardenPlots.HalfCells; z < GardenPlots.HalfCells; z++)
+                    {
+                        Vector2Int c = new Vector2Int(x, z);
+                        if (plots.CanPlace(c)) Quad(v, uv, col, tris, c, 0.46f, 0.08f, freeColor);
+                    }
+            if (Selected != null) Quad(v, uv, col, tris, Selected.cell, 0.62f, 0.1f, selectedColor);
+
+            mesh.Clear();
+            mesh.SetVertices(v);
+            mesh.SetUVs(0, uv);
+            mesh.SetColors(col);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateBounds();
+        }
+
+        private static void Quad(List<Vector3> v, List<Vector2> uv, List<Color> col, List<int> tris,
+                                 Vector2Int cell, float half, float y, Color color)
+        {
+            Vector3 c = GardenPlots.CellCenter(cell) + Vector3.up * y;
+            int i = v.Count;
+            v.Add(c + new Vector3(-half, 0f, -half)); uv.Add(new Vector2(0f, 0f));
+            v.Add(c + new Vector3(-half, 0f, half)); uv.Add(new Vector2(0f, 1f));
+            v.Add(c + new Vector3(half, 0f, half)); uv.Add(new Vector2(1f, 1f));
+            v.Add(c + new Vector3(half, 0f, -half)); uv.Add(new Vector2(1f, 0f));
+            for (int k = 0; k < 4; k++) col.Add(color);
+            tris.Add(i); tris.Add(i + 1); tris.Add(i + 2);
+            tris.Add(i); tris.Add(i + 2); tris.Add(i + 3);
+        }
+    }
+}
