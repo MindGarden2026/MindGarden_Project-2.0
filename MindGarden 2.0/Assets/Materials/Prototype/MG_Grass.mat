@@ -22,21 +22,27 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs: []
+    m_TexEnvs:
+    - _GroundLight:
+        m_Texture: {fileID: 2800000, guid: 9c08190802699f745b53127425718c94, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _GroundLightAmount: 1
+    - _GroundLightSize: 18
     - _MeshHeight: 1
-    - _PatchAmount: 0.45
+    - _PatchAmount: 0.2
     - _PatchScale: 0.28
     - _PushStrength: 0.7
     - _Softness: 0.6
     - _Variation: 0.06
     - _WindAmount: 1
     m_Colors:
-    - _BaseColor: {r: 0.5529412, g: 0.76862746, b: 0.32156864, a: 1}
+    - _BaseColor: {r: 0.54901963, g: 0.76862746, b: 0.3019608, a: 1}
     - _GroundColor: {r: 0.4392157, g: 0.6509804, b: 0.2509804, a: 1}
-    - _PatchColor: {r: 0.8901961, g: 0.93333334, b: 0.6117647, a: 1}
+    - _PatchColor: {r: 0.8901961, g: 0.92941177, b: 0.6117647, a: 1}
     - _ShadowTint: {r: 0.61960787, g: 0.78039217, b: 0.7411765, a: 1}
-    - _TipColor: {r: 0.8117647, g: 0.8980392, b: 0.5411765, a: 1}
+    - _TipColor: {r: 0.8117647, g: 0.9019608, b: 0.5411765, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

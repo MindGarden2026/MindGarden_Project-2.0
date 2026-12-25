@@ -23,6 +23,11 @@ namespace MindGarden
 
         [Header("심을 범위 (이 오브젝트 위치 기준, 미터)")]
         [SerializeField] private Vector2 areaSize = new Vector2(7.8f, 7.8f);
+        [Tooltip("켜면 네모 범위 안의 타원(원) 안에만 심어요. 둥근 섬용.")]
+        [SerializeField] private bool circular = false;
+        [Tooltip("0보다 크면 Clip Center(월드 좌표)에서 이 반지름 밖에는 심지 않아요. 여러 칸으로 나눈 풀밭을 둥근 섬에 맞출 때 써요.")]
+        [SerializeField] private float clipRadius = 0f;
+        [SerializeField] private Vector3 clipCenter = Vector3.zero;
         [Tooltip("1㎡당 개수 (그래픽 '높음' 기준). 보통·낮음에서는 자동으로 줄어요.")]
         [SerializeField] private float densityPerSquareMeter = 140f;
         [Tooltip("한 포기 높이 범위 (미터)")]
@@ -163,6 +168,11 @@ namespace MindGarden
                 attempts++;
                 float lx = ((float)rnd.NextDouble() - 0.5f) * areaSize.x;
                 float lz = ((float)rnd.NextDouble() - 0.5f) * areaSize.y;
+                if (circular)
+                {
+                    float ex = lx / (areaSize.x * 0.5f), ez = lz / (areaSize.y * 0.5f);
+                    if (ex * ex + ez * ez > 1f) continue;
+                }
 
                 if (clumping > 0f)
                 {
@@ -174,6 +184,11 @@ namespace MindGarden
                 float w = Mathf.Lerp(widthRange.x, widthRange.y, (float)rnd.NextDouble());
                 float yaw = (float)rnd.NextDouble() * 360f;
                 Vector3 pos = origin + baseRot * new Vector3(lx, 0f, lz);
+                if (clipRadius > 0f)
+                {
+                    float dx = pos.x - clipCenter.x, dz = pos.z - clipCenter.z;
+                    if (dx * dx + dz * dz > clipRadius * clipRadius) continue;
+                }
 
                 if (current == null || n == BatchSize)
                 {

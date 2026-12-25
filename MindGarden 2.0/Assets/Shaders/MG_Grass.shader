@@ -20,6 +20,9 @@ Shader "MindGarden/Grass"
         _WindAmount ("바람 영향", Range(0, 2)) = 1
         _PushStrength ("밟으면 비키는 정도", Range(0, 1.5)) = 0.7
         _MeshHeight ("메시 높이 (GrassField가 자동으로 넣어요)", Float) = 1
+        [NoScaleOffset] _GroundLight ("그늘 지도 (R 그늘 · G 햇빛 · B 접지, Astra MG_GroundLight)", 2D) = "black" {}
+        _GroundLightSize ("그늘 지도 범위 (미터)", Float) = 18
+        _GroundLightAmount ("그늘 지도 세기", Range(0, 1)) = 1
     }
     SubShader
     {
@@ -55,7 +58,10 @@ Shader "MindGarden/Grass"
                 float _WindAmount;
                 float _PushStrength;
                 float _MeshHeight;
+                float _GroundLightSize;
+                half  _GroundLightAmount;
             CBUFFER_END
+            TEXTURE2D(_GroundLight); SAMPLER(sampler_GroundLight);
 
             float4 _MG_WindDir;
             float  _MG_WindStrength;
@@ -177,7 +183,13 @@ Shader "MindGarden/Grass"
                 half3 direct  = mainLight.color * wrap * lerp(_ShadowTint.rgb, half3(1, 1, 1), shadow);
                 half3 ambient = SampleSH(n);
 
+                // Astra 그늘 지도: 나무 그늘(R)은 청록빛으로 어둡게, 햇빛 얼룩(G)은 밝게, 물건 밑(B)은 살짝 어둡게
+                half3 gl = SAMPLE_TEXTURE2D(_GroundLight, sampler_GroundLight, i.positionWS.xz / max(_GroundLightSize, 0.01) + 0.5).rgb * _GroundLightAmount;
+                direct *= lerp(half3(1, 1, 1), _ShadowTint.rgb * 0.7, saturate(gl.r * 1.1));
+                albedo *= 1.0 + gl.g * 0.18;
+
                 half3 col = albedo * (direct * 0.75 + ambient * 0.5);
+                col *= 1.0 - 0.35 * gl.b * (1.0 - t);
                 col = MixFog(col, i.fogFactor);
                 return half4(col, 1);
             }

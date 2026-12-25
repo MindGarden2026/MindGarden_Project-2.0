@@ -31,6 +31,7 @@ namespace MindGarden
         [SerializeField] private float holdToRunSeconds = 0.3f;
 
         [Header("다닐 수 있는 범위 (정원 중심에서 미터)")]
+        [Tooltip("움직일 수 있는 반지름 (미터, 섬 가운데 기준)")]
         [SerializeField] private float boundsHalfSize = 3.7f;
         [SerializeField] private LayerMask groundMask = ~0;
 
@@ -191,8 +192,14 @@ namespace MindGarden
 
         private Vector3 ClampToBounds(Vector3 p)
         {
-            p.x = Mathf.Clamp(p.x, -boundsHalfSize, boundsHalfSize);
-            p.z = Mathf.Clamp(p.z, -boundsHalfSize, boundsHalfSize);
+            // 둥근 섬: 가운데에서 boundsHalfSize(반지름)보다 멀리 못 가요
+            Vector2 flat = new Vector2(p.x, p.z);
+            if (flat.sqrMagnitude > boundsHalfSize * boundsHalfSize)
+            {
+                flat = flat.normalized * boundsHalfSize;
+                p.x = flat.x;
+                p.z = flat.y;
+            }
             p.y = 0f;
             return p;
         }

@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -9,17 +11,32 @@ using UnityEngine.SceneManagement;
 namespace MindGarden.EditorTools
 {
     // 메뉴 [MindGarden → 1단계 시험판 장면 만들기]
-    // 누르면 아래를 자동으로 만들어요. (손으로 배치할 필요 없음)
-    //  - 장면 Assets/Scenes/Prototype_Garden.unity
-    //  - 8x8m 정원 섬, 바람에 흔들리는 풀밭과 꽃 4색, 나무·바위 (임시 도형)
-    //  - 내 캐릭터(임시: 빨간 상의 + 밀짚모자), 몽이(임시: 갈색 + 크림색 배)
-    //  - 세로 카메라, 햇빛·하늘색·안개, 바람, 시험용 화면 표시
-    //  - 화면 방향을 세로(Portrait)로 고정하고 빌드 장면 목록 맨 앞에 넣어요.
-    // 다시 누르면 장면을 새로 만들어요 (머티리얼 색은 유지).
+    // Astra의 16m 정원 시험 장면(Assets/MG_Daylight)과 우리 기능을 합쳐요.
+    //  - Astra에서 가져오는 것: 16m 섬과 땅 색, 그린 하늘(구름), 나무 그늘 지도, 나무·바위·돌길·벤치 배치, 햇빛 방향과 색
+    //  - 우리 쪽: 바람에 흔들리는 풀밭(Astra 풀잎·꽃 메시를 GPU 인스턴싱), 움직이는 내 캐릭터·몽이(애니메이션),
+    //            탭 이동, 세로 카메라, 바람, 시험용 표시
+    //  - 풀밭은 4m 칸으로 나눠서, 화면 밖 칸은 그리지 않아요 (폰 성능)
+    //  - Astra 원본 장면(MG16_Daylight.unity)은 건드리지 않아요.
+    // 다시 누르면 장면을 새로 만들어요.
     public static class PrototypeSceneBuilder
     {
         private const string ScenePath = "Assets/Scenes/Prototype_Garden.unity";
         private const string MatFolder = "Assets/Materials/Prototype";
+        private const string Art = "Assets/Art/";
+        private const string Day = "Assets/MG_Daylight/";
+        private const string AstraScene = Day + "MG16_Daylight.unity";
+
+        // ---------- Astra 색 기준표 (MG_ColorKey.png) ----------
+        private const string GrassRoot = "#70A640", GrassMid = "#8CC44D", GrassTip = "#CFE68A", SunPatch = "#E3ED9C";
+        private const string ShadowTint = "#9EC7BD";
+
+        // 16m 섬: 평평한 부분 반지름 8m
+        private const float GrassRadius = 7.7f;
+        private const float WalkRadius = 7.2f;
+        private const float Tile = 4f;
+
+        // Astra 장면에서 그대로 옮겨 오는 고정 배치 (이름은 Astra 장면의 오브젝트 이름)
+        private static readonly string[] AstraStatics = { "Island_16m", "Canopy", "Moss_and_path", "Bench" };
 
         [MenuItem("MindGarden/1단계 시험판 장면 만들기")]
         public static void Build()
@@ -29,6 +46,22 @@ namespace MindGarden.EditorTools
             if (grassShader == null || litShader == null)
             {
                 EditorUtility.DisplayDialog("마음 정원", "셰이더를 찾지 못했어요.\nConsole에 빨간 오류가 없는지 먼저 확인해 주세요.", "확인");
+                return;
+            }
+
+            string[] needed =
+            {
+                "Assets/MG_Daylight/MG16_Daylight.unity", Day + "Sky.mat", Day + "MG_GroundLight.png",
+                Day + "Char_PlayerMat.mat", Day + "Pet_MongiMat.mat",
+                Art + "Characters/MG_Char_Player.fbx", Art + "Characters/MG_Pet_Mongi.fbx",
+                Art + "Flora/MG_Grass_Blade_01.fbx", Art + "Flora/MG_Grass_Blade_02.fbx", Art + "Flora/MG_Grass_Blade_03.fbx",
+                Art + "Flora/MG_Flower_White.fbx", Art + "Flora/MG_Flower_Blue.fbx", Art + "Flora/MG_Flower_Yellow.fbx", Art + "Flora/MG_Flower_Pink.fbx",
+                Art + "Flora/MG_Flowers.mat",
+            };
+            List<string> missing = needed.Where(n => AssetDatabase.LoadMainAssetAtPath(n) == null).ToList();
+            if (missing.Count > 0)
+            {
+                EditorUtility.DisplayDialog("마음 정원", "아래 에셋이 없어요.\n\n" + string.Join("\n", missing), "확인");
                 return;
             }
 
@@ -43,105 +76,114 @@ namespace MindGarden.EditorTools
             EnsureFolder("Assets/Materials", "Prototype");
 
             // ---------- 머티리얼 ----------
-            Material grass = GrassMat("MG_Grass", grassShader, "#8DC452", "#CFE58A", 0.45f);
-            Material fWhite = GrassMat("MG_Flower_White", grassShader, "#7DB64A", "#F7F6EC", 0f);
-            Material fPink = GrassMat("MG_Flower_Pink", grassShader, "#7DB64A", "#F2B3C6", 0f);
-            Material fYellow = GrassMat("MG_Flower_Yellow", grassShader, "#7DB64A", "#F3D667", 0f);
-            Material fBlue = GrassMat("MG_Flower_Blue", grassShader, "#7DB64A", "#8FBCE3", 0f);
-
-            Material groundTop = LitMat("MG_GroundTop", litShader, GroundHex);
-            Material dirt = LitMat("MG_Dirt", litShader, "#8C6B4B");
-            Material shirt = LitMat("MG_Player_Shirt", litShader, "#D9574A");
-            Material skin = LitMat("MG_Player_Skin", litShader, "#F1D3B8");
-            Material straw = LitMat("MG_Player_Hat", litShader, "#E6C46B");
-            Material fur = LitMat("MG_Mongi_Fur", litShader, "#8B7B6F");
-            Material belly = LitMat("MG_Mongi_Belly", litShader, "#EAD8BE");
-            Material nose = LitMat("MG_Mongi_Nose", litShader, "#E9A3A3");
-            Material trunk = LitMat("MG_Tree_Trunk", litShader, "#7A5A3E");
-            Material leaves = LitMat("MG_Tree_Leaves", litShader, "#4F8F3A");
-            Material rock = LitMat("MG_Rock", litShader, "#A8A39A");
+            Texture2D groundLight = AssetDatabase.LoadAssetAtPath<Texture2D>(Day + "MG_GroundLight.png");
+            Material grass = GrassMat("MG_Grass", grassShader, groundLight);
+            Material flowers = AssetDatabase.LoadAssetAtPath<Material>(Art + "Flora/MG_Flowers.mat");
+            flowers.enableInstancing = true;
+            flowers.SetColor("_ShadowTint", Hex(ShadowTint));
+            flowers.SetColor("_PatchColor", Hex(SunPatch));
+            flowers.SetTexture("_GroundLight", groundLight);
+            flowers.SetFloat("_GroundLightSize", 18f);
+            EditorUtility.SetDirty(flowers);
+            Material playerMat = AssetDatabase.LoadAssetAtPath<Material>(Day + "Char_PlayerMat.mat");
+            Material mongiMat = AssetDatabase.LoadAssetAtPath<Material>(Day + "Pet_MongiMat.mat");
             Material marker = LitMat("MG_TapMarker", litShader, "#FFFFFF");
+
+            // ---------- 애니메이션 컨트롤러 ----------
+            RuntimeAnimatorController playerAnim = MakeController(Art + "Characters/MG_Char_Player.controller",
+                Art + "Characters/MG_Char_Player.fbx", new[] { ("Idle", 0f), ("Walk", 1.6f), ("Run", 3.8f) });
+            RuntimeAnimatorController mongiAnim = MakeController(Art + "Characters/MG_Pet_Mongi.controller",
+                Art + "Characters/MG_Pet_Mongi.fbx", new[] { ("Idle", 0f), ("Walk", 1.5f), ("Hop", 4.0f) });
 
             // ---------- 장면 ----------
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            RenderSettings.skybox = null;
-            RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = Hex("#C3E5F2");
-            RenderSettings.ambientEquatorColor = Hex("#D2E8B8");
-            RenderSettings.ambientGroundColor = Hex("#8AAE6C");
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = Hex("#D8EEF2");
-            RenderSettings.fogStartDistance = 20f;
-            RenderSettings.fogEndDistance = 45f;
+            // Astra 장면의 하늘·주변광 (안개 없음)
+            RenderSettings.skybox = AssetDatabase.LoadAssetAtPath<Material>(Day + "Sky.mat");
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.71f, 0.84f, 0.84f);
+            RenderSettings.fog = false;
 
-            // 햇빛
+            // Astra 장면에서 섬·나무·돌길·벤치를 복사해 와요 (위치·머티리얼 그대로)
+            Scene astra = EditorSceneManager.OpenScene(AstraScene, OpenSceneMode.Additive);
+            SceneManager.SetActiveScene(scene);
+            Light astraSun = null;
+            GameObject statics = new GameObject("Garden_Static");
+            foreach (GameObject root in astra.GetRootGameObjects())
+            {
+                if (root.GetComponent<Light>() != null && root.GetComponent<Light>().type == LightType.Directional) astraSun = root.GetComponent<Light>();
+                if (!AstraStatics.Contains(root.name)) continue;
+                GameObject copy = Object.Instantiate(root);
+                copy.name = root.name;
+                SceneManager.MoveGameObjectToScene(copy, scene);
+                copy.transform.SetParent(statics.transform, true);
+                // 그늘은 그늘 지도에 이미 그려져 있어서, 실시간 그림자는 캐릭터만 드리워요
+                foreach (Renderer r in copy.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+            }
+
+            // 햇빛 (방향·색은 Astra 값, 그림자는 캐릭터용으로 켜요)
             GameObject sunGo = new GameObject("Sun");
             Light sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = Hex("#FFF4DE");
-            sun.intensity = 1.15f;
+            sun.color = astraSun != null ? astraSun.color : new Color(1f, 0.947f, 0.84f);
+            sun.intensity = astraSun != null ? astraSun.intensity : 1.15f;
+            sunGo.transform.rotation = astraSun != null ? astraSun.transform.rotation : Quaternion.Euler(50f, 120f, 0f);
             sun.shadows = LightShadows.Soft;
-            sun.shadowStrength = 0.35f;   // 그림자를 옅게: 부드러운 느낌
-            sunGo.transform.rotation = Quaternion.Euler(55f, -30f, 0f);
+            sun.shadowStrength = 0.35f;
+
+            EditorSceneManager.CloseScene(astra, true);
+
+            Transform island = statics.transform.Find("Island_16m");
+            if (island != null)
+            {
+                foreach (MeshFilter mf in island.GetComponentsInChildren<MeshFilter>())
+                    if (mf.GetComponent<Collider>() == null) mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;   // 땅 누르기용
+            }
+            else
+            {
+                Debug.LogWarning("[마음 정원] Astra 장면에서 Island_16m을 찾지 못했어요.");
+            }
 
             // 카메라
             GameObject camGo = new GameObject("Main Camera");
             camGo.tag = "MainCamera";
             Camera cam = camGo.AddComponent<Camera>();
-            cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = Hex("#7EC6EA");
+            cam.clearFlags = CameraClearFlags.Skybox;
             cam.nearClipPlane = 0.3f;
-            cam.farClipPlane = 80f;
+            cam.farClipPlane = 120f;
             camGo.AddComponent<AudioListener>();
 
-            // 정원 섬
-            GameObject island = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            island.name = "Island";
-            island.transform.position = new Vector3(0f, -0.5f, 0f);
-            island.transform.localScale = new Vector3(8f, 1f, 8f);
-            island.GetComponent<Renderer>().sharedMaterial = dirt;   // BoxCollider는 남겨요 (땅 누르기용)
-
-            GameObject top = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            top.name = "GroundTop";
-            Object.DestroyImmediate(top.GetComponent<Collider>());
-            top.transform.SetParent(island.transform, false);
-            top.transform.localPosition = new Vector3(0f, 0.501f, 0f);
-            top.transform.localScale = new Vector3(0.1f, 1f, 0.1f);   // 섬 크기(8m)에 맞춘 10m 평면
-            top.GetComponent<Renderer>().sharedMaterial = groundTop;
-
-            // 풀밭과 꽃
+            // 바람에 흔들리는 풀밭: 4m 칸으로 나눠서 화면 밖 칸은 건너뛰어요
             GameObject plants = new GameObject("Plants");
-            // 풀: 짧고 넓적하게, 빽빽하게 (한 올씩 보이지 않고 덩어리로 보이게)
-            Field(plants.transform, "GrassField", GrassField.Shape.Blade, grass, 200f, new Vector2(0.2f, 0.38f), new Vector2(1.2f, 1.8f), 0f, 1);
-            // 꽃: 흰 꽃을 주로, 파란 꽃은 무리 지어, 노랑·분홍은 드물게
-            Field(plants.transform, "Flowers_White", GrassField.Shape.Flower, fWhite, 6f, new Vector2(0.24f, 0.36f), new Vector2(0.8f, 1.1f), 0.55f, 11);
-            Field(plants.transform, "Flowers_Blue", GrassField.Shape.Flower, fBlue, 3f, new Vector2(0.24f, 0.34f), new Vector2(0.8f, 1.1f), 0.72f, 51);
-            Field(plants.transform, "Flowers_Yellow", GrassField.Shape.Flower, fYellow, 0.8f, new Vector2(0.26f, 0.38f), new Vector2(0.8f, 1.1f), 0.6f, 37);
-            Field(plants.transform, "Flowers_Pink", GrassField.Shape.Flower, fPink, 0.5f, new Vector2(0.26f, 0.38f), new Vector2(0.8f, 1.1f), 0.6f, 23);
+            Mesh[] blades = { LoadMesh(Art + "Flora/MG_Grass_Blade_01.fbx"), LoadMesh(Art + "Flora/MG_Grass_Blade_02.fbx"), LoadMesh(Art + "Flora/MG_Grass_Blade_03.fbx") };
+            float[] bladeDensity = { 60f, 55f, 45f };
+            Vector2[] bladeHeight = { new Vector2(0.2f, 0.36f), new Vector2(0.22f, 0.38f), new Vector2(0.2f, 0.34f) };
+            int half = Mathf.CeilToInt(GrassRadius / Tile);
+            int seed = 1;
+            for (int ix = -half; ix < half; ix++)
+                for (int iz = -half; iz < half; iz++)
+                {
+                    Vector3 c = new Vector3((ix + 0.5f) * Tile, 0f, (iz + 0.5f) * Tile);
+                    float nx = Mathf.Max(Mathf.Abs(c.x) - Tile * 0.5f, 0f), nz = Mathf.Max(Mathf.Abs(c.z) - Tile * 0.5f, 0f);
+                    if (nx * nx + nz * nz > GrassRadius * GrassRadius) continue;   // 섬 밖 칸
+                    GameObject tile = new GameObject("GrassTile_" + ix + "_" + iz);
+                    tile.transform.SetParent(plants.transform, false);
+                    tile.transform.position = c;
+                    for (int b = 0; b < blades.Length; b++)
+                        Field(tile.transform, "Grass_0" + (b + 1), blades[b], grass, bladeDensity[b], bladeHeight[b], new Vector2(1.0f, 1.45f), 0f, seed++, Tile);
+                }
+            // 꽃: 흰 꽃을 주로, 파란 꽃은 무리 지어, 노랑·분홍은 드물게 (개수가 적어서 칸으로 나누지 않아요)
+            float area = GrassRadius * 2f;
+            Field(plants.transform, "Flowers_White", LoadMesh(Art + "Flora/MG_Flower_White.fbx"), flowers, 4f, new Vector2(0.24f, 0.34f), new Vector2(0.85f, 1.1f), 0.55f, 11, area);
+            Field(plants.transform, "Flowers_Blue", LoadMesh(Art + "Flora/MG_Flower_Blue.fbx"), flowers, 2f, new Vector2(0.24f, 0.32f), new Vector2(0.85f, 1.1f), 0.72f, 51, area);
+            Field(plants.transform, "Flowers_Yellow", LoadMesh(Art + "Flora/MG_Flower_Yellow.fbx"), flowers, 0.6f, new Vector2(0.24f, 0.34f), new Vector2(0.85f, 1.1f), 0.6f, 37, area);
+            Field(plants.transform, "Flowers_Pink", LoadMesh(Art + "Flora/MG_Flower_Pink.fbx"), flowers, 0.5f, new Vector2(0.24f, 0.34f), new Vector2(0.85f, 1.1f), 0.6f, 23, area);
 
-            // 나무·바위 (임시)
-            GameObject props = new GameObject("Props");
-            GameObject tree = new GameObject("Tree");
-            tree.transform.SetParent(props.transform, false);
-            tree.transform.position = new Vector3(2.6f, 0f, 2.5f);
-            Part(tree.transform, PrimitiveType.Cylinder, trunk, new Vector3(0f, 0.9f, 0f), new Vector3(0.35f, 0.9f, 0.35f), "Trunk");
-            Part(tree.transform, PrimitiveType.Sphere, leaves, new Vector3(0f, 2.3f, 0f), new Vector3(2.0f, 1.6f, 2.0f), "Leaves");
-            Part(props.transform, PrimitiveType.Sphere, rock, new Vector3(-2.8f, 0.15f, 1.6f), new Vector3(0.7f, 0.45f, 0.6f), "Rock_1");
-            Part(props.transform, PrimitiveType.Sphere, rock, new Vector3(-2.3f, 0.1f, 2.3f), new Vector3(0.4f, 0.3f, 0.45f), "Rock_2");
-            Part(props.transform, PrimitiveType.Sphere, rock, new Vector3(2.9f, 0.12f, -2.7f), new Vector3(0.55f, 0.35f, 0.5f), "Rock_3");
-
-            // 내 캐릭터 (임시: 일반 비율, 키 약 1.6m)
+            // 내 캐릭터 (Astra 장면의 자리)
             GameObject player = new GameObject("Player");
-            player.transform.position = new Vector3(0f, 0f, -0.5f);
-            Transform pv = new GameObject("Visual").transform;
-            pv.SetParent(player.transform, false);
-            Part(pv, PrimitiveType.Capsule, shirt, new Vector3(0f, 0.62f, 0f), new Vector3(0.42f, 0.62f, 0.34f), "Body");
-            Part(pv, PrimitiveType.Sphere, skin, new Vector3(0f, 1.38f, 0f), new Vector3(0.3f, 0.32f, 0.3f), "Head");
-            Part(pv, PrimitiveType.Sphere, skin, new Vector3(0f, 1.37f, 0.15f), new Vector3(0.05f, 0.05f, 0.05f), "Nose (앞쪽 표시)");
-            Part(pv, PrimitiveType.Cylinder, straw, new Vector3(0f, 1.52f, 0f), new Vector3(0.62f, 0.015f, 0.62f), "Hat_Brim");
-            Part(pv, PrimitiveType.Cylinder, straw, new Vector3(0f, 1.6f, 0f), new Vector3(0.3f, 0.08f, 0.3f), "Hat_Crown");
+            player.transform.position = new Vector3(-0.28f, 0f, -1.2f);
+            GameObject pModel = Place(Art + "Characters/MG_Char_Player.fbx", player.transform, "Visual", Vector3.zero, 0f, playerMat);
+            Animator pAnim = SetupAnimator(pModel, playerAnim);
 
             GameObject markerGo = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             markerGo.name = "TapMarker";
@@ -152,28 +194,31 @@ namespace MindGarden.EditorTools
 
             PlayerMover3D mover = player.AddComponent<PlayerMover3D>();
             Set(mover, "cam", cam);
-            Set(mover, "visualRoot", pv);
+            Set(mover, "visualRoot", pModel.transform);
+            Set(mover, "animator", pAnim);
             Set(mover, "tapMarker", markerGo.transform);
+            SetFloat(mover, "boundsHalfSize", WalkRadius);
 
-            // 몽이 (임시: 높이 약 0.5m)
+            // 몽이
             GameObject mongi = new GameObject("Mongi");
-            mongi.transform.position = new Vector3(0.6f, 0f, -1.5f);
-            Transform mv = new GameObject("Visual").transform;
-            mv.SetParent(mongi.transform, false);
-            Part(mv, PrimitiveType.Sphere, fur, new Vector3(0f, 0.25f, 0f), new Vector3(0.42f, 0.5f, 0.4f), "Body");
-            Part(mv, PrimitiveType.Sphere, belly, new Vector3(0f, 0.22f, 0.15f), new Vector3(0.3f, 0.34f, 0.12f), "Belly");
-            Part(mv, PrimitiveType.Sphere, nose, new Vector3(0f, 0.36f, 0.19f), new Vector3(0.07f, 0.06f, 0.06f), "Nose");
+            mongi.transform.position = new Vector3(0.48f, 0f, -1.26f);
+            GameObject mModel = Place(Art + "Characters/MG_Pet_Mongi.fbx", mongi.transform, "Visual", Vector3.zero, 0f, mongiMat);
+            Animator mAnim = SetupAnimator(mModel, mongiAnim);
 
             CompanionFollower follower = mongi.AddComponent<CompanionFollower>();
             Set(follower, "target", player.transform);
             Set(follower, "targetMover", mover);
-            Set(follower, "visualRoot", mv);
+            Set(follower, "visualRoot", mModel.transform);
+            Set(follower, "animator", mAnim);
+            SetFloat(follower, "boundsHalfSize", WalkRadius);
 
-            // 카메라 리그
+            // 카메라 리그 (Astra Play_52와 같은 52도·38도·12m)
             GameObject rigGo = new GameObject("CameraRig");
             PortraitCameraRig rig = rigGo.AddComponent<PortraitCameraRig>();
             Set(rig, "cam", cam);
             Set(rig, "target", player.transform);
+            SetFloat(rig, "lookClamp", 6.5f);     // 16m 섬: 가장자리 근처까지 따라가요
+            SetFloat(rig, "maxDistance", 30f);    // 멀리 빼면 섬 전체가 보여요
 
             // 바람 + 시험용 표시
             GameObject world = new GameObject("World");
@@ -191,41 +236,89 @@ namespace MindGarden.EditorTools
 
             Selection.activeGameObject = player;
             EditorUtility.DisplayDialog("마음 정원",
-                "1단계 시험판 장면을 만들었어요.\n\n" +
+                "Astra 16m 정원과 합친 시험판 장면을 만들었어요.\n\n" +
                 "Game 창 위쪽 해상도를 세로(예: 1080x1920)로 바꾼 뒤 ▶(Play)를 눌러 보세요.\n" +
                 "· 땅 클릭: 걷기\n· 길게 누르기: 뛰기\n· 마우스 휠: 확대·축소", "확인");
         }
 
         // ---------- 도우미 ----------
 
-        private static void Field(Transform parent, string name, GrassField.Shape shape, Material mat, float density,
-                                  Vector2 height, Vector2 width, float clumping, int seed)
+        // FBX를 장면에 놓고, 모든 렌더러에 머티리얼을 입혀요.
+        private static GameObject Place(string path, Transform parent, string name, Vector3 pos, float yaw, Material mat)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            go.name = name;
+            if (parent != null) go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+            // FBX 자체에 들어 있는 회전(Blender에서 온 -90도 등)은 지키고, 그 위에 방향만 돌려요.
+            // (이걸 덮어쓰면 섬처럼 오브젝트가 하나뿐인 모델이 옆으로 눕거나 뒤집혀요)
+            go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f) * prefab.transform.localRotation;
+            if (mat != null)
+                foreach (Renderer r in go.GetComponentsInChildren<Renderer>())
+                {
+                    Material[] ms = new Material[r.sharedMaterials.Length];
+                    for (int i = 0; i < ms.Length; i++) ms[i] = mat;
+                    r.sharedMaterials = ms;
+                }
+            return go;
+        }
+
+        private static Animator SetupAnimator(GameObject model, RuntimeAnimatorController ctrl)
+        {
+            Animator a = model.GetComponent<Animator>();
+            if (a == null) a = model.AddComponent<Animator>();
+            a.runtimeAnimatorController = ctrl;
+            a.applyRootMotion = false;   // 이동은 스크립트가 해요
+            a.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+            return a;
+        }
+
+        // Speed 값 하나로 대기 → 걷기 → 뛰기를 섞는 컨트롤러
+        private static RuntimeAnimatorController MakeController(string path, string fbxPath, (string clip, float speed)[] steps)
+        {
+            List<AnimationClip> clips = AssetDatabase.LoadAllAssetsAtPath(fbxPath).OfType<AnimationClip>()
+                .Where(c => !c.name.StartsWith("__preview__")).ToList();
+            if (AssetDatabase.LoadMainAssetAtPath(path) != null) AssetDatabase.DeleteAsset(path);
+            AnimatorController ctrl = AnimatorController.CreateAnimatorControllerAtPath(path);
+            ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
+            ctrl.CreateBlendTreeInController("Move", out BlendTree tree, 0);
+            tree.blendParameter = "Speed";
+            tree.blendType = BlendTreeType.Simple1D;
+            tree.useAutomaticThresholds = false;
+            foreach ((string clip, float speed) in steps)
+            {
+                AnimationClip c = clips.FirstOrDefault(x => x.name == clip) ?? clips.FirstOrDefault(x => x.name.EndsWith(clip));
+                if (c == null) { Debug.LogWarning("[마음 정원] 애니메이션을 못 찾았어요: " + fbxPath + " / " + clip); continue; }
+                tree.AddChild(c, speed);
+            }
+            EditorUtility.SetDirty(ctrl);
+            return ctrl;
+        }
+
+        private static Mesh LoadMesh(string fbxPath)
+        {
+            return AssetDatabase.LoadAllAssetsAtPath(fbxPath).OfType<Mesh>().FirstOrDefault();
+        }
+
+        private static void Field(Transform parent, string name, Mesh mesh, Material mat, float density,
+                                  Vector2 height, Vector2 width, float clumping, int seed, float size)
         {
             GameObject go = new GameObject(name);
             go.transform.SetParent(parent, false);
             GrassField f = go.AddComponent<GrassField>();
             SerializedObject so = new SerializedObject(f);
-            so.FindProperty("shape").enumValueIndex = (int)shape;
+            so.FindProperty("customMesh").objectReferenceValue = mesh;
             so.FindProperty("material").objectReferenceValue = mat;
-            so.FindProperty("areaSize").vector2Value = new Vector2(7.8f, 7.8f);
+            so.FindProperty("areaSize").vector2Value = new Vector2(size, size);
+            so.FindProperty("clipRadius").floatValue = GrassRadius;   // 섬 가운데(원점) 기준 둥글게
+            so.FindProperty("clipCenter").vector3Value = Vector3.zero;
             so.FindProperty("densityPerSquareMeter").floatValue = density;
             so.FindProperty("heightRange").vector2Value = height;
             so.FindProperty("widthRange").vector2Value = width;
             so.FindProperty("clumping").floatValue = clumping;
             so.FindProperty("seed").intValue = seed;
             so.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private static GameObject Part(Transform parent, PrimitiveType type, Material mat, Vector3 localPos, Vector3 localScale, string name)
-        {
-            GameObject go = GameObject.CreatePrimitive(type);
-            go.name = name;
-            Object.DestroyImmediate(go.GetComponent<Collider>());   // 땅 누르기를 가리지 않게
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = localPos;
-            go.transform.localScale = localScale;
-            go.GetComponent<Renderer>().sharedMaterial = mat;
-            return go;
         }
 
         private static void Set(Object target, string field, Object value)
@@ -237,21 +330,30 @@ namespace MindGarden.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        // 땅 색 = 풀 뿌리 색 (풀 사이로 땅이 비쳐도 튀지 않게)
-        private const string GroundHex = "#70A640";
-
-        // 장면을 만들 때마다 기본 색으로 다시 맞춰요. (직접 바꾼 색을 지키려면 이 메뉴를 다시 누르지 마세요)
-        private static Material GrassMat(string name, Shader shader, string baseHex, string tipHex, float patchAmount)
+        private static void SetFloat(Object target, string field, float value)
         {
-            Material m = LoadOrCreate(name, shader, out bool created);
+            SerializedObject so = new SerializedObject(target);
+            SerializedProperty p = so.FindProperty(field);
+            if (p == null) { Debug.LogWarning("[마음 정원] 칸을 찾지 못했어요: " + target.GetType().Name + "." + field); return; }
+            p.floatValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // 풀 머티리얼: Astra 색 기준표 값으로 맞춰요
+        private static Material GrassMat(string name, Shader shader, Texture2D groundLight)
+        {
+            Material m = LoadOrCreate(name, shader, out _);
             if (m.shader != shader) m.shader = shader;
-            m.SetColor("_GroundColor", Hex(GroundHex));
-            m.SetColor("_BaseColor", Hex(baseHex));
-            m.SetColor("_TipColor", Hex(tipHex));
-            m.SetColor("_PatchColor", Hex("#E3EE9C"));
-            m.SetFloat("_PatchAmount", patchAmount);
-            m.SetFloat("_Variation", patchAmount > 0f ? 0.06f : 0.03f);
-            m.SetColor("_ShadowTint", Hex("#9EC7BD"));
+            m.SetColor("_GroundColor", Hex(GrassRoot));
+            m.SetColor("_BaseColor", Hex(GrassMid));
+            m.SetColor("_TipColor", Hex(GrassTip));
+            m.SetColor("_PatchColor", Hex(SunPatch));
+            m.SetFloat("_PatchAmount", 0.2f);   // 햇빛 얼룩은 Astra 그늘 지도가 주로 맡아요
+            m.SetTexture("_GroundLight", groundLight);
+            m.SetFloat("_GroundLightSize", 18f);
+            m.SetFloat("_GroundLightAmount", 1f);
+            m.SetFloat("_Variation", 0.06f);
+            m.SetColor("_ShadowTint", Hex(ShadowTint));
             m.SetFloat("_Softness", 0.6f);
             m.enableInstancing = true;
             EditorUtility.SetDirty(m);
@@ -260,7 +362,7 @@ namespace MindGarden.EditorTools
 
         private static Material LitMat(string name, Shader shader, string hex)
         {
-            Material m = LoadOrCreate(name, shader, out bool created);
+            Material m = LoadOrCreate(name, shader, out _);
             m.SetColor("_BaseColor", Hex(hex));
             EditorUtility.SetDirty(m);
             return m;

@@ -14,6 +14,7 @@ namespace MindGarden
 
         private float fpsTimer, fps;
         private int frames;
+        private float frameMs, worstMs, worstInWindow;   // 평균 프레임 시간, 가장 느린 프레임(ms)
         private int grassCount;
         private float countTimer;
 
@@ -31,13 +32,18 @@ namespace MindGarden
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private void Update()
         {
+            float dt = Time.unscaledDeltaTime;
             frames++;
-            fpsTimer += Time.unscaledDeltaTime;
+            fpsTimer += dt;
+            worstInWindow = Mathf.Max(worstInWindow, dt * 1000f);
             if (fpsTimer >= 0.5f)
             {
                 fps = frames / fpsTimer;
+                frameMs = fpsTimer * 1000f / frames;
+                worstMs = worstInWindow;
                 frames = 0;
                 fpsTimer = 0f;
+                worstInWindow = 0f;
             }
 
             countTimer -= Time.unscaledDeltaTime;
@@ -64,12 +70,17 @@ namespace MindGarden
                 return;
             }
 
-            Rect r = new Rect(10, 10, 330, 200);
+            Rect r = new Rect(10, 10, 360, 260);
             screenRect = new Rect(r.x * scale, r.y * scale, r.width * scale, r.height * scale);
             GUI.Box(r, GUIContent.none);
             GUILayout.BeginArea(new Rect(r.x + 10, r.y + 8, r.width - 20, r.height - 16));
 
-            GUILayout.Label(string.Format("FPS {0:0}   Grass {1}", fps, grassCount));
+            // 어디서 돌고 있는지 (Editor면 PC 성능이라 폰 기준이 아니에요)
+            string where = Application.isEditor ? "Editor(PC)" : Application.platform.ToString();
+            GUILayout.Label(string.Format("{0}   Grass {1}", where, grassCount));
+            // 16.6ms 이하 = 60fps, 33.3ms 이하 = 30fps. Worst는 0.5초 동안 가장 느린 한 프레임(끊김 확인용)
+            GUILayout.Label(string.Format("FPS {0:0}   {1:0.0}ms   Worst {2:0.0}ms   (cap {3})",
+                fps, frameMs, worstMs, Application.targetFrameRate));
 
             int tier = (int)GraphicsTier.Current;
             int picked = GUILayout.Toolbar(tier, new[] { "Low", "Mid", "High" }, GUILayout.Height(40));

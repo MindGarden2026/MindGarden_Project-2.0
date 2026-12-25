@@ -43,3 +43,9 @@ AstraExports/*.blend1
 
 # 레퍼런스 이미지(남의 저작물 포함) - 로컬에만 보관
 References/
+
+# Astra 원본 결과물 (게임에 쓰는 파일은 Assets에 있음, 원본은 따로 백업)
+AstraExports/
+
+# Unity 빌드 임시 파일
+.utmp/
