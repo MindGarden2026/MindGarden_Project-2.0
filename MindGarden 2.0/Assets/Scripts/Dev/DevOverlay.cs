@@ -62,15 +62,18 @@ namespace MindGarden
             GUI.skin.label.fontSize = 18;
             GUI.skin.button.fontSize = 18;
 
+            // 왼쪽 위 [오늘의 마음] 아래에 보여요
+            float top = (Screen.height - Screen.safeArea.yMax) / scale + 100f;
+
             if (!visible)
             {
-                Rect small = new Rect(10, 10, 70, 40);
+                Rect small = new Rect(10, top, 70, 40);
                 screenRect = new Rect(small.x * scale, small.y * scale, small.width * scale, small.height * scale);
                 if (GUI.Button(small, "DEV")) visible = true;
                 return;
             }
 
-            Rect r = new Rect(10, 10, 360, 320);
+            Rect r = new Rect(10, top, 360, 320);
             screenRect = new Rect(r.x * scale, r.y * scale, r.width * scale, r.height * scale);
             GUI.Box(r, GUIContent.none);
             GUILayout.BeginArea(new Rect(r.x + 10, r.y + 8, r.width - 20, r.height - 16));

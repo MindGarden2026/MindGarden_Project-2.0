@@ -351,6 +351,12 @@ namespace MindGarden.EditorTools
             Set(shop, "sunSprite", IconSprite(GardenArt + "MG_Icon_Sunshine.png"));
             Set(picker, "shop", shop);
             Set(ui, "shop", shop);
+            MoodUI mood = new GameObject("MoodUI").AddComponent<MoodUI>();
+            SetKit(mood);
+            Set(mood, "editor", plotEditor);
+            Set(mood, "messages", picker);
+            SetObjects(mood, "icons", System.Enum.GetNames(typeof(EmotionType))
+                .Select(n => (Object)IconSprite("Assets/Art/UI/Mood/MG_Mood_" + n + ".png")).ToArray());
 
             // ---------- 저장·설정 ----------
             EditorSceneManager.SaveScene(scene, ScenePath);
