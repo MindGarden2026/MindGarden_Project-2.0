@@ -3,14 +3,15 @@ using UnityEngine.UI;
 
 namespace MindGarden
 {
-    // [정원 가꾸기]·[씨앗 가게] 버튼과 밭 놓기 안내 패널
+    // [정원 가꾸기]·[씨앗 가게]·[일기장] 버튼과 밭 놓기 안내 패널
     public class GardenEditUI : GardenUIBase
     {
         [SerializeField] private GardenPlotEditor editor;
         [SerializeField] private ConfirmUI confirm;
         [SerializeField] private SeedShopUI shop;
+        [SerializeField] private JournalUI journal;
 
-        private GameObject openButton, shopButton, editPanel;
+        private GameObject openButton, shopButton, journalButton, editPanel;
         private Text title, hint, doneText, removeText;
         private Button removeButton;
         private string notice;      // 밭 늘리기 결과. 다음에 무언가를 누르면 원래 안내로 돌아가요
@@ -35,6 +36,7 @@ namespace MindGarden
             if (editor == null || openButton == null) return;
             openButton.SetActive(!editor.IsActive);
             shopButton.SetActive(!editor.IsActive);
+            journalButton.SetActive(!editor.IsActive);
             editPanel.SetActive(editor.IsActive);
             string say = notice;
             notice = null;
@@ -127,6 +129,12 @@ namespace MindGarden
             Anchor(store.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(40f, 60f));
             store.onClick.AddListener(() => shop.Open());
             shopButton = store.gameObject;
+
+            // 평소: 가운데 아래 버튼
+            Button diary = MakeButton("Journal", Safe, "일기장", pillSprite, null, new Vector2(300f, 132f));
+            Anchor(diary.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(-20f, 60f));
+            diary.onClick.AddListener(() => journal.Open());
+            journalButton = diary.gameObject;
 
             // 가꾸는 중: 아래 패널
             RectTransform panel = MakePanel("EditPanel", 500f);

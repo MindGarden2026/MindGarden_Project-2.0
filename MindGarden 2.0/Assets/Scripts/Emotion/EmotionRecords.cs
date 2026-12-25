@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MindGarden
@@ -9,6 +10,8 @@ namespace MindGarden
     public static class EmotionRecords
     {
         public static event Action<EmotionEntry> Recorded;
+        /// <summary>기록이 늘거나, 고쳐지거나, 지워졌을 때</summary>
+        public static event Action Changed;
 
         private static IEmotionStore store;
 
@@ -18,6 +21,7 @@ namespace MindGarden
         {
             store = null;
             Recorded = null;
+            Changed = null;
         }
 
         public static IEmotionStore Store
@@ -41,7 +45,35 @@ namespace MindGarden
         {
             EmotionEntry entry = EmotionEntry.Create(type, 2, memo);
             Store.Add(entry);
+            if (Changed != null) Changed();
             if (Recorded != null) Recorded(entry);
+        }
+
+        public static void UpdateMemo(EmotionEntry entry, string memo)
+        {
+            Store.UpdateMemo(entry, memo);
+            if (Changed != null) Changed();
+        }
+
+        public static void Remove(EmotionEntry entry)
+        {
+            if (Store.Remove(entry) && Changed != null) Changed();
+        }
+
+        /// <summary>그날의 기록 (이른 것이 앞)</summary>
+        public static List<EmotionEntry> OfDay(DateTime day)
+        {
+            List<EmotionEntry> list = new List<EmotionEntry>();
+            foreach (EmotionEntry e in Store.Entries) if (e.LocalTime.Date == day.Date) list.Add(e);
+            list.Sort((a, b) => a.createdUnixSeconds.CompareTo(b.createdUnixSeconds));
+            return list;
+        }
+
+        /// <summary>EmotionType 순서로 담긴 그림 중 이 기분의 그림</summary>
+        public static Sprite IconOf(Sprite[] icons, EmotionType type)
+        {
+            int i = (int)type;
+            return i >= 0 && i < icons.Length ? icons[i] : null;
         }
     }
 }

@@ -141,6 +141,7 @@ namespace MindGarden
             public GameObject root;
             public RectTransform holder;
             public RectTransform panel;
+            public Text title;
         }
 
         /// <summary>제목과 닫기 버튼이 있는 아래쪽 창. 창 바깥을 눌러도 닫혀요. 처음에는 꺼져 있어요.</summary>
@@ -159,12 +160,14 @@ namespace MindGarden
             outside.onClick.AddListener(close);
 
             w.holder = NewRect("Safe", root);
+            w.holder.pivot = new Vector2(0.5f, 0f);
             Fill(w.holder);
             w.panel = MakePanel("Panel", height);
             w.panel.SetParent(w.holder, false);
 
             Text title = MakeText("Title", w.panel, 48, TextAnchor.MiddleCenter);
             title.text = titleText;
+            w.title = title;
             TopRow(title.rectTransform, PanelTop + 4f, 72f, 170f);
 
             Button x = MakeButton("Close", w.panel, null, null, null, new Vector2(110f, 110f));
@@ -183,6 +186,11 @@ namespace MindGarden
             w.holder.anchorMin = Safe.anchorMin;
             w.holder.anchorMax = Safe.anchorMax;
             w.root.SetActive(true);
+
+            // 태블릿처럼 낮은 화면에서는 창이 잘리지 않게 줄여요
+            float need = w.panel.offsetMax.y + 30f, have = w.holder.rect.height;
+            float k = have > 1f ? Mathf.Min(1f, have / need) : 1f;
+            w.holder.localScale = new Vector3(k, k, 1f);
         }
 
         /// <summary>식물 그림과 이름이 있는 카드 버튼</summary>

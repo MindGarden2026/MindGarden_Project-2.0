@@ -355,8 +355,24 @@ namespace MindGarden.EditorTools
             SetKit(mood);
             Set(mood, "editor", plotEditor);
             Set(mood, "messages", picker);
-            SetObjects(mood, "icons", System.Enum.GetNames(typeof(EmotionType))
-                .Select(n => (Object)IconSprite("Assets/Art/UI/Mood/MG_Mood_" + n + ".png")).ToArray());
+            Object[] moodIcons = System.Enum.GetNames(typeof(EmotionType))
+                .Select(n => (Object)IconSprite("Assets/Art/UI/Mood/MG_Mood_" + n + ".png")).ToArray();
+            SetObjects(mood, "icons", moodIcons);
+            NoteUI note = new GameObject("NoteUI").AddComponent<NoteUI>();
+            SetKit(note);
+            Set(mood, "note", note);
+            DiaryBookUI book = new GameObject("DiaryBookUI").AddComponent<DiaryBookUI>();
+            SetKit(book);
+            SetObjects(book, "icons", moodIcons);
+            JournalUI journal = new GameObject("JournalUI").AddComponent<JournalUI>();
+            SetKit(journal);
+            SetObjects(journal, "icons", moodIcons);
+            Set(journal, "note", note);
+            Set(journal, "confirm", confirm);
+            Set(journal, "book", book);
+            Set(journal, "editor", plotEditor);
+            Set(journal, "messages", picker);
+            Set(ui, "journal", journal);
 
             // ---------- 저장·설정 ----------
             EditorSceneManager.SaveScene(scene, ScenePath);

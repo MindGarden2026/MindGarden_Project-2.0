@@ -57,7 +57,7 @@ namespace MindGarden
             Q(l, "한 번에 한 가지만.\n지금 숨 한 번이면 충분해요.", "", Anxious, Other);
             Q(l, "걱정은 내일의 슬픔을 덜어 주지 않고\n오늘의 평화를 앗아 간다.", "코리 텐 붐", Anxious);
             Q(l, "시작이 반이다.", "속담", Anxious, Numb, Tired);
-            Q(l, "모르는 채로 오늘을 보내도 괜찮아요.\n내일의 나가 이어서 걸어 줄 거예요.", "", Anxious, Other);
+            Q(l, "모르는 채로 오늘을 보내도 괜찮아요.\n내일의 내가 이어서 걸어 줄 거예요.", "", Anxious, Other);
 
             // ---- 피곤 ----
             Q(l, "쉬는 것은 게으름이 아니다.", "존 러벅", Tired, Numb, Angry);
