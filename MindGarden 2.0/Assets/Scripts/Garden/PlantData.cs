@@ -31,6 +31,9 @@ namespace MindGarden
         public float hoursToGrowing = 4f;     // 이 시간이 지나면 성장
         public float hoursToComplete = 8f;    // 이 시간이 지나면 완성
 
+        [Header("단계별 3D 모델 - 씨앗, 새싹, 성장, 완성 (프리팹을 여기에 드래그)")]
+        public GameObject[] stageModels = new GameObject[StageCount];
+
         [Header("단계별 이미지 - 씨앗, 새싹, 성장, 완성 (PNG를 여기에 드래그)")]
         public Sprite[] stageSprites = new Sprite[StageCount];
 
@@ -88,6 +91,12 @@ namespace MindGarden
         {
             float total = Mathf.Max(0.0001f, hoursToComplete * 3600f);
             return Mathf.Clamp01(growSeconds / total);
+        }
+
+        /// <summary>단계에 맞는 3D 모델. 비어 있으면 null.</summary>
+        public GameObject GetModel(int stage)
+        {
+            return stageModels != null && stage >= 0 && stage < stageModels.Length ? stageModels[stage] : null;
         }
 
         /// <summary>단계에 맞는 이미지. 그 단계 칸이 비었으면 다른 칸의 이미지를 대신 씁니다.</summary>

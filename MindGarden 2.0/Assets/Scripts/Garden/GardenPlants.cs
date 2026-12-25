@@ -1,0 +1,335 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace MindGarden
+{
+    // 밭에 심은 식물: 심기, 자라기, 모습 바꾸기, 저장.
+    //  - 자란 시간은 저장 데이터(ProgressStore.Data.plots)에 바로 쌓여요.
+    //  - 앱을 꺼 두거나 내려 둔 시간만큼도 자라요.
+    //  - 처음 시작하면 종류마다 씨앗을 받아요 (PlantData의 Starter Seeds).
+    // 식물 바꾸기: Assets/Data/Plants 의 식물 파일에서 Stage Models 4칸에 프리팹을 끌어다 놓으세요.
+    public class GardenPlants : MonoBehaviour
+    {
+        [SerializeField] private GardenPlots plots;
+        [SerializeField] private PlantData[] plantTypes = new PlantData[0];
+        [Tooltip("밭 흙 높이 (미터)")]
+        [SerializeField] private float soilHeight = 0.09f;
+        [Header("물주기·수확 (1.0과 같은 값)")]
+        [Tooltip("물 한 번에 앞당겨지는 성장 시간 (초)")]
+        [SerializeField] private float waterBonusSeconds = 300f;
+        [Tooltip("같은 밭에서 햇살을 다시 받을 때까지 걸리는 시간 (분). 그 전에도 물은 줄 수 있어요.")]
+        [SerializeField] private float waterCooldownMinutes = 10f;
+        [SerializeField] private int sunshinePerWater = 1;
+        [SerializeField] private int sunshinePerHarvest = 1;
+        [Tooltip("수확할 때 덤 씨앗이 하나 더 나올 확률")]
+        [Range(0f, 1f)] [SerializeField] private float bonusSeedChance = 0.15f;
+        [Tooltip("처음 시작할 때 받는 햇살")]
+        [SerializeField] private int startingSunshine = 50;
+        [Header("저장")]
+        [Tooltip("이 시간(초)마다 자동 저장해요")]
+        [SerializeField] private float autoSaveSeconds = 60f;
+
+        private class View
+        {
+            public PlotSave save;
+            public PlantData plant;
+            public int stage;
+            public Transform root;
+        }
+
+        private readonly Dictionary<int, View> views = new Dictionary<int, View>();
+        private float saveTimer;
+        private bool paused;
+
+        /// <summary>눈앞에서 식물이 다 자랐을 때</summary>
+        public event Action<PlantData> Completed;
+
+        public static GardenPlants Instance { get; private set; }
+        public Inventory Seeds { get; private set; }
+        public PlantData[] Types { get { return plantTypes; } }
+
+        private void OnEnable()
+        {
+            Instance = this;
+            if (plots != null) plots.Changed += Sync;
+        }
+
+        private void OnDisable()
+        {
+            if (Instance == this) Instance = null;
+            if (plots != null) plots.Changed -= Sync;
+        }
+
+        private void Awake()
+        {
+            ProgressData d = ProgressStore.Data;
+            Seeds = new Inventory(d.inventory);
+            AddTimeAway();
+            if (!d.inventory.starterGranted)
+            {
+                foreach (PlantData p in plantTypes) if (p != null) Seeds.AddSeeds(p.id, p.starterSeeds);
+                d.inventory.starterGranted = true;
+                Sunshine.Add(startingSunshine);
+                ProgressStore.Save();
+            }
+        }
+
+        private void Start() { Sync(); }
+
+        private void Update()
+        {
+            PlantData done = null;
+            foreach (KeyValuePair<int, View> kv in views)
+            {
+                View v = kv.Value;
+                v.save.growSeconds += Time.deltaTime;
+                int stage = v.plant.GetStage(v.save.growSeconds);
+                if (stage == v.stage) continue;
+                Show(v, stage, true);
+                if (stage >= PlantData.StageCount - 1) done = v.plant;
+            }
+            if (done != null && Completed != null) Completed(done);
+
+            if (views.Count == 0) return;
+            saveTimer += Time.unscaledDeltaTime;
+            if (saveTimer < autoSaveSeconds) return;
+            saveTimer = 0f;
+            ProgressStore.Save();
+        }
+
+        // ---------- 자리를 비운 시간 ----------
+
+        private void OnApplicationPause(bool pause)
+        {
+            if (pause)
+            {
+                paused = true;
+                ProgressStore.Save();
+            }
+            else if (paused)
+            {
+                paused = false;
+                AddTimeAway();
+            }
+        }
+
+        private void OnApplicationQuit() { ProgressStore.Save(); }
+
+        private static void AddTimeAway()
+        {
+            ProgressData d = ProgressStore.Data;
+            if (d.lastSeenUnixSeconds <= 0) return;     // 처음 실행
+            long gap = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - d.lastSeenUnixSeconds;
+            if (gap > 0) Grow(gap);
+        }
+
+        private static void Grow(float seconds)
+        {
+            foreach (PlotSave s in ProgressStore.Data.plots) if (s != null) s.growSeconds += seconds;
+        }
+
+        /// <summary>시험용: 모든 식물을 이만큼 더 자라게 해요 (DEV 패널)</summary>
+        public void FastForward(float hours)
+        {
+            Grow(hours * 3600f);
+            foreach (PlotSave s in ProgressStore.Data.plots) if (s != null) s.nextWaterUnix -= (long)(hours * 3600f);
+            ProgressStore.Save();
+        }
+
+        /// <summary>시험용: 씨앗을 종류마다 더 받아요 (DEV 패널)</summary>
+        public void GiveSeeds(int amount)
+        {
+            foreach (PlantData p in plantTypes) if (p != null) Seeds.AddSeeds(p.id, amount);
+            ProgressStore.Save();
+        }
+
+        // ---------- 심기 ----------
+
+        public PlantData PlantAt(GardenPlots.Plot plot, out int stage)
+        {
+            View v;
+            stage = 0;
+            if (plot == null || !views.TryGetValue(plot.index, out v)) return null;
+            stage = v.stage;
+            return v.plant;
+        }
+
+        /// <summary>이 밭의 식물 키 (미터). 비어 있으면 0. 식물을 눌렀는지 볼 때 써요.</summary>
+        public float HeightAt(GardenPlots.Plot plot)
+        {
+            View v;
+            if (!views.TryGetValue(plot.index, out v) || v.root == null) return 0f;
+            float top = 0f;
+            foreach (Renderer r in v.root.GetComponentsInChildren<Renderer>()) top = Mathf.Max(top, r.bounds.max.y);
+            return top;
+        }
+
+        public bool TryPlant(GardenPlots.Plot plot, PlantData plant)
+        {
+            if (plot == null || plant == null || plots.HasPlant(plot) || !Seeds.TrySpendSeed(plant.id)) return false;
+
+            ProgressData d = ProgressStore.Data;
+            d.plots.RemoveAll(s => s == null || s.plotIndex == plot.index);
+            d.plots.Add(new PlotSave { plotIndex = plot.index, plantId = plant.id });
+            if (!d.metPlants.Contains(plant.id)) d.metPlants.Add(plant.id);     // 도감용
+            ProgressStore.Save();
+            Sync();
+            return true;
+        }
+
+        // ---------- 물주기 · 수확 ----------
+
+        /// <summary>물을 줘요. 대기 시간이 지났으면 햇살을 받고 조금 더 자라요. 받은 햇살을 돌려줘요.</summary>
+        public int Water(GardenPlots.Plot plot)
+        {
+            View v;
+            if (plot == null || !views.TryGetValue(plot.index, out v)) return 0;
+            long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            if (now < v.save.nextWaterUnix) return 0;
+
+            v.save.nextWaterUnix = now + (long)(waterCooldownMinutes * 60f);
+            v.save.growSeconds += waterBonusSeconds;
+            Sunshine.Add(sunshinePerWater);
+            ProgressStore.Save();
+            return sunshinePerWater;
+        }
+
+        /// <summary>지금 거둘 수 있는지 (다 자랐고, 거두는 식물일 때)</summary>
+        public bool IsReady(GardenPlots.Plot plot)
+        {
+            View v;
+            return plot != null && views.TryGetValue(plot.index, out v) && v.plant.IsHarvestable
+                && v.plant.GetStage(v.save.growSeconds) >= PlantData.StageCount - 1;
+        }
+
+        public struct HarvestResult
+        {
+            public string itemName;
+            public int amount;
+            public int sunshine;
+            public int seeds;       // 돌려받은 씨앗 (덤 포함)
+            public bool bonusSeed;
+        }
+
+        /// <summary>거둬요. 수확물·씨앗·햇살을 받고 밭이 비어요.</summary>
+        public bool TryHarvest(GardenPlots.Plot plot, out HarvestResult result)
+        {
+            result = new HarvestResult();
+            if (!IsReady(plot)) return false;
+            View v = views[plot.index];
+            PlantData p = v.plant;
+
+            result.itemName = string.IsNullOrEmpty(p.harvestItemName) ? p.displayName : p.harvestItemName;
+            result.amount = p.harvestAmount;
+            result.sunshine = sunshinePerHarvest;
+            result.bonusSeed = UnityEngine.Random.value < bonusSeedChance;
+            result.seeds = p.seedsReturned + (result.bonusSeed ? 1 : 0);
+
+            Seeds.AddItem(p.harvestItemId, p.harvestAmount);
+            Seeds.AddSeeds(p.id, result.seeds);
+            Sunshine.Add(sunshinePerHarvest);
+
+            views.Remove(plot.index);
+            ProgressStore.Data.plots.Remove(v.save);
+            ProgressStore.Save();
+            StartCoroutine(Vanish(v.root));
+            return true;
+        }
+
+        private static IEnumerator Vanish(Transform t)
+        {
+            const float time = 0.22f;
+            for (float e = 0f; e < time; e += Time.deltaTime)
+            {
+                if (t == null) yield break;
+                t.localScale = Vector3.one * (1f - e / time);
+                yield return null;
+            }
+            if (t != null) Destroy(t.gameObject);
+        }
+
+        /// <summary>다 자라서 정원으로 옮겨 심을 수 있는 나무인지 (거두지 않는 식물)</summary>
+        public bool IsGrownTree(GardenPlots.Plot plot)
+        {
+            View v;
+            return plot != null && views.TryGetValue(plot.index, out v) && !v.plant.IsHarvestable
+                && v.plant.GetStage(v.save.growSeconds) >= PlantData.StageCount - 1;
+        }
+
+        /// <summary>다 자란 나무를 정원 칸으로 옮겨 심고 밭을 비워요. 햇살과 씨앗도 받아요.</summary>
+        public bool TryTransplant(GardenPlots.Plot plot, GardenTrees trees, Vector2Int cell, out HarvestResult result)
+        {
+            result = new HarvestResult();
+            if (!IsGrownTree(plot)) return false;
+            View v = views[plot.index];
+            if (!trees.TryPlace(v.plant, cell)) return false;
+
+            result.itemName = v.plant.displayName;
+            result.sunshine = sunshinePerHarvest;
+            result.seeds = v.plant.seedsReturned;
+            Seeds.AddSeeds(v.plant.id, result.seeds);
+            Sunshine.Add(result.sunshine);
+
+            views.Remove(plot.index);
+            ProgressStore.Data.plots.Remove(v.save);
+            ProgressStore.Save();
+            StartCoroutine(Vanish(v.root));
+            return true;
+        }
+
+        public PlantData TypeOf(string id)
+        {
+            foreach (PlantData p in plantTypes) if (p != null && p.id == id) return p;
+            return null;
+        }
+
+        // ---------- 모습 ----------
+
+        // 저장된 식물과 화면을 맞춰요
+        private void Sync()
+        {
+            foreach (PlotSave s in ProgressStore.Data.plots)
+            {
+                if (s == null || views.ContainsKey(s.plotIndex)) continue;
+                GardenPlots.Plot plot = plots.ByIndex(s.plotIndex);
+                PlantData plant = TypeOf(s.plantId);
+                if (plot == null || plant == null) continue;
+
+                View v = new View { save = s, plant = plant };
+                views.Add(s.plotIndex, v);
+                v.root = new GameObject("Plant").transform;
+                v.root.SetParent(plot.view, false);
+                v.root.localPosition = Vector3.up * soilHeight;
+                v.root.localRotation = Quaternion.Euler(0f, s.plotIndex * 137.5f, 0f);     // 밭마다 다른 방향
+                Show(v, plant.GetStage(s.growSeconds), s.growSeconds < 1f);
+            }
+        }
+
+        private void Show(View v, int stage, bool pop)
+        {
+            v.stage = stage;
+            for (int i = v.root.childCount - 1; i >= 0; i--) Destroy(v.root.GetChild(i).gameObject);
+            GameObject model = v.plant.GetModel(stage);
+            if (model != null) Instantiate(model, v.root, false);
+            if (pop) StartCoroutine(Pop(v.root));
+        }
+
+        // 자랄 때 땅에서 쑥 올라와요
+        private static IEnumerator Pop(Transform t)
+        {
+            const float time = 0.55f;
+            for (float e = 0f; e < time; e += Time.deltaTime)
+            {
+                if (t == null) yield break;
+                float k = e / time;
+                float up = 1f - Mathf.Pow(1f - k, 3f);
+                float over = Mathf.Sin(k * 3.14159f) * 0.14f;
+                t.localScale = new Vector3(0.75f + 0.25f * up, 0.35f + 0.65f * up + over, 0.75f + 0.25f * up);
+                yield return null;
+            }
+            if (t != null) t.localScale = Vector3.one;
+        }
+    }
+}

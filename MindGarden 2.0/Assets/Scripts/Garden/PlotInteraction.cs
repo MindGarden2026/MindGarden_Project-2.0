@@ -1,0 +1,150 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace MindGarden
+{
+    // 밭을 톡 누르면 내 캐릭터가 밭 옆으로 걸어가고, 도착하면 할 일을 해요.
+    //  - 빈 밭: 씨앗 고르기 창
+    //  - 자라는 밭: 물주기
+    //  - 다 자란 밭: 수확
+    //  - 다 자란 나무: 정원으로 옮겨 심기 안내
+    public class PlotInteraction : MonoBehaviour
+    {
+        [SerializeField] private GardenPlots plots;
+        [SerializeField] private GardenPlants plants;
+        [SerializeField] private PlayerMover3D mover;
+        [SerializeField] private SeedPickerUI picker;
+        [SerializeField] private PlayerActions actions;
+        [SerializeField] private GardenFx fx;
+        [SerializeField] private ConfirmUI confirm;
+        [SerializeField] private GardenPlotEditor editor;
+        [Tooltip("밭 가운데에서 이만큼 떨어져 서요 (미터)")]
+        [SerializeField] private float standDistance = 0.78f;
+
+        private static readonly string[] StageNames = { "씨앗", "새싹", "성장", "완성" };
+        private readonly List<Vector3> path = new List<Vector3>();
+
+        private void OnEnable()
+        {
+            if (mover != null) mover.TapHandler = OnTap;
+            if (plants != null) plants.Completed += OnCompleted;
+            if (editor != null) editor.Transplanted += OnTransplanted;
+        }
+
+        private void OnDisable()
+        {
+            if (mover != null) mover.TapHandler = null;
+            if (plants != null) plants.Completed -= OnCompleted;
+            if (editor != null) editor.Transplanted -= OnTransplanted;
+        }
+
+        // 밭(또는 그 위의 식물)을 눌렀으면 true
+        private bool OnTap(Ray ray)
+        {
+            GardenPlots.Plot hit = null;
+            float best = float.MaxValue;
+            foreach (GardenPlots.Plot p in plots.All)
+            {
+                Vector3 c = GardenPlots.CellCenter(p.cell);
+                float d;
+                Bounds bed = new Bounds(c + Vector3.up * 0.08f, new Vector3(1f, 0.16f, 1f));
+                if (bed.IntersectRay(ray, out d) && d < best) { best = d; hit = p; }
+
+                float h = plants.HeightAt(p);
+                if (h <= 0.2f) continue;
+                Bounds body = new Bounds(c + Vector3.up * (h * 0.5f), new Vector3(0.6f, h, 0.6f));
+                if (body.IntersectRay(ray, out d) && d < best) { best = d; hit = p; }
+            }
+            if (hit == null) return false;
+
+            Vector3 center = GardenPlots.CellCenter(hit.cell);
+            Vector3 stand;
+            if (!FindStand(center, out stand))
+            {
+                picker.Toast("그 밭 가까이로 갈 길이 없어요.");
+                return true;
+            }
+            mover.WalkTo(stand, center, () => Arrive(hit));
+            return true;
+        }
+
+        // 밭의 네 옆자리 중 걸어서 가장 가까운 곳
+        private bool FindStand(Vector3 center, out Vector3 stand)
+        {
+            stand = center;
+            GardenNav nav = GardenNav.Instance;
+            Vector3 me = mover.transform.position;
+            float best = float.MaxValue;
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 p = center + Quaternion.Euler(0f, i * 90f, 0f) * Vector3.back * standDistance;
+                float length;
+                if (nav == null) length = Vector3.Distance(me, p);
+                else
+                {
+                    if (!nav.IsFree(p)) continue;
+                    nav.FindPath(me, p, path);
+                    if (path.Count == 0 || Vector3.Distance(path[path.Count - 1], p) > 0.25f) continue;
+                    length = 0f;
+                    Vector3 a = me;
+                    foreach (Vector3 b in path) { length += Vector3.Distance(a, b); a = b; }
+                }
+                if (length < best) { best = length; stand = p; }
+            }
+            return best < float.MaxValue;
+        }
+
+        private void Arrive(GardenPlots.Plot plot)
+        {
+            int stage;
+            PlantData plant = plants.PlantAt(plot, out stage);
+            if (plant == null)
+            {
+                if (!plots.HasPlant(plot)) picker.Open(plot);
+                return;
+            }
+            Vector3 center = GardenPlots.CellCenter(plot.cell);
+            if (plants.IsGrownTree(plot))
+            {
+                confirm.Open(plant.displayName + ", 다 자랐어요!",
+                    "나무는 수확하지 않고 정원으로 옮겨 심어요.\n옮겨 심으면 이 밭을 다시 쓸 수 있어요.",
+                    "옮겨 심기", "나중에", () => editor.BeginTransplant(plot));
+                return;
+            }
+            if (plants.IsReady(plot)) actions.Harvest(center, () => Harvest(plot, center));
+            else actions.Water(center, () => Water(plot, plant, stage, center));
+        }
+
+        // 나무가 다 자라는 순간 알려 줘요
+        private void OnCompleted(PlantData plant)
+        {
+            if (!plant.IsHarvestable) picker.Toast(plant.displayName + ", 다 자랐어요! 눌러서 정원으로 옮겨 심어 보세요.");
+        }
+
+        private void OnTransplanted(GardenPlants.HarvestResult got, Vector3 at)
+        {
+            fx.Sparkle(at + Vector3.up * 0.8f, 34, new Color(1f, 0.86f, 0.36f, 1f));
+            picker.Toast("나무를 옮겨 심었어요. 햇살 +" + got.sunshine + ", 씨앗 +" + got.seeds + "\n[정원 가꾸기]에서 다시 옮길 수 있어요.");
+        }
+
+        private void Water(GardenPlots.Plot plot, PlantData plant, int stage, Vector3 center)
+        {
+            int got = plants.Water(plot);
+            string name = plant.displayName + "(" + StageNames[Mathf.Clamp(stage, 0, 3)] + ")";
+            if (got > 0)
+            {
+                fx.Sparkle(center + Vector3.up * 0.35f, 14, new Color(1f, 0.9f, 0.45f, 1f));
+                picker.Toast(name + "에 물을 줬어요. 햇살 +" + got);
+            }
+            else picker.Toast(name + "에 물을 줬어요. 흙이 촉촉해요.");
+        }
+
+        private void Harvest(GardenPlots.Plot plot, Vector3 center)
+        {
+            GardenPlants.HarvestResult r;
+            if (!plants.TryHarvest(plot, out r)) return;
+            fx.Sparkle(center + Vector3.up * 0.45f, 30, new Color(1f, 0.86f, 0.36f, 1f));
+            picker.Toast(r.itemName + " " + r.amount + "개 수확! 햇살 +" + r.sunshine + ", 씨앗 +" + r.seeds + (r.bonusSeed ? " (덤!)" : ""));
+        }
+    }
+}

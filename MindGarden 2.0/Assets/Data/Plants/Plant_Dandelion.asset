@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a1f0c80ff9aff448f178c4d0b313fc, type: 3}
+  m_Name: Plant_Dandelion
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PlantData
+  id: dandelion
+  displayName: "\uBBFC\uB4E4\uB808"
+  description: "\uBC14\uB78C\uC5D0 \uC0B4\uB791\uC774\uB294 \uB178\uB780 \uAF43\uC774\uC5D0\uC694. \uC5B4\uB514\uC11C\uB4E0 \uC529\uC529\uD558\uAC8C \uD53C\uC5B4\uB098\uC694."
+  hoursToSprout: 1
+  hoursToGrowing: 4
+  hoursToComplete: 8
+  stageModels:
+  - {fileID: 528749408150502400, guid: ca7227c87a14f974aa7eab51e5f5f00f, type: 3}
+  - {fileID: 1809939015853324608, guid: 0b3a87d9d1e1b4348a1d992fe07fd403, type: 3}
+  - {fileID: 6282255059749008995, guid: c073c68e0e220704a889428ffaa49519, type: 3}
+  - {fileID: 4098659703919328390, guid: 0b2cacd5d32e762498878b1aa0ea0685, type: 3}
+  stageSprites:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  stageScales:
+  - 0.3
+  - 0.5
+  - 0.85
+  - 1.15
+  stageColors:
+  - {r: 0.55, g: 0.4, b: 0.3, a: 1}
+  - {r: 0.65, g: 0.85, b: 0.5, a: 1}
+  - {r: 0.45, g: 0.75, b: 0.4, a: 1}
+  - {r: 1, g: 0.85, b: 0.3, a: 1}
+  seedIcon: {fileID: 21300000, guid: 9655db3dfbbb92148847f3282ee0772c, type: 3}
+  starterSeeds: 3
+  seedsReturned: 1
+  seedPrice: 3
+  harvestItemId: dandelion_flower
+  harvestItemName: "\uBBFC\uB4E4\uB808 \uAF43"
+  harvestIcon: {fileID: 0}
+  harvestAmount: 1

@@ -69,6 +69,7 @@ namespace MindGarden
                 ProgressData parsed = JsonUtility.FromJson<ProgressData>(json);
                 if (parsed == null) return false;
                 if (parsed.plots == null) parsed.plots = new System.Collections.Generic.List<PlotSave>();
+                if (parsed.trees == null) parsed.trees = new System.Collections.Generic.List<TreeSave>();   // 예전 저장 파일 대응
                 if (parsed.inventory == null) parsed.inventory = new InventoryData();   // 예전 저장 파일 대응
                 if (parsed.shop == null) parsed.shop = new ShopData();
 

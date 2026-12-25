@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a1f0c80ff9aff448f178c4d0b313fc, type: 3}
+  m_Name: Plant_Sapling
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PlantData
+  id: sapling
+  displayName: "\uBB18\uBAA9"
+  description: "\uC624\uB798 \uAC78\uB9AC\uC9C0\uB9CC, \uC790\uB77C\uBA74 \uC815\uC6D0\uC774 \uD55C\uACB0 \uB4E0\uB4E0\uD574\uC838\uC694."
+  hoursToSprout: 6
+  hoursToGrowing: 24
+  hoursToComplete: 48
+  stageModels:
+  - {fileID: 4234907344402935835, guid: bb42e95994dd83c47bf74cb5af8db4ed, type: 3}
+  - {fileID: 864209351509450899, guid: 1d88ecd13560d654caae4d900068fa56, type: 3}
+  - {fileID: 870632042744976331, guid: 51def16d37f68f24e8ee8571e65524ae, type: 3}
+  - {fileID: 2079299546717487723, guid: e875c79d44a2fde448f1c54fa44c0bc0, type: 3}
+  stageSprites:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  stageScales:
+  - 0.3
+  - 0.5
+  - 0.85
+  - 1.15
+  stageColors:
+  - {r: 0.55, g: 0.4, b: 0.3, a: 1}
+  - {r: 0.65, g: 0.85, b: 0.5, a: 1}
+  - {r: 0.45, g: 0.75, b: 0.4, a: 1}
+  - {r: 1, g: 0.85, b: 0.3, a: 1}
+  seedIcon: {fileID: 21300000, guid: efc465514cea7fc418ac8f5b6c54f8e9, type: 3}
+  starterSeeds: 3
+  seedsReturned: 1
+  seedPrice: 8
+  harvestItemId: 
+  harvestItemName: 
+  harvestIcon: {fileID: 0}
+  harvestAmount: 1

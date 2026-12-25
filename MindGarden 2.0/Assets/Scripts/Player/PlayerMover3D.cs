@@ -43,11 +43,21 @@ namespace MindGarden
         public bool IsRunning { get; private set; }
         /// <summary>켜면 화면을 눌러도 움직이지 않아요 (정원 가꾸기 중)</summary>
         public bool InputLocked { get; set; }
+        /// <summary>물주기·수확 동작 중이라 잠깐 움직이지 않아요</summary>
+        public bool Busy { get; set; }
         public float WalkSpeed { get { return walkSpeed; } }
         public float RunSpeed { get { return runSpeed; } }
         public float BoundsHalfSize { get { return boundsHalfSize; } }
 
-        private Vector3 target;
+        /// <summary>땅을 톡 눌렀을 때 먼저 물어봐요. true를 돌려주면 그곳으로 걷지 않아요 (밭 누르기용).</summary>
+        public System.Func<Ray, bool> TapHandler { get; set; }
+
+        private readonly List<Vector3> path = new List<Vector3>();   // 지나갈 지점들 (마지막이 도착점)
+        private int pathAt;
+        private float repathTime;
+        private System.Action onArrive;
+        private Vector3 faceAt;
+        private bool faceOnArrive;
         private bool hasTarget;
         private bool pressing, runMode;
         private float pressTime;
@@ -62,7 +72,6 @@ namespace MindGarden
         private void Start()
         {
             if (cam == null) cam = Camera.main;
-            target = transform.position;
             if (visualRoot != null) visualBase = visualRoot.localPosition;
             if (tapMarker != null) tapMarker.gameObject.SetActive(false);
         }
@@ -108,13 +117,11 @@ namespace MindGarden
 
         private void ReadInput()
         {
-            if (InputLocked)
+            if (InputLocked || Busy)
             {
                 pressing = false;
                 runMode = false;
-                hasTarget = false;
-                IsRunning = false;
-                HideMarker();
+                Stop();
                 return;
             }
 
@@ -124,7 +131,7 @@ namespace MindGarden
             {
                 // 확대·축소 시작: 누르던 것은 취소
                 pressing = false;
-                if (runMode) { runMode = false; hasTarget = false; IsRunning = false; }
+                if (runMode) { runMode = false; Stop(); }
                 return;
             }
 
@@ -144,8 +151,12 @@ namespace MindGarden
                 Vector3 p;
                 if (runMode && RaycastGround(pos, out p))
                 {
-                    target = p;
-                    hasTarget = true;
+                    // 손가락을 따라가는 동안 길은 잠깐씩만 다시 찾아요
+                    if (!IsRunning || Time.time >= repathTime)
+                    {
+                        repathTime = Time.time + 0.12f;
+                        SetPath(p);
+                    }
                     IsRunning = true;
                     HideMarker();
                 }
@@ -157,15 +168,17 @@ namespace MindGarden
                 if (runMode)
                 {
                     runMode = false;      // 손을 떼면 멈춰요
-                    hasTarget = false;
-                    IsRunning = false;
+                    Stop();
+                }
+                else if (cam != null && TapHandler != null && TapHandler(cam.ScreenPointToRay(lastPointer)))
+                {
+                    // 밭을 눌렀어요: 어디로 갈지는 PlotInteraction이 정해요
                 }
                 else if (RaycastGround(lastPointer, out p))
                 {
-                    target = p;           // 톡: 그곳으로 걸어가요
-                    hasTarget = true;
+                    SetPath(p);           // 톡: 그곳으로 걸어가요
                     IsRunning = false;
-                    ShowMarker(p);
+                    if (path.Count > 0) ShowMarker(path[path.Count - 1]);
                 }
             }
         }
@@ -219,6 +232,47 @@ namespace MindGarden
 
         // ---------- 이동 ----------
 
+        /// <summary>이 자리까지 걸어간 뒤 lookAt을 바라보고 arrived를 불러요. 도중에 다른 곳을 누르면 취소돼요.</summary>
+        public void WalkTo(Vector3 point, Vector3 lookAt, System.Action arrived)
+        {
+            SetPath(point);
+            IsRunning = false;
+            onArrive = arrived;
+            faceAt = lookAt;
+            faceOnArrive = true;
+            HideMarker();
+        }
+
+        private void SetPath(Vector3 goal)
+        {
+            onArrive = null;
+            faceOnArrive = false;
+            pathAt = 0;
+            GardenNav nav = GardenNav.Instance;
+            if (nav != null) nav.FindPath(transform.position, goal, path);
+            else { path.Clear(); path.Add(goal); }
+            hasTarget = path.Count > 0;
+        }
+
+        private void Stop()
+        {
+            hasTarget = false;
+            IsRunning = false;
+            onArrive = null;
+            faceOnArrive = false;
+            HideMarker();
+        }
+
+        private void Arrived()
+        {
+            System.Action done = onArrive;
+            hasTarget = false;
+            IsRunning = false;
+            onArrive = null;
+            HideMarker();
+            if (done != null) done();
+        }
+
         private void Move()
         {
             float wantSpeed = 0f;
@@ -227,26 +281,40 @@ namespace MindGarden
 
             if (hasTarget)
             {
-                Vector3 to = target - transform.position;
+                Vector3 to = path[pathAt] - transform.position;
                 to.y = 0f;
                 dist = to.magnitude;
-                float stopDist = IsRunning ? 0.15f : 0.05f;
+                while (pathAt < path.Count - 1 && dist < 0.08f)     // 꺾이는 지점을 지나면 다음 지점으로
+                {
+                    pathAt++;
+                    to = path[pathAt] - transform.position;
+                    to.y = 0f;
+                    dist = to.magnitude;
+                }
+                bool last = pathAt == path.Count - 1;
+                float stopDist = !last ? 0f : IsRunning ? 0.15f : 0.05f;
                 if (dist > stopDist)
                 {
                     dir = to / dist;
                     wantSpeed = IsRunning ? runSpeed : walkSpeed;
-                    wantSpeed = Mathf.Min(wantSpeed, dist * 4f + 0.3f);   // 도착 직전엔 천천히
+                    if (last) wantSpeed = Mathf.Min(wantSpeed, dist * 4f + 0.3f);   // 도착 직전엔 천천히
                 }
                 else if (!runMode)
                 {
-                    hasTarget = false;
-                    IsRunning = false;
-                    HideMarker();
+                    Arrived();
                 }
             }
 
             CurrentSpeed = Mathf.MoveTowards(CurrentSpeed, wantSpeed, acceleration * Time.deltaTime);
-            if (dir.sqrMagnitude < 0.0001f) return;
+            if (dir.sqrMagnitude < 0.0001f)
+            {
+                // 도착해서 밭 쪽을 바라봐요
+                Vector3 f = faceAt - transform.position;
+                f.y = 0f;
+                if (faceOnArrive && !hasTarget && f.sqrMagnitude > 0.01f)
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(f, Vector3.up), turnSpeed * Time.deltaTime);
+                return;
+            }
 
             Quaternion look = Quaternion.LookRotation(dir, Vector3.up);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, look, turnSpeed * Time.deltaTime);

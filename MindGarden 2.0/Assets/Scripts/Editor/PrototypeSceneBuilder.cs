@@ -17,6 +17,8 @@ namespace MindGarden.EditorTools
     //            탭 이동, 세로 카메라, 바람, 시험용 표시
     //  - 풀밭은 4m 칸으로 나눠서, 화면 밖 칸은 그리지 않아요 (폰 성능)
     //  - Astra 원본 장면(MG16_Daylight.unity)은 건드리지 않아요.
+    //  - 식물: Assets/Art/Garden/Plants 모델로 단계별 프리팹과 Assets/Data/Plants 식물 파일을 만들고 연결해요.
+    //         (식물 파일이 이미 있으면 시간·가격은 건드리지 않아요)
     //  - 밭 놓기: [정원 가꾸기] 버튼, 밭 프리팹, 풀이 나지 않는 자리(돌길·바위·벤치·밭)
     // 다시 누르면 장면을 새로 만들어요. (놓은 밭은 저장 파일에 있어서 사라지지 않아요)
     public static class PrototypeSceneBuilder
@@ -29,6 +31,8 @@ namespace MindGarden.EditorTools
         // 바꾸면 메뉴를 다시 눌러 주세요.
         private const string PlotModel = "MG_Plot_Wood";
         private const string GardenArt = "Assets/Art/Garden/";
+        private const string PlantArt = GardenArt + "Plants/";
+        private const string PlantDataFolder = "Assets/Data/Plants";
         private const string FontPath = "Assets/Fonts/NotoSansKR-Regular.ttf";
         private const string UiKit = "Assets/Art/UI/MG_UI_Kit.png";
         private const string AstraScene = Day + "MG16_Daylight.unity";
@@ -52,7 +56,8 @@ namespace MindGarden.EditorTools
             Shader litShader = Shader.Find("Universal Render Pipeline/Simple Lit");
             Shader dayShader = Shader.Find("MindGarden/Daylight/Meadow");
             Shader cellShader = Shader.Find("MindGarden/CellOverlay");
-            if (grassShader == null || litShader == null || dayShader == null || cellShader == null)
+            Shader plantShader = Shader.Find("MindGarden/Plant");
+            if (grassShader == null || litShader == null || dayShader == null || cellShader == null || plantShader == null)
             {
                 EditorUtility.DisplayDialog("마음 정원", "셰이더를 찾지 못했어요.\nConsole에 빨간 오류가 없는지 먼저 확인해 주세요.", "확인");
                 return;
@@ -67,6 +72,8 @@ namespace MindGarden.EditorTools
                 Art + "Flora/MG_Flower_White.fbx", Art + "Flora/MG_Flower_Blue.fbx", Art + "Flora/MG_Flower_Yellow.fbx", Art + "Flora/MG_Flower_Pink.fbx",
                 Art + "Flora/MG_Flowers.mat",
                 GardenArt + PlotModel + ".fbx", GardenArt + "MG_Plot.png", FontPath, UiKit,
+                PlantArt + "MG_Plants.png",
+                GardenArt + "MG_WateringCan.fbx", GardenArt + "MG_WateringCan.png", GardenArt + "MG_Icon_Sunshine.png",
             };
             List<string> missing = needed.Where(n => AssetDatabase.LoadMainAssetAtPath(n) == null).ToList();
             if (missing.Count > 0)
@@ -95,19 +102,43 @@ namespace MindGarden.EditorTools
             flowers.SetTexture("_GroundLight", groundLight);
             flowers.SetFloat("_GroundLightSize", 18f);
             EditorUtility.SetDirty(flowers);
-            Material playerMat = AssetDatabase.LoadAssetAtPath<Material>(Day + "Char_PlayerMat.mat");
-            Material mongiMat = AssetDatabase.LoadAssetAtPath<Material>(Day + "Pet_MongiMat.mat");
+            // 캐릭터: 빛 계산은 Astra와 같고, 바닥에 그림자를 드리워요
+            Material playerMat = PlantMat("MG_Player", plantShader, AssetDatabase.LoadAssetAtPath<Material>(Day + "Char_PlayerMat.mat").GetTexture("_BaseMap") as Texture2D, groundLight, 0f);
+            Material mongiMat = PlantMat("MG_Mongi", plantShader, AssetDatabase.LoadAssetAtPath<Material>(Day + "Pet_MongiMat.mat").GetTexture("_BaseMap") as Texture2D, groundLight, 0f);
+            playerMat.SetFloat("_Receive", 0f);
+            mongiMat.SetFloat("_Receive", 0f);
             Material marker = LitMat("MG_TapMarker", litShader, "#FFFFFF");
 
             // 밭: Astra 땅과 같은 셰이더라 나무 그늘이 밭 위에도 이어져요
             UsePaletteImport(GardenArt + "MG_Plot.png");
-            Material plotMat = LoadOrCreate("MG_Plot", dayShader, out _);
-            plotMat.shader = dayShader;
-            plotMat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(GardenArt + "MG_Plot.png"));
-            plotMat.SetTexture("_LightMap", groundLight);
-            EditorUtility.SetDirty(plotMat);
+            Material plotMat = PlantMat("MG_Plot", plantShader, AssetDatabase.LoadAssetAtPath<Texture2D>(GardenArt + "MG_Plot.png"), groundLight, 1f);
+            plotMat.SetFloat("_Contact", 1f);
+
+            // 식물: 잎 그림의 투명한 부분을 잘라내고 바람에 흔들려요
+            UseLeafImport(PlantArt + "MG_Plants.png");
+            Material leafMat = PlantMat("MG_Plants", plantShader, AssetDatabase.LoadAssetAtPath<Texture2D>(PlantArt + "MG_Plants.png"), groundLight, 1f);
+            leafMat.SetFloat("_Cutoff", 0.45f);
+            leafMat.SetFloat("_WindAmount", 1f);
+            leafMat.SetFloat("_Soft", 1f);
+            PlantData[] plantTypes =
+            {
+                MakePlant("Dandelion", "dandelion", "민들레", "바람에 살랑이는 노란 꽃이에요. 어디서든 씩씩하게 피어나요.", 1f, 4f, 8f, 3, "dandelion_flower", "민들레 꽃", leafMat),
+                MakePlant("Tomato", "tomato", "토마토", "햇살을 듬뿍 받으면 붉게 익어요. 천천히 기다려도 괜찮아요.", 3f, 10f, 24f, 5, "tomato", "토마토", leafMat),
+                MakePlant("Sapling", "sapling", "묘목", "오래 걸리지만, 자라면 정원이 한결 든든해져요.", 6f, 24f, 48f, 8, "", "", leafMat),
+            };
             GameObject plotPrefab = MakePlotPrefab(plotMat);
             Material cellMat = LoadOrCreate("MG_CellOverlay", cellShader, out _);
+
+            // 물뿌리개와 물방울·반짝이
+            UsePaletteImport(GardenArt + "MG_WateringCan.png");
+            Material canMat = PlantMat("MG_WateringCan", plantShader, AssetDatabase.LoadAssetAtPath<Texture2D>(GardenArt + "MG_WateringCan.png"), groundLight, 0f);
+            GameObject canGo = Place(GardenArt + "MG_WateringCan.fbx", null, "MG_WateringCan", Vector3.zero, 0f, canMat);
+            GameObject canPrefab = PrefabUtility.SaveAsPrefabAsset(canGo, GardenArt + "MG_WateringCan.prefab");
+            Object.DestroyImmediate(canGo);
+            Material dotMat = LoadOrCreate("MG_Dot", cellShader, out _);
+            dotMat.SetFloat("_Corner", 0.5f);
+            dotMat.SetFloat("_Border", 0f);
+            EditorUtility.SetDirty(dotMat);
 
             // ---------- 애니메이션 컨트롤러 ----------
             RuntimeAnimatorController playerAnim = MakeController(Art + "Characters/MG_Char_Player.controller",
@@ -248,7 +279,7 @@ namespace MindGarden.EditorTools
             world.AddComponent<DevOverlay>();
 
             // 풀이 나지 않는 자리 + 밭 놓기 + 화면 버튼
-            byte[] mask = BakeGrassMask(statics.transform);
+            byte[] mask = BakeFootprint(statics.transform, -1f, 0.6f);
             GrassMask grassMask = world.AddComponent<GrassMask>();
             SetBytes(grassMask, "baked", mask);
 
@@ -257,8 +288,23 @@ namespace MindGarden.EditorTools
             Set(plots, "plotPrefab", plotPrefab);
             SetInts(plots, "blockedCells", BlockedCells(mask));
 
+            // 식물과 길 찾기 (돌길은 밟고 지나가고, 높이 20cm가 넘는 것만 돌아가요)
+            GardenPlants plants_ = gardenGo.AddComponent<GardenPlants>();
+            Set(plants_, "plots", plots);
+            SetObjects(plants_, "plantTypes", plantTypes);
+            GardenTrees trees = gardenGo.AddComponent<GardenTrees>();
+            Set(trees, "plots", plots);
+            Set(trees, "plants", plants_);
+            GardenNav nav = gardenGo.AddComponent<GardenNav>();
+            Set(nav, "plots", plots);
+            Set(nav, "trees", trees);
+            SetFloat(nav, "walkRadius", WalkRadius);
+            SetBytes(nav, "baked", BakeFootprint(statics.transform, 0.2f, 1.2f));
+
             GardenPlotEditor plotEditor = gardenGo.AddComponent<GardenPlotEditor>();
             Set(plotEditor, "plots", plots);
+            Set(plotEditor, "plants", plants_);
+            Set(plotEditor, "trees", trees);
             Set(plotEditor, "mover", mover);
             Set(plotEditor, "rig", rig);
             Set(plotEditor, "cam", cam);
@@ -266,12 +312,34 @@ namespace MindGarden.EditorTools
 
             GardenEditUI ui = new GameObject("GardenUI").AddComponent<GardenEditUI>();
             Set(ui, "editor", plotEditor);
-            Set(ui, "font", AssetDatabase.LoadAssetAtPath<Font>(FontPath));
-            Set(ui, "panelSprite", KitSprite("Panel"));
-            Set(ui, "buttonSprite", KitSprite("Button_Normal"));
-            Set(ui, "pressedSprite", KitSprite("Button_Pressed"));
-            Set(ui, "disabledSprite", KitSprite("Button_Disabled"));
-            Set(ui, "pillSprite", KitSprite("Pill"));
+            SetKit(ui);
+            SeedPickerUI picker = new GameObject("SeedPickerUI").AddComponent<SeedPickerUI>();
+            Set(picker, "plants", plants_);
+            SetKit(picker);
+
+            PlotInteraction touch = gardenGo.AddComponent<PlotInteraction>();
+            Set(touch, "plots", plots);
+            Set(touch, "plants", plants_);
+            Set(touch, "mover", mover);
+            Set(touch, "picker", picker);
+
+            // 물주기·수확 동작과 햇살 표시
+            GardenFx fx = new GameObject("GardenFx").AddComponent<GardenFx>();
+            Set(fx, "dotMaterial", dotMat);
+            PlayerActions actions = player.AddComponent<PlayerActions>();
+            Set(actions, "mover", mover);
+            Set(actions, "animator", pAnim);
+            Set(actions, "canPrefab", canPrefab);
+            Set(actions, "fx", fx);
+            Set(touch, "actions", actions);
+            Set(touch, "fx", fx);
+            ConfirmUI confirm = new GameObject("ConfirmUI").AddComponent<ConfirmUI>();
+            SetKit(confirm);
+            Set(touch, "confirm", confirm);
+            Set(touch, "editor", plotEditor);
+            SunshineUI sunUi = new GameObject("SunshineUI").AddComponent<SunshineUI>();
+            SetKit(sunUi);
+            Set(sunUi, "sunSprite", IconSprite(GardenArt + "MG_Icon_Sunshine.png"));
 
             // ---------- 저장·설정 ----------
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -284,7 +352,7 @@ namespace MindGarden.EditorTools
             EditorUtility.DisplayDialog("마음 정원",
                 "Astra 16m 정원과 합친 시험판 장면을 만들었어요.\n\n" +
                 "Game 창 위쪽 해상도를 세로(예: 1080x1920)로 바꾼 뒤 ▶(Play)를 눌러 보세요.\n" +
-                "· [정원 가꾸기]: 밭 놓기\n· 땅 클릭: 걷기\n· 길게 누르기: 뛰기\n· 마우스 휠: 확대·축소", "확인");
+                "· [정원 가꾸기]: 밭 놓기\n· 밭 클릭: 심기·물주기·수확\n· 땅 클릭: 걷기\n· 길게 누르기: 뛰기\n· 마우스 휠: 확대·축소", "확인");
         }
 
         // ---------- 도우미 ----------
@@ -315,8 +383,107 @@ namespace MindGarden.EditorTools
             return s;
         }
 
-        // 고정된 물건(나무 밑동·바위·돌길·벤치)의 60cm 아래 부분이 덮는 자리를 10cm 칸으로 칠해요
-        private static byte[] BakeGrassMask(Transform statics)
+        private static void SetKit(GardenUIBase ui)
+        {
+            Set(ui, "font", AssetDatabase.LoadAssetAtPath<Font>(FontPath));
+            Set(ui, "panelSprite", KitSprite("Panel"));
+            Set(ui, "buttonSprite", KitSprite("Button_Normal"));
+            Set(ui, "pressedSprite", KitSprite("Button_Pressed"));
+            Set(ui, "disabledSprite", KitSprite("Button_Disabled"));
+            Set(ui, "pillSprite", KitSprite("Pill"));
+            Set(ui, "closeSprite", KitSprite("Close"));
+        }
+
+        private static Material PlantMat(string name, Shader shader, Texture2D tex, Texture2D groundLight, float surface)
+        {
+            Material m = LoadOrCreate(name, shader, out _);
+            m.shader = shader;
+            m.SetTexture("_BaseMap", tex);
+            m.SetTexture("_LightMap", groundLight);
+            m.SetFloat("_Surface", surface);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        // 잎 그림: 멀리서도 잎이 사라지지 않게 밉맵에서 투명도를 지켜요
+        private static void UseLeafImport(string path)
+        {
+            TextureImporter t = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (t == null || t.mipMapsPreserveCoverage) return;
+            t.alphaIsTransparency = true;
+            t.mipmapEnabled = true;
+            t.mipMapsPreserveCoverage = true;
+            t.alphaTestReferenceValue = 0.45f;
+            t.wrapMode = TextureWrapMode.Clamp;
+            t.SaveAndReimport();
+        }
+
+        private static Sprite IconSprite(string path)
+        {
+            TextureImporter t = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (t != null && (t.textureType != TextureImporterType.Sprite || t.spriteImportMode != SpriteImportMode.Single))
+            {
+                t.textureType = TextureImporterType.Sprite;
+                t.spriteImportMode = SpriteImportMode.Single;
+                t.alphaIsTransparency = true;
+                t.mipmapEnabled = false;
+                t.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+
+        // 단계별 프리팹 4개를 만들고 식물 파일에 연결해요
+        private static PlantData MakePlant(string file, string id, string displayName, string description,
+                                           float sprout, float growing, float complete, int price,
+                                           string harvestId, string harvestName, Material mat)
+        {
+            EnsureFolder("Assets", "Data");
+            EnsureFolder("Assets/Data", "Plants");
+            string path = PlantDataFolder + "/Plant_" + file + ".asset";
+            PlantData d = AssetDatabase.LoadAssetAtPath<PlantData>(path);
+            if (d == null)
+            {
+                d = ScriptableObject.CreateInstance<PlantData>();
+                d.id = id;
+                d.displayName = displayName;
+                d.description = description;
+                d.hoursToSprout = sprout;
+                d.hoursToGrowing = growing;
+                d.hoursToComplete = complete;
+                d.seedPrice = price;
+                d.harvestItemId = harvestId;
+                d.harvestItemName = harvestName;
+                AssetDatabase.CreateAsset(d, path);
+            }
+            d.stageModels = new GameObject[PlantData.StageCount];
+            for (int i = 0; i < PlantData.StageCount; i++)
+            {
+                string model = PlantArt + "MG_Plant_" + file + "_" + (i + 1);
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(model + ".fbx") == null)
+                {
+                    Debug.LogWarning("[마음 정원] 식물 모델이 없어요: " + model);
+                    continue;
+                }
+                GameObject go = Place(model + ".fbx", null, "MG_Plant_" + file + "_" + (i + 1), Vector3.zero, 0f, mat);
+                d.stageModels[i] = PrefabUtility.SaveAsPrefabAsset(go, model + ".prefab");
+                Object.DestroyImmediate(go);
+            }
+            d.seedIcon = IconSprite(PlantArt + "MG_Icon_" + file + ".png");
+            EditorUtility.SetDirty(d);
+            return d;
+        }
+
+        private static void SetObjects(Object target, string field, Object[] values)
+        {
+            SerializedObject so = new SerializedObject(target);
+            SerializedProperty p = so.FindProperty(field);
+            p.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++) p.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // 고정된 물건(나무 밑동·바위·돌길·벤치)에서 높이 yMin~yMax 부분이 덮는 자리를 10cm 칸으로 칠해요
+        private static byte[] BakeFootprint(Transform statics, float yMin, float yMax)
         {
             const int res = GrassMask.Resolution;
             byte[] bits = new byte[res * res / 8];
@@ -332,13 +499,14 @@ namespace MindGarden.EditorTools
                     for (int i = 0; i < tris.Length; i += 3)
                     {
                         Vector3 a = v[tris[i]], b = v[tris[i + 1]], c = v[tris[i + 2]];
-                        if (Mathf.Min(a.y, Mathf.Min(b.y, c.y)) > 0.6f) continue;
+                        if (Mathf.Min(a.y, Mathf.Min(b.y, c.y)) > yMax || Mathf.Max(a.y, Mathf.Max(b.y, c.y)) < yMin) continue;
                         float longest = Mathf.Max((b - a).magnitude, Mathf.Max((c - a).magnitude, (c - b).magnitude));
                         int n = Mathf.Max(1, Mathf.CeilToInt(longest / 0.05f));
                         for (int s = 0; s <= n; s++)
                             for (int t = 0; t <= n - s; t++)
                             {
                                 Vector3 p = a + (b - a) * ((float)s / n) + (c - a) * ((float)t / n);
+                                if (p.y < yMin || p.y > yMax) continue;
                                 int x = Mathf.FloorToInt((p.x + GrassMask.HalfSize) * GrassMask.CellsPerMeter);
                                 int z = Mathf.FloorToInt((p.z + GrassMask.HalfSize) * GrassMask.CellsPerMeter);
                                 if (x < 0 || z < 0 || x >= res || z >= res) continue;

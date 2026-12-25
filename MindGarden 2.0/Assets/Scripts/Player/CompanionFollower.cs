@@ -38,6 +38,8 @@ namespace MindGarden
 
         public float CurrentSpeed { get; private set; }
 
+        private readonly System.Collections.Generic.List<Vector3> path = new System.Collections.Generic.List<Vector3>();
+        private float repathTime;
         private bool following;
         private float hopPhase;
         private Vector3 visualBase;
@@ -54,6 +56,8 @@ namespace MindGarden
 
             Vector3 slot = target.position - target.forward * behind + target.right * side;
             slot = Clamp(slot);
+            GardenNav nav = GardenNav.Instance;
+            if (nav != null) slot = nav.NearestFree(slot);
 
             Vector3 to = slot - transform.position;
             to.y = 0f;
@@ -66,6 +70,19 @@ namespace MindGarden
             if (following)
             {
                 dir = to / dist;
+                if (nav != null && !nav.Clear(transform.position, slot))
+                {
+                    // 밭이나 바위가 가로막으면 돌아가는 길의 다음 지점으로 가요
+                    if (Time.time >= repathTime || path.Count == 0)
+                    {
+                        repathTime = Time.time + 0.25f;
+                        nav.FindPath(transform.position, slot, path);
+                    }
+                    while (path.Count > 1 && Flat(path[0] - transform.position).magnitude < 0.08f) path.RemoveAt(0);
+                    Vector3 next = path.Count > 0 ? Flat(path[0] - transform.position) : Vector3.zero;
+                    if (next.sqrMagnitude > 0.0001f) dir = next.normalized;
+                }
+                else path.Clear();
                 bool ownerRunning = targetMover != null && targetMover.IsRunning;
                 want = (dist > 1.6f || ownerRunning) ? runSpeed : walkSpeed;
                 want = Mathf.Min(want, dist * 3f + 0.2f);
@@ -102,7 +119,17 @@ namespace MindGarden
             away.y = 0f;
             float d = away.magnitude;
             if (d < personalSpace && d > 0.0001f)
-                transform.position = Clamp(target.position + away / d * personalSpace);
+            {
+                Vector3 p = Clamp(target.position + away / d * personalSpace);
+                GardenNav nav = GardenNav.Instance;
+                if (nav == null || nav.IsFree(p)) transform.position = p;
+            }
+        }
+
+        private static Vector3 Flat(Vector3 v)
+        {
+            v.y = 0f;
+            return v;
         }
 
         private Vector3 Clamp(Vector3 p)

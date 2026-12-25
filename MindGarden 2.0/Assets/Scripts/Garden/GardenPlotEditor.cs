@@ -8,11 +8,15 @@ namespace MindGarden
     // [정원 가꾸기] 화면: 위에서 내려다보며 밭을 놓고, 옮기고, 거둬요.
     //  - 밝은 칸을 톡 누르면 밭이 놓여요.
     //  - 놓인 밭을 톡 누르면 골라지고, 다른 밝은 칸을 누르면 그리로 옮겨요.
+    //  - 옮겨 심은 나무도 눌러서 다른 칸으로 옮길 수 있어요.
+    //  - 다 자란 묘목을 정원으로 옮겨 심을 때도 이 화면을 써요 (BeginTransplant).
     //  - 한 손가락으로 끌면 화면이 움직이고, 두 손가락으로 확대·축소해요.
     //  - 가꾸는 동안 풀은 납작하게 눕고, 내 캐릭터는 움직이지 않아요.
     public class GardenPlotEditor : MonoBehaviour
     {
         [SerializeField] private GardenPlots plots;
+        [SerializeField] private GardenPlants plants;
+        [SerializeField] private GardenTrees trees;
         [SerializeField] private PlayerMover3D mover;
         [SerializeField] private PortraitCameraRig rig;
         [SerializeField] private Camera cam;
@@ -23,6 +27,11 @@ namespace MindGarden
 
         public bool IsActive { get; private set; }
         public GardenPlots.Plot Selected { get; private set; }
+        public GardenTrees.Tree SelectedTree { get; private set; }
+        /// <summary>옮겨 심는 중인 나무가 자라던 밭. 아니면 null.</summary>
+        public GardenPlots.Plot Transplanting { get; private set; }
+        /// <summary>옮겨 심기를 마쳤을 때 (받은 햇살·씨앗, 심은 자리)</summary>
+        public event Action<GardenPlants.HarvestResult, Vector3> Transplanted;
         public GardenPlots Plots { get { return plots; } }
 
         /// <summary>안내 문구나 버튼을 다시 그려야 할 때</summary>
@@ -56,7 +65,7 @@ namespace MindGarden
         {
             if (IsActive) return;
             IsActive = true;
-            Selected = null;
+            ClearSelection();
             pressing = false;
             ignorePress = true;     // 버튼을 누른 손가락이 떨어질 때까지 기다려요
             if (mover != null) mover.InputLocked = true;
@@ -64,11 +73,27 @@ namespace MindGarden
             Refresh();
         }
 
+        /// <summary>다 자란 나무를 심을 칸 고르기</summary>
+        public void BeginTransplant(GardenPlots.Plot from)
+        {
+            if (!plants.IsGrownTree(from)) return;
+            Enter();
+            Transplanting = from;
+            Refresh();
+        }
+
+        private void ClearSelection()
+        {
+            Selected = null;
+            SelectedTree = null;
+            Transplanting = null;
+        }
+
         public void Exit()
         {
             if (!IsActive) return;
             IsActive = false;
-            Selected = null;
+            ClearSelection();
             if (mover != null) mover.InputLocked = false;
             if (rig != null) rig.EndOverview();
             Refresh();
@@ -154,7 +179,29 @@ namespace MindGarden
             if (!Ground(screenPos, out p)) return;
             Vector2Int cell = GardenPlots.CellOf(p);
 
+            if (Transplanting != null)
+            {
+                GardenPlants.HarvestResult got;
+                if (!plants.TryTransplant(Transplanting, trees, cell, out got)) return;    // 놓을 수 없는 칸이면 그대로 기다려요
+                Exit();
+                if (Transplanted != null) Transplanted(got, GardenPlots.CellCenter(cell));
+                return;
+            }
+            if (SelectedTree != null)
+            {
+                GardenTrees.Tree moving = SelectedTree;
+                SelectedTree = null;
+                trees.TryMove(moving, cell);     // 놓을 수 없는 칸이면 고르기만 풀려요
+                Refresh();
+                return;
+            }
+
             GardenPlots.Plot hit = plots.At(cell);
+            if (hit == null && Selected == null)
+            {
+                SelectedTree = trees.Hit(cam.ScreenPointToRay(screenPos));
+                if (SelectedTree != null) { Refresh(); return; }
+            }
             if (hit != null)
             {
                 Selected = hit == Selected ? null : hit;
@@ -203,7 +250,7 @@ namespace MindGarden
             List<int> tris = new List<int>();
 
             bool locked = Selected != null && plots.HasPlant(Selected);
-            bool showFree = Selected != null ? !locked : plots.Count < plots.MaxPlots;
+            bool showFree = Transplanting != null || SelectedTree != null || (Selected != null ? !locked : plots.Count < plots.MaxPlots);
             if (showFree)
                 for (int x = -GardenPlots.HalfCells; x < GardenPlots.HalfCells; x++)
                     for (int z = -GardenPlots.HalfCells; z < GardenPlots.HalfCells; z++)
@@ -212,6 +259,8 @@ namespace MindGarden
                         if (plots.CanPlace(c)) Quad(v, uv, col, tris, c, 0.46f, 0.08f, freeColor);
                     }
             if (Selected != null) Quad(v, uv, col, tris, Selected.cell, 0.62f, 0.1f, selectedColor);
+            if (SelectedTree != null) Quad(v, uv, col, tris, SelectedTree.Cell, 0.62f, 0.1f, selectedColor);
+            if (Transplanting != null) Quad(v, uv, col, tris, Transplanting.cell, 0.62f, 0.1f, selectedColor);
 
             mesh.Clear();
             mesh.SetVertices(v);

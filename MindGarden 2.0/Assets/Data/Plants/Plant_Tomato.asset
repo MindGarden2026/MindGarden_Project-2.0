@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a1f0c80ff9aff448f178c4d0b313fc, type: 3}
+  m_Name: Plant_Tomato
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PlantData
+  id: tomato
+  displayName: "\uD1A0\uB9C8\uD1A0"
+  description: "\uD587\uC0B4\uC744 \uB4EC\uBFCD \uBC1B\uC73C\uBA74 \uBD89\uAC8C \uC775\uC5B4\uC694. \uCC9C\uCC9C\uD788 \uAE30\uB2E4\uB824\uB3C4 \uAD1C\uCC2E\uC544\uC694."
+  hoursToSprout: 3
+  hoursToGrowing: 10
+  hoursToComplete: 24
+  stageModels:
+  - {fileID: 1131572373486141506, guid: db007caf42a14634e8af87467df2e2e3, type: 3}
+  - {fileID: 4399661109974239076, guid: 3b19f6212be62bc4b8dba5c3f81d2906, type: 3}
+  - {fileID: 1457572879181486283, guid: 9e007bbb486351d48b1fa86b84c03bef, type: 3}
+  - {fileID: 2967865860528030882, guid: 29056efd4b186d54bb3fbb4062175d9c, type: 3}
+  stageSprites:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  stageScales:
+  - 0.3
+  - 0.5
+  - 0.85
+  - 1.15
+  stageColors:
+  - {r: 0.55, g: 0.4, b: 0.3, a: 1}
+  - {r: 0.65, g: 0.85, b: 0.5, a: 1}
+  - {r: 0.45, g: 0.75, b: 0.4, a: 1}
+  - {r: 1, g: 0.85, b: 0.3, a: 1}
+  seedIcon: {fileID: 21300000, guid: a18773d3558b80f4596c46e493b2790b, type: 3}
+  starterSeeds: 3
+  seedsReturned: 1
+  seedPrice: 5
+  harvestItemId: tomato
+  harvestItemName: "\uD1A0\uB9C8\uD1A0"
+  harvestIcon: {fileID: 0}
+  harvestAmount: 1

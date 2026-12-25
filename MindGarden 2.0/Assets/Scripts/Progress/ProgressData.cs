@@ -29,6 +29,15 @@ namespace MindGarden
         public int gy;
     }
 
+    /// <summary>정원으로 옮겨 심은 나무 한 그루</summary>
+    [Serializable]
+    public class TreeSave
+    {
+        public string plantId;  // 나무 종류 (PlantData.id)
+        public int gx;          // 심은 칸
+        public int gy;
+    }
+
     /// <summary>저장 파일 하나에 들어가는 전체 진행 상황</summary>
     [Serializable]
     public class ProgressData
@@ -36,6 +45,7 @@ namespace MindGarden
         public int version = 1;                  // 저장 형식 번호
         public long lastSeenUnixSeconds;         // 마지막으로 게임을 보던 시각 (UTC, 초)
         public List<PlotSave> plots = new List<PlotSave>();
+        public List<TreeSave> trees = new List<TreeSave>();     // 정원으로 옮겨 심은 나무
         public InventoryData inventory = new InventoryData();   // 씨앗과 수확물
         public int sunshine;                     // 햇살 재화 (물주기·수확으로 모여요)
         public int expansionLevel;               // 땅을 넓힌 단계 (0=처음, 3=가장 넓음)

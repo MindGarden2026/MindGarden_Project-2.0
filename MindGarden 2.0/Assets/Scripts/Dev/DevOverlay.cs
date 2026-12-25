@@ -70,7 +70,7 @@ namespace MindGarden
                 return;
             }
 
-            Rect r = new Rect(10, 10, 360, 260);
+            Rect r = new Rect(10, 10, 360, 320);
             screenRect = new Rect(r.x * scale, r.y * scale, r.width * scale, r.height * scale);
             GUI.Box(r, GUIContent.none);
             GUILayout.BeginArea(new Rect(r.x + 10, r.y + 8, r.width - 20, r.height - 16));
@@ -92,6 +92,18 @@ namespace MindGarden
                 GUILayout.Label(string.Format("Wind {0:0.00}", wind.Strength));
                 float s = GUILayout.HorizontalSlider(wind.Strength, 0f, 1f, GUILayout.Height(30));
                 if (Mathf.Abs(s - wind.Strength) > 0.001f) wind.SetWind(s, wind.Gust, 0f);
+            }
+
+            // 식물 빨리 감기 (시험용)
+            GardenPlants plants = GardenPlants.Instance;
+            if (plants != null)
+            {
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("+1h", GUILayout.Height(40))) plants.FastForward(1f);
+                if (GUILayout.Button("+8h", GUILayout.Height(40))) plants.FastForward(8f);
+                if (GUILayout.Button("+24h", GUILayout.Height(40))) plants.FastForward(24f);
+                if (GUILayout.Button("Seed+3", GUILayout.Height(40))) plants.GiveSeeds(3);
+                GUILayout.EndHorizontal();
             }
 
             if (GUILayout.Button("Hide", GUILayout.Height(34))) visible = false;

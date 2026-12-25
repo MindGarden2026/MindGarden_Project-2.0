@@ -33,6 +33,9 @@ namespace MindGarden
 
         public event Action Changed;
 
+        /// <summary>나무처럼 밭이 아닌 것이 칸을 차지하고 있는지 (GardenTrees가 알려 줘요)</summary>
+        public Func<Vector2Int, bool> Occupied { get; set; }
+
         public int Count { get { return plots.Count; } }
         public int MaxPlots { get { return maxPlots; } }
         public IList<Plot> All { get { return plots; } }
@@ -79,7 +82,7 @@ namespace MindGarden
             return null;
         }
 
-        private Plot ByIndex(int index)
+        public Plot ByIndex(int index)
         {
             foreach (Plot p in plots) if (p.index == index) return p;
             return null;
@@ -89,6 +92,7 @@ namespace MindGarden
         public bool CanPlace(Vector2Int c)
         {
             if (!InGrid(c) || blocked.Contains(Encode(c.x, c.y)) || At(c) != null) return false;
+            if (Occupied != null && Occupied(c)) return false;
             // 칸에서 섬 가운데와 가장 먼 모서리
             float x = Mathf.Max(Mathf.Abs(c.x), Mathf.Abs(c.x + 1));
             float z = Mathf.Max(Mathf.Abs(c.y), Mathf.Abs(c.y + 1));
