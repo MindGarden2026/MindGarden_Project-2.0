@@ -38,7 +38,6 @@ namespace MindGarden
             Q(l, "구름 뒤에는\n늘 해가 있다.", "속담", Sad, Anxious, Lonely);
             Q(l, "울고 싶은 날엔 울어도 괜찮아요.\n그것도 마음이 일하는 방식이에요.", "", Sad, Other);
             Q(l, "오늘 마음이 무거웠다면,\n그만큼 열심히 느낀 하루였어요.", "", Sad, Tired, Other);
-            Q(l, "나를 죽이지 못하는 것은\n나를 더 강하게 만든다.", "니체", Sad, Angry);
             Q(l, "비 온 뒤에 땅이 굳는다.", "속담", Sad, Angry, Anxious);
 
             // ---- 외로움 ----
