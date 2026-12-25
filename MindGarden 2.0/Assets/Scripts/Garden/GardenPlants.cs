@@ -53,13 +53,17 @@ namespace MindGarden
         private void OnEnable()
         {
             Instance = this;
-            if (plots != null) plots.Changed += Sync;
+            if (plots == null) return;
+            plots.Changed += Sync;
+            plots.MovablePlant = IsTreePlot;
         }
 
         private void OnDisable()
         {
             if (Instance == this) Instance = null;
-            if (plots != null) plots.Changed -= Sync;
+            if (plots == null) return;
+            plots.Changed -= Sync;
+            plots.MovablePlant = null;
         }
 
         private void Awake()
@@ -179,6 +183,15 @@ namespace MindGarden
             return true;
         }
 
+        /// <summary>햇살로 씨앗을 1개 사요. 햇살이 모자라면 아무것도 줄지 않고 false.</summary>
+        public bool TryBuySeed(PlantData plant)
+        {
+            if (plant == null || plant.seedPrice <= 0 || !Sunshine.TrySpend(plant.seedPrice)) return false;
+            Seeds.AddSeeds(plant.id, 1);
+            ProgressStore.Save();
+            return true;
+        }
+
         // ---------- 물주기 · 수확 ----------
 
         /// <summary>물을 줘요. 대기 시간이 지났으면 햇살을 받고 조금 더 자라요. 받은 햇살을 돌려줘요.</summary>
@@ -248,6 +261,33 @@ namespace MindGarden
                 yield return null;
             }
             if (t != null) Destroy(t.gameObject);
+        }
+
+        /// <summary>거두지 않는 식물(나무)이 심어진 밭인지</summary>
+        public bool IsTreePlot(GardenPlots.Plot plot)
+        {
+            View v;
+            return plot != null && views.TryGetValue(plot.index, out v) && !v.plant.IsHarvestable;
+        }
+
+        /// <summary>완성까지 얼마나 자랐는지 (0~1)</summary>
+        public float ProgressAt(GardenPlots.Plot plot)
+        {
+            View v;
+            return plot != null && views.TryGetValue(plot.index, out v) ? v.plant.GetProgress(v.save.growSeconds) : 0f;
+        }
+
+        /// <summary>밭에서 자라던 묘목을 뽑아요. 씨앗 1개를 돌려받고 밭은 비어요.</summary>
+        public bool TryUproot(GardenPlots.Plot plot)
+        {
+            if (!IsTreePlot(plot)) return false;
+            View v = views[plot.index];
+            Seeds.AddSeeds(v.plant.id, 1);
+            views.Remove(plot.index);
+            ProgressStore.Data.plots.Remove(v.save);
+            ProgressStore.Save();
+            StartCoroutine(Vanish(v.root));
+            return true;
         }
 
         /// <summary>다 자라서 정원으로 옮겨 심을 수 있는 나무인지 (거두지 않는 식물)</summary>

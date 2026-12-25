@@ -52,6 +52,10 @@ namespace MindGarden
         /// <summary>땅을 톡 눌렀을 때 먼저 물어봐요. true를 돌려주면 그곳으로 걷지 않아요 (밭 누르기용).</summary>
         public System.Func<Ray, bool> TapHandler { get; set; }
 
+        /// <summary>꾹 누르기 시작할 때 먼저 물어봐요. true를 돌려주면 뛰지 않아요 (식물 정보 보기용).</summary>
+        public System.Func<Ray, bool> HoldHandler { get; set; }
+        private bool held;
+
         private readonly List<Vector3> path = new List<Vector3>();   // 지나갈 지점들 (마지막이 도착점)
         private int pathAt;
         private float repathTime;
@@ -143,10 +147,20 @@ namespace MindGarden
                     pressing = true;
                     pressTime = Time.time;
                     runMode = false;
+                    held = false;
                 }
                 lastPointer = pos;
 
-                if (!runMode && Time.time - pressTime >= holdToRunSeconds) runMode = true;
+                if (held) return;       // 정보 창을 보는 중
+                if (!runMode && Time.time - pressTime >= holdToRunSeconds)
+                {
+                    if (cam != null && HoldHandler != null && HoldHandler(cam.ScreenPointToRay(pos)))
+                    {
+                        held = true;
+                        return;
+                    }
+                    runMode = true;
+                }
 
                 Vector3 p;
                 if (runMode && RaycastGround(pos, out p))
@@ -164,6 +178,7 @@ namespace MindGarden
             else if (pressing)
             {
                 pressing = false;
+                if (held) { held = false; return; }
                 Vector3 p;
                 if (runMode)
                 {

@@ -8,7 +8,7 @@ namespace MindGarden
     // 정원의 밭을 놓고, 옮기고, 거두고, 저장해요.
     //  - 1칸 = 1m. 칸 (0,0)은 섬 가운데의 오른쪽 위 칸이에요.
     //  - 돌길·바위·나무·벤치가 있는 칸과 섬 가장자리에는 놓을 수 없어요.
-    //  - 식물이 심어진 밭은 옮기거나 거둘 수 없어요 (수확한 뒤에만).
+    //  - 식물이 심어진 밭은 옮기거나 거둘 수 없어요 (수확한 뒤에만). 묘목은 오래 자라서 밭째로 옮길 수 있어요.
     // 모델 바꾸기: Plot Prefab 칸에 다른 밭 프리팹을 끌어다 놓으세요.
     public class GardenPlots : MonoBehaviour
     {
@@ -35,6 +35,9 @@ namespace MindGarden
 
         /// <summary>나무처럼 밭이 아닌 것이 칸을 차지하고 있는지 (GardenTrees가 알려 줘요)</summary>
         public Func<Vector2Int, bool> Occupied { get; set; }
+
+        /// <summary>심은 채로 옮겨도 되는 밭인지 (GardenPlants가 알려 줘요)</summary>
+        public Func<Plot, bool> MovablePlant { get; set; }
 
         public int Count { get { return plots.Count; } }
         public int MaxPlots { get { return maxPlots; } }
@@ -99,6 +102,12 @@ namespace MindGarden
             return x * x + z * z <= placeRadius * placeRadius;
         }
 
+        /// <summary>자라는 식물 때문에 옮길 수 없는 밭인지</summary>
+        public bool IsLocked(Plot plot)
+        {
+            return HasPlant(plot) && (MovablePlant == null || !MovablePlant(plot));
+        }
+
         public bool HasPlant(Plot plot)
         {
             foreach (PlotSave s in ProgressStore.Data.plots)
@@ -120,7 +129,7 @@ namespace MindGarden
 
         public bool TryMove(Plot plot, Vector2Int cell)
         {
-            if (plot == null || HasPlant(plot) || !CanPlace(cell)) return false;
+            if (plot == null || IsLocked(plot) || !CanPlace(cell)) return false;
             GrassMask.RemoveArea(AreaOf(plot.cell));
             plot.cell = cell;
             plot.view.position = CellCenter(cell);

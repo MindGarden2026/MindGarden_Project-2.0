@@ -8,7 +8,7 @@ namespace MindGarden
     // [정원 가꾸기] 화면: 위에서 내려다보며 밭을 놓고, 옮기고, 거둬요.
     //  - 밝은 칸을 톡 누르면 밭이 놓여요.
     //  - 놓인 밭을 톡 누르면 골라지고, 다른 밝은 칸을 누르면 그리로 옮겨요.
-    //  - 옮겨 심은 나무도 눌러서 다른 칸으로 옮길 수 있어요.
+    //  - 옮겨 심은 나무와 밭에서 자라는 묘목도 옮기거나 없앨 수 있어요.
     //  - 다 자란 묘목을 정원으로 옮겨 심을 때도 이 화면을 써요 (BeginTransplant).
     //  - 한 손가락으로 끌면 화면이 움직이고, 두 손가락으로 확대·축소해요.
     //  - 가꾸는 동안 풀은 납작하게 눕고, 내 캐릭터는 움직이지 않아요.
@@ -99,8 +99,27 @@ namespace MindGarden
             Refresh();
         }
 
+        /// <summary>고른 것이 나무인지 (정원의 나무, 또는 밭에서 자라는 묘목)</summary>
+        public bool IsTreeSelected { get { return SelectedTree != null || plants.IsTreePlot(Selected); } }
+
+        /// <summary>고른 밭·나무를 없애요. 밭에서 자라는 묘목이면 묘목만 뽑고 밭은 남겨요.</summary>
         public void RemoveSelected()
         {
+            if (SelectedTree != null)
+            {
+                GardenTrees.Tree tree = SelectedTree;
+                SelectedTree = null;
+                trees.TryRemove(tree);
+                Refresh();
+                return;
+            }
+            if (plants.IsTreePlot(Selected))
+            {
+                plants.TryUproot(Selected);
+                Refresh();
+                return;
+            }
+
             GardenPlots.Plot p = Selected;
             Selected = null;
             if (p == null || !plots.TryRemove(p)) Refresh();
@@ -249,7 +268,7 @@ namespace MindGarden
             List<Color> col = new List<Color>();
             List<int> tris = new List<int>();
 
-            bool locked = Selected != null && plots.HasPlant(Selected);
+            bool locked = Selected != null && plots.IsLocked(Selected);
             bool showFree = Transplanting != null || SelectedTree != null || (Selected != null ? !locked : plots.Count < plots.MaxPlots);
             if (showFree)
                 for (int x = -GardenPlots.HalfCells; x < GardenPlots.HalfCells; x++)

@@ -3,13 +3,15 @@ using UnityEngine.UI;
 
 namespace MindGarden
 {
-    // [정원 가꾸기] 버튼과 밭 놓기 안내 패널
+    // [정원 가꾸기]·[씨앗 가게] 버튼과 밭 놓기 안내 패널
     public class GardenEditUI : GardenUIBase
     {
         [SerializeField] private GardenPlotEditor editor;
+        [SerializeField] private ConfirmUI confirm;
+        [SerializeField] private SeedShopUI shop;
 
-        private GameObject openButton, editPanel;
-        private Text title, hint, doneText;
+        private GameObject openButton, shopButton, editPanel;
+        private Text title, hint, doneText, removeText;
         private Button removeButton;
 
         private void OnEnable()
@@ -31,6 +33,7 @@ namespace MindGarden
         {
             if (editor == null || openButton == null) return;
             openButton.SetActive(!editor.IsActive);
+            shopButton.SetActive(!editor.IsActive);
             editPanel.SetActive(editor.IsActive);
             if (!editor.IsActive) return;
 
@@ -49,18 +52,29 @@ namespace MindGarden
 
             bool selected = editor.Selected != null;
             bool planted = selected && p.HasPlant(editor.Selected);
-            removeButton.interactable = selected && !planted;
+            bool tree = editor.IsTreeSelected;
+            removeButton.interactable = tree || (selected && !planted);
+            removeText.text = tree ? "없애기" : "거두기";
 
-            int stage = 0;
-            PlantData plant = null;
-            if (planted && GardenPlants.Instance != null) plant = GardenPlants.Instance.PlantAt(editor.Selected, out stage);
-            if (editor.SelectedTree != null) hint.text = "나무를 옮길 칸을 눌러 주세요.";
-            else if (plant != null && !plant.IsHarvestable) hint.text = "나무가 자라는 밭이에요.\n다 자라면 정원으로 옮겨 심을 수 있어요.";
+            if (editor.SelectedTree != null) hint.text = "나무를 골랐어요.\n옮길 칸을 누르거나 없앨 수 있어요.";
+            else if (tree) hint.text = "묘목이 자라는 밭이에요.\n옮길 칸을 누르거나 묘목을 없앨 수 있어요.";
             else if (planted) hint.text = "식물이 자라는 밭이에요. 수확한 뒤에 옮길 수 있어요.";
             else if (selected) hint.text = "옮길 칸을 누르거나 거둬 주세요.";
             else if (p.Count >= p.MaxPlots) hint.text = "밭을 모두 놓았어요. 밭을 누르면 옮길 수 있어요.";
             else if (p.Count == 0) hint.text = "밝은 칸을 누르면 밭이 놓여요.";
             else hint.text = "밝은 칸에 더 놓거나, 밭을 눌러 옮겨 보세요.";
+        }
+
+        // 나무는 오래 키운 것이라, 없애기 전에 한 번 더 물어봐요
+        private void OnRemove()
+        {
+            if (!editor.IsTreeSelected) { editor.RemoveSelected(); return; }
+            if (editor.SelectedTree != null)
+                confirm.Open("이 나무를 없앨까요?", "정원에서 나무가 사라져요.\n없애면 되돌릴 수 없어요.",
+                    "없애기", "그대로 두기", editor.RemoveSelected);
+            else
+                confirm.Open("묘목을 없앨까요?", "지금까지 자란 만큼은 사라져요.\n묘목 씨앗 1개를 돌려받고, 밭은 남아요.",
+                    "없애기", "그대로 두기", editor.RemoveSelected);
         }
 
         protected override void Build(RectTransform canvas)
@@ -70,6 +84,12 @@ namespace MindGarden
             Anchor(open.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 60f));
             open.onClick.AddListener(() => editor.Enter());
             openButton = open.gameObject;
+
+            // 평소: 왼쪽 아래 버튼
+            Button store = MakeButton("Shop", Safe, "씨앗 가게", pillSprite, null, new Vector2(300f, 132f));
+            Anchor(store.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(40f, 60f));
+            store.onClick.AddListener(() => shop.Open());
+            shopButton = store.gameObject;
 
             // 가꾸는 중: 아래 패널
             RectTransform panel = MakePanel("EditPanel", 500f);
@@ -82,7 +102,8 @@ namespace MindGarden
 
             removeButton = MakeButton("Remove", panel, "거두기", buttonSprite, disabledSprite, new Vector2(400f, 132f));
             Anchor(removeButton.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(80f, 60f));
-            removeButton.onClick.AddListener(() => editor.RemoveSelected());
+            removeButton.onClick.AddListener(OnRemove);
+            removeText = removeButton.GetComponentInChildren<Text>();
 
             Button done = MakeButton("Done", panel, "완료", buttonSprite, disabledSprite, new Vector2(400f, 132f));
             Anchor(done.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-80f, 60f));

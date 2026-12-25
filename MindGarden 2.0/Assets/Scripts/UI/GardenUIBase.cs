@@ -135,6 +135,90 @@ namespace MindGarden
             return panel;
         }
 
+        /// <summary>화면을 덮는 창 하나</summary>
+        protected class Window
+        {
+            public GameObject root;
+            public RectTransform holder;
+            public RectTransform panel;
+        }
+
+        /// <summary>제목과 닫기 버튼이 있는 아래쪽 창. 창 바깥을 눌러도 닫혀요. 처음에는 꺼져 있어요.</summary>
+        protected Window MakeWindow(RectTransform canvas, string titleText, float height, UnityEngine.Events.UnityAction close)
+        {
+            Window w = new Window();
+            RectTransform root = NewRect("Window", canvas);
+            Fill(root);
+            w.root = root.gameObject;
+
+            RectTransform shade = NewRect("Outside", root);
+            Fill(shade);
+            shade.gameObject.AddComponent<Image>().color = new Color(0.1f, 0.2f, 0.1f, 0.18f);
+            Button outside = shade.gameObject.AddComponent<Button>();
+            outside.transition = Selectable.Transition.None;
+            outside.onClick.AddListener(close);
+
+            w.holder = NewRect("Safe", root);
+            Fill(w.holder);
+            w.panel = MakePanel("Panel", height);
+            w.panel.SetParent(w.holder, false);
+
+            Text title = MakeText("Title", w.panel, 48, TextAnchor.MiddleCenter);
+            title.text = titleText;
+            TopRow(title.rectTransform, PanelTop + 4f, 72f, 170f);
+
+            Button x = MakeButton("Close", w.panel, null, null, null, new Vector2(110f, 110f));
+            x.GetComponent<Image>().sprite = closeSprite;
+            x.GetComponent<Image>().type = Image.Type.Simple;
+            Anchor(x.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-34f, -84f));
+            x.onClick.AddListener(close);
+
+            w.root.SetActive(false);
+            return w;
+        }
+
+        /// <summary>창을 보여 줘요 (화면 아래 홈 바에 가리지 않게 맞춰서)</summary>
+        protected void ShowWindow(Window w)
+        {
+            w.holder.anchorMin = Safe.anchorMin;
+            w.holder.anchorMax = Safe.anchorMax;
+            w.root.SetActive(true);
+        }
+
+        /// <summary>식물 그림과 이름이 있는 카드 버튼</summary>
+        protected class PlantCard
+        {
+            public Button button;
+            public CanvasGroup icon;
+            public Text line;       // 이름 아래 한 줄
+        }
+
+        // index번째 카드 (count장을 가운데로 모아 나란히, bottom은 패널 아래에서부터 높이)
+        protected PlantCard MakePlantCard(Transform panel, PlantData p, int index, int count, float bottom)
+        {
+            PlantCard c = new PlantCard();
+            c.button = MakeButton("Card_" + p.id, panel, null, buttonSprite, disabledSprite, new Vector2(286f, 460f));
+            Anchor(c.button.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2((index - (count - 1) * 0.5f) * 306f, bottom));
+
+            RectTransform icon = NewRect("Icon", c.button.transform);
+            Row(icon, 212f, 220f, 35f);
+            Image img = icon.gameObject.AddComponent<Image>();
+            img.sprite = p.GetSeedSprite();
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            c.icon = icon.gameObject.AddComponent<CanvasGroup>();
+            c.icon.blocksRaycasts = false;
+
+            Text name = MakeText("Name", c.button.transform, 42, TextAnchor.MiddleCenter);
+            name.text = p.displayName;
+            Row(name.rectTransform, 148f, 62f, 20f);
+            FitText(name, 26);
+            c.line = MakeText("Line", c.button.transform, 34, TextAnchor.MiddleCenter);
+            Row(c.line.rectTransform, 94f, 52f, 20f);
+            FitText(c.line, 24);
+            return c;
+        }
+
         protected Text MakeText(string name, Transform parent, int size, TextAnchor align)
         {
             Text t = NewRect(name, parent).gameObject.AddComponent<Text>();

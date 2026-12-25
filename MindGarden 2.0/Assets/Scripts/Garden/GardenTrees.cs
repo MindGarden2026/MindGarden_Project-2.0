@@ -7,7 +7,7 @@ namespace MindGarden
 {
     // 밭에서 다 키워 정원으로 옮겨 심은 나무들.
     //  - 1m 칸 하나에 한 그루. 밭과 나무는 같은 칸에 놓을 수 없어요.
-    //  - [정원 가꾸기]에서 나무를 눌러 다른 칸으로 옮길 수 있어요.
+    //  - [정원 가꾸기]에서 나무를 눌러 다른 칸으로 옮기거나 없앨 수 있어요.
     public class GardenTrees : MonoBehaviour
     {
         [SerializeField] private GardenPlots plots;
@@ -101,6 +101,20 @@ namespace MindGarden
             Raise();
             return true;
         }
+
+        /// <summary>나무를 없애요. 되돌릴 수 없으니 먼저 꼭 물어봐 주세요.</summary>
+        public bool TryRemove(Tree tree)
+        {
+            if (tree == null || !trees.Remove(tree)) return false;
+            GrassMask.RemoveArea(AreaOf(tree.Cell));
+            ProgressStore.Data.trees.Remove(tree.save);
+            if (tree.view != null) Destroy(tree.view.gameObject);
+            ProgressStore.Save();
+            Raise();
+            return true;
+        }
+
+        public PlantData PlantOf(Tree tree) { return tree != null ? plants.TypeOf(tree.save.plantId) : null; }
 
         private void CreateView(Tree t, bool pop)
         {

@@ -103,6 +103,7 @@ namespace MindGarden
                 if (GUILayout.Button("+8h", GUILayout.Height(40))) plants.FastForward(8f);
                 if (GUILayout.Button("+24h", GUILayout.Height(40))) plants.FastForward(24f);
                 if (GUILayout.Button("Seed+3", GUILayout.Height(40))) plants.GiveSeeds(3);
+                if (GUILayout.Button("Sun+50", GUILayout.Height(40))) { Sunshine.Add(50); ProgressStore.Save(); }
                 GUILayout.EndHorizontal();
             }
 

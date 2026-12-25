@@ -337,9 +337,20 @@ namespace MindGarden.EditorTools
             SetKit(confirm);
             Set(touch, "confirm", confirm);
             Set(touch, "editor", plotEditor);
+            Set(touch, "trees", trees);
+            Set(ui, "confirm", confirm);
+            PlantInfoUI info = new GameObject("PlantInfoUI").AddComponent<PlantInfoUI>();
+            SetKit(info);
+            Set(touch, "info", info);
             SunshineUI sunUi = new GameObject("SunshineUI").AddComponent<SunshineUI>();
             SetKit(sunUi);
             Set(sunUi, "sunSprite", IconSprite(GardenArt + "MG_Icon_Sunshine.png"));
+            SeedShopUI shop = new GameObject("SeedShopUI").AddComponent<SeedShopUI>();
+            SetKit(shop);
+            Set(shop, "plants", plants_);
+            Set(shop, "sunSprite", IconSprite(GardenArt + "MG_Icon_Sunshine.png"));
+            Set(picker, "shop", shop);
+            Set(ui, "shop", shop);
 
             // ---------- 저장·설정 ----------
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -352,7 +363,7 @@ namespace MindGarden.EditorTools
             EditorUtility.DisplayDialog("마음 정원",
                 "Astra 16m 정원과 합친 시험판 장면을 만들었어요.\n\n" +
                 "Game 창 위쪽 해상도를 세로(예: 1080x1920)로 바꾼 뒤 ▶(Play)를 눌러 보세요.\n" +
-                "· [정원 가꾸기]: 밭 놓기\n· 밭 클릭: 심기·물주기·수확\n· 땅 클릭: 걷기\n· 길게 누르기: 뛰기\n· 마우스 휠: 확대·축소", "확인");
+                "· [정원 가꾸기]: 밭 놓기\n· 밭 클릭: 심기·물주기·수확\n· 밭 꾹 누르기: 식물 정보\n· 땅 클릭: 걷기\n· 길게 누르기: 뛰기\n· 마우스 휠: 확대·축소", "확인");
         }
 
         // ---------- 도우미 ----------

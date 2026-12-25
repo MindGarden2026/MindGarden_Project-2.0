@@ -9,18 +9,16 @@ namespace MindGarden
     public class SeedPickerUI : GardenUIBase
     {
         [SerializeField] private GardenPlants plants;
+        [SerializeField] private SeedShopUI shop;
 
         private class Card
         {
             public PlantData plant;
-            public Button button;
-            public Text count;
-            public CanvasGroup icon;
+            public PlantCard view;
         }
 
         private readonly List<Card> cards = new List<Card>();
-        private GameObject window;
-        private RectTransform holder;
+        private Window window;
         private CanvasGroup toastFade;
         private Text toastText;
         private float toastTime;
@@ -34,20 +32,26 @@ namespace MindGarden
             foreach (Card c in cards)
             {
                 int n = plants.Seeds.GetSeeds(c.plant.id);
-                c.count.text = n > 0 ? "씨앗 " + n + "개" : "씨앗 없음";
-                c.button.interactable = n > 0;
-                c.icon.alpha = n > 0 ? 1f : 0.4f;
+                c.view.line.text = n > 0 ? "씨앗 " + n + "개" : "씨앗 없음";
+                c.view.button.interactable = n > 0;
+                c.view.icon.alpha = n > 0 ? 1f : 0.4f;
             }
             toastTime = 0f;
-            holder.anchorMin = Safe.anchorMin;      // 화면 아래 홈 바에 가리지 않게
-            holder.anchorMax = Safe.anchorMax;
-            window.SetActive(true);
+            ShowWindow(window);
         }
 
         public void Close()
         {
             plot = null;
-            window.SetActive(false);
+            window.root.SetActive(false);
+        }
+
+        // 가게에 다녀오면 다시 이 밭의 씨앗을 골라요
+        private void GoShopping()
+        {
+            GardenPlots.Plot target = plot;
+            Close();
+            shop.Open(() => Open(target));
         }
 
         public void Toast(string message)
@@ -88,26 +92,8 @@ namespace MindGarden
             toastText.rectTransform.offsetMax = new Vector2(-44f, -8f);
             FitText(toastText, 26);
 
-            // 창 바깥: 누르면 닫혀요
-            RectTransform root = NewRect("Window", canvas);
-            Fill(root);
-            window = root.gameObject;
-            RectTransform shade = NewRect("Outside", root);
-            Fill(shade);
-            Image si = shade.gameObject.AddComponent<Image>();
-            si.color = new Color(0.1f, 0.2f, 0.1f, 0.18f);
-            Button sb = shade.gameObject.AddComponent<Button>();
-            sb.transition = Selectable.Transition.None;
-            sb.onClick.AddListener(Close);
-
-            holder = NewRect("Safe", root);
-            Fill(holder);
-            RectTransform panel = MakePanel("Panel", 800f);
-            panel.SetParent(holder, false);
-
-            Text title = MakeText("Title", panel, 48, TextAnchor.MiddleCenter);
-            title.text = "무엇을 심을까요?";
-            TopRow(title.rectTransform, PanelTop + 4f, 72f, 170f);
+            window = MakeWindow(canvas, "무엇을 심을까요?", 940f, Close);
+            RectTransform panel = window.panel;
 
             // 거두지 않는 식물(나무) 안내
             string treeNames = "";
@@ -121,43 +107,22 @@ namespace MindGarden
                 FitText(note, 24);
             }
 
-            Button close = MakeButton("Close", panel, null, null, null, new Vector2(110f, 110f));
-            close.GetComponent<Image>().sprite = closeSprite;
-            close.GetComponent<Image>().type = Image.Type.Simple;
-            Anchor(close.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-34f, -84f));
-            close.onClick.AddListener(Close);
+            Button buy = MakeButton("Buy", panel, "씨앗 사기", pillSprite, null, new Vector2(340f, 118f));
+            Anchor(buy.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 62f));
+            buy.onClick.AddListener(GoShopping);
 
             int n = plants.Types.Length;
             for (int i = 0; i < n; i++)
             {
                 PlantData p = plants.Types[i];
                 if (p == null) continue;
-                Button b = MakeButton("Seed_" + p.id, panel, null, buttonSprite, disabledSprite, new Vector2(286f, 460f));
-                Anchor(b.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2((i - (n - 1) * 0.5f) * 306f, 62f));
-                b.onClick.AddListener(() => Pick(p));
-
-                RectTransform icon = NewRect("Icon", b.transform);
-                Row(icon, 212f, 220f, 35f);
-                Image img = icon.gameObject.AddComponent<Image>();
-                img.sprite = p.GetSeedSprite();
-                img.preserveAspect = true;
-                img.raycastTarget = false;
-                CanvasGroup g = icon.gameObject.AddComponent<CanvasGroup>();
-                g.blocksRaycasts = false;
-
-                Text name = MakeText("Name", b.transform, 42, TextAnchor.MiddleCenter);
-                name.text = p.displayName;
-                Row(name.rectTransform, 148f, 62f, 20f);
-                FitText(name, 26);
-                Text count = MakeText("Count", b.transform, 34, TextAnchor.MiddleCenter);
-                Row(count.rectTransform, 94f, 52f, 20f);
-                Text time = MakeText("Time", b.transform, 30, TextAnchor.MiddleCenter);
+                PlantCard c = MakePlantCard(panel, p, i, n, 198f);
+                c.button.onClick.AddListener(() => Pick(p));
+                Text time = MakeText("Time", c.button.transform, 30, TextAnchor.MiddleCenter);
                 time.text = "약 " + Mathf.RoundToInt(p.hoursToComplete) + "시간";
                 Row(time.rectTransform, 44f, 46f, 20f);
-
-                cards.Add(new Card { plant = p, button = b, count = count, icon = g });
+                cards.Add(new Card { plant = p, view = c });
             }
-            window.SetActive(false);
         }
     }
 }
