@@ -54,6 +54,7 @@ namespace MindGarden
 
         [Header("씨앗")]
         public Sprite seedIcon;                  // 씨앗 아이콘 PNG (비워 두면 완성 단계 이미지를 대신 써요)
+        public Sprite seedPicture;               // 봉투에 담긴 실제 씨앗 모양 PNG (도감에서 보여요)
         public int starterSeeds = 3;             // 처음 시작할 때 받는 씨앗 수
         public int seedsReturned = 1;            // 수확하면 돌려받는 씨앗 수 (씨앗이 바닥나지 않게)
         [Min(0), Tooltip("씨앗 가게에서 씨앗 1개의 햇살 값이에요. 0이면 가게에 진열하지 않아요. 출시 전에 밭 넓히기·가구 값과 함께 다시 맞춰요.")]

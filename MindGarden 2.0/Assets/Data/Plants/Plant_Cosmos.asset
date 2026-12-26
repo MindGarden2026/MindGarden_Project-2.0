@@ -25,10 +25,10 @@ MonoBehaviour:
   - {fileID: 3228645673573399191, guid: 83932dcb832f2b3418aa6234bcc6416d, type: 3}
   - {fileID: 3472466442935882161, guid: f8a9bbeb6aa69f44fbb9cdd34b811562, type: 3}
   stageSprites:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 21300000, guid: 11cf647140955d44596bb05a09bf0ff5, type: 3}
+  - {fileID: 21300000, guid: 6e4bd1a6feedeb74c9fe8be3a0e275e0, type: 3}
+  - {fileID: 21300000, guid: d8463941a77e429408e9a7e850c33553, type: 3}
+  - {fileID: 21300000, guid: 41326244c798d604eaa522d9c318855f, type: 3}
   stageScales:
   - 0.3
   - 0.5
@@ -40,6 +40,7 @@ MonoBehaviour:
   - {r: 0.45, g: 0.75, b: 0.4, a: 1}
   - {r: 1, g: 0.85, b: 0.3, a: 1}
   seedIcon: {fileID: 21300000, guid: ee25b539616dd1740ad73f3922205e1f, type: 3}
+  seedPicture: {fileID: 21300000, guid: 1cdafe1d5a8255b44bf84b1034c75e9e, type: 3}
   starterSeeds: 0
   seedsReturned: 1
   seedPrice: 3

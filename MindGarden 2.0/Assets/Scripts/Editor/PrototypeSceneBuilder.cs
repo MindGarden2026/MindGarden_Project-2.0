@@ -696,6 +696,14 @@ namespace MindGarden.EditorTools
             Set(ui, "pets", petUi);
             Set(talk, "pets", petKeeper);
 
+            // ---------- 도감 ----------
+            CodexUI codex = new GameObject("CodexUI").AddComponent<CodexUI>();
+            SetKit(codex);
+            Set(codex, "plants", plants_);
+            Set(codex, "pets", petKeeper);
+            Set(codex, "keeper", keeper);
+            Set(ui, "codex", codex);
+
             // ---------- 저장·설정 ----------
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddSceneFirstInBuild(ScenePath);
@@ -1093,6 +1101,8 @@ namespace MindGarden.EditorTools
                 Object.DestroyImmediate(go);
             }
             d.seedIcon = IconSprite(PlantArt + "MG_Seed_" + file + ".png");
+            d.seedPicture = IconSprite(PlantArt + "Codex/MG_SeedPic_" + file + ".png");
+            d.stageSprites = Enumerable.Range(1, PlantData.StageCount).Select(n => IconSprite(PlantArt + "Codex/MG_Stage_" + file + "_" + n + ".png")).ToArray();
             d.harvestIcon = d.IsHarvestable ? IconSprite(PlantArt + "MG_Harvest_" + file + ".png") : null;
             EditorUtility.SetDirty(d);
             return d;
