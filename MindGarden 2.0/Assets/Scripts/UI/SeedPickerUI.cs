@@ -1,24 +1,17 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace MindGarden
 {
     // 빈 밭에 심을 씨앗을 고르는 창 + 잠깐 떴다 사라지는 안내 문구
+    //  - 가지고 있는 씨앗만 보여요. 없는 종류는 [씨앗 사기]로 만나러 가요.
     //  - 창 바깥을 누르거나 닫기를 누르면 심지 않고 닫혀요.
-    public class SeedPickerUI : GardenUIBase
+    public class SeedPickerUI : SeedWindowUI
     {
-        [SerializeField] private GardenPlants plants;
         [SerializeField] private SeedShopUI shop;
 
-        private class Card
-        {
-            public PlantData plant;
-            public PlantCard view;
-        }
-
-        private readonly List<Card> cards = new List<Card>();
         private Window window;
+        private Text guide;
         private CanvasGroup toastFade;
         private Text toastText;
         private float toastTime;
@@ -29,15 +22,17 @@ namespace MindGarden
         public void Open(GardenPlots.Plot target)
         {
             plot = target;
-            foreach (Card c in cards)
-            {
-                int n = plants.Seeds.GetSeeds(c.plant.id);
-                c.view.line.text = n > 0 ? "씨앗 " + n + "개" : "씨앗 없음";
-                c.view.button.interactable = n > 0;
-                c.view.icon.alpha = n > 0 ? 1f : 0.4f;
-            }
+            foreach (SeedCard c in Cards) c.line.text = "씨앗 " + plants.Seeds.GetSeeds(c.plant.id) + "개";
+            Arrange(p => plants.Seeds.GetSeeds(p.id) > 0);
             toastTime = 0f;
             ShowWindow(window);
+
+            // 지난번에 보던 종류부터. 거기에 씨앗이 없으면 씨앗이 있는 종류를 보여 줘요
+            PlantKind kind = Kind;
+            if (!HasAny(kind))
+                foreach (PlantKind k in System.Enum.GetValues(typeof(PlantKind)))
+                    if (HasAny(k)) { kind = k; break; }
+            SelectKind(kind);
         }
 
         public void Close()
@@ -46,12 +41,21 @@ namespace MindGarden
             window.root.SetActive(false);
         }
 
+        protected override void OnKindChanged()
+        {
+            guide.text = Kind == PlantKind.Tree ? "나무는 다 자라면 정원으로 옮겨 심어요" : "심고 싶은 씨앗을 골라 주세요";
+        }
+
         // 가게에 다녀오면 다시 이 밭의 씨앗을 골라요
         private void GoShopping()
         {
             GardenPlots.Plot target = plot;
             Close();
-            shop.Open(() => Open(target));
+            shop.Open(Kind, () =>
+            {
+                SelectKind(shop.Kind);      // 가게에서 보던 종류를 이어서 보여 줘요
+                Open(target);
+            });
         }
 
         public void Toast(string message)
@@ -92,37 +96,27 @@ namespace MindGarden
             toastText.rectTransform.offsetMax = new Vector2(-44f, -8f);
             FitText(toastText, 26);
 
-            window = MakeWindow(canvas, "무엇을 심을까요?", 940f, Close);
-            RectTransform panel = window.panel;
+            window = MakeWindow(canvas, "무엇을 심을까요?", 1046f, Close);
+            guide = MakeText("Guide", window.panel, 32, TextAnchor.MiddleCenter);
+            TopRow(guide.rectTransform, PanelTop + 204f, 50f, 60f);
+            FitText(guide, 24);
+            BuildSeedList(window.panel, PanelTop + 104f, 198f, "아직 이 종류의 씨앗이 없어요.\n[씨앗 사기]에서 만나 볼 수 있어요.");
 
-            // 거두지 않는 식물(나무) 안내
-            string treeNames = "";
-            foreach (PlantData t in plants.Types)
-                if (t != null && !t.IsHarvestable) treeNames += (treeNames == "" ? "" : ", ") + t.displayName;
-            if (treeNames != "")
-            {
-                Text note = MakeText("Note", panel, 32, TextAnchor.MiddleCenter);
-                note.text = treeNames + ": 다 자라면 정원으로 옮겨 심어요";
-                TopRow(note.rectTransform, PanelTop + 86f, 50f, 170f);
-                FitText(note, 24);
-            }
-
-            Button buy = MakeButton("Buy", panel, "씨앗 사기", pillSprite, null, new Vector2(340f, 118f));
+            Button buy = MakeButton("Buy", window.panel, "씨앗 사기", pillSprite, null, new Vector2(340f, 118f));
             Anchor(buy.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 62f));
             buy.onClick.AddListener(GoShopping);
 
-            int n = plants.Types.Length;
-            for (int i = 0; i < n; i++)
+            foreach (PlantData plant in plants.Types)
             {
-                PlantData p = plants.Types[i];
-                if (p == null) continue;
-                PlantCard c = MakePlantCard(panel, p, i, n, 198f);
-                c.button.onClick.AddListener(() => Pick(p));
+                if (plant == null) continue;
+                PlantData p = plant;
+                SeedCard c = AddCard(p, () => Pick(p));
                 Text time = MakeText("Time", c.button.transform, 30, TextAnchor.MiddleCenter);
                 time.text = "약 " + Mathf.RoundToInt(p.hoursToComplete) + "시간";
                 Row(time.rectTransform, 44f, 46f, 20f);
-                cards.Add(new Card { plant = p, view = c });
             }
+            Arrange(p => false);
+            SelectKind(PlantKind.Flower);
         }
     }
 }

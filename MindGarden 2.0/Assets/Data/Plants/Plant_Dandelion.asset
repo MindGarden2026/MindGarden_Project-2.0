@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PlantData
   id: dandelion
   displayName: "\uBBFC\uB4E4\uB808"
+  kind: 0
   description: "\uBC14\uB78C\uC5D0 \uC0B4\uB791\uC774\uB294 \uB178\uB780 \uAF43\uC774\uC5D0\uC694. \uC5B4\uB514\uC11C\uB4E0 \uC529\uC529\uD558\uAC8C \uD53C\uC5B4\uB098\uC694."
   hoursToSprout: 1
   hoursToGrowing: 4
@@ -38,11 +39,11 @@ MonoBehaviour:
   - {r: 0.65, g: 0.85, b: 0.5, a: 1}
   - {r: 0.45, g: 0.75, b: 0.4, a: 1}
   - {r: 1, g: 0.85, b: 0.3, a: 1}
-  seedIcon: {fileID: 21300000, guid: 9655db3dfbbb92148847f3282ee0772c, type: 3}
+  seedIcon: {fileID: 21300000, guid: 9357c73cfad63994bb2fda157b69ee2c, type: 3}
   starterSeeds: 3
   seedsReturned: 1
   seedPrice: 3
   harvestItemId: dandelion_flower
   harvestItemName: "\uBBFC\uB4E4\uB808 \uAF43"
-  harvestIcon: {fileID: 0}
+  harvestIcon: {fileID: 21300000, guid: c731b632f70f7fa419f0043d07257271, type: 3}
   harvestAmount: 1

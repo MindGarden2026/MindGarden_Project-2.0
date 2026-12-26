@@ -14,6 +14,9 @@ using UnityEngine;
 
 namespace MindGarden
 {
+    /// <summary>씨앗 가게·고르기 창·도감에서 나누는 종류 (저장 순서라 가운데에 끼워 넣지 마세요)</summary>
+    public enum PlantKind { Flower, Crop, Tree }
+
     [CreateAssetMenu(fileName = "Plant", menuName = "MindGarden/Plant Data")]
     public class PlantData : ScriptableObject
     {
@@ -21,6 +24,8 @@ namespace MindGarden
 
         public string id = "dandelion";      // 저장 파일에 기록되는 이름. 한번 정하면 바꾸지 마세요!
         public string displayName = "민들레";
+        [Tooltip("꽃 / 채소·열매 / 나무")]
+        public PlantKind kind = PlantKind.Flower;
 
         [Header("도감")]
         [TextArea(2, 4), Tooltip("도감에 보이는 짧은 소개. 비워 두면 소개 없이 이름과 자라는 모습만 보여요.")]

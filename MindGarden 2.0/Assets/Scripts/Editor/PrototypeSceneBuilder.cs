@@ -87,7 +87,7 @@ namespace MindGarden.EditorTools
                 Art + "Flora/MG_Flower_White.fbx", Art + "Flora/MG_Flower_Blue.fbx", Art + "Flora/MG_Flower_Yellow.fbx", Art + "Flora/MG_Flower_Pink.fbx",
                 Art + "Flora/MG_Flowers.mat",
                 GardenArt + PlotModel + ".fbx", GardenArt + "MG_Plot.png", FontPath, UiKit,
-                PlantArt + "MG_Plants.png",
+                PlantArt + "MG_Plants.png", PlantArt + "MG_Plants_Flowers.png", PlantArt + "MG_Plants_Crops.png", PlantArt + "MG_Plants_Trees.png",
                 GardenArt + "MG_WateringCan.fbx", GardenArt + "MG_WateringCan.png", GardenArt + "MG_Icon_Sunshine.png",
                 HomeArt + "MG_House.fbx", HomeArt + "MG_House.png", HomeArt + "MG_Room.fbx", HomeArt + "MG_Room.png",
                 HomeArt + "MG_Room_Bed.fbx", HomeArt + "MG_Room_Nightstand.fbx", HomeArt + "MG_Room_Lamp.fbx", HomeArt + "MG_Room_Rug.fbx", HomeArt + "MG_Room_Basics.png",
@@ -140,16 +140,33 @@ namespace MindGarden.EditorTools
             plotMat.SetFloat("_Contact", 1f);
 
             // 식물: 잎 그림의 투명한 부분을 잘라내고 바람에 흔들려요
-            UseLeafImport(PlantArt + "MG_Plants.png");
-            Material leafMat = PlantMat("MG_Plants", plantShader, AssetDatabase.LoadAssetAtPath<Texture2D>(PlantArt + "MG_Plants.png"), groundLight, 1f);
-            leafMat.SetFloat("_Cutoff", 0.45f);
-            leafMat.SetFloat("_WindAmount", 1f);
-            leafMat.SetFloat("_Soft", 1f);
+            Material leafMat = LeafMat("MG_Plants", plantShader, groundLight), flowerMat = LeafMat("MG_Plants_Flowers", plantShader, groundLight);
+            Material cropMat = LeafMat("MG_Plants_Crops", plantShader, groundLight), treeMat = LeafMat("MG_Plants_Trees", plantShader, groundLight);
+            // 파일, id, 이름, 소개, 새싹·성장·완성 시간, 씨앗 값, 수확물. 처음에 씨앗을 주는 건 민들레·토마토·묘목뿐이에요
+            // (이미 만들어진 식물 파일의 시간·값·글은 덮어쓰지 않아요. 고칠 때는 Assets/Data/Plants 에서)
             PlantData[] plantTypes =
             {
-                MakePlant("Dandelion", "dandelion", "민들레", "바람에 살랑이는 노란 꽃이에요. 어디서든 씩씩하게 피어나요.", 1f, 4f, 8f, 3, "dandelion_flower", "민들레 꽃", leafMat),
-                MakePlant("Tomato", "tomato", "토마토", "햇살을 듬뿍 받으면 붉게 익어요. 천천히 기다려도 괜찮아요.", 3f, 10f, 24f, 5, "tomato", "토마토", leafMat),
-                MakePlant("Sapling", "sapling", "묘목", "오래 걸리지만, 자라면 정원이 한결 든든해져요.", 6f, 24f, 48f, 8, "", "", leafMat),
+                // 꽃
+                MakePlant(PlantKind.Flower, "Dandelion", "dandelion", "민들레", "바람에 살랑이는 노란 꽃이에요. 어디서든 씩씩하게 피어나요.", 1f, 4f, 8f, 3, "dandelion_flower", "민들레 꽃", leafMat, 3),
+                MakePlant(PlantKind.Flower, "Tulip", "tulip", "튤립", "겨울을 땅속에서 보내고 봄에 피어나요. 해가 지면 꽃잎을 살며시 오므려요.", 1f, 3f, 6f, 3, "tulip_flower", "튤립 꽃", flowerMat),
+                MakePlant(PlantKind.Flower, "Cosmos", "cosmos", "코스모스", "가느다란 줄기로 바람을 타요. 흔들려도 잘 꺾이지 않아요.", 1f, 4f, 8f, 3, "cosmos_flower", "코스모스 꽃", flowerMat),
+                MakePlant(PlantKind.Flower, "Lavender", "lavender", "라벤더", "보랏빛 이삭에서 은은한 향이 나요. 곁에 서면 숨이 천천히 깊어져요.", 2f, 6f, 12f, 4, "lavender_flower", "라벤더 다발", flowerMat),
+                MakePlant(PlantKind.Flower, "Hydrangea", "hydrangea", "수국", "작은 꽃들이 모여 둥근 한 송이가 돼요. 흙에 따라 색이 달라지기도 해요.", 2f, 7f, 16f, 5, "hydrangea_flower", "수국 꽃", flowerMat),
+                MakePlant(PlantKind.Flower, "Sunflower", "sunflower", "해바라기", "어린 해바라기는 해를 따라 고개를 돌려요. 다 자라면 동쪽을 바라봐요.", 2f, 8f, 18f, 5, "sunflower_flower", "해바라기 꽃", flowerMat),
+                MakePlant(PlantKind.Flower, "Rose", "rose", "장미", "꽃잎이 겹겹이 천천히 열려요. 서두르지 않아서 더 고와요.", 3f, 9f, 20f, 6, "rose_flower", "장미 꽃", flowerMat),
+                // 채소·열매
+                MakePlant(PlantKind.Crop, "Carrot", "carrot", "당근", "보이지 않는 땅속에서 조용히 자라요. 잎이 풍성해지면 거의 다 된 거예요.", 1f, 5f, 10f, 4, "carrot", "당근", cropMat),
+                MakePlant(PlantKind.Crop, "Radish", "radish", "무", "자라면서 하얀 어깨가 흙 위로 쏙 올라와요.", 2f, 6f, 14f, 4, "radish", "무", cropMat),
+                MakePlant(PlantKind.Crop, "Tomato", "tomato", "토마토", "햇살을 듬뿍 받으면 붉게 익어요. 천천히 기다려도 괜찮아요.", 3f, 10f, 24f, 5, "tomato", "토마토", leafMat, 3),
+                MakePlant(PlantKind.Crop, "Strawberry", "strawberry", "딸기", "하얀 꽃이 진 자리에 빨간 열매가 맺혀요. 겉에 콕콕 박힌 것이 씨예요.", 2f, 7f, 16f, 5, "strawberry", "딸기", cropMat),
+                MakePlant(PlantKind.Crop, "Corn", "corn", "옥수수", "키가 쑥쑥 커요. 바람이 불면 긴 잎이 사각사각 소리를 내요.", 3f, 10f, 24f, 6, "corn", "옥수수", cropMat),
+                MakePlant(PlantKind.Crop, "Blueberry", "blueberry", "블루베리", "종처럼 생긴 하얀 꽃이 피고, 초록 열매가 차츰 푸르게 물들어요.", 3f, 12f, 28f, 7, "blueberry", "블루베리", cropMat),
+                MakePlant(PlantKind.Crop, "Pumpkin", "pumpkin", "호박", "덩굴을 뻗고 노란 꽃을 피운 뒤, 느긋하게 둥글어져요.", 4f, 13f, 30f, 7, "pumpkin", "호박", cropMat),
+                // 나무: 거두지 않고 정원으로 옮겨 심어요
+                MakePlant(PlantKind.Tree, "Sapling", "sapling", "묘목", "오래 걸리지만, 자라면 정원이 한결 든든해져요.", 6f, 24f, 48f, 8, "", "", leafMat, 3),
+                MakePlant(PlantKind.Tree, "Maple", "maple", "단풍나무", "씨앗에 날개가 있어 빙글빙글 날아가요. 이 정원에서는 늘 붉게 물들어 있어요.", 6f, 24f, 48f, 8, "", "", treeMat),
+                MakePlant(PlantKind.Tree, "Cherry", "cherry", "벚나무", "가지마다 분홍 꽃이 구름처럼 피어요. 떨어진 꽃잎도 예뻐요.", 7f, 28f, 60f, 10, "", "", treeMat),
+                MakePlant(PlantKind.Tree, "Apple", "apple", "사과나무", "봄에는 하얀 꽃, 가을에는 빨간 사과. 나무 아래에 한두 알 떨어져 있기도 해요.", 8f, 32f, 72f, 12, "", "", treeMat),
             };
             GameObject plotPrefab = MakePlotPrefab(plotMat);
             Material cellMat = LoadOrCreate("MG_CellOverlay", cellShader, out _);
@@ -743,6 +760,18 @@ namespace MindGarden.EditorTools
             return m;
         }
 
+        // 잎 재질: 투명한 부분을 잘라내고 바람에 흔들려요
+        private static Material LeafMat(string name, Shader shader, Texture2D groundLight)
+        {
+            string tex = PlantArt + name + ".png";
+            UseLeafImport(tex);
+            Material m = PlantMat(name, shader, AssetDatabase.LoadAssetAtPath<Texture2D>(tex), groundLight, 1f);
+            m.SetFloat("_Cutoff", 0.45f);
+            m.SetFloat("_WindAmount", 1f);
+            m.SetFloat("_Soft", 1f);
+            return m;
+        }
+
         // 잎 그림: 멀리서도 잎이 사라지지 않게 밉맵에서 투명도를 지켜요
         private static void UseLeafImport(string path)
         {
@@ -1026,9 +1055,9 @@ namespace MindGarden.EditorTools
         }
 
         // 단계별 프리팹 4개를 만들고 식물 파일에 연결해요
-        private static PlantData MakePlant(string file, string id, string displayName, string description,
+        private static PlantData MakePlant(PlantKind kind, string file, string id, string displayName, string description,
                                            float sprout, float growing, float complete, int price,
-                                           string harvestId, string harvestName, Material mat)
+                                           string harvestId, string harvestName, Material mat, int starterSeeds = 0)
         {
             EnsureFolder("Assets", "Data");
             EnsureFolder("Assets/Data", "Plants");
@@ -1044,10 +1073,12 @@ namespace MindGarden.EditorTools
                 d.hoursToGrowing = growing;
                 d.hoursToComplete = complete;
                 d.seedPrice = price;
+                d.starterSeeds = starterSeeds;
                 d.harvestItemId = harvestId;
                 d.harvestItemName = harvestName;
                 AssetDatabase.CreateAsset(d, path);
             }
+            d.kind = kind;
             d.stageModels = new GameObject[PlantData.StageCount];
             for (int i = 0; i < PlantData.StageCount; i++)
             {
@@ -1061,7 +1092,8 @@ namespace MindGarden.EditorTools
                 d.stageModels[i] = PrefabUtility.SaveAsPrefabAsset(go, model + ".prefab");
                 Object.DestroyImmediate(go);
             }
-            d.seedIcon = IconSprite(PlantArt + "MG_Icon_" + file + ".png");
+            d.seedIcon = IconSprite(PlantArt + "MG_Seed_" + file + ".png");
+            d.harvestIcon = d.IsHarvestable ? IconSprite(PlantArt + "MG_Harvest_" + file + ".png") : null;
             EditorUtility.SetDirty(d);
             return d;
         }

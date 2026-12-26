@@ -83,7 +83,7 @@ namespace MindGarden
             if (say != null) hint.text = say;
             else if (editor.HouseSelected) hint.text = "집을 골랐어요. 밝은 칸을 누르면\n그 칸을 가운데로 집을 옮겨요.";
             else if (editor.SelectedTree != null) hint.text = "나무를 골랐어요.\n옮길 칸을 누르거나 없앨 수 있어요.";
-            else if (tree) hint.text = "묘목이 자라는 밭이에요.\n옮길 칸을 누르거나 묘목을 없앨 수 있어요.";
+            else if (tree) hint.text = "어린 나무가 자라는 밭이에요.\n옮길 칸을 누르거나 나무를 없앨 수 있어요.";
             else if (planted) hint.text = "식물이 자라는 밭이에요. 수확한 뒤에 옮길 수 있어요.";
             else if (selected) hint.text = "옮길 칸을 누르거나 거둬 주세요.";
             else if (p.Count >= p.MaxPlots) hint.text = p.CanBuy ? "밭을 모두 놓았어요.\n밭을 눌러 옮기거나, 햇살로 더 늘릴 수 있어요." : "밭을 모두 놓았어요. 밭을 누르면 옮길 수 있어요.";
@@ -130,7 +130,7 @@ namespace MindGarden
                 confirm.Open("이 나무를 없앨까요?", "정원에서 나무가 사라져요.\n없애면 되돌릴 수 없어요.",
                     "없애기", "그대로 두기", editor.RemoveSelected);
             else
-                confirm.Open("묘목을 없앨까요?", "지금까지 자란 만큼은 사라져요.\n묘목 씨앗 1개를 돌려받고, 밭은 남아요.",
+                confirm.Open("어린 나무를 없앨까요?", "지금까지 자란 만큼은 사라져요.\n씨앗 1개를 돌려받고, 밭은 남아요.",
                     "없애기", "그대로 두기", editor.RemoveSelected);
         }
 

@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a1f0c80ff9aff448f178c4d0b313fc, type: 3}
+  m_Name: Plant_Maple
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PlantData
+  id: maple
+  displayName: "\uB2E8\uD48D\uB098\uBB34"
+  kind: 2
+  description: "\uC528\uC557\uC5D0 \uB0A0\uAC1C\uAC00 \uC788\uC5B4 \uBE59\uAE00\uBE59\uAE00 \uB0A0\uC544\uAC00\uC694. \uC774 \uC815\uC6D0\uC5D0\uC11C\uB294 \uB298 \uBD89\uAC8C \uBB3C\uB4E4\uC5B4 \uC788\uC5B4\uC694."
+  hoursToSprout: 6
+  hoursToGrowing: 24
+  hoursToComplete: 48
+  stageModels:
+  - {fileID: 6932659713838787609, guid: b00453b43304be149937cd5be64386e2, type: 3}
+  - {fileID: 7055065455475217299, guid: be49bc7358b7cc341a93a84cc88e5db7, type: 3}
+  - {fileID: 6329231056384610189, guid: ca82cc0b37f33334c907251ddabcf4fa, type: 3}
+  - {fileID: 9123608824273777517, guid: d825f93fee1b8af44a55ca5f54cac41a, type: 3}
+  stageSprites:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  stageScales:
+  - 0.3
+  - 0.5
+  - 0.85
+  - 1.15
+  stageColors:
+  - {r: 0.55, g: 0.4, b: 0.3, a: 1}
+  - {r: 0.65, g: 0.85, b: 0.5, a: 1}
+  - {r: 0.45, g: 0.75, b: 0.4, a: 1}
+  - {r: 1, g: 0.85, b: 0.3, a: 1}
+  seedIcon: {fileID: 21300000, guid: d1b0933306180eb40b91dcfd47ab766b, type: 3}
+  starterSeeds: 0
+  seedsReturned: 1
+  seedPrice: 8
+  harvestItemId: 
+  harvestItemName: 
+  harvestIcon: {fileID: 0}
+  harvestAmount: 1

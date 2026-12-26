@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a1f0c80ff9aff448f178c4d0b313fc, type: 3}
+  m_Name: Plant_Rose
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PlantData
+  id: rose
+  displayName: "\uC7A5\uBBF8"
+  kind: 0
+  description: "\uAF43\uC78E\uC774 \uACB9\uACB9\uC774 \uCC9C\uCC9C\uD788 \uC5F4\uB824\uC694. \uC11C\uB450\uB974\uC9C0 \uC54A\uC544\uC11C \uB354 \uACE0\uC640\uC694."
+  hoursToSprout: 3
+  hoursToGrowing: 9
+  hoursToComplete: 20
+  stageModels:
+  - {fileID: 9197759943559568108, guid: d5ffb2c9de661ba43b8f3a08e6a9dfc7, type: 3}
+  - {fileID: 5282521922047493727, guid: 575402514fa920b48a376cd7e7c59bcb, type: 3}
+  - {fileID: 8687765631163069193, guid: b2a8f5b45f7a8a1468d77902264f7d38, type: 3}
+  - {fileID: 3232098557777709323, guid: 56e3fdef90974724a93a2992ca05d714, type: 3}
+  stageSprites:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  stageScales:
+  - 0.3
+  - 0.5
+  - 0.85
+  - 1.15
+  stageColors:
+  - {r: 0.55, g: 0.4, b: 0.3, a: 1}
+  - {r: 0.65, g: 0.85, b: 0.5, a: 1}
+  - {r: 0.45, g: 0.75, b: 0.4, a: 1}
+  - {r: 1, g: 0.85, b: 0.3, a: 1}
+  seedIcon: {fileID: 21300000, guid: 1651d65e880d2314e979590a247dc72c, type: 3}
+  starterSeeds: 0
+  seedsReturned: 1
+  seedPrice: 6
+  harvestItemId: rose_flower
+  harvestItemName: "\uC7A5\uBBF8 \uAF43"
+  harvestIcon: {fileID: 21300000, guid: 62c0fe01238386449913c4e55ef12db9, type: 3}
+  harvestAmount: 1

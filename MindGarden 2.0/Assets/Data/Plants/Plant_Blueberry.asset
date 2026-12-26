@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a1f0c80ff9aff448f178c4d0b313fc, type: 3}
+  m_Name: Plant_Blueberry
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PlantData
+  id: blueberry
+  displayName: "\uBE14\uB8E8\uBCA0\uB9AC"
+  kind: 1
+  description: "\uC885\uCC98\uB7FC \uC0DD\uAE34 \uD558\uC580 \uAF43\uC774 \uD53C\uACE0, \uCD08\uB85D \uC5F4\uB9E4\uAC00 \uCC28\uCE30 \uD478\uB974\uAC8C \uBB3C\uB4E4\uC5B4\uC694."
+  hoursToSprout: 3
+  hoursToGrowing: 12
+  hoursToComplete: 28
+  stageModels:
+  - {fileID: 3007655922283003823, guid: e918ab4b1454cc0459e7935450b7c22b, type: 3}
+  - {fileID: 6963434546805460773, guid: f18be6c08720de04692cbc596818ceab, type: 3}
+  - {fileID: 3287763975608101705, guid: 1be69d486b971784fae117ca6e79a621, type: 3}
+  - {fileID: 4588488772286244972, guid: b2183afd841129c4889757497ab4f1dc, type: 3}
+  stageSprites:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  stageScales:
+  - 0.3
+  - 0.5
+  - 0.85
+  - 1.15
+  stageColors:
+  - {r: 0.55, g: 0.4, b: 0.3, a: 1}
+  - {r: 0.65, g: 0.85, b: 0.5, a: 1}
+  - {r: 0.45, g: 0.75, b: 0.4, a: 1}
+  - {r: 1, g: 0.85, b: 0.3, a: 1}
+  seedIcon: {fileID: 21300000, guid: 9e729705ec6a5694ba6b920901722b6f, type: 3}
+  starterSeeds: 0
+  seedsReturned: 1
+  seedPrice: 7
+  harvestItemId: blueberry
+  harvestItemName: "\uBE14\uB8E8\uBCA0\uB9AC"
+  harvestIcon: {fileID: 21300000, guid: 1314e8f6a61cfb14ca30ce810c003d2d, type: 3}
+  harvestAmount: 1

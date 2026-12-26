@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a1f0c80ff9aff448f178c4d0b313fc, type: 3}
+  m_Name: Plant_Hydrangea
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PlantData
+  id: hydrangea
+  displayName: "\uC218\uAD6D"
+  kind: 0
+  description: "\uC791\uC740 \uAF43\uB4E4\uC774 \uBAA8\uC5EC \uB465\uADFC \uD55C \uC1A1\uC774\uAC00 \uB3FC\uC694. \uD759\uC5D0 \uB530\uB77C \uC0C9\uC774 \uB2EC\uB77C\uC9C0\uAE30\uB3C4 \uD574\uC694."
+  hoursToSprout: 2
+  hoursToGrowing: 7
+  hoursToComplete: 16
+  stageModels:
+  - {fileID: 1805515754747161704, guid: ffef2c0cf0244bd4eb4783aae1fe4cf2, type: 3}
+  - {fileID: 2402465278019171513, guid: fc94498a9e8fc6141a144c2aaf2ea9e0, type: 3}
+  - {fileID: 3315366996467192338, guid: 154b013dea698384e85db3eb5e1a73e3, type: 3}
+  - {fileID: 7127619381795719412, guid: f80f65e3ae7a4eb4c8003652988cb303, type: 3}
+  stageSprites:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  stageScales:
+  - 0.3
+  - 0.5
+  - 0.85
+  - 1.15
+  stageColors:
+  - {r: 0.55, g: 0.4, b: 0.3, a: 1}
+  - {r: 0.65, g: 0.85, b: 0.5, a: 1}
+  - {r: 0.45, g: 0.75, b: 0.4, a: 1}
+  - {r: 1, g: 0.85, b: 0.3, a: 1}
+  seedIcon: {fileID: 21300000, guid: 2facfc3f07550ff4db0390acd5d9bbed, type: 3}
+  starterSeeds: 0
+  seedsReturned: 1
+  seedPrice: 5
+  harvestItemId: hydrangea_flower
+  harvestItemName: "\uC218\uAD6D \uAF43"
+  harvestIcon: {fileID: 21300000, guid: 6b33f3ffd92267e41bd4d67a70f066b8, type: 3}
+  harvestAmount: 1

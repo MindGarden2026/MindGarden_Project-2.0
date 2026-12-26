@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a1f0c80ff9aff448f178c4d0b313fc, type: 3}
+  m_Name: Plant_Lavender
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PlantData
+  id: lavender
+  displayName: "\uB77C\uBCA4\uB354"
+  kind: 0
+  description: "\uBCF4\uB78F\uBE5B \uC774\uC0AD\uC5D0\uC11C \uC740\uC740\uD55C \uD5A5\uC774 \uB098\uC694. \uACC1\uC5D0 \uC11C\uBA74 \uC228\uC774 \uCC9C\uCC9C\uD788 \uAE4A\uC5B4\uC838\uC694."
+  hoursToSprout: 2
+  hoursToGrowing: 6
+  hoursToComplete: 12
+  stageModels:
+  - {fileID: 81760036364177167, guid: 81629fb1dc47bc246867c02b5ff7e09d, type: 3}
+  - {fileID: 3081430912672300813, guid: 14d1823500003304e8a7e9366c1e5393, type: 3}
+  - {fileID: 8263048722949942312, guid: bfbbaf9c5d210bb428a5a11cd87061b0, type: 3}
+  - {fileID: 4505143332075886568, guid: c258f9430f3502c43a4f8fc48a757441, type: 3}
+  stageSprites:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  stageScales:
+  - 0.3
+  - 0.5
+  - 0.85
+  - 1.15
+  stageColors:
+  - {r: 0.55, g: 0.4, b: 0.3, a: 1}
+  - {r: 0.65, g: 0.85, b: 0.5, a: 1}
+  - {r: 0.45, g: 0.75, b: 0.4, a: 1}
+  - {r: 1, g: 0.85, b: 0.3, a: 1}
+  seedIcon: {fileID: 21300000, guid: 2aa63fdfbca9fce4ca0f04ae2947d201, type: 3}
+  starterSeeds: 0
+  seedsReturned: 1
+  seedPrice: 4
+  harvestItemId: lavender_flower
+  harvestItemName: "\uB77C\uBCA4\uB354 \uB2E4\uBC1C"
+  harvestIcon: {fileID: 21300000, guid: 02881a866878a5a4a9ed950962aee0a4, type: 3}
+  harvestAmount: 1

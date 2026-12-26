@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a1f0c80ff9aff448f178c4d0b313fc, type: 3}
+  m_Name: Plant_Sunflower
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PlantData
+  id: sunflower
+  displayName: "\uD574\uBC14\uB77C\uAE30"
+  kind: 0
+  description: "\uC5B4\uB9B0 \uD574\uBC14\uB77C\uAE30\uB294 \uD574\uB97C \uB530\uB77C \uACE0\uAC1C\uB97C \uB3CC\uB824\uC694. \uB2E4 \uC790\uB77C\uBA74 \uB3D9\uCABD\uC744 \uBC14\uB77C\uBD10\uC694."
+  hoursToSprout: 2
+  hoursToGrowing: 8
+  hoursToComplete: 18
+  stageModels:
+  - {fileID: 959579555788207577, guid: b814f8d02fa29e04b84ae2c3f38034b3, type: 3}
+  - {fileID: 7999745845924287879, guid: c05279a56ebee0443b71c194c4450b75, type: 3}
+  - {fileID: 4173526455648885371, guid: 7152da94f1b0bf7409833d5e9f52064c, type: 3}
+  - {fileID: 5497636049953162084, guid: d212a8dbb22761f4d9b69e7d8a7214b4, type: 3}
+  stageSprites:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  stageScales:
+  - 0.3
+  - 0.5
+  - 0.85
+  - 1.15
+  stageColors:
+  - {r: 0.55, g: 0.4, b: 0.3, a: 1}
+  - {r: 0.65, g: 0.85, b: 0.5, a: 1}
+  - {r: 0.45, g: 0.75, b: 0.4, a: 1}
+  - {r: 1, g: 0.85, b: 0.3, a: 1}
+  seedIcon: {fileID: 21300000, guid: 0a613f61ba06af6429558c98b2287c1a, type: 3}
+  starterSeeds: 0
+  seedsReturned: 1
+  seedPrice: 5
+  harvestItemId: sunflower_flower
+  harvestItemName: "\uD574\uBC14\uB77C\uAE30 \uAF43"
+  harvestIcon: {fileID: 21300000, guid: 59199e5bc926a564c83522f7aee001f3, type: 3}
+  harvestAmount: 1

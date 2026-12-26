@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PlantData
   id: sapling
   displayName: "\uBB18\uBAA9"
+  kind: 2
   description: "\uC624\uB798 \uAC78\uB9AC\uC9C0\uB9CC, \uC790\uB77C\uBA74 \uC815\uC6D0\uC774 \uD55C\uACB0 \uB4E0\uB4E0\uD574\uC838\uC694."
   hoursToSprout: 6
   hoursToGrowing: 24
@@ -38,7 +39,7 @@ MonoBehaviour:
   - {r: 0.65, g: 0.85, b: 0.5, a: 1}
   - {r: 0.45, g: 0.75, b: 0.4, a: 1}
   - {r: 1, g: 0.85, b: 0.3, a: 1}
-  seedIcon: {fileID: 21300000, guid: efc465514cea7fc418ac8f5b6c54f8e9, type: 3}
+  seedIcon: {fileID: 21300000, guid: 58dae272f180aa743a22b0bc69b81fa5, type: 3}
   starterSeeds: 3
   seedsReturned: 1
   seedPrice: 8

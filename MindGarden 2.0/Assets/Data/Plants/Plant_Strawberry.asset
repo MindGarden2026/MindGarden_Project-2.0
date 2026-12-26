@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a1f0c80ff9aff448f178c4d0b313fc, type: 3}
+  m_Name: Plant_Strawberry
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PlantData
+  id: strawberry
+  displayName: "\uB538\uAE30"
+  kind: 1
+  description: "\uD558\uC580 \uAF43\uC774 \uC9C4 \uC790\uB9AC\uC5D0 \uBE68\uAC04 \uC5F4\uB9E4\uAC00 \uB9FA\uD600\uC694. \uAC89\uC5D0 \uCF55\uCF55 \uBC15\uD78C \uAC83\uC774 \uC528\uC608\uC694."
+  hoursToSprout: 2
+  hoursToGrowing: 7
+  hoursToComplete: 16
+  stageModels:
+  - {fileID: 7384166228386789160, guid: f8d20130ab4173f42a80846bca4c675e, type: 3}
+  - {fileID: 2674089653699423042, guid: 9feda80df2941654fb1f86bb30e077ac, type: 3}
+  - {fileID: 5941639559768300516, guid: 30645930af4c7c1479553583f2c31080, type: 3}
+  - {fileID: 8693981271119277532, guid: e81a2612ba5a4944788b1583ba6aa24f, type: 3}
+  stageSprites:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  stageScales:
+  - 0.3
+  - 0.5
+  - 0.85
+  - 1.15
+  stageColors:
+  - {r: 0.55, g: 0.4, b: 0.3, a: 1}
+  - {r: 0.65, g: 0.85, b: 0.5, a: 1}
+  - {r: 0.45, g: 0.75, b: 0.4, a: 1}
+  - {r: 1, g: 0.85, b: 0.3, a: 1}
+  seedIcon: {fileID: 21300000, guid: 1aa2cfd34bea1dc4e8004fc2d5fafe99, type: 3}
+  starterSeeds: 0
+  seedsReturned: 1
+  seedPrice: 5
+  harvestItemId: strawberry
+  harvestItemName: "\uB538\uAE30"
+  harvestIcon: {fileID: 21300000, guid: 3ebea15f664396345a635d2eadd6d676, type: 3}
+  harvestAmount: 1

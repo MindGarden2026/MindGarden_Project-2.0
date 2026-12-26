@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a1f0c80ff9aff448f178c4d0b313fc, type: 3}
+  m_Name: Plant_Cosmos
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PlantData
+  id: cosmos
+  displayName: "\uCF54\uC2A4\uBAA8\uC2A4"
+  kind: 0
+  description: "\uAC00\uB290\uB2E4\uB780 \uC904\uAE30\uB85C \uBC14\uB78C\uC744 \uD0C0\uC694. \uD754\uB4E4\uB824\uB3C4 \uC798 \uAEBE\uC774\uC9C0 \uC54A\uC544\uC694."
+  hoursToSprout: 1
+  hoursToGrowing: 4
+  hoursToComplete: 8
+  stageModels:
+  - {fileID: 1454085499529649831, guid: 9a4e9fe3839b4af49a43227a346170cc, type: 3}
+  - {fileID: 3070154267002623208, guid: 778ba2af046ff43409b05e3ddf2a660c, type: 3}
+  - {fileID: 3228645673573399191, guid: 83932dcb832f2b3418aa6234bcc6416d, type: 3}
+  - {fileID: 3472466442935882161, guid: f8a9bbeb6aa69f44fbb9cdd34b811562, type: 3}
+  stageSprites:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  stageScales:
+  - 0.3
+  - 0.5
+  - 0.85
+  - 1.15
+  stageColors:
+  - {r: 0.55, g: 0.4, b: 0.3, a: 1}
+  - {r: 0.65, g: 0.85, b: 0.5, a: 1}
+  - {r: 0.45, g: 0.75, b: 0.4, a: 1}
+  - {r: 1, g: 0.85, b: 0.3, a: 1}
+  seedIcon: {fileID: 21300000, guid: ee25b539616dd1740ad73f3922205e1f, type: 3}
+  starterSeeds: 0
+  seedsReturned: 1
+  seedPrice: 3
+  harvestItemId: cosmos_flower
+  harvestItemName: "\uCF54\uC2A4\uBAA8\uC2A4 \uAF43"
+  harvestIcon: {fileID: 21300000, guid: d036be6bbd33f4d43b1651b45ae28130, type: 3}
+  harvestAmount: 1

@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a1f0c80ff9aff448f178c4d0b313fc, type: 3}
+  m_Name: Plant_Cherry
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PlantData
+  id: cherry
+  displayName: "\uBC9A\uB098\uBB34"
+  kind: 2
+  description: "\uAC00\uC9C0\uB9C8\uB2E4 \uBD84\uD64D \uAF43\uC774 \uAD6C\uB984\uCC98\uB7FC \uD53C\uC5B4\uC694. \uB5A8\uC5B4\uC9C4 \uAF43\uC78E\uB3C4 \uC608\uBED0\uC694."
+  hoursToSprout: 7
+  hoursToGrowing: 28
+  hoursToComplete: 60
+  stageModels:
+  - {fileID: 1603230053186733299, guid: 967307ecadbd2ab4181193806507107e, type: 3}
+  - {fileID: 8224157768358079578, guid: 770a08c06c1e43b44ac1b1c40204ebef, type: 3}
+  - {fileID: 5491672510486324827, guid: 702f696b60bf7c34ab10b1dae3bde152, type: 3}
+  - {fileID: 5795838310836512061, guid: b2dde82ef5188db4fb201bf4ec7a7352, type: 3}
+  stageSprites:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  stageScales:
+  - 0.3
+  - 0.5
+  - 0.85
+  - 1.15
+  stageColors:
+  - {r: 0.55, g: 0.4, b: 0.3, a: 1}
+  - {r: 0.65, g: 0.85, b: 0.5, a: 1}
+  - {r: 0.45, g: 0.75, b: 0.4, a: 1}
+  - {r: 1, g: 0.85, b: 0.3, a: 1}
+  seedIcon: {fileID: 21300000, guid: 1514f8a2abef05a4cb2949dace707964, type: 3}
+  starterSeeds: 0
+  seedsReturned: 1
+  seedPrice: 10
+  harvestItemId: 
+  harvestItemName: 
+  harvestIcon: {fileID: 0}
+  harvestAmount: 1

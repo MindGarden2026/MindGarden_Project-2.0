@@ -227,40 +227,6 @@ namespace MindGarden
             w.holder.localScale = new Vector3(k, k, 1f);
         }
 
-        /// <summary>식물 그림과 이름이 있는 카드 버튼</summary>
-        protected class PlantCard
-        {
-            public Button button;
-            public CanvasGroup icon;
-            public Text line;       // 이름 아래 한 줄
-        }
-
-        // index번째 카드 (count장을 가운데로 모아 나란히, bottom은 패널 아래에서부터 높이)
-        protected PlantCard MakePlantCard(Transform panel, PlantData p, int index, int count, float bottom)
-        {
-            PlantCard c = new PlantCard();
-            c.button = MakeButton("Card_" + p.id, panel, null, buttonSprite, disabledSprite, new Vector2(286f, 460f));
-            Anchor(c.button.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2((index - (count - 1) * 0.5f) * 306f, bottom));
-
-            RectTransform icon = NewRect("Icon", c.button.transform);
-            Row(icon, 212f, 220f, 35f);
-            Image img = icon.gameObject.AddComponent<Image>();
-            img.sprite = p.GetSeedSprite();
-            img.preserveAspect = true;
-            img.raycastTarget = false;
-            c.icon = icon.gameObject.AddComponent<CanvasGroup>();
-            c.icon.blocksRaycasts = false;
-
-            Text name = MakeText("Name", c.button.transform, 42, TextAnchor.MiddleCenter);
-            name.text = p.displayName;
-            Row(name.rectTransform, 148f, 62f, 20f);
-            FitText(name, 26);
-            c.line = MakeText("Line", c.button.transform, 34, TextAnchor.MiddleCenter);
-            Row(c.line.rectTransform, 94f, 52f, 20f);
-            FitText(c.line, 24);
-            return c;
-        }
-
         /// <summary>옆으로 넘기는 물건 목록의 칸 하나</summary>
         protected class ItemCard
         {
@@ -273,10 +239,10 @@ namespace MindGarden
         private const float ItemStep = 246f;
 
         // 옆으로 넘기는 목록 (bottom: 패널 아래에서부터 높이)
-        protected static ScrollRect MakeItemList(RectTransform panel, float bottom)
+        protected static ScrollRect MakeItemList(RectTransform panel, float bottom, float height = 326f)
         {
             RectTransform view = NewRect("List", panel);
-            Row(view, bottom, 326f, 62f);
+            Row(view, bottom, height, 62f);
             Image touch = view.gameObject.AddComponent<Image>();
             touch.color = Color.clear;          // 빈 곳을 잡고도 넘길 수 있게
             view.gameObject.AddComponent<RectMask2D>();
