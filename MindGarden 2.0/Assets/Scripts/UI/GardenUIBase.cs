@@ -22,6 +22,7 @@ namespace MindGarden
 
         protected RectTransform Safe { get; private set; }
         private Rect lastSafe;
+        private Canvas screen;
 
         /// <summary>화면 만들기 (Awake에서 한 번)</summary>
         protected abstract void Build(RectTransform canvas);
@@ -40,6 +41,7 @@ namespace MindGarden
             go.transform.SetParent(transform, false);
             Canvas canvas = go.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            screen = canvas;
             canvas.sortingOrder = SortingOrder;
             CanvasScaler scaler = go.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -63,6 +65,13 @@ namespace MindGarden
             Safe.anchorMin = new Vector2(lastSafe.xMin / Screen.width, lastSafe.yMin / Screen.height);
             Safe.anchorMax = new Vector2(lastSafe.xMax / Screen.width, lastSafe.yMax / Screen.height);
             Safe.offsetMin = Safe.offsetMax = Vector2.zero;
+        }
+
+        /// <summary>나를 뺀 다른 정원 화면을 모두 감추거나 다시 보여 줘요 (숨 고르기처럼 화면을 비울 때)</summary>
+        protected void ShowOthers(bool visible)
+        {
+            foreach (GardenUIBase ui in FindObjectsByType<GardenUIBase>(FindObjectsInactive.Exclude))
+                if (ui != this && ui.screen != null) ui.screen.enabled = visible;
         }
 
         // ---------- 도구 ----------

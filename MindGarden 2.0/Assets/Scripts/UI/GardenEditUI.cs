@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace MindGarden
 {
-    // [정원 가꾸기]·[씨앗 가게]·[일기장]·[위로 카드] 버튼과 밭 놓기 안내 패널
+    // [정원 가꾸기]·[씨앗 가게]·[일기장]·[위로 카드]·[숨 고르기] 버튼과 밭 놓기 안내 패널
     public class GardenEditUI : GardenUIBase
     {
         [SerializeField] private GardenPlotEditor editor;
@@ -11,8 +11,9 @@ namespace MindGarden
         [SerializeField] private SeedShopUI shop;
         [SerializeField] private JournalUI journal;
         [SerializeField] private ComfortCardUI cards;
+        [SerializeField] private BreatheUI breathe;
 
-        private GameObject openButton, shopButton, journalButton, cardButton, editPanel;
+        private GameObject openButton, shopButton, journalButton, cardButton, breatheButton, editPanel;
         private Text title, hint, doneText, removeText;
         private Button removeButton;
         private string notice;      // 밭 늘리기 결과. 다음에 무언가를 누르면 원래 안내로 돌아가요
@@ -39,6 +40,7 @@ namespace MindGarden
             shopButton.SetActive(!editor.IsActive);
             journalButton.SetActive(!editor.IsActive);
             cardButton.SetActive(!editor.IsActive);
+            breatheButton.SetActive(!editor.IsActive);
             editPanel.SetActive(editor.IsActive);
             string say = notice;
             notice = null;
@@ -145,6 +147,14 @@ namespace MindGarden
             Anchor(card.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-30f, -158f));
             card.onClick.AddListener(() => cards.Open());
             cardButton = card.gameObject;
+
+            // 평소: 위로 카드 아래
+            Button breath = MakeButton("Breathe", Safe, "숨 고르기", pillSprite, null, new Vector2(270f, 108f));
+            SetSliced(breath.GetComponent<Image>(), pillSprite, 1.9f);
+            breath.GetComponentInChildren<Text>().fontSize = 38;
+            Anchor(breath.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-30f, -286f));
+            breath.onClick.AddListener(() => breathe.Open());
+            breatheButton = breath.gameObject;
 
             // 가꾸는 중: 아래 패널
             RectTransform panel = MakePanel("EditPanel", 500f);

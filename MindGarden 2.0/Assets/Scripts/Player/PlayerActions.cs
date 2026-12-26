@@ -12,6 +12,8 @@ namespace MindGarden
         [SerializeField] private Animator animator;
         [SerializeField] private GameObject canPrefab;
         [SerializeField] private GardenFx fx;
+        [Tooltip("물뿌리개 크기 (캐릭터 키에 맞춰요)")]
+        [SerializeField] private float canScale = 1f;
         [SerializeField] private float waterSeconds = 1.5f;
         [SerializeField] private float harvestSeconds = 1.0f;
 
@@ -41,6 +43,7 @@ namespace MindGarden
             if (canPrefab != null)
             {
                 can = Instantiate(canPrefab, transform);
+                can.transform.localScale *= canScale;
                 can.SetActive(false);
             }
         }

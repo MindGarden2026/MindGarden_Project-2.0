@@ -42,6 +42,11 @@ namespace MindGarden.EditorTools
         private const string ShadowTint = "#9EC7BD";
 
         // 16m 섬: 평평한 부분 반지름 8m
+        // 내 캐릭터 (키 77cm 꼬마). 걷기·뛰기 동작은 MG_Char_Player.fbx의 것을 새 몸에 맞춰 써요
+        private const string Kid = "Assets/Art/Characters/MG_Char_Kid";
+        private const float KidWalk = 1.1f;
+        private const float KidRun = 2.6f;
+
         private const float GrassRadius = 7.7f;
         private const float WalkRadius = 7.2f;
         private const float Tile = 4f;
@@ -67,7 +72,7 @@ namespace MindGarden.EditorTools
             {
                 "Assets/MG_Daylight/MG16_Daylight.unity", Day + "Sky.mat", Day + "MG_GroundLight.png",
                 Day + "Char_PlayerMat.mat", Day + "Pet_MongiMat.mat",
-                Art + "Characters/MG_Char_Player.fbx", Art + "Characters/MG_Pet_Mongi.fbx",
+                Art + "Characters/MG_Char_Player.fbx", Kid + ".fbx", Kid + ".png", Art + "Characters/MG_Pet_Mongi.fbx",
                 Art + "Flora/MG_Grass_Blade_01.fbx", Art + "Flora/MG_Grass_Blade_02.fbx", Art + "Flora/MG_Grass_Blade_03.fbx",
                 Art + "Flora/MG_Flower_White.fbx", Art + "Flora/MG_Flower_Blue.fbx", Art + "Flora/MG_Flower_Yellow.fbx", Art + "Flora/MG_Flower_Pink.fbx",
                 Art + "Flora/MG_Flowers.mat",
@@ -103,7 +108,9 @@ namespace MindGarden.EditorTools
             flowers.SetFloat("_GroundLightSize", 18f);
             EditorUtility.SetDirty(flowers);
             // 캐릭터: 빛 계산은 Astra와 같고, 바닥에 그림자를 드리워요
-            Material playerMat = PlantMat("MG_Player", plantShader, AssetDatabase.LoadAssetAtPath<Material>(Day + "Char_PlayerMat.mat").GetTexture("_BaseMap") as Texture2D, groundLight, 0f);
+            UsePaletteImport(Kid + ".png");
+            UseHumanImport(Kid + ".fbx");
+            Material playerMat = PlantMat("MG_Player", plantShader, AssetDatabase.LoadAssetAtPath<Texture2D>(Kid + ".png"), groundLight, 0f);
             Material mongiMat = PlantMat("MG_Mongi", plantShader, AssetDatabase.LoadAssetAtPath<Material>(Day + "Pet_MongiMat.mat").GetTexture("_BaseMap") as Texture2D, groundLight, 0f);
             playerMat.SetFloat("_Receive", 0f);
             mongiMat.SetFloat("_Receive", 0f);
@@ -142,7 +149,8 @@ namespace MindGarden.EditorTools
 
             // ---------- 애니메이션 컨트롤러 ----------
             RuntimeAnimatorController playerAnim = MakeController(Art + "Characters/MG_Char_Player.controller",
-                Art + "Characters/MG_Char_Player.fbx", new[] { ("Idle", 0f), ("Walk", 1.6f), ("Run", 3.8f) });
+                Art + "Characters/MG_Char_Player.fbx", new[] { ("Idle", 0f), ("Walk", KidWalk), ("Run", KidRun) });
+            SetClipSpeeds(playerAnim, 1f, 1.9f, 2f);        // 다리가 짧아서 종종걸음으로 걸어요
             RuntimeAnimatorController mongiAnim = MakeController(Art + "Characters/MG_Pet_Mongi.controller",
                 Art + "Characters/MG_Pet_Mongi.fbx", new[] { ("Idle", 0f), ("Walk", 1.5f), ("Hop", 4.0f) });
 
@@ -233,7 +241,7 @@ namespace MindGarden.EditorTools
             // 내 캐릭터 (Astra 장면의 자리)
             GameObject player = new GameObject("Player");
             player.transform.position = new Vector3(-0.28f, 0f, -1.2f);
-            GameObject pModel = Place(Art + "Characters/MG_Char_Player.fbx", player.transform, "Visual", Vector3.zero, 0f, playerMat);
+            GameObject pModel = Place(Kid + ".fbx", player.transform, "Visual", Vector3.zero, 0f, playerMat);
             Animator pAnim = SetupAnimator(pModel, playerAnim);
 
             GameObject markerGo = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -249,6 +257,8 @@ namespace MindGarden.EditorTools
             Set(mover, "animator", pAnim);
             Set(mover, "tapMarker", markerGo.transform);
             SetFloat(mover, "boundsHalfSize", WalkRadius);
+            SetFloat(mover, "walkSpeed", KidWalk);
+            SetFloat(mover, "runSpeed", KidRun);
 
             // 몽이
             GameObject mongi = new GameObject("Mongi");
@@ -262,6 +272,11 @@ namespace MindGarden.EditorTools
             Set(follower, "visualRoot", mModel.transform);
             Set(follower, "animator", mAnim);
             SetFloat(follower, "boundsHalfSize", WalkRadius);
+            SetFloat(follower, "behind", 0.65f);
+            SetFloat(follower, "side", 0.42f);
+            SetFloat(follower, "personalSpace", 0.4f);
+            SetFloat(follower, "walkSpeed", 1.2f);
+            SetFloat(follower, "runSpeed", 3f);
 
             // 카메라 리그 (Astra Play_52와 같은 52도·38도·12m)
             GameObject rigGo = new GameObject("CameraRig");
@@ -269,6 +284,8 @@ namespace MindGarden.EditorTools
             Set(rig, "cam", cam);
             Set(rig, "target", player.transform);
             SetFloat(rig, "lookClamp", 6.5f);     // 16m 섬: 가장자리 근처까지 따라가요
+            SetFloat(rig, "distance", 9f);        // 캐릭터가 작아져서 조금 더 가까이
+            SetFloat(rig, "minDistance", 4f);
             SetFloat(rig, "maxDistance", 30f);    // 멀리 빼면 섬 전체가 보여요
 
             // 바람 + 시험용 표시
@@ -276,6 +293,7 @@ namespace MindGarden.EditorTools
             WindController wind = world.AddComponent<WindController>();
             Set(wind, "player", player.transform);
             Set(wind, "companion", mongi.transform);
+            SetFloat(wind, "pushRadius", 0.45f);
             world.AddComponent<DevOverlay>();
 
             // 풀이 나지 않는 자리 + 밭 놓기 + 화면 버튼
@@ -322,6 +340,7 @@ namespace MindGarden.EditorTools
             Set(touch, "plants", plants_);
             Set(touch, "mover", mover);
             Set(touch, "picker", picker);
+            SetFloat(touch, "standDistance", 0.72f);
 
             // 물주기·수확 동작과 햇살 표시
             GardenFx fx = new GameObject("GardenFx").AddComponent<GardenFx>();
@@ -330,6 +349,7 @@ namespace MindGarden.EditorTools
             Set(actions, "mover", mover);
             Set(actions, "animator", pAnim);
             Set(actions, "canPrefab", canPrefab);
+            SetFloat(actions, "canScale", 0.58f);
             Set(actions, "fx", fx);
             Set(touch, "actions", actions);
             Set(touch, "fx", fx);
@@ -377,6 +397,20 @@ namespace MindGarden.EditorTools
             SetKit(cards);
             Set(cards, "library", AssetDatabase.LoadAssetAtPath<ComfortCardLibrary>("Assets/Data/Cards/ComfortCards.asset"));
             Set(ui, "cards", cards);
+            BreatheUI breathe = new GameObject("BreatheUI").AddComponent<BreatheUI>();
+            SetKit(breathe);
+            Set(breathe, "mover", mover);
+            Set(breathe, "cam", cam);
+            const string breath = "Assets/Art/UI/Breath/";
+            foreach (string name in new[] { "Seed", "Core", "Stem", "Glow", "Shade" })
+                Set(breathe, char.ToLower(name[0]) + name.Substring(1) + "Sprite", IconSprite(breath + "MG_Breath_" + name + ".png"));
+            SetObjects(breathe, "scenes", new[] { "Dawn", "Night", "Rain", "Dusk" }
+                .Select(n => (Object)SceneryTexture(breath + "MG_Breath_Scene_" + n + ".jpg", true)).ToArray());
+            Material sceneMat = LoadOrCreate("MG_BreathScene", Shader.Find("MindGarden/BreathScene"), out _);
+            sceneMat.SetTexture("_Mask", SceneryTexture(breath + "MG_Breath_Mask.png", false));
+            EditorUtility.SetDirty(sceneMat);
+            Set(breathe, "sceneMaterial", sceneMat);
+            Set(ui, "breathe", breathe);
 
             // ---------- 저장·설정 ----------
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -453,6 +487,23 @@ namespace MindGarden.EditorTools
             t.alphaTestReferenceValue = 0.45f;
             t.wrapMode = TextureWrapMode.Clamp;
             t.SaveAndReimport();
+        }
+
+        // 화면을 가득 채우는 풍경 그림 (color: 색 그림이면 true, 움직임 지도면 false)
+        private static Texture2D SceneryTexture(string path, bool color)
+        {
+            TextureImporter t = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (t != null && (t.maxTextureSize != 4096 || t.mipmapEnabled || t.sRGBTexture != color || t.npotScale != TextureImporterNPOTScale.None))
+            {
+                t.maxTextureSize = 4096;
+                t.mipmapEnabled = false;
+                t.sRGBTexture = color;
+                t.npotScale = TextureImporterNPOTScale.None;
+                t.wrapMode = TextureWrapMode.Clamp;
+                t.textureCompression = TextureImporterCompression.CompressedHQ;
+                t.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
         private static Sprite IconSprite(string path)
@@ -609,6 +660,34 @@ namespace MindGarden.EditorTools
                     r.sharedMaterials = ms;
                 }
             return go;
+        }
+
+        // 사람 뼈대로 가져오기: 다른 캐릭터의 걷기·뛰기 동작을 같이 쓸 수 있어요
+        private static void UseHumanImport(string path)
+        {
+            ModelImporter m = AssetImporter.GetAtPath(path) as ModelImporter;
+            if (m != null && m.animationType != ModelImporterAnimationType.Human)
+            {
+                m.animationType = ModelImporterAnimationType.Human;
+                m.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+                m.importAnimation = false;
+                m.materialImportMode = ModelImporterMaterialImportMode.None;
+                m.SaveAndReimport();
+            }
+            Avatar a = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().FirstOrDefault();
+            if (a == null || !a.isValid || !a.isHuman)
+                Debug.LogError("[마음 정원] 캐릭터 뼈대를 사람 모양으로 읽지 못했어요: " + path);
+        }
+
+        // 섞는 동작마다 재생 빠르기 정하기 (steps 순서)
+        private static void SetClipSpeeds(RuntimeAnimatorController ctrl, params float[] speeds)
+        {
+            BlendTree tree = ((AnimatorController)ctrl).layers[0].stateMachine.defaultState.motion as BlendTree;
+            if (tree == null) return;
+            ChildMotion[] c = tree.children;
+            for (int i = 0; i < c.Length && i < speeds.Length; i++) c[i].timeScale = speeds[i];
+            tree.children = c;
+            EditorUtility.SetDirty(tree);
         }
 
         private static Animator SetupAnimator(GameObject model, RuntimeAnimatorController ctrl)
