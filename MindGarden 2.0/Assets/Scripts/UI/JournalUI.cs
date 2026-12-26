@@ -74,7 +74,7 @@ namespace MindGarden
         private IEnumerator AskLater(EmotionEntry entry)
         {
             yield return new WaitForSecondsRealtime(askDelay);
-            if (window.root.activeSelf || note.IsOpen || (editor != null && editor.IsActive)) yield break;   // 다른 일을 시작했으면 묻지 않아요
+            if (window.root.activeSelf || note.IsOpen || (editor != null && editor.IsBusy)) yield break;   // 다른 일을 시작했으면 묻지 않아요
             note.Open(new NoteUI.Request
             {
                 title = "오늘 있었던 일을 적어 볼래요?",

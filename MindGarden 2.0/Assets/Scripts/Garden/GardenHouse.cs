@@ -112,11 +112,23 @@ namespace MindGarden
             return false;
         }
 
+        /// <summary>집 문 앞 칸인지 (돌길은 여기까지 놓을 수 있어요)</summary>
+        public bool IsDoorCell(Vector2Int cell)
+        {
+            return Placed && cell.y == Cell.y - 2 && (cell.x == Cell.x - 1 || cell.x == Cell.x);
+        }
+
         /// <summary>이 칸을 가운데로 집을 옮길 수 있는지</summary>
         public bool CanMoveTo(Vector2Int center)
         {
             if (!Placed) return false;
-            foreach (Vector2Int c in CellsOf(center)) if (!plots.IsEmptyGround(c)) return false;
+            foreach (Vector2Int c in CellsOf(center))
+            {
+                if (!plots.IsEmptyGround(c)) return false;
+                ShopItem item = plots.FurnitureAt != null ? plots.FurnitureAt(c) : null;
+                bool door = c.y == center.y - 2;
+                if (item != null && !(door && item.walkable)) return false;     // 문 앞의 돌길은 괜찮아요
+            }
             return true;
         }
 

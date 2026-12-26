@@ -59,7 +59,7 @@ namespace MindGarden
         private void Refresh()
         {
             if (pill == null) return;
-            pill.SetActive(editor == null || !editor.IsActive);
+            pill.SetActive(editor == null || !editor.IsBusy);
 
             EmotionEntry today = EmotionRecords.Today;
             pillText.text = today == null ? "지금 마음은 어떤가요?" : "오늘의 마음: " + today.Emotion.ToKorean();

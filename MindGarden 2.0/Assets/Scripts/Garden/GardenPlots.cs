@@ -43,6 +43,9 @@ namespace MindGarden
         /// <summary>집이 칸을 차지하고 있는지 (GardenHouse가 알려 줘요)</summary>
         public Func<Vector2Int, bool> HouseAt { get; set; }
 
+        /// <summary>칸에 놓인 정원 가구 (GardenFurniture가 알려 줘요). 없으면 null.</summary>
+        public Func<Vector2Int, ShopItem> FurnitureAt { get; set; }
+
         /// <summary>심은 채로 옮겨도 되는 밭인지 (GardenPlants가 알려 줘요)</summary>
         public Func<Plot, bool> MovablePlant { get; set; }
 
@@ -106,10 +109,10 @@ namespace MindGarden
         /// <summary>이 칸에 밭을 놓을 수 있는지 (남은 밭 수는 따지지 않아요)</summary>
         public bool CanPlace(Vector2Int c)
         {
-            return IsEmptyGround(c) && (HouseAt == null || !HouseAt(c));
+            return IsEmptyGround(c) && (HouseAt == null || !HouseAt(c)) && (FurnitureAt == null || FurnitureAt(c) == null);
         }
 
-        /// <summary>밭도 나무도 없는 빈 땅인지 (집은 따지지 않아요. 집을 옮길 때 써요)</summary>
+        /// <summary>밭도 나무도 없는 빈 땅인지 (집과 가구는 따지지 않아요. 집과 가구를 옮길 때 써요)</summary>
         public bool IsEmptyGround(Vector2Int c)
         {
             return IsOpenLand(c) && At(c) == null && (Occupied == null || !Occupied(c));

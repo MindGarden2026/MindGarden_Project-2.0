@@ -36,6 +36,8 @@ namespace MindGarden
             {
                 GameObject es = new GameObject("EventSystem", typeof(EventSystem));
                 es.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();
+                // 화면이 촘촘한 휴대폰에서 손가락이 살짝 밀려도 "누르기"로 받아 줘요 (약 2mm)
+                es.GetComponent<EventSystem>().pixelDragThreshold = Mathf.Max(10, Mathf.RoundToInt(Screen.dpi * 0.08f));
             }
 
             GameObject go = new GameObject("Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));

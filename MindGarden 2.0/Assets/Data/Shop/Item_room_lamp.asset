@@ -25,6 +25,7 @@ MonoBehaviour:
   freeAtStart: 1
   equipAtStart: 0
   footprint: {x: 1, y: 1}
+  solid: {x: 0, y: 0}
   glowsAtNight: 1
   walkable: 0
   unlimited: 0

@@ -28,6 +28,10 @@ namespace MindGarden
         [SerializeField] private Color selectedColor = new Color(1f, 0.83f, 0.36f, 0.85f);
 
         public bool IsActive { get; private set; }
+        /// <summary>정원 가구를 놓는 중인지 (GardenDecorEditor가 알려 줘요)</summary>
+        public bool Decorating { get; private set; }
+        /// <summary>밭이든 가구든 정원을 가꾸는 중인지</summary>
+        public bool IsBusy { get { return IsActive || Decorating; } }
         public GardenPlots.Plot Selected { get; private set; }
         public GardenTrees.Tree SelectedTree { get; private set; }
         /// <summary>집을 골랐는지</summary>
@@ -75,6 +79,14 @@ namespace MindGarden
             if (mover != null) mover.InputLocked = true;
             if (house != null) house.SeeThrough = true;     // 집 뒤쪽 칸도 보이게
             if (rig != null) rig.BeginOverview();
+            Refresh();
+        }
+
+        /// <summary>정원 가구를 놓는 동안 풀을 눕히고 집을 비쳐 보이게 해요</summary>
+        public void SetDecorating(bool on)
+        {
+            Decorating = on;
+            if (house != null) house.SeeThrough = on;
             Refresh();
         }
 
@@ -134,7 +146,7 @@ namespace MindGarden
 
         private void Update()
         {
-            float want = IsActive ? 0.8f : 0f;
+            float want = IsBusy ? 0.8f : 0f;
             if (!Mathf.Approximately(flatten, want))
             {
                 flatten = Mathf.MoveTowards(flatten, want, Time.deltaTime * 3f);

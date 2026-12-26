@@ -65,6 +65,7 @@ namespace MindGarden
         private float roomZoom;
 
         private bool overview;
+        private float overviewExtra, extraNow;        // 아래 창이 클 때 화면 중심을 더 당기는 정도
         private float overviewBlend;        // 0 = 평소, 1 = 위에서 보기
         private float overviewZoom;
         private Vector3 overviewFocus;
@@ -75,9 +76,10 @@ namespace MindGarden
         public void SetTarget(Transform t) { target = t; }
 
         /// <summary>정원 가꾸기: 위에서 내려다보기 시작</summary>
-        public void BeginOverview()
+        public void BeginOverview(float extraShift = 0f)
         {
             overview = true;
+            overviewExtra = extraShift;
             overviewZoom = Mathf.Clamp(overviewDistance, minDistance, maxDistance);
             overviewFocus = focus;
         }
@@ -156,6 +158,7 @@ namespace MindGarden
                 Vector3 want = ClampFocus(target.position);
                 focus = Vector3.Lerp(focus, want, 1f - Mathf.Exp(-followSmooth * Time.deltaTime));
             }
+            extraNow = Mathf.MoveTowards(extraNow, overview ? overviewExtra : 0f, Time.deltaTime * 6f);
             decorBlend = Mathf.MoveTowards(decorBlend, decorating ? 1f : 0f, Time.deltaTime * 2.5f);
             overviewBlend = Mathf.MoveTowards(overviewBlend, overview ? 1f : 0f, Time.deltaTime * 2.5f);
             Apply();
@@ -177,7 +180,7 @@ namespace MindGarden
             cam.fieldOfView = fieldOfView;
             float k = Mathf.SmoothStep(0f, 1f, overviewBlend);
             Quaternion rot = Quaternion.Euler(Mathf.Lerp(inRoom ? roomPitch : pitch, overviewPitch, k), inRoom ? roomYaw : yaw, 0f);
-            Vector3 above = overviewFocus + new Vector3(0f, 0f, overviewShift);
+            Vector3 above = overviewFocus + new Vector3(0f, 0f, overviewShift + extraNow);
             Vector3 look = Vector3.Lerp(focus + lookOffset, above, k);
             float dist = Mathf.Lerp(inRoom ? roomZoom : distance, overviewZoom, k);
             if (decorBlend > 0f)

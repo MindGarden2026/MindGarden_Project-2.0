@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c592f9727e59e9646ad7340b9f0d8603, type: 3}
+  m_Name: Item_furn_flowerbed
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.ShopItem
+  id: furn_flowerbed
+  displayName: "\uAF43 \uD654\uB2E8"
+  kind: 1
+  slot: 0
+  price: 40
+  sortOrder: 6
+  icon: {fileID: 21300000, guid: 27c6e2ce367dcc140815d75e50126762, type: 3}
+  layerSprite: {fileID: 0}
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  model: {fileID: 4649188429197353644, guid: b73b1eb6b7e0f954d9bad136077761cf, type: 3}
+  freeAtStart: 0
+  equipAtStart: 0
+  footprint: {x: 2, y: 1}
+  solid: {x: 1.96, y: 0.94}
+  glowsAtNight: 0
+  walkable: 0
+  unlimited: 0
+  flat: 0
+  roomStartCell: {x: 0, y: 0}
+  petUse: 0

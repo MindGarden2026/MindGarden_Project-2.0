@@ -140,21 +140,22 @@ namespace MindGarden
             Changed?.Invoke();
         }
 
-        /// <summary>창고에 있는 가구를 칸 (gx, gy)에 놓습니다. (칸이 비었는지는 GardenManager가 확인해요)</summary>
-        public PlacedFurniture Place(ShopItem item, int gx, int gy)
+        /// <summary>창고에 있는 가구를 칸 (gx, gy)에 놓습니다. (칸이 비었는지는 GardenFurniture가 확인해요)</summary>
+        public PlacedFurniture Place(ShopItem item, int gx, int gy, int turn)
         {
             if (item == null || FurnitureAvailable(item.id) <= 0) return null;
-            PlacedFurniture entry = new PlacedFurniture { id = item.id, gx = gx, gy = gy };
+            PlacedFurniture entry = new PlacedFurniture { id = item.id, gx = gx, gy = gy, turn = turn };
             Data.placed.Add(entry);
             Changed?.Invoke();
             return entry;
         }
 
-        public void MovePlaced(PlacedFurniture entry, int gx, int gy)
+        public void MovePlaced(PlacedFurniture entry, int gx, int gy, int turn)
         {
             if (entry == null || !Data.placed.Contains(entry)) return;
             entry.gx = gx;
             entry.gy = gy;
+            entry.turn = turn;
             Changed?.Invoke();
         }
 

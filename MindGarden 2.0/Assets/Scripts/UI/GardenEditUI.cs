@@ -13,8 +13,9 @@ namespace MindGarden
         [SerializeField] private ComfortCardUI cards;
         [SerializeField] private BreatheUI breathe;
         [SerializeField] private HomeController home;
+        [SerializeField] private GardenDecorEditor decor;
 
-        private GameObject openButton, shopButton, journalButton, cardButton, breatheButton, editPanel;
+        private GameObject openButton, shopButton, journalButton, cardButton, breatheButton, editPanel, decorButton;
         private Text title, hint, doneText, removeText;
         private Button removeButton;
         private string notice;      // 밭 늘리기 결과. 다음에 무언가를 누르면 원래 안내로 돌아가요
@@ -42,9 +43,9 @@ namespace MindGarden
         {
             if (editor == null || openButton == null) return;
             bool inside = home != null && home.Inside;      // 집 안에서는 정원 일 버튼을 치워요
-            openButton.SetActive(!editor.IsActive && !inside);
-            shopButton.SetActive(!editor.IsActive && !inside);
-            bool busy = editor.IsActive || (home != null && home.Decorating);
+            openButton.SetActive(!editor.IsBusy && !inside);
+            shopButton.SetActive(!editor.IsBusy && !inside);
+            bool busy = editor.IsBusy || (home != null && home.Decorating);
             journalButton.SetActive(!busy);
             cardButton.SetActive(!busy);
             breatheButton.SetActive(!busy);
@@ -55,6 +56,7 @@ namespace MindGarden
 
             bool moving = editor.Transplanting != null;
             removeButton.gameObject.SetActive(!moving);
+            decorButton.SetActive(!moving);
             doneText.text = moving ? "취소" : "완료";
             if (moving)
             {
@@ -169,6 +171,13 @@ namespace MindGarden
             editPanel = panel.gameObject;
             title = MakeText("Title", panel, 48, TextAnchor.MiddleCenter);
             TopRow(title.rectTransform, PanelTop, 72f, 120f);
+            Button furnish = MakeButton("Furniture", panel, "가구 놓기", pillSprite, null, new Vector2(236f, 92f));
+            SetSliced(furnish.GetComponent<Image>(), pillSprite, 2.2f);
+            furnish.GetComponentInChildren<Text>().fontSize = 34;
+            Anchor(furnish.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-62f, -82f));
+            furnish.onClick.AddListener(() => { editor.Exit(); decor.Enter(); });
+            decorButton = furnish.gameObject;
+
             hint = MakeText("Hint", panel, 36, TextAnchor.MiddleCenter);
             TopRow(hint.rectTransform, PanelTop + 76f, 114f, 80f);
             FitText(hint, 26);

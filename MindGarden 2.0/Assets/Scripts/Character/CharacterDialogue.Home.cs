@@ -37,6 +37,15 @@ namespace MindGarden
             "여기 앉아서 조금 쉬어요. 꾸미느라 애썼어요.",
         };
 
+        // 정원에 가구를 놓았을 때
+        public static readonly string[] GardenDecorated =
+        {
+            "정원이 한결 다정해졌어요.",
+            "여기 앉아서 바람 쐬면 좋겠어요.",
+            "새 자리가 마음에 들어요. 한 바퀴 돌아볼까요?",
+            "꾸미느라 애썼어요. 이제 조금 쉬어요.",
+        };
+
         // 집 안에서 눌렀을 때
         public static readonly string[] IdleRoom =
         {

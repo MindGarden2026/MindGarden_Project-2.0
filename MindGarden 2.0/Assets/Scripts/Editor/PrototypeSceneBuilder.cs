@@ -59,6 +59,12 @@ namespace MindGarden.EditorTools
         [MenuItem("MindGarden/1단계 시험판 장면 만들기")]
         public static void Build()
         {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                EditorUtility.DisplayDialog("마음 정원", "지금은 ▶(Play) 중이라 장면을 만들 수 없어요.\n▶를 눌러 끈 다음 다시 해 주세요.", "확인");
+                return;
+            }
+
             Shader grassShader = Shader.Find("MindGarden/Grass");
             Shader litShader = Shader.Find("Universal Render Pipeline/Simple Lit");
             Shader dayShader = Shader.Find("MindGarden/Daylight/Meadow");
@@ -85,6 +91,7 @@ namespace MindGarden.EditorTools
                 HomeArt + "MG_Room_Bed.fbx", HomeArt + "MG_Room_Nightstand.fbx", HomeArt + "MG_Room_Lamp.fbx", HomeArt + "MG_Room_Rug.fbx", HomeArt + "MG_Room_Basics.png",
                 HomeArt + "MG_Room_Plant.fbx", HomeArt + "MG_Room_CoffeeTable.fbx", HomeArt + "MG_Room_Armchair.fbx",
                 HomeArt + "MG_Room_Dresser.fbx", HomeArt + "MG_Room_Sofa.fbx", HomeArt + "MG_Room_Bookcase.fbx", HomeArt + "MG_Room_More.png",
+                GardenArt + "Furniture/MG_Garden_Furniture.png", GardenArt + "Furniture/MG_Garden_StreetLamp.fbx", GardenArt + "Furniture/MG_Garden_Pond.fbx",
             };
             List<string> missing = needed.Where(n => AssetDatabase.LoadMainAssetAtPath(n) == null).ToList();
             if (missing.Count > 0)
@@ -462,6 +469,10 @@ namespace MindGarden.EditorTools
             moreMat.SetFloat("_Warm", 1f);
             moreMat.SetFloat("_Receive", 0f);
 
+            Material outdoorMat = PlantMat("MG_Garden_Furniture", plantShader, BakedTexture(GardenArt + "Furniture/MG_Garden_Furniture.png"), groundLight, 0.6f);
+            outdoorMat.SetFloat("_Warm", 0.45f);
+            outdoorMat.SetFloat("_Receive", 0f);
+
             // 방 가구 10종 (1.0과 같은 이름·가격). 앞의 4종은 처음부터 있어요
             ShopCatalog catalog = MakeCatalog(
                 RoomItem("room_bed", "침대", "Bed", basicsMat, 0, 0, 2, 2, new Vector2Int(0, 0)),
@@ -473,7 +484,20 @@ namespace MindGarden.EditorTools
                 RoomItem("room_armchair", "암체어", "Armchair", moreMat, 30, 6, 1, 1, null),
                 RoomItem("room_dresser", "서랍장", "Dresser", moreMat, 35, 7, 1, 1, null),
                 RoomItem("room_sofa", "포근한 소파", "Sofa", moreMat, 40, 8, 2, 1, null),
-                RoomItem("room_bookcase", "책장", "Bookcase", moreMat, 45, 9, 1, 1, null));
+                RoomItem("room_bookcase", "책장", "Bookcase", moreMat, 45, 9, 1, 1, null),
+                // 정원 가구 12종 (1.0과 같은 이름표·가격). 뒤의 두 숫자는 걸을 때 부딪히는 크기(미터)
+                GardenItem("furn_pot", "화분", "Pot", outdoorMat, 15, 0, 1, 1, 0.42f, 0.42f, true),
+                GardenItem("furn_chair", "나무 의자", "Chair", outdoorMat, 20, 1, 1, 1, 0.5f, 0.5f, true),
+                GardenItem("furn_mailbox", "우편함", "Mailbox", outdoorMat, 25, 2, 1, 1, 0.32f, 0.32f, false),
+                GardenItem("furn_table", "둥근 탁자", "Table", outdoorMat, 35, 3, 1, 1, 0.66f, 0.66f, false),
+                GardenItem("furn_lantern", "돌 등불", "Lantern", outdoorMat, 35, 4, 1, 1, 0.46f, 0.46f, false),
+                GardenItem("furn_stonepath", "돌길", "StonePath", outdoorMat, 0, 5, 1, 1, 0f, 0f, false),
+                GardenItem("furn_flowerbed", "꽃 화단", "FlowerBed", outdoorMat, 40, 6, 2, 1, 1.96f, 0.94f, false),
+                GardenItem("furn_parasol", "파라솔", "Parasol", outdoorMat, 50, 7, 1, 1, 0.36f, 0.36f, false),
+                GardenItem("furn_bookshelf", "책 나눔장", "Library", outdoorMat, 55, 8, 2, 1, 1.5f, 0.6f, false),
+                GardenItem("furn_sofa", "흔들 그네", "Swing", outdoorMat, 60, 9, 2, 1, 1.86f, 0.78f, false),
+                GardenItem("furn_pond", "작은 연못", "Pond", outdoorMat, 80, 10, 2, 2, 1.84f, 1.84f, false),
+                GardenItem("furn_streetlamp", "가로등", "StreetLamp", outdoorMat, 45, 11, 1, 1, 0.3f, 0.3f, true));
 
             GameObject homeGo = new GameObject("Home");
             ShopKeeper keeper = homeGo.AddComponent<ShopKeeper>();
@@ -488,15 +512,37 @@ namespace MindGarden.EditorTools
             Set(decor, "furniture", furniture);
             Set(decor, "mover", mover);
             Set(decor, "mongi", follower);
-            Set(decor, "roomMap", roomNav);
             Set(decor, "rig", rig);
             Set(decor, "cam", cam);
             Set(decor, "overlayMaterial", cellMat);
-            RoomDecorUI decorUi = new GameObject("RoomDecorUI").AddComponent<RoomDecorUI>();
+            DecorUI decorUi = new GameObject("RoomDecorUI").AddComponent<DecorUI>();
             SetKit(decorUi);
             Set(decorUi, "editor", decor);
             Set(decorUi, "confirm", confirm);
             Set(decorUi, "sunSprite", IconSprite(GardenArt + "MG_Icon_Sunshine.png"));
+
+            // 정원 가구: 밭과 같은 칸을 써요
+            GardenFurniture outdoor = gardenGo.AddComponent<GardenFurniture>();
+            Set(outdoor, "keeper", keeper);
+            Set(outdoor, "plots", plots);
+            Set(outdoor, "house", house);
+            Set(nav, "furniture", outdoor);
+            GardenDecorEditor outdoorEditor = gardenGo.AddComponent<GardenDecorEditor>();
+            Set(outdoorEditor, "furniture", outdoor);
+            Set(outdoorEditor, "mover", mover);
+            Set(outdoorEditor, "mongi", follower);
+            Set(outdoorEditor, "rig", rig);
+            Set(outdoorEditor, "cam", cam);
+            Set(outdoorEditor, "overlayMaterial", cellMat);
+            Set(outdoorEditor, "plotEditor", plotEditor);
+            DecorUI outdoorUi = new GameObject("GardenDecorUI").AddComponent<DecorUI>();
+            SetKit(outdoorUi);
+            Set(outdoorUi, "editor", outdoorEditor);
+            Set(outdoorUi, "confirm", confirm);
+            Set(outdoorUi, "sunSprite", IconSprite(GardenArt + "MG_Icon_Sunshine.png"));
+            Set(ui, "decor", outdoorEditor);
+            Set(talk, "gardenDecor", outdoorEditor);
+
             HomeController home = homeGo.AddComponent<HomeController>();
             Set(home, "decor", decor);
             HomeUI homeUi = new GameObject("HomeUI").AddComponent<HomeUI>();
@@ -657,23 +703,54 @@ namespace MindGarden.EditorTools
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
-        // 방 가구 하나: 모델 프리팹과 상점 정보 파일을 만들어요. start가 있으면 처음부터 그 칸에 놓여 있어요
-        private static ShopItem RoomItem(string id, string displayName, string file, Material mat, int price, int order, int w, int d, Vector2Int? start)
+        // 정원 가구 하나. free면 처음에 1개를 창고에 받아요
+        private static ShopItem GardenItem(string id, string displayName, string file, Material mat, int price, int order, int w, int d, float solidX, float solidZ, bool free)
+        {
+            ShopItem item = MakeItem(id, displayName, price, order);
+            item.kind = ShopItemKind.Furniture;
+            item.footprint = new Vector2Int(w, d);
+            item.solid = new Vector2(solidX, solidZ);
+            item.freeAtStart = free;
+            item.walkable = item.unlimited = id == "furn_stonepath";
+            item.glowsAtNight = id == "furn_streetlamp" || id == "furn_lantern";
+            string art = GardenArt + "Furniture/";
+            Dress(item, art + "MG_Garden_" + file, art + "Icons/MG_Icon_Garden_" + file + ".png", mat);
+            return item;
+        }
+
+        // 이름과 가격은 처음 만들 때만 정해요. 나중에 인스펙터에서 바꾼 값은 지켜요
+        private static ShopItem MakeItem(string id, string displayName, int price, int order)
         {
             EnsureFolder("Assets", "Data");
             EnsureFolder("Assets/Data", "Shop");
             string path = "Assets/Data/Shop/Item_" + id + ".asset";
             ShopItem item = AssetDatabase.LoadAssetAtPath<ShopItem>(path);
-            if (item == null)
-            {
-                // 이름과 가격은 처음 만들 때만 정해요. 나중에 인스펙터에서 바꾼 값은 지켜요
-                item = ScriptableObject.CreateInstance<ShopItem>();
-                item.id = id;
-                item.displayName = displayName;
-                item.price = price;
-                item.sortOrder = order;
-                AssetDatabase.CreateAsset(item, path);
-            }
+            if (item != null) return item;
+            item = ScriptableObject.CreateInstance<ShopItem>();
+            item.id = id;
+            item.displayName = displayName;
+            item.price = price;
+            item.sortOrder = order;
+            AssetDatabase.CreateAsset(item, path);
+            return item;
+        }
+
+        // 모델 프리팹과 아이콘 연결
+        private static void Dress(ShopItem item, string model, string icon, Material mat)
+        {
+            GameObject go = Place(model + ".fbx", null, System.IO.Path.GetFileName(model), Vector3.zero, HomeYaw, mat);
+            if (item.flat || item.walkable)
+                foreach (Renderer r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+            item.model = PrefabUtility.SaveAsPrefabAsset(go, model + ".prefab");
+            Object.DestroyImmediate(go);
+            item.icon = IconSprite(icon);
+            EditorUtility.SetDirty(item);
+        }
+
+        // 방 가구 하나: 모델 프리팹과 상점 정보 파일을 만들어요. start가 있으면 처음부터 그 칸에 놓여 있어요
+        private static ShopItem RoomItem(string id, string displayName, string file, Material mat, int price, int order, int w, int d, Vector2Int? start)
+        {
+            ShopItem item = MakeItem(id, displayName, price, order);
             item.kind = ShopItemKind.RoomFurniture;
             item.footprint = new Vector2Int(w, d);
             item.flat = id == "room_rug";
@@ -681,13 +758,7 @@ namespace MindGarden.EditorTools
             item.roomStartCell = start.HasValue ? start.Value : Vector2Int.zero;
             item.glowsAtNight = id == "room_lamp";
 
-            GameObject go = Place(HomeArt + "MG_Room_" + file + ".fbx", null, "MG_Room_" + file, Vector3.zero, HomeYaw, mat);
-            if (item.flat)
-                foreach (Renderer r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
-            item.model = PrefabUtility.SaveAsPrefabAsset(go, HomeArt + "MG_Room_" + file + ".prefab");
-            Object.DestroyImmediate(go);
-            item.icon = IconSprite(HomeArt + "Icons/MG_Icon_Room_" + file + ".png");
-            EditorUtility.SetDirty(item);
+            Dress(item, HomeArt + "MG_Room_" + file, HomeArt + "Icons/MG_Icon_Room_" + file + ".png", mat);
             return item;
         }
 

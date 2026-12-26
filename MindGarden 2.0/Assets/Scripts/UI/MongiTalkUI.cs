@@ -21,6 +21,7 @@ namespace MindGarden
         [SerializeField] private GardenPlotEditor editor;
         [SerializeField] private NoteUI note;
         [SerializeField] private HomeController home;
+        [SerializeField] private GardenDecorEditor gardenDecor;
 
         [Header("말풍선 그림")]
         [SerializeField] private Sprite bubbleSprite;
@@ -56,7 +57,7 @@ namespace MindGarden
         protected override int SortingOrder { get { return 4; } }
 
         // 창이 열려 있거나 밭을 옮기는 중에는 말하지 않아요
-        private bool Quiet { get { return AnyWindowOpen || Hidden || (editor != null && editor.IsActive) || (home != null && home.Decorating); } }
+        private bool Quiet { get { return AnyWindowOpen || Hidden || (editor != null && editor.IsBusy) || (home != null && home.Decorating); } }
 
         private void OnEnable()
         {
@@ -71,6 +72,7 @@ namespace MindGarden
             if (editor != null) editor.Transplanted += OnTransplanted;
             if (home != null) home.InsideChanged += OnHome;
             if (home != null && home.Decor != null) home.Decor.Finished += OnDecorated;
+            if (gardenDecor != null) gardenDecor.Finished += OnGardenDecorated;
         }
 
         private void OnDisable()
@@ -86,6 +88,7 @@ namespace MindGarden
             if (editor != null) editor.Transplanted -= OnTransplanted;
             if (home != null) home.InsideChanged -= OnHome;
             if (home != null && home.Decor != null) home.Decor.Finished -= OnDecorated;
+            if (gardenDecor != null) gardenDecor.Finished -= OnGardenDecorated;
         }
 
         private void Start()
@@ -211,6 +214,11 @@ namespace MindGarden
         private void OnDecorated(bool changed)
         {
             if (changed) Say(Pick("decorated", CharacterDialogue.Decorated));
+        }
+
+        private void OnGardenDecorated(bool changed)
+        {
+            if (changed) Say(Pick("garden_decorated", CharacterDialogue.GardenDecorated));
         }
 
         // ---------- 혼잣말 고르기 ----------

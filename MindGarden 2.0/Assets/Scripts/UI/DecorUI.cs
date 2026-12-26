@@ -4,12 +4,13 @@ using UnityEngine.UI;
 
 namespace MindGarden
 {
-    // [방 꾸미기] 아래 창: 안내 한 줄, 옆으로 넘기는 가구 목록, [돌리기] [창고에 넣기] [완료]
+    // 가구 꾸미기 아래 창: 안내 한 줄, 옆으로 넘기는 가구 목록, [돌리기] [창고에 넣기] [완료]
+    //  - 방과 정원이 하나씩 써요. 정원에는 밭 놓기로 바로 넘어가는 버튼이 하나 더 있어요.
     //  - 창고에 있는 가구는 누르면 바로 놓을 수 있고, 없는 가구는 살지 물어봐요.
     //  - 한 번 산 가구는 사라지지 않아요.
-    public class RoomDecorUI : GardenUIBase
+    public class DecorUI : GardenUIBase
     {
-        [SerializeField] private RoomEditor editor;
+        [SerializeField] private DecorEditor editor;
         [SerializeField] private ConfirmUI confirm;
         [SerializeField] private Sprite sunSprite;
 
@@ -53,7 +54,7 @@ namespace MindGarden
             {
                 int left = shop.FurnitureAvailable(c.item.id), have = shop.FurnitureOwnedCount(c.item.id);
                 bool sell = left <= 0 && c.item.price > 0;
-                c.line.text = left > 0 ? "창고에 " + left + "개" : sell ? c.item.price.ToString() : "방에 놓음";
+                c.line.text = c.item.unlimited ? "마음껏 놓아요" : left > 0 ? "창고에 " + left + "개" : sell ? c.item.price.ToString() : "놓여 있어요";
                 c.sun.SetActive(sell);
                 c.line.rectTransform.offsetMin = new Vector2(sell ? 52f : 8f, c.line.rectTransform.offsetMin.y);
                 SetSliced(c.back, editor.Picked == c.item ? buttonSprite : disabledSprite, 2.2f);
@@ -65,13 +66,13 @@ namespace MindGarden
             if (editor.Notice != null) hint.text = editor.Notice;
             else if (picked) hint.text = editor.Picked.displayName + ": 밝은 칸을 눌러 놓아 주세요.";
             else if (selected) hint.text = editor.Selected.item.displayName + ": 옮길 칸을 누르거나, 돌리거나, 창고에 넣을 수 있어요.";
-            else hint.text = "아래에서 가구를 고르거나, 방의 가구를 눌러 옮겨 보세요.";
+            else hint.text = "아래에서 가구를 고르거나, 놓인 가구를 눌러 옮겨 보세요.";
         }
 
         private void OnCard(ShopItem item)
         {
             if (editor.Furniture.Shop.FurnitureAvailable(item.id) > 0) { editor.Pick(item); return; }
-            if (item.price <= 0) { editor.Say(item.displayName + ": 이미 방에 놓여 있어요."); return; }
+            if (item.price <= 0) { editor.Say(item.displayName + ": 이미 놓여 있어요. 눌러서 옮길 수 있어요."); return; }
             int have = Sunshine.Amount;
             if (have < item.price)
             {
@@ -112,7 +113,7 @@ namespace MindGarden
             scroll.movementType = ScrollRect.MovementType.Elastic;
 
             const float step = 246f;
-            List<ShopItem> items = editor.Furniture.Keeper.Catalog.GetRoomFurniture();
+            List<ShopItem> items = editor.Furniture.Items;
             for (int i = 0; i < items.Count; i++)
             {
                 ShopItem item = items[i];
@@ -152,19 +153,26 @@ namespace MindGarden
             content.sizeDelta = new Vector2(items.Count * step + 4f, 0f);
             content.anchoredPosition = Vector2.zero;
 
-            turnButton = Bottom("Turn", p, "돌리기", disabledSprite, 0, editor.Turn);
-            stowButton = Bottom("Stow", p, "창고에 넣기", disabledSprite, 1, editor.Stow);
-            Bottom("Done", p, "완료", buttonSprite, 2, editor.Exit);
+            bool more = editor.SwitchLabel != null;
+            int count = more ? 4 : 3, at = 0;
+            if (more) Bottom("Switch", p, editor.SwitchLabel, pillSprite, at++, count, editor.Switch);
+            turnButton = Bottom("Turn", p, "돌리기", disabledSprite, at++, count, editor.Turn);
+            stowButton = Bottom("Stow", p, "창고에 넣기", disabledSprite, at++, count, editor.Stow);
+            Bottom("Done", p, "완료", buttonSprite, at, count, editor.Exit);
             panel.SetActive(false);
         }
 
-        private Button Bottom(string name, Transform parent, string label, Sprite sprite, int index, UnityEngine.Events.UnityAction act)
+        private Button Bottom(string name, Transform parent, string label, Sprite sprite, int index, int count, UnityEngine.Events.UnityAction act)
         {
-            Button b = MakeButton(name, parent, label, sprite, null, new Vector2(286f, 122f));
+            float step = 906f / count;
+            Button b = MakeButton(name, parent, label, sprite, null, new Vector2(step - 14f, 122f));
             SetSliced(b.GetComponent<Image>(), sprite, 1.7f);
-            Anchor(b.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2((index - 1) * 302f, 58f));
+            Anchor(b.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2((index - (count - 1) * 0.5f) * step, 58f));
             Text t = b.GetComponentInChildren<Text>();
             t.fontSize = 38;
+            t.rectTransform.offsetMin = new Vector2(16f, 8f);
+            t.rectTransform.offsetMax = new Vector2(-16f, 0f);
+            FitText(t, 26);
             ColorBlock c = b.colors;
             c.disabledColor = new Color(1f, 1f, 1f, 0.45f);
             b.colors = c;

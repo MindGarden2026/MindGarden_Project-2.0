@@ -68,6 +68,9 @@ namespace MindGarden
         [Tooltip("차지하는 칸 수 (가로 x 세로). 그림 크기는 (가로+세로)x128+16 px, 피벗은 바닥 마름모의 가운데예요.")]
         public Vector2Int footprint = Vector2Int.one;
 
+        [Tooltip("걸을 때 실제로 부딪히는 크기 (미터, 가로 x 세로). 0이면 차지하는 칸 크기로 봐요.")]
+        public Vector2 solid;
+
         [Tooltip("켜면 밤에 이 가구에서 따뜻한 불빛이 나와요. (가로등 같은 물건)")]
         public bool glowsAtNight;
 
