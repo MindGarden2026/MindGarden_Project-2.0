@@ -77,6 +77,13 @@ namespace MindGarden
             }
         }
 
+        /// <summary>정원에 비가 와서 집 앞으로 피해야 하는지. door는 문 앞자리예요.</summary>
+        public bool NeedsShelter(out Vector3 door)
+        {
+            door = home.House.DoorStand;
+            return GardenWeather.Raining && !home.Inside && home.House.Placed;
+        }
+
         /// <summary>방에 놓인 침대·방석이나 장난감 중에서 다른 친구가 쓰지 않는 것</summary>
         public bool FindSpot(PetUse use, Pet who, out FurnitureField.Piece piece)
         {

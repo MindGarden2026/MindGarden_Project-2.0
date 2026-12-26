@@ -28,7 +28,7 @@ Shader "MindGarden/DaySky"
             CBUFFER_END
 
             half4 _MG_SkyTop, _MG_SkyMid, _MG_SkyLow;   // Top.a: 새 하늘색을 섞는 정도 (0 = 낮 그림 그대로)
-            half4 _MG_CloudColor;
+            half4 _MG_CloudColor;                       // Low.a: 흐린 정도
             half  _MG_Stars, _MG_MoonLight;
 
             struct Varyings { float4 positionCS : SV_POSITION; float4 screen : TEXCOORD0; };
@@ -79,6 +79,8 @@ Shader "MindGarden/DaySky"
                 // 구름: 낮 그림에서 하얀 부분만 골라 물들여요
                 half3 seen = saturate(1.055 * pow(max(day, 0.0001), 1.0 / 2.4) - 0.055);     // 눈에 보이는 밝기로
                 half cloud = smoothstep(0.62, 0.95, seen.r);
+                // 흐린 날에는 그림에 그려진 햇살 줄기를 감춰요
+                cloud *= 1.0 - _MG_SkyLow.a * smoothstep(0.36, 0.12, length((uv - float2(0.0, 0.92)) * float2(1.0, 1.3)));
                 half bright = smoothstep(0.72, 1.0, dot(seen, half3(0.3, 0.59, 0.11)));
                 sky = lerp(sky, _MG_CloudColor.rgb * (0.45 + 0.55 * bright), cloud * 0.92);
                 return half4(lerp(day, sky, _MG_SkyTop.a), 1);

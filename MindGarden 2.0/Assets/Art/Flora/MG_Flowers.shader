@@ -186,7 +186,8 @@ Shader "MindGarden/Flowers"
 
                 half3 col = albedo * (direct * 0.75 + ambient * 0.5);
                 col *= 1.0 - 0.35 * gl.b * 0.5;
-                col = MGDay(col, albedo, i.lamps);
+                MGSnow(col, albedo, 1.0, i.positionWS, 0.55);
+                col = MGFog(MGDay(col, albedo, i.lamps), i.positionWS);
                 col = MixFog(col, i.fogFactor);
                 return half4(col, 1);
             }

@@ -267,6 +267,7 @@ namespace MindGarden
             EmotionEntry today = EmotionRecords.Today;
             if (today != null) Add("today" + (int)today.Emotion, CharacterDialogue.IdleForEmotion(today.Emotion), 3);
             if (pets != null && pets.Pets.Count > 0) Add("pets", CharacterDialogue.IdlePets, 2);
+            AddWeather(hour);
             if (home != null && home.Inside) Add("room", CharacterDialogue.IdleRoom, 5);
             else if (!RestMode.On) AddGarden();      // 쉬어 가는 중이면 할 일 이야기는 하지 않아요
 
@@ -275,6 +276,25 @@ namespace MindGarden
             int r = UnityEngine.Random.Range(0, total), pick = 0;
             while (r >= weights[pick]) r -= weights[pick++];
             return Pick(keys[pick], pools[pick]);
+        }
+
+        // 지금 정원 날씨에 어울리는 말. 시간과 어긋나는 말(한낮의 "저녁", 저녁의 "아침")은 빼요
+        private void AddWeather(int hour)
+        {
+            if (GardenWeather.Instance == null) return;
+            bool dark = DayLight.Night > 0.3f;
+            EnvironmentId id = GardenWeather.Id;
+            if (!dark && (id == EnvironmentId.FireflyForest || id == EnvironmentId.SunsetStars)) return;
+            if (dark && (id == EnvironmentId.ClearMorning || id == EnvironmentId.FlowerDay)) return;
+            List<string> fit = new List<string>();
+            foreach (string s in CharacterDialogue.ForEnvironment(id))
+            {
+                if (s.Contains("아침") && hour >= 12) continue;
+                if (s.Contains("저녁") && (hour < 17 || hour >= 22)) continue;
+                fit.Add(s);
+            }
+            // 낮과 밤에 쓰는 말이 달라서 섞어 둔 순서도 따로 기억해요
+            Add("env" + (int)id + "_" + fit.Count, fit.ToArray(), 3);
         }
 
         private void AddGarden()

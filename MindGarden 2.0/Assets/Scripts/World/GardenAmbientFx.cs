@@ -4,8 +4,8 @@ using UnityEngine;
 namespace MindGarden
 {
     // 정원의 작은 움직임 (1.0과 같은 규칙)
-    //  - 반딧불: 어두워지면 깜빡이며 떠다녀요.
-    //  - 꽃가루: 낮에 햇빛 속에서 반짝여요.
+    //  - 반딧불: 어두워지면 깜빡이며 떠다녀요. '반딧불 숲' 날씨에는 두 배로 나와요.
+    //  - 꽃가루: 낮에 햇빛 속에서 반짝여요. 비나 눈이 오거나 안개가 끼면 쉬어요.
     //  - 불빛 번짐: 켜진 등과 창문 둘레가 은은하게 번져요.
     // 그래픽 품질이 낮음이면 모두 꺼요. 밤낮이 바뀌면 부드럽게 나타나고 사라져요.
     public class GardenAmbientFx : MonoBehaviour
@@ -34,7 +34,7 @@ namespace MindGarden
         private readonly List<Mote> dust = new List<Mote>();
         private ParticleSystem motes, halos;
         private ParticleSystem.Particle[] buffer = new ParticleSystem.Particle[64];
-        private float day, dark;
+        private float day, dark, forest;
 
         private void Awake()
         {
@@ -52,7 +52,7 @@ namespace MindGarden
 
         private void Rebuild(GraphicsTierLevel tier)
         {
-            Fill(flies, tier == GraphicsTierLevel.High ? 20 : tier == GraphicsTierLevel.Medium ? 10 : 0, 0.07f, 0.13f);
+            Fill(flies, tier == GraphicsTierLevel.High ? 40 : tier == GraphicsTierLevel.Medium ? 20 : 0, 0.07f, 0.13f);
             Fill(dust, tier == GraphicsTierLevel.High ? 16 : tier == GraphicsTierLevel.Medium ? 8 : 0, 0.03f, 0.06f);
         }
 
@@ -102,19 +102,24 @@ namespace MindGarden
             float night = DayLight.Night;
             bool hidden = avatar != null && avatar.IsOpen;
             bool inside = home != null && home.Inside;
-            day = Mathf.MoveTowards(day, 1f - Mathf.Clamp01(night * 2f), dt * 0.5f);
-            dark = Mathf.MoveTowards(dark, Mathf.Clamp01((night - 0.25f) * 2f), dt * 0.5f);
+            float clear = GardenWeather.Falling ? 0f : 1f - Mathf.Clamp01(GardenWeather.Now.fog * 1.5f);
+            day = Mathf.MoveTowards(day, (1f - Mathf.Clamp01(night * 2f)) * clear, dt * 0.5f);
+            dark = Mathf.MoveTowards(dark, GardenWeather.Falling ? 0f : Mathf.Clamp01((night - 0.25f) * 2f), dt * 0.5f);
+            forest = Mathf.MoveTowards(forest, GardenWeather.Id == EnvironmentId.FireflyForest ? 1f : 0f, dt * 0.5f);
 
             int n = 0;
             if (!hidden && !inside)
             {
                 float calm = Accessibility.ReduceMotion ? 0.4f : 1f;
                 if (dark > 0.01f)
-                    foreach (Mote m in flies)
+                    for (int i = 0; i < flies.Count; i++)
                     {
+                        float shown = i < flies.Count / 2 ? 1f : forest;      // 뒤쪽 절반은 반딧불 숲에서만
+                        if (shown < 0.01f) continue;
+                        Mote m = flies[i];
                         Step(m, dt * calm);
                         float blink = 0.35f + 0.65f * Mathf.Abs(Mathf.Sin(t * 1.7f * calm + m.phase));
-                        Put(n++, m.at + Vector3.up * (Mathf.Sin(t * calm + m.phase) * 0.12f), m.size * 1.6f, FlyColor, dark * blink);
+                        Put(n++, m.at + Vector3.up * (Mathf.Sin(t * calm + m.phase) * 0.12f), m.size * 1.6f, FlyColor, dark * blink * shown);
                     }
                 if (day > 0.01f)
                     foreach (Mote m in dust)

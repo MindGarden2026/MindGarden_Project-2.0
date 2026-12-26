@@ -7,6 +7,7 @@ namespace MindGarden
     //  - 새벽 → 낮 → 노을 → 밤. 시각은 TimeOfDay(기기 시계, 계절별 해 뜨고 지는 시각)를 따라가요.
     //  - 등불의 색(#FFCA5A)과 켜지는 때, 창문의 일렁임은 1.0과 같아요.
     //  - 어두워지면 집 창문, 문 앞 등, 가로등, 석등, 방 조명이 켜지고 둘레가 따뜻하게 밝아져요.
+    //  - 날씨(GardenWeather)의 하늘과 빛 위에 시간대를 덧칠해요. 안개는 밤에 옅어져요.
     //  - 집 안은 밖보다 덜 어두워요. 캐릭터를 꾸미는 옷방은 색을 고르기 쉽게 늘 낮이에요.
     // 색을 고치려면 인스펙터의 새벽·노을·밤 값을 바꾸세요. (Light: 낮의 색에 곱해요)
     public class DayLight : MonoBehaviour
@@ -67,6 +68,8 @@ namespace MindGarden
         private static readonly int SkyMidId = Shader.PropertyToID("_MG_SkyMid");
         private static readonly int SkyLowId = Shader.PropertyToID("_MG_SkyLow");
         private static readonly int CloudId = Shader.PropertyToID("_MG_CloudColor");
+        private static readonly int FogId = Shader.PropertyToID("_MG_Fog");
+        private static readonly int SnowId = Shader.PropertyToID("_MG_Snow");
         private static readonly int StarsId = Shader.PropertyToID("_MG_Stars");
         private static readonly int MoonId = Shader.PropertyToID("_MG_MoonLight");
 
@@ -97,6 +100,8 @@ namespace MindGarden
             Shader.SetGlobalFloat(GlowId, 0f);
             Shader.SetGlobalVector(WindowId, Vector4.zero);
             Shader.SetGlobalVector(SkyTopId, Vector4.zero);
+            Shader.SetGlobalVector(FogId, Vector4.zero);
+            Shader.SetGlobalFloat(SnowId, 0f);
         }
 
         // 카메라와 다른 화면이 모두 정해진 다음에 색을 보내요
@@ -116,17 +121,31 @@ namespace MindGarden
             Vector3 light = Vector3.Lerp(Vector3.one, inside ? w.roomLight : w.light, warm);
             light = Vector3.Lerp(light, inside ? night.roomLight : night.light, n);
             float mute = Mathf.Lerp(Mathf.Lerp(0f, w.mute, warm), night.mute, n);
+
+            // 날씨의 빛: 밤에는 이미 어두워서 조금만, 집 안에는 창밖 날씨가 살짝만 비쳐요
+            GardenWeather.Look sky = GardenWeather.Now;
+            if (!dressing)
+            {
+                light = Vector3.Scale(light, Vector3.Lerp(Vector3.Lerp(sky.light, Vector3.one, n * 0.45f), Vector3.one, inside ? 0.65f : 0f));
+                mute = 1f - (1f - mute) * (1f - sky.mute * (1f - 0.5f * n));
+            }
             if (inside) mute *= 0.3f;
+            bool outside = !inside && !dressing;
+            float bright = Mathf.Lerp(1f, 0.20f, n);
+            Vector4 fog = Linear(sky.fogColor, 1f) * bright;
+            fog.w = outside ? sky.fog * (1f - 0.75f * n) : 0f;
+            Shader.SetGlobalVector(FogId, fog);
+            Shader.SetGlobalFloat(SnowId, outside ? GardenWeather.Snow * Mathf.Lerp(1f, 0.85f, n) : 0f);
             Shader.SetGlobalVector(DimId, new Vector4(1f - light.x, 1f - light.y, 1f - light.z, mute));
 
             // 하늘. 새 하늘색을 섞는 정도(a)가 0이면 낮 그림 그대로예요
-            float blend = 1f - (1f - warm) * (1f - n);
-            Shader.SetGlobalVector(SkyTopId, Linear(Mix(w.skyTop, night.skyTop, warm, n), blend));
-            Shader.SetGlobalVector(SkyMidId, Linear(Mix(w.skyMid, night.skyMid, warm, n), 1f));
-            Shader.SetGlobalVector(SkyLowId, Linear(Mix(w.skyLow, night.skyLow, warm, n), 1f));
-            Shader.SetGlobalVector(CloudId, Linear(Mix(w.cloud, night.cloud, warm, n), 1f));
-            Shader.SetGlobalFloat(StarsId, Mathf.Lerp(w.stars * warm, night.stars, n));
-            Shader.SetGlobalFloat(MoonId, night.moon * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((n - 0.4f) / 0.6f)));
+            float time = 1f - (1f - warm) * (1f - n), blend = 1f - (1f - time) * (1f - sky.sky);
+            Shader.SetGlobalVector(SkyTopId, Over(sky.top, Mix(w.skyTop, night.skyTop, warm, n), sky, time, bright, blend));
+            Shader.SetGlobalVector(SkyMidId, Over(sky.mid, Mix(w.skyMid, night.skyMid, warm, n), sky, time, bright, 1f));
+            Shader.SetGlobalVector(SkyLowId, Over(sky.low, Mix(w.skyLow, night.skyLow, warm, n), sky, time, bright, sky.overcast));
+            Shader.SetGlobalVector(CloudId, Over(sky.cloud, Mix(w.cloud, night.cloud, warm, n), sky, time, bright, 1f));
+            Shader.SetGlobalFloat(StarsId, Mathf.Max(Mathf.Lerp(w.stars * warm, night.stars, n) * (1f - 0.92f * sky.overcast), sky.stars));
+            Shader.SetGlobalFloat(MoonId, night.moon * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((n - 0.4f) / 0.6f)) * (1f - sky.overcast));
 
             // 창문과 등: 노을이 지고 어두워지기 시작하면 천천히 켜져요
             float power = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((n - 0.25f) / 0.45f));
@@ -134,7 +153,7 @@ namespace MindGarden
             Shader.SetGlobalVector(LampColorId, Linear(lampTint, 1f) * (power * (inside ? roomLamp : gardenLamp)));
             float flicker = Accessibility.ReduceMotion ? 1f : 0.93f + 0.07f * Mathf.Sin(Time.time * 3f);
             Shader.SetGlobalFloat(GlowId, power * flicker);
-            Shader.SetGlobalVector(WindowId, Linear(Mix(w.window, night.window, warm, n), blend * 0.9f));
+            Shader.SetGlobalVector(WindowId, dressing ? Vector4.zero : Over(sky.mid, Mix(w.window, night.window, warm, n), sky, time, bright, blend * 0.9f));
 
             lampTimer -= Time.unscaledDeltaTime;
             if (power <= 0.001f) Shader.SetGlobalFloat(LampCountId, 0);
@@ -146,7 +165,7 @@ namespace MindGarden
             }
 
             if (inside && !dressing && cam != null)
-                cam.backgroundColor = Color.Lerp(home.RoomBackground, Mix(w.roomBack, night.roomBack, warm, n), blend);
+                cam.backgroundColor = Color.Lerp(home.RoomBackground, Mix(w.roomBack, night.roomBack, warm, n), time);
         }
 
         // 노을(새벽)과 밤 사이의 색. 낮과 섞는 정도는 따로 정해요
@@ -154,6 +173,17 @@ namespace MindGarden
         {
             float sum = warm * (1f - n) + n;
             return sum <= 0.0001f ? warmColor : Color.Lerp(warmColor, nightColor, n / sum);
+        }
+
+        // 날씨 하늘색 위에 시간대 하늘색을 얹어요. 흐린 날은 노을과 밤에도 날씨 색이 배어 나와요
+        private static Vector4 Over(Color weather, Color hour, GardenWeather.Look sky, float time, float bright, float a)
+        {
+            Vector4 under = Linear(weather, 1f), over = Linear(hour, 1f);
+            over = Vector4.Lerp(over, under * bright * 0.7f, sky.overcast * sky.sky * 0.5f);
+            float shown = (1f - time) * sky.sky, sum = shown + time;
+            Vector4 c = sum <= 0.0001f ? under : (under * shown + over * time) / sum;
+            c.w = a;
+            return c;
         }
 
         private static Vector4 Linear(Color c, float a)

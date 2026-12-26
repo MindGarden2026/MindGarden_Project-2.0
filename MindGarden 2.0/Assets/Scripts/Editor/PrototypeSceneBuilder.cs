@@ -74,7 +74,8 @@ namespace MindGarden.EditorTools
             Shader plantShader = Shader.Find("MindGarden/Plant");
             Shader skyShader = Shader.Find("MindGarden/DaySky");
             Shader glowShader = Shader.Find("MindGarden/Glow");
-            if (grassShader == null || litShader == null || dayShader == null || cellShader == null || plantShader == null || skyShader == null || glowShader == null)
+            Shader weatherShader = Shader.Find("MindGarden/Weather");
+            if (grassShader == null || litShader == null || dayShader == null || cellShader == null || plantShader == null || skyShader == null || glowShader == null || weatherShader == null)
             {
                 EditorUtility.DisplayDialog("마음 정원", "셰이더를 찾지 못했어요.\nConsole에 빨간 오류가 없는지 먼저 확인해 주세요.", "확인");
                 return;
@@ -141,6 +142,7 @@ namespace MindGarden.EditorTools
             UsePaletteImport(GardenArt + "MG_Plot.png");
             Material plotMat = PlantMat("MG_Plot", plantShader, AssetDatabase.LoadAssetAtPath<Texture2D>(GardenArt + "MG_Plot.png"), groundLight, 1f);
             plotMat.SetFloat("_Contact", 1f);
+            plotMat.SetFloat("_SnowTake", 0.8f);    // 밭에는 눈이 조금 덜 쌓여요
 
             // 식물: 잎 그림의 투명한 부분을 잘라내고 바람에 흔들려요
             Material leafMat = LeafMat("MG_Plants", plantShader, groundLight), flowerMat = LeafMat("MG_Plants_Flowers", plantShader, groundLight);
@@ -473,6 +475,7 @@ namespace MindGarden.EditorTools
             houseView.transform.SetParent(houseGo.transform, false);
             Material houseMat = PlantMat("MG_House", plantShader, BakedTexture(HomeArt + "MG_House.png"), groundLight, 0f);
             houseMat.SetFloat("_Warm", 0.8f);
+            houseMat.SetFloat("_SnowTake", 1f);
             houseMat.SetFloat("_GlowKind", 1f);     // 밤에 창문과 문 앞 등이 켜져요
             houseMat.SetFloat("_Receive", 0f);      // 부드러운 그늘은 그림에 이미 구워져 있어요
             Place(HomeArt + "MG_House.fbx", houseView.transform, "MG_House", Vector3.zero, HomeYaw, houseMat);
@@ -502,6 +505,7 @@ namespace MindGarden.EditorTools
             moreMat.SetFloat("_Receive", 0f);
 
             Material outdoorMat = PlantMat("MG_Garden_Furniture", plantShader, BakedTexture(GardenArt + "Furniture/MG_Garden_Furniture.png"), groundLight, 0.6f);
+            outdoorMat.SetFloat("_SnowTake", 0.9f);
             outdoorMat.SetFloat("_GlowKind", 1f);   // 가로등과 석등
             outdoorMat.SetFloat("_Warm", 0.45f);
             outdoorMat.SetFloat("_Receive", 0f);
@@ -724,6 +728,21 @@ namespace MindGarden.EditorTools
             Set(daylight, "avatar", avatarUi);
             Set(daylight, "cam", cam);
 
+            // 날씨: 오늘의 마음을 따라 바뀌어요
+            world.AddComponent<GardenWeather>();
+            WeatherFx weatherFx = new GameObject("WeatherFx").AddComponent<WeatherFx>();
+            Set(weatherFx, "home", home);
+            Set(weatherFx, "avatar", avatarUi);
+            Set(weatherFx, "player", player.transform);
+            string[] fallNames = { "snow", "rain", "petal", "splash" };       // MG_Weather 셰이더의 모양 번호 순서
+            for (int i = 0; i < fallNames.Length; i++)
+            {
+                Material fall = LoadOrCreate("MG_Weather_" + fallNames[i], weatherShader, out _);
+                fall.SetFloat("_Shape", i);
+                EditorUtility.SetDirty(fall);
+                Set(weatherFx, fallNames[i] + "Material", fall);
+            }
+
             // 반딧불·꽃가루·불빛 번짐과 화면 분위기
             Material moteMat = LoadOrCreate("MG_Mote", glowShader, out _);
             moteMat.SetFloat("_Core", 0.8f);
@@ -831,6 +850,7 @@ namespace MindGarden.EditorTools
             m.SetFloat("_Cutoff", 0.45f);
             m.SetFloat("_WindAmount", 1f);
             m.SetFloat("_Soft", 1f);
+            m.SetFloat("_SnowTake", 0.75f);     // 눈이 와도 꽃과 열매 색은 보이게
             return m;
         }
 

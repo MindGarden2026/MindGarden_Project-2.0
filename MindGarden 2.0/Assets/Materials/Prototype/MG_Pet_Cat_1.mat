@@ -38,6 +38,7 @@ Material:
     - _Fade: 1
     - _GlowKind: 0
     - _Receive: 0
+    - _SnowTake: 0
     - _Soft: 0
     - _Strength: 0.9
     - _Surface: 0

@@ -7,6 +7,7 @@ namespace MindGarden
     // 반려동물 한 마리. 정원과 방에서 스스로 지내요. 해야 할 일은 없어요.
     //  - 앉아서 쉬다가 → 가끔 걷고 → 졸리면 자요. 친해질수록 내 캐릭터 곁으로 자주 와요.
     //  - 방에 침대나 방석이 있으면 거기서 자고, 털실 공이 있으면 놀아요.
+    //  - 정원에 비가 오면 집 문 앞으로 와서 쉬어요.
     //  - 길을 막지 않아요. 내 캐릭터가 다가오면 살짝 비켜요.
     // PetKeeper가 데려온 만큼 만들어 주므로 직접 붙일 필요는 없어요.
     public class Pet : MonoBehaviour
@@ -159,6 +160,22 @@ namespace MindGarden
             if (spot != null) { LeaveSpot(true); return; }      // 침대에서 일어났어요
             float r = Random.value;
             if (map == null) { Rest(Random.Range(3f, 8f)); return; }
+
+            Vector3 door;
+            if (keeper.NeedsShelter(out door))
+            {
+                if (Flat(door - transform.position).magnitude <= 1.7f)
+                {
+                    if (Random.value < 0.7f) Sleep(Random.Range(10f, 22f)); else Rest(Random.Range(3f, 8f));
+                    return;
+                }
+                for (int i = 0; i < 12; i++)
+                {
+                    Vector2 c = Random.insideUnitCircle * 1.4f;
+                    Vector3 goal = map.Clamp(door + new Vector3(c.x, 0f, -Mathf.Abs(c.y) * 0.8f));
+                    if (map.IsFree(goal) && Begin(map, goal, State.Sit, 60f)) return;
+                }
+            }
 
             FurnitureField.Piece p;
             if (r < 0.18f && keeper.FindSpot(PetUse.Toy, this, out p) && GoTo(map, p, State.Play)) return;

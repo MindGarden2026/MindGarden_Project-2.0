@@ -5,7 +5,7 @@ namespace MindGarden
     // 시험용 화면 표시 (에디터와 개발용 빌드에서만 보여요. 출시 빌드에서는 아무것도 안 나와요)
     //  - FPS(초당 화면 수), 풀 개수
     //  - 그래픽 품질 Low / Mid / High 바꾸기
-    //  - 바람 세기 조절, 시각 바꿔 보기
+    //  - 바람 세기 조절, 시각과 날씨 바꿔 보기
     // 실기기에서 풀밭이 끊기지 않는지 확인할 때 써요.
     public class DevOverlay : MonoBehaviour
     {
@@ -73,7 +73,7 @@ namespace MindGarden
                 return;
             }
 
-            Rect r = new Rect(10, top, 360, 392);
+            Rect r = new Rect(10, top, 360, 436);
             screenRect = new Rect(r.x * scale, r.y * scale, r.width * scale, r.height * scale);
             GUI.Box(r, GUIContent.none);
             GUILayout.BeginArea(new Rect(r.x + 10, r.y + 8, r.width - 20, r.height - 16));
@@ -104,6 +104,18 @@ namespace MindGarden
             if (Mathf.Abs(hour - TimeOfDay.Hour) > 0.02f) TimeOfDay.DebugHour = hour;
             if (GUILayout.Button("Now", GUILayout.Width(60), GUILayout.Height(34))) TimeOfDay.DebugHour = -1f;
             GUILayout.EndHorizontal();
+
+            // 날씨 바꿔 보기 (시험용. 기록에는 남지 않아요)
+            if (GardenWeather.Instance != null)
+            {
+                const int count = 9;
+                int id = (int)GardenWeather.Id;
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("<", GUILayout.Width(50), GUILayout.Height(36))) GardenWeather.Instance.Apply((EnvironmentId)((id + count - 1) % count), false);
+                GUILayout.Label(GardenWeather.Id.ToString());
+                if (GUILayout.Button(">", GUILayout.Width(50), GUILayout.Height(36))) GardenWeather.Instance.Apply((EnvironmentId)((id + 1) % count), false);
+                GUILayout.EndHorizontal();
+            }
 
             // 식물 빨리 감기 (시험용)
             GardenPlants plants = GardenPlants.Instance;

@@ -51,7 +51,8 @@ Shader "MindGarden/Daylight/Meadow"
     half3 v=GetWorldSpaceNormalizeViewDir(i.world);
     half edge=1-saturate(dot(n,v));
     c+=half3(.056,.058,.023)*edge*edge*nl*(1-_Grass);
-    c=MGDay(c,base,MGLamps(i.world,n));
+    MGSnow(c,base,n.y,i.world,1);
+    c=MGFog(MGDay(c,base,MGLamps(i.world,n)),i.world);
     return half4(c,1);
    }
    ENDHLSL

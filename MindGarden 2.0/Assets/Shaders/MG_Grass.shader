@@ -195,7 +195,8 @@ Shader "MindGarden/Grass"
 
                 half3 col = albedo * (direct * 0.75 + ambient * 0.5);
                 col *= 1.0 - 0.35 * gl.b * (1.0 - t);
-                col = MGDay(col, albedo, i.lamps);
+                MGSnow(col, albedo, 1.0, i.positionWS, smoothstep(0.25, 0.85, t));
+                col = MGFog(MGDay(col, albedo, i.lamps), i.positionWS);
                 col = MixFog(col, i.fogFactor);
                 return half4(col, 1);
             }

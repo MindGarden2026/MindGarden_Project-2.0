@@ -6,7 +6,7 @@ namespace MindGarden
     // 낮에 정원을 날아다니는 나비 (1.0과 같은 규칙: 낮에만, 품질 보통 3마리·높음 6마리, 낮음은 없음)
     //  - 밭에서 자라는 식물을 찾아가 잠깐 앉아 쉬고, 없으면 풀밭 위를 떠다녀요.
     //  - 화면 밖에만 머물지 않게, 멀어지면 내 캐릭터 둘레로 돌아와요.
-    //  - 해가 지면 작아지며 사라지고, 아침이 되면 다시 나와요.
+    //  - 해가 지거나 비·눈이 오면 작아지며 사라지고, 다시 맑은 낮이 되면 나와요.
     // 색을 더하려면 Models 목록에 프리팹을 더 넣으세요. (날개 조각 이름은 WingR, WingL)
     public class GardenButterflies : MonoBehaviour
     {
@@ -79,7 +79,7 @@ namespace MindGarden
         {
             float dt = Time.deltaTime, t = Time.time;
             bool away = (home != null && home.Inside) || (avatar != null && avatar.IsOpen);
-            day = Mathf.MoveTowards(day, 1f - Mathf.Clamp01(DayLight.Night * 2f), dt * 0.5f);
+            day = Mathf.MoveTowards(day, GardenWeather.Falling ? 0f : 1f - Mathf.Clamp01(DayLight.Night * 2f), dt * 0.5f);
             bool show = !away && day > 0.01f;
             foreach (Fly f in flies)
             {
