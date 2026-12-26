@@ -13,21 +13,26 @@ namespace MindGarden
         [Tooltip("벽까지의 반너비 (미터)")]
         [SerializeField] private float half = 2f;
         [SerializeField] private float bodyRadius = 0.17f;
-        [Tooltip("돌아가야 하는 가구 (방 가운데 기준 X, Z, 반너비 X, 반너비 Z)")]
-        [SerializeField] private Vector4[] furniture = new Vector4[0];
+        [SerializeField] private RoomFurniture furniture;
 
         private Vector3 Origin { get { return room.position; } }
 
         private void Awake()
         {
             Init(N, CellSize, Origin - new Vector3(half, 0f, half));
+            Rebuild();
+        }
+
+        private void OnEnable() { if (furniture != null) furniture.Changed += Rebuild; }
+        private void OnDisable() { if (furniture != null) furniture.Changed -= Rebuild; }
+
+        private void Rebuild()
+        {
             for (int i = 0; i < block.Length; i++)
             {
                 Vector3 p = Center(i) - Origin;
                 bool b = Mathf.Abs(p.x) > half - bodyRadius || Mathf.Abs(p.z) > half - bodyRadius;
-                foreach (Vector4 f in furniture)
-                    b |= Mathf.Abs(p.x - f.x) < f.z + bodyRadius && Mathf.Abs(p.z - f.y) < f.w + bodyRadius;
-                block[i] = b;
+                block[i] = b || (furniture != null && furniture.Blocks(Center(i), bodyRadius));
             }
         }
 

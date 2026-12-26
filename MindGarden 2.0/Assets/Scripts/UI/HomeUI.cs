@@ -6,7 +6,7 @@ namespace MindGarden
 {
     // 집 화면
     //  - 정원: 집 위에 작은 이름표. 누르면 집 이름을 바꿀 수 있어요.
-    //  - 집 안: 왼쪽 아래 방 이름(누르면 바꾸기), 오른쪽 아래 [정원으로]
+    //  - 집 안: 왼쪽 아래 방 이름(누르면 바꾸기), 오른쪽 아래 [방 꾸미기]와 [정원으로]
     //  - 드나들 때 화면이 부드럽게 가려졌다 나타나요.
     //  - 집과 방 이름은 이 기기에만 저장돼요.
     public class HomeUI : GardenUIBase
@@ -16,7 +16,7 @@ namespace MindGarden
         [SerializeField] private NoteUI note;
 
         private RectTransform canvasRect, sign;
-        private GameObject roomPill, leaveButton;
+        private GameObject roomPill, leaveButton, decorButton;
         private Text signText, roomText;
         private CanvasGroup curtain;
         private Camera cam;
@@ -28,12 +28,14 @@ namespace MindGarden
         {
             HomeNames.Changed += Refresh;
             if (home != null) home.InsideChanged += Refresh;
+            if (home != null && home.Decor != null) home.Decor.StateChanged += Refresh;
         }
 
         private void OnDisable()
         {
             HomeNames.Changed -= Refresh;
             if (home != null) home.InsideChanged -= Refresh;
+            if (home != null && home.Decor != null) home.Decor.StateChanged -= Refresh;
         }
 
         private void Start()
@@ -48,8 +50,10 @@ namespace MindGarden
             signText.text = HomeNames.House;
             sign.sizeDelta = new Vector2(Mathf.Max(170f, signText.preferredWidth + 84f), 78f);
             roomText.text = HomeNames.Room;
-            roomPill.SetActive(home.Inside);
-            leaveButton.SetActive(home.Inside);
+            bool show = home.Inside && !home.Decorating;
+            roomPill.SetActive(show);
+            leaveButton.SetActive(show);
+            decorButton.SetActive(show);
         }
 
         private void LateUpdate()
@@ -132,6 +136,11 @@ namespace MindGarden
             Anchor(leave.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 60f));
             leave.onClick.AddListener(() => home.AskLeave());
             leaveButton = leave.gameObject;
+
+            Button decorate = MakeButton("Decorate", Safe, "방 꾸미기", pillSprite, null, new Vector2(340f, 132f));
+            Anchor(decorate.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 208f));
+            decorate.onClick.AddListener(() => { if (!home.IsMoving) home.Decor.Enter(); });
+            decorButton = decorate.gameObject;
 
             // 드나들 때 모든 화면 위를 덮는 가리개
             GameObject top = new GameObject("Curtain", typeof(Canvas), typeof(GraphicRaycaster), typeof(CanvasGroup));

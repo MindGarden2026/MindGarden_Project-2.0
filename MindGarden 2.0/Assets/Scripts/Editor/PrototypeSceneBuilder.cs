@@ -83,6 +83,8 @@ namespace MindGarden.EditorTools
                 GardenArt + "MG_WateringCan.fbx", GardenArt + "MG_WateringCan.png", GardenArt + "MG_Icon_Sunshine.png",
                 HomeArt + "MG_House.fbx", HomeArt + "MG_House.png", HomeArt + "MG_Room.fbx", HomeArt + "MG_Room.png",
                 HomeArt + "MG_Room_Bed.fbx", HomeArt + "MG_Room_Nightstand.fbx", HomeArt + "MG_Room_Lamp.fbx", HomeArt + "MG_Room_Rug.fbx", HomeArt + "MG_Room_Basics.png",
+                HomeArt + "MG_Room_Plant.fbx", HomeArt + "MG_Room_CoffeeTable.fbx", HomeArt + "MG_Room_Armchair.fbx",
+                HomeArt + "MG_Room_Dresser.fbx", HomeArt + "MG_Room_Sofa.fbx", HomeArt + "MG_Room_Bookcase.fbx", HomeArt + "MG_Room_More.png",
             };
             List<string> missing = needed.Where(n => AssetDatabase.LoadMainAssetAtPath(n) == null).ToList();
             if (missing.Count > 0)
@@ -456,18 +458,47 @@ namespace MindGarden.EditorTools
             Material basicsMat = PlantMat("MG_Room_Basics", plantShader, BakedTexture(HomeArt + "MG_Room_Basics.png"), groundLight, 0f);
             basicsMat.SetFloat("_Warm", 1f);
             basicsMat.SetFloat("_Receive", 0f);
-            Place(HomeArt + "MG_Room_Bed.fbx", roomGo.transform, "Bed", new Vector3(-1.5f, 0f, 1.43f), HomeYaw, basicsMat);
-            Place(HomeArt + "MG_Room_Nightstand.fbx", roomGo.transform, "Nightstand", new Vector3(-0.86f, 0f, 1.72f), HomeYaw, basicsMat);
-            Place(HomeArt + "MG_Room_Lamp.fbx", roomGo.transform, "Lamp", new Vector3(-1.7f, 0f, 0.55f), HomeYaw, basicsMat);
-            GameObject rug = Place(HomeArt + "MG_Room_Rug.fbx", roomGo.transform, "Rug", new Vector3(0.05f, 0f, 0f), HomeYaw, basicsMat);
-            foreach (Renderer flat in rug.GetComponentsInChildren<Renderer>()) flat.shadowCastingMode = ShadowCastingMode.Off;
+            Material moreMat = PlantMat("MG_Room_More", plantShader, BakedTexture(HomeArt + "MG_Room_More.png"), groundLight, 0f);
+            moreMat.SetFloat("_Warm", 1f);
+            moreMat.SetFloat("_Receive", 0f);
+
+            // 방 가구 10종 (1.0과 같은 이름·가격). 앞의 4종은 처음부터 있어요
+            ShopCatalog catalog = MakeCatalog(
+                RoomItem("room_bed", "침대", "Bed", basicsMat, 0, 0, 2, 2, new Vector2Int(0, 0)),
+                RoomItem("room_nightstand", "협탁", "Nightstand", basicsMat, 0, 1, 1, 1, new Vector2Int(2, 0)),
+                RoomItem("room_lamp", "스탠드 조명", "Lamp", basicsMat, 0, 2, 1, 1, new Vector2Int(0, 2)),
+                RoomItem("room_rug", "러그", "Rug", basicsMat, 0, 3, 2, 2, new Vector2Int(3, 3)),
+                RoomItem("room_plant", "작은 화분", "Plant", moreMat, 15, 4, 1, 1, null),
+                RoomItem("room_coffee_table", "티 테이블", "CoffeeTable", moreMat, 25, 5, 1, 1, null),
+                RoomItem("room_armchair", "암체어", "Armchair", moreMat, 30, 6, 1, 1, null),
+                RoomItem("room_dresser", "서랍장", "Dresser", moreMat, 35, 7, 1, 1, null),
+                RoomItem("room_sofa", "포근한 소파", "Sofa", moreMat, 40, 8, 2, 1, null),
+                RoomItem("room_bookcase", "책장", "Bookcase", moreMat, 45, 9, 1, 1, null));
 
             GameObject homeGo = new GameObject("Home");
+            ShopKeeper keeper = homeGo.AddComponent<ShopKeeper>();
+            Set(keeper, "catalog", catalog);
+            RoomFurniture furniture = homeGo.AddComponent<RoomFurniture>();
+            Set(furniture, "keeper", keeper);
+            Set(furniture, "room", roomGo.transform);
             RoomNav roomNav = homeGo.AddComponent<RoomNav>();
             Set(roomNav, "room", roomGo.transform);
-            SetVectors(roomNav, "furniture",
-                new Vector4(-1.5f, 1.43f, 0.45f, 0.52f), new Vector4(-0.86f, 1.72f, 0.21f, 0.2f), new Vector4(-1.7f, 0.55f, 0.13f, 0.13f));
+            Set(roomNav, "furniture", furniture);
+            RoomEditor decor = homeGo.AddComponent<RoomEditor>();
+            Set(decor, "furniture", furniture);
+            Set(decor, "mover", mover);
+            Set(decor, "mongi", follower);
+            Set(decor, "roomMap", roomNav);
+            Set(decor, "rig", rig);
+            Set(decor, "cam", cam);
+            Set(decor, "overlayMaterial", cellMat);
+            RoomDecorUI decorUi = new GameObject("RoomDecorUI").AddComponent<RoomDecorUI>();
+            SetKit(decorUi);
+            Set(decorUi, "editor", decor);
+            Set(decorUi, "confirm", confirm);
+            Set(decorUi, "sunSprite", IconSprite(GardenArt + "MG_Icon_Sunshine.png"));
             HomeController home = homeGo.AddComponent<HomeController>();
+            Set(home, "decor", decor);
             HomeUI homeUi = new GameObject("HomeUI").AddComponent<HomeUI>();
             SetKit(homeUi);
             Set(homeUi, "home", home);
@@ -626,13 +657,53 @@ namespace MindGarden.EditorTools
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
-        private static void SetVectors(Object target, string field, params Vector4[] values)
+        // 방 가구 하나: 모델 프리팹과 상점 정보 파일을 만들어요. start가 있으면 처음부터 그 칸에 놓여 있어요
+        private static ShopItem RoomItem(string id, string displayName, string file, Material mat, int price, int order, int w, int d, Vector2Int? start)
         {
-            SerializedObject so = new SerializedObject(target);
-            SerializedProperty p = so.FindProperty(field);
-            p.arraySize = values.Length;
-            for (int i = 0; i < values.Length; i++) p.GetArrayElementAtIndex(i).vector4Value = values[i];
-            so.ApplyModifiedPropertiesWithoutUndo();
+            EnsureFolder("Assets", "Data");
+            EnsureFolder("Assets/Data", "Shop");
+            string path = "Assets/Data/Shop/Item_" + id + ".asset";
+            ShopItem item = AssetDatabase.LoadAssetAtPath<ShopItem>(path);
+            if (item == null)
+            {
+                // 이름과 가격은 처음 만들 때만 정해요. 나중에 인스펙터에서 바꾼 값은 지켜요
+                item = ScriptableObject.CreateInstance<ShopItem>();
+                item.id = id;
+                item.displayName = displayName;
+                item.price = price;
+                item.sortOrder = order;
+                AssetDatabase.CreateAsset(item, path);
+            }
+            item.kind = ShopItemKind.RoomFurniture;
+            item.footprint = new Vector2Int(w, d);
+            item.flat = id == "room_rug";
+            item.freeAtStart = start.HasValue;
+            item.roomStartCell = start.HasValue ? start.Value : Vector2Int.zero;
+            item.glowsAtNight = id == "room_lamp";
+
+            GameObject go = Place(HomeArt + "MG_Room_" + file + ".fbx", null, "MG_Room_" + file, Vector3.zero, HomeYaw, mat);
+            if (item.flat)
+                foreach (Renderer r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+            item.model = PrefabUtility.SaveAsPrefabAsset(go, HomeArt + "MG_Room_" + file + ".prefab");
+            Object.DestroyImmediate(go);
+            item.icon = IconSprite(HomeArt + "Icons/MG_Icon_Room_" + file + ".png");
+            EditorUtility.SetDirty(item);
+            return item;
+        }
+
+        // 상점 목록. 여기 없는 물건(나중에 직접 넣은 것)은 그대로 둬요
+        private static ShopCatalog MakeCatalog(params ShopItem[] items)
+        {
+            const string path = "Assets/Data/Shop/ShopCatalog.asset";
+            ShopCatalog c = AssetDatabase.LoadAssetAtPath<ShopCatalog>(path);
+            if (c == null)
+            {
+                c = ScriptableObject.CreateInstance<ShopCatalog>();
+                AssetDatabase.CreateAsset(c, path);
+            }
+            c.items = items.Concat((c.items ?? new ShopItem[0]).Where(x => x != null && !items.Contains(x))).ToArray();
+            EditorUtility.SetDirty(c);
+            return c;
         }
 
         // 단계별 프리팹 4개를 만들고 식물 파일에 연결해요

@@ -30,6 +30,7 @@ namespace MindGarden
         public string id;
         public int gx;
         public int gy;
+        public int turn;      // 90도씩 돌린 횟수 (0~3, 방 가구만 써요)
     }
 
     [Serializable]

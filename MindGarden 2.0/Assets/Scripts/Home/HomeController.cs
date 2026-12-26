@@ -19,6 +19,7 @@ namespace MindGarden
         [SerializeField] private WalkMap gardenMap;
         [SerializeField] private WalkMap roomMap;
         [SerializeField] private HomeUI ui;
+        [SerializeField] private RoomEditor decor;
         [SerializeField] private ConfirmUI confirm;
         [SerializeField] private SeedPickerUI messages;     // 안내 문구를 띄워 주는 곳
 
@@ -37,6 +38,9 @@ namespace MindGarden
         /// <summary>지금 집 안에 있는지</summary>
         public bool Inside { get; private set; }
         public bool IsMoving { get { return moving; } }
+        /// <summary>방을 꾸미는 중인지</summary>
+        public bool Decorating { get { return decor != null && decor.IsActive; } }
+        public RoomEditor Decor { get { return decor; } }
         public GardenHouse House { get { return house; } }
         /// <summary>집에 들어가거나 정원으로 나왔을 때</summary>
         public event Action InsideChanged;
@@ -78,7 +82,7 @@ namespace MindGarden
         /// <summary>정원으로 나갈지 물어봐요</summary>
         public void AskLeave()
         {
-            if (!Inside || moving) return;
+            if (!Inside || moving || Decorating) return;
             confirm.Open("정원으로 이동하시겠습니까?", "몽이도 같이 나가요.\n언제든 다시 들어올 수 있어요.", "나가기", "더 있기", () => StartCoroutine(Move(false)));
         }
 
@@ -104,7 +108,7 @@ namespace MindGarden
             room.gameObject.SetActive(true);
             WalkMap.Current = roomMap;
             mover.Warp(room.position + DoorStand, 180f);
-            mongi.Warp(room.position + MongiStand, 180f);
+            mongi.Warp(roomMap.NearestFree(room.position + MongiStand), 180f);
             gardenFlags = cam.clearFlags;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = roomBackground;

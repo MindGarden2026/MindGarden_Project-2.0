@@ -171,17 +171,24 @@ namespace MindGarden
         //  - 가진 개수는 정원 가구와 같은 목록(Data.furniture)을 쓰고, 놓은 곳만 달라요.
         // =========================================================
         /// <summary>방의 그 자리에 놓을 수 있는지. ignore가 있으면 그 가구가 지금 차지한 칸은 비어 있는 것으로 봐요.</summary>
-        /// <summary>방 출구(문 앞) 칸인지. 1.0의 RoomUI.IsExitZone과 같은 규칙이에요. (2.0: 방 화면 코드에서 떼어 냄)</summary>
+        /// <summary>방 출구(문 앞) 칸인지. 2.0의 문은 뒤쪽 벽 오른쪽에 있어요. (칸 (0, 0)은 왼쪽 뒤)</summary>
         public static bool IsRoomExitZone(int x, int y)
         {
-            int n = RoomSize;
-            return (x == n - 1 && y == n - 1) || (x == n - 2 && y == n - 1) || (x == n - 1 && y == n - 2);
+            return (x == 5 || x == 6) && (y == 0 || y == 1);
         }
 
-        public bool CanPlaceInRoom(ShopItem item, int gx, int gy, PlacedFurniture ignore)
+        /// <summary>90도씩 turn번 돌렸을 때 차지하는 칸 수</summary>
+        public static UnityEngine.Vector2Int FootprintOf(ShopItem item, int turn)
+        {
+            int w = UnityEngine.Mathf.Max(1, item.footprint.x), h = UnityEngine.Mathf.Max(1, item.footprint.y);
+            return turn % 2 == 0 ? new UnityEngine.Vector2Int(w, h) : new UnityEngine.Vector2Int(h, w);
+        }
+
+        public bool CanPlaceInRoom(ShopItem item, int gx, int gy, int turn, PlacedFurniture ignore)
         {
             if (item == null) return false;
-            int w = UnityEngine.Mathf.Max(1, item.footprint.x), h = UnityEngine.Mathf.Max(1, item.footprint.y);
+            UnityEngine.Vector2Int size = FootprintOf(item, turn);
+            int w = size.x, h = size.y;
             if (gx < 0 || gy < 0 || gx + w > RoomSize || gy + h > RoomSize) return false;
 
             // 문 앞 칸은 비워 둬요 (러그처럼 바닥에 까는 것만 놓을 수 있어요)
@@ -198,7 +205,8 @@ namespace MindGarden
                 // 러그(flat)는 다른 가구와 겹쳐도 되고, 러그끼리만 겹치지 않아요
                 if (item.flat != other.flat) continue;
 
-                int ow = UnityEngine.Mathf.Max(1, other.footprint.x), oh = UnityEngine.Mathf.Max(1, other.footprint.y);
+                UnityEngine.Vector2Int o = FootprintOf(other, p.turn);
+                int ow = o.x, oh = o.y;
                 bool overlap = gx < p.gx + ow && gx + w > p.gx && gy < p.gy + oh && gy + h > p.gy;
                 if (overlap) return false;
             }
@@ -206,22 +214,23 @@ namespace MindGarden
         }
 
         /// <summary>창고에 있는 가구를 방에 놓습니다. 놓은 가구를 돌려주고, 못 놓으면 null.</summary>
-        public PlacedFurniture PlaceInRoom(ShopItem item, int gx, int gy)
+        public PlacedFurniture PlaceInRoom(ShopItem item, int gx, int gy, int turn)
         {
-            if (item == null || FurnitureAvailable(item.id) <= 0 || !CanPlaceInRoom(item, gx, gy, null)) return null;
-            PlacedFurniture entry = new PlacedFurniture { id = item.id, gx = gx, gy = gy };
+            if (item == null || FurnitureAvailable(item.id) <= 0 || !CanPlaceInRoom(item, gx, gy, turn, null)) return null;
+            PlacedFurniture entry = new PlacedFurniture { id = item.id, gx = gx, gy = gy, turn = turn };
             Data.roomPlaced.Add(entry);
             Changed?.Invoke();
             return entry;
         }
 
-        public bool MoveInRoom(PlacedFurniture entry, int gx, int gy)
+        public bool MoveInRoom(PlacedFurniture entry, int gx, int gy, int turn)
         {
             if (entry == null || !Data.roomPlaced.Contains(entry)) return false;
             ShopItem item = Catalog_Find(entry.id);
-            if (item == null || !CanPlaceInRoom(item, gx, gy, entry)) return false;
+            if (item == null || !CanPlaceInRoom(item, gx, gy, turn, entry)) return false;
             entry.gx = gx;
             entry.gy = gy;
+            entry.turn = turn;
             Changed?.Invoke();
             return true;
         }
@@ -247,7 +256,7 @@ namespace MindGarden
                 if (!item.freeAtStart) continue;
 
                 if (FurnitureOwnedCount(item.id) == 0) Data.furniture.Add(new FurnitureCount { id = item.id, count = 1 });
-                if (FurnitureAvailable(item.id) > 0 && CanPlaceInRoom(item, item.roomStartCell.x, item.roomStartCell.y, null))
+                if (FurnitureAvailable(item.id) > 0 && CanPlaceInRoom(item, item.roomStartCell.x, item.roomStartCell.y, 0, null))
                     Data.roomPlaced.Add(new PlacedFurniture { id = item.id, gx = item.roomStartCell.x, gy = item.roomStartCell.y });
             }
             if (any) Data.roomStarterDone = true;
@@ -274,6 +283,15 @@ namespace MindGarden
         {
             if (catalog == null || catalog.items == null) return;
 
+            // 아직 목록에 없는 종류(캐릭터 옷, 정원 가구)는 "받았다"고 적지 않아요. 나중에 생기면 그때 받아요
+            bool hasAvatar = false, hasGarden = false;
+            foreach (ShopItem item in catalog.items)
+            {
+                if (item == null) continue;
+                hasAvatar |= item.kind == ShopItemKind.Avatar;
+                hasGarden |= item.kind == ShopItemKind.Furniture;
+            }
+
             bool firstTime = !Data.starterGranted;
 
             foreach (ShopItem item in catalog.items)
@@ -294,7 +312,7 @@ namespace MindGarden
                 }
             }
 
-            Data.starterGranted = true;
+            if (hasAvatar) Data.starterGranted = true;
 
             // 처음 지급 가구 (딱 한 번, 1개씩)
             if (Data.furnitureStarterIds == null) Data.furnitureStarterIds = new List<string>();
@@ -310,7 +328,7 @@ namespace MindGarden
                     Data.furniture.Add(new FurnitureCount { id = item.id, count = 1 });
                 Data.furnitureStarterIds.Add(item.id);
             }
-            Data.furnitureStarterGranted = true;
+            if (hasGarden) Data.furnitureStarterGranted = true;
 
             GrantRoomStarters();
         }

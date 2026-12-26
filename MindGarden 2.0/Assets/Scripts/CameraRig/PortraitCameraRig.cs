@@ -51,6 +51,15 @@ namespace MindGarden
         [Tooltip("화면 중심이 방 가운데에서 이만큼까지만 따라가요 (미터)")]
         [SerializeField] private float roomClamp = 1.1f;
 
+        [Tooltip("방 꾸미기: 방 전체가 보이는 거리")]
+        [SerializeField] private float decorDistance = 17f;
+        [Tooltip("방 꾸미기: 아래 창에 가리지 않게 방을 화면 위로 올리는 정도 (미터)")]
+        [SerializeField] private float decorLift = 2.1f;
+
+        private bool decorating;
+        private float decorBlend, decorZoom;
+        private Vector3 decorFocus;
+
         private bool inRoom;
         private Vector3 roomCenter;
         private float roomZoom;
@@ -85,10 +94,22 @@ namespace MindGarden
             Snap();
         }
 
+        /// <summary>방 꾸미기: 방 전체를 비추기 시작</summary>
+        public void BeginDecorate()
+        {
+            decorating = true;
+            decorZoom = decorDistance;
+            decorFocus = roomCenter;
+        }
+
+        public void EndDecorate() { decorating = false; }
+
         /// <summary>정원으로 돌아가기 (내 캐릭터를 정원으로 옮긴 뒤에 불러 주세요)</summary>
         public void LeaveRoom()
         {
             inRoom = false;
+            decorating = false;
+            decorBlend = 0f;
             Snap();
         }
 
@@ -102,15 +123,21 @@ namespace MindGarden
         public void Pan(Vector3 delta)
         {
             if (overview) overviewFocus = ClampFocus(overviewFocus + delta);
+            else if (decorating)
+            {
+                decorFocus += delta;
+                decorFocus.x = Mathf.Clamp(decorFocus.x, roomCenter.x - 2f, roomCenter.x + 2f);
+                decorFocus.z = Mathf.Clamp(decorFocus.z, roomCenter.z - 2f, roomCenter.z + 2f);
+            }
         }
 
         private float Zoom
         {
-            get { return inRoom ? roomZoom : overview ? overviewZoom : distance; }
+            get { return decorating ? decorZoom : inRoom ? roomZoom : overview ? overviewZoom : distance; }
             set
             {
                 float v = Mathf.Clamp(value, inRoom ? roomMinDistance : minDistance, inRoom ? roomMaxDistance : maxDistance);
-                if (inRoom) roomZoom = v; else if (overview) overviewZoom = v; else distance = v;
+                if (decorating) decorZoom = v; else if (inRoom) roomZoom = v; else if (overview) overviewZoom = v; else distance = v;
             }
         }
 
@@ -129,6 +156,7 @@ namespace MindGarden
                 Vector3 want = ClampFocus(target.position);
                 focus = Vector3.Lerp(focus, want, 1f - Mathf.Exp(-followSmooth * Time.deltaTime));
             }
+            decorBlend = Mathf.MoveTowards(decorBlend, decorating ? 1f : 0f, Time.deltaTime * 2.5f);
             overviewBlend = Mathf.MoveTowards(overviewBlend, overview ? 1f : 0f, Time.deltaTime * 2.5f);
             Apply();
         }
@@ -152,6 +180,12 @@ namespace MindGarden
             Vector3 above = overviewFocus + new Vector3(0f, 0f, overviewShift);
             Vector3 look = Vector3.Lerp(focus + lookOffset, above, k);
             float dist = Mathf.Lerp(inRoom ? roomZoom : distance, overviewZoom, k);
+            if (decorBlend > 0f)
+            {
+                float d = Mathf.SmoothStep(0f, 1f, decorBlend);
+                look = Vector3.Lerp(look, decorFocus + lookOffset - rot * Vector3.up * (decorLift * decorZoom / decorDistance), d);
+                dist = Mathf.Lerp(dist, decorZoom, d);
+            }
             cam.transform.SetPositionAndRotation(look - rot * Vector3.forward * dist, rot);
         }
 

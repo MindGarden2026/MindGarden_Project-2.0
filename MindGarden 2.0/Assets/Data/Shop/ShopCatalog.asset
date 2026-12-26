@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d21bda9d1ef36d0418169b0aed02d342, type: 3}
+  m_Name: ShopCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.ShopCatalog
+  items:
+  - {fileID: 11400000, guid: 68a6bdca7e794d84f936aeb00c5d37d5, type: 2}
+  - {fileID: 11400000, guid: ee501109164a764498959228ec6919cc, type: 2}
+  - {fileID: 11400000, guid: 8453a78fe49bfa5488a187d4ec10e595, type: 2}
+  - {fileID: 11400000, guid: a7be13ce156dcee42af1363e4478e290, type: 2}
+  - {fileID: 11400000, guid: aab56ab77892b604983ca88fb7fd2712, type: 2}
+  - {fileID: 11400000, guid: 020eb012d95f47043bb4266535e254b2, type: 2}
+  - {fileID: 11400000, guid: 0a1671ad66c8e8240a7edbb85258781e, type: 2}
+  - {fileID: 11400000, guid: b808c021763cf504fa4425d13e56528f, type: 2}
+  - {fileID: 11400000, guid: c17c7aee53edf0c4589e569e0b242bf5, type: 2}
+  - {fileID: 11400000, guid: ddf5b6b533d98d440a40a1ee2fc87b99, type: 2}

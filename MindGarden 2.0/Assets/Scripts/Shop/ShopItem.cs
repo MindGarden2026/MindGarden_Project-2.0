@@ -57,6 +57,8 @@ namespace MindGarden
         public Sprite icon;               // 목록 칸의 작은 그림 (비워 두면 Layer Sprite 사용)
         public Sprite layerSprite;        // 캐릭터 위에 겹쳐 그리는 층 그림 / 가구는 정원에 놓일 그림
         public Color tint = Color.white;  // 그림에 곱하는 색
+        [Tooltip("가구 모델 프리팹 (2.0). 앞쪽이 -Z, 바닥 가운데가 원점이에요.")]
+        public GameObject model;
 
         [Header("처음 지급")]
         public bool freeAtStart;          // 처음부터 가지고 있는 아이템

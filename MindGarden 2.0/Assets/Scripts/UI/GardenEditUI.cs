@@ -23,12 +23,14 @@ namespace MindGarden
         {
             if (editor != null) editor.StateChanged += Refresh;
             if (home != null) home.InsideChanged += Refresh;
+            if (home != null && home.Decor != null) home.Decor.StateChanged += Refresh;
         }
 
         private void OnDisable()
         {
             if (editor != null) editor.StateChanged -= Refresh;
             if (home != null) home.InsideChanged -= Refresh;
+            if (home != null && home.Decor != null) home.Decor.StateChanged -= Refresh;
         }
 
         private void Start()
@@ -42,9 +44,10 @@ namespace MindGarden
             bool inside = home != null && home.Inside;      // 집 안에서는 정원 일 버튼을 치워요
             openButton.SetActive(!editor.IsActive && !inside);
             shopButton.SetActive(!editor.IsActive && !inside);
-            journalButton.SetActive(!editor.IsActive);
-            cardButton.SetActive(!editor.IsActive);
-            breatheButton.SetActive(!editor.IsActive);
+            bool busy = editor.IsActive || (home != null && home.Decorating);
+            journalButton.SetActive(!busy);
+            cardButton.SetActive(!busy);
+            breatheButton.SetActive(!busy);
             editPanel.SetActive(editor.IsActive);
             string say = notice;
             notice = null;

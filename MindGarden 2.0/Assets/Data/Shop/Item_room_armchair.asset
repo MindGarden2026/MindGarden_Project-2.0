@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c592f9727e59e9646ad7340b9f0d8603, type: 3}
+  m_Name: Item_room_armchair
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.ShopItem
+  id: room_armchair
+  displayName: "\uC554\uCCB4\uC5B4"
+  kind: 2
+  slot: 0
+  price: 30
+  sortOrder: 6
+  icon: {fileID: 21300000, guid: 1bc35e51b0305914fa7bbc8df60dface, type: 3}
+  layerSprite: {fileID: 0}
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  model: {fileID: 2464063809622883625, guid: 6892b11a193ca5342abe40e4bb10a97d, type: 3}
+  freeAtStart: 0
+  equipAtStart: 0
+  footprint: {x: 1, y: 1}
+  glowsAtNight: 0
+  walkable: 0
+  unlimited: 0
+  flat: 0
+  roomStartCell: {x: 0, y: 0}
+  petUse: 0

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c592f9727e59e9646ad7340b9f0d8603, type: 3}
+  m_Name: Item_room_lamp
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.ShopItem
+  id: room_lamp
+  displayName: "\uC2A4\uD0E0\uB4DC \uC870\uBA85"
+  kind: 2
+  slot: 0
+  price: 0
+  sortOrder: 2
+  icon: {fileID: 21300000, guid: bd1313b57c5b78f48a42e593402f1066, type: 3}
+  layerSprite: {fileID: 0}
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  model: {fileID: 144272317360825256, guid: 124e0e1ac98594b40b0896e4c44ea36a, type: 3}
+  freeAtStart: 1
+  equipAtStart: 0
+  footprint: {x: 1, y: 1}
+  glowsAtNight: 1
+  walkable: 0
+  unlimited: 0
+  flat: 0
+  roomStartCell: {x: 0, y: 2}
+  petUse: 0

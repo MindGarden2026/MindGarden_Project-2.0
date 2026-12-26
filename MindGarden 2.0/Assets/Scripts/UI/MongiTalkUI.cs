@@ -56,7 +56,7 @@ namespace MindGarden
         protected override int SortingOrder { get { return 4; } }
 
         // 창이 열려 있거나 밭을 옮기는 중에는 말하지 않아요
-        private bool Quiet { get { return AnyWindowOpen || Hidden || (editor != null && editor.IsActive); } }
+        private bool Quiet { get { return AnyWindowOpen || Hidden || (editor != null && editor.IsActive) || (home != null && home.Decorating); } }
 
         private void OnEnable()
         {
@@ -70,6 +70,7 @@ namespace MindGarden
             }
             if (editor != null) editor.Transplanted += OnTransplanted;
             if (home != null) home.InsideChanged += OnHome;
+            if (home != null && home.Decor != null) home.Decor.Finished += OnDecorated;
         }
 
         private void OnDisable()
@@ -84,6 +85,7 @@ namespace MindGarden
             }
             if (editor != null) editor.Transplanted -= OnTransplanted;
             if (home != null) home.InsideChanged -= OnHome;
+            if (home != null && home.Decor != null) home.Decor.Finished -= OnDecorated;
         }
 
         private void Start()
@@ -204,6 +206,11 @@ namespace MindGarden
         private void OnHome()
         {
             if (!RestMode.On) Chatter(home.Inside ? Pick("home_in", CharacterDialogue.HomeEnter) : Pick("home_out", CharacterDialogue.HomeLeave));
+        }
+
+        private void OnDecorated(bool changed)
+        {
+            if (changed) Say(Pick("decorated", CharacterDialogue.Decorated));
         }
 
         // ---------- 혼잣말 고르기 ----------
