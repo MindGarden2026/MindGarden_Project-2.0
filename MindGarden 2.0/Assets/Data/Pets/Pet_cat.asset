@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89c6b8dd98363b04aaeefc312b62b1c3, type: 3}
+  m_Name: Pet_cat
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PetDefinition
+  id: cat
+  displayName: "\uACE0\uC591\uC774"
+  adoptPrice: 50
+  profileText: "\uB290\uAE0B\uD558\uACE0 \uC870\uC6A9\uD55C \uACF3\uC744 \uC88B\uC544\uD574\uC694"
+  model: {fileID: 5383541491709047208, guid: fd4d3f4485f70df4088ae78896256fef, type: 3}
+  coats:
+  - {fileID: 2100000, guid: d4e1015b209da00479e1de51f9c199b7, type: 2}
+  - {fileID: 2100000, guid: f16edce969134ea44baeb7f3c664475a, type: 2}
+  - {fileID: 2100000, guid: d7cb61be93f37f84289e0fb4df492946, type: 2}
+  coatNames:
+  - "\uCE58\uC988"
+  - "\uD68C\uC0C9 \uC904\uBB34\uB2AC"
+  - "\uC0BC\uC0C9"
+  icons:
+  - {fileID: 21300000, guid: 9975841500721754896d7cc3eb74c677, type: 3}
+  - {fileID: 21300000, guid: b338da766fe16f748afe4f4f551aba80, type: 3}
+  - {fileID: 21300000, guid: 2badfc319da4afb4ebcf761f97a25ff1, type: 3}
+  gait: 0
+  walkSpeed: 0.5
+  tailSpeed: 1.6
+  tailSwing: 11

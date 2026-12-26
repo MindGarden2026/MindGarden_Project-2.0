@@ -2,8 +2,9 @@
 // PetCatalog.cs
 // 반려동물 종류 목록과 "이름 꾸밈말" 목록입니다. (Assets/Data/Pets/PetCatalog 파일 하나)
 //  - Pets 목록에 PetDefinition 파일을 넣으면 입양 창에 나와요.
-//  - Adjectives 의 꾸밈말을 골라 "졸린 고양이"처럼 이름을 만들어요. (자유 입력은 없어요)
-// ※ 꾸밈말과 가격은 임시 문구/값입니다. 나중에 바꿔 주세요.
+//  - Adjectives 의 꾸밈말을 골라 "졸린 고양이"처럼 이름을 만들어요.
+//  - 직접 지은 이름은 여기 없어요. PetNames가 이 기기에만 따로 저장해요. (저장 파일이나 방문자에게 보내지 않아요)
+// ※ 꾸밈말과 가격은 출시 전에 한 번 더 봐 주세요.
 // =============================================================
 using System;
 using UnityEngine;
@@ -16,6 +17,7 @@ namespace MindGarden
     {
         public string defId;
         public int nameIndex;
+        public int color;          // 털 색 번호 (PetDefinition의 Coats 순서, 2.0)
         public int affinity;       // 호감도 (줄어들지 않아요)
         public bool rewarded;      // 호감도가 가득 찼을 때의 선물을 이미 받았는지
         public long lastFedTicks;  // 마지막으로 먹이를 준 시각 (UTC, 0이면 아직 한 번도 안 줬어요)
@@ -34,7 +36,7 @@ namespace MindGarden
         [Tooltip("처음 몇 마리까지 무료로 데려올 수 있는지")]
         public int freeAdoptions = 1;
 
-        [Tooltip("탭했을 때 떠오르는 하트 그림")]
+        [Tooltip("눌렀을 때 떠오르는 하트 그림")]
         public Sprite heartSprite;
 
         [Header("호감도 (먹이 주기) — 숫자를 바꿔서 느낌을 조절하세요")]

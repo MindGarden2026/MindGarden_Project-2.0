@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c592f9727e59e9646ad7340b9f0d8603, type: 3}
+  m_Name: Item_room_pet_bed
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.ShopItem
+  id: room_pet_bed
+  displayName: "\uBC18\uB824\uB3D9\uBB3C \uCE68\uB300"
+  kind: 2
+  slot: 0
+  price: 20
+  sortOrder: 12
+  icon: {fileID: 21300000, guid: 353b032b88abac149b9f02cc82e557be, type: 3}
+  layerSprite: {fileID: 0}
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  model: {fileID: 5788516282830087282, guid: 0d91195fae0bf6b47b1a246fdef20e75, type: 3}
+  modelPart: 
+  colorMaterial: {fileID: 0}
+  coversHair: 0
+  freeAtStart: 0
+  equipAtStart: 0
+  footprint: {x: 1, y: 1}
+  solid: {x: 0.44, y: 0.44}
+  glowsAtNight: 0
+  walkable: 0
+  unlimited: 0
+  flat: 0
+  roomStartCell: {x: 0, y: 0}
+  petUse: 1
+  petHeight: 0.055

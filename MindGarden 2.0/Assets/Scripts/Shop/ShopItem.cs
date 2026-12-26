@@ -94,8 +94,10 @@ namespace MindGarden
         public bool flat;
         [Tooltip("'처음 지급'이 켜져 있으면, 처음 방에 들어갔을 때 이 칸(가장 뒤쪽 칸)에 놓여 있어요. 방은 8x8칸이에요.")]
         public Vector2Int roomStartCell;
-        [Tooltip("반려동물이 쓰는 물건이면 종류를 고르세요. 침대는 잠자러, 장난감은 놀러 와요. 이런 물건은 밟고 지나갈 수 있어요.")]
+        [Tooltip("반려동물이 쓰는 물건이면 종류를 고르세요. 침대는 잠자러, 장난감은 놀러 와요. 2.0에서는 내 캐릭터는 돌아가고 반려동물만 올라가요.")]
         public PetUse petUse = PetUse.None;
+        [Tooltip("침대·방석: 반려동물이 올라가 눕는 높이 (미터)")]
+        public float petHeight;
 
         public Sprite IconOrLayer { get { return icon != null ? icon : layerSprite; } }
     }

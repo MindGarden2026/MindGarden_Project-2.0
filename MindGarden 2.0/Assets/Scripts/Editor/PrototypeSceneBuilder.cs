@@ -49,6 +49,7 @@ namespace MindGarden.EditorTools
         private const float KidRun = 2.6f;
 
         private const string HomeArt = "Assets/Art/Home/";
+        private const string PetArt = "Assets/Art/Pets/";
         private const float HomeYaw = 180f;     // Unity가 이 모델들을 읽을 때 반 바퀴 돌려 놓아서, 문이 앞을 보게 다시 돌려요
         private const float GrassRadius = 7.7f;
         private const float WalkRadius = 7.2f;
@@ -92,6 +93,8 @@ namespace MindGarden.EditorTools
                 HomeArt + "MG_Room_Bed.fbx", HomeArt + "MG_Room_Nightstand.fbx", HomeArt + "MG_Room_Lamp.fbx", HomeArt + "MG_Room_Rug.fbx", HomeArt + "MG_Room_Basics.png",
                 HomeArt + "MG_Room_Plant.fbx", HomeArt + "MG_Room_CoffeeTable.fbx", HomeArt + "MG_Room_Armchair.fbx",
                 HomeArt + "MG_Room_Dresser.fbx", HomeArt + "MG_Room_Sofa.fbx", HomeArt + "MG_Room_Bookcase.fbx", HomeArt + "MG_Room_More.png",
+                HomeArt + "MG_Room_PetBed.fbx", HomeArt + "MG_Room_PetCushion.fbx", HomeArt + "MG_Room_PetBall.fbx",
+                PetArt + "MG_Pet_Cat.fbx", PetArt + "MG_Pet_Dog.fbx", PetArt + "MG_Pet_Rabbit.fbx", PetArt + "MG_Pet_Duck.fbx", PetArt + "Icons/MG_Pet_Heart.png", PetArt + "Icons/MG_Pet_Bowl.png",
                 GardenArt + "Furniture/MG_Garden_Furniture.png", GardenArt + "Furniture/MG_Garden_StreetLamp.fbx", GardenArt + "Furniture/MG_Garden_Pond.fbx",
             };
             List<string> missing = needed.Where(n => AssetDatabase.LoadMainAssetAtPath(n) == null).ToList();
@@ -488,6 +491,9 @@ namespace MindGarden.EditorTools
                 RoomItem("room_dresser", "서랍장", "Dresser", moreMat, 35, 7, 1, 1, null),
                 RoomItem("room_sofa", "포근한 소파", "Sofa", moreMat, 40, 8, 2, 1, null),
                 RoomItem("room_bookcase", "책장", "Bookcase", moreMat, 45, 9, 1, 1, null),
+                PetItem("room_pet_ball", "털실 공", "PetBall", plantShader, groundLight, 10, 10, PetUse.Toy, 0.14f, 0f),
+                PetItem("room_pet_cushion", "반려동물 방석", "PetCushion", plantShader, groundLight, 12, 11, PetUse.Bed, 0.4f, 0.075f),
+                PetItem("room_pet_bed", "반려동물 침대", "PetBed", plantShader, groundLight, 20, 12, PetUse.Bed, 0.44f, 0.055f),
                 // 정원 가구 12종 (1.0과 같은 이름표·가격). 뒤의 두 숫자는 걸을 때 부딪히는 크기(미터)
                 GardenItem("furn_pot", "화분", "Pot", outdoorMat, 15, 0, 1, 1, 0.42f, 0.42f, true),
                 GardenItem("furn_chair", "나무 의자", "Chair", outdoorMat, 20, 1, 1, 1, 0.5f, 0.5f, true),
@@ -650,6 +656,28 @@ namespace MindGarden.EditorTools
             Set(avatarUi, "sunSprite", IconSprite(GardenArt + "MG_Icon_Sunshine.png"));
             Set(ui, "avatar", avatarUi);
             Set(talk, "avatar", avatarUi);
+
+            // ---------- 반려동물 ----------
+            PetKeeper petKeeper = new GameObject("Pets").AddComponent<PetKeeper>();
+            Set(petKeeper, "keeper", keeper);
+            Set(petKeeper, "catalog", MakePets(plantShader, groundLight));
+            Set(petKeeper, "home", home);
+            Set(petKeeper, "editor", plotEditor);
+            Set(petKeeper, "gardenMap", nav);
+            Set(petKeeper, "roomMap", roomNav);
+            Set(petKeeper, "furniture", furniture);
+            Set(petKeeper, "player", player.transform);
+            Set(petKeeper, "room", roomGo.transform);
+            PetUI petUi = new GameObject("PetUI").AddComponent<PetUI>();
+            SetKit(petUi);
+            Set(petUi, "pets", petKeeper);
+            Set(petUi, "messages", picker);
+            Set(petUi, "note", note);
+            Set(petUi, "sunSprite", IconSprite(GardenArt + "MG_Icon_Sunshine.png"));
+            Set(touch, "pets", petKeeper);
+            Set(touch, "petUi", petUi);
+            Set(ui, "pets", petUi);
+            Set(talk, "pets", petKeeper);
 
             // ---------- 저장·설정 ----------
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -852,6 +880,90 @@ namespace MindGarden.EditorTools
             string art = GardenArt + "Furniture/";
             Dress(item, art + "MG_Garden_" + file, art + "Icons/MG_Icon_Garden_" + file + ".png", mat);
             return item;
+        }
+
+        // 반려동물 침대·방석·장난감. solid: 내 캐릭터가 돌아가는 크기, height: 올라가 눕는 높이 (미터)
+        private static ShopItem PetItem(string id, string displayName, string file, Shader shader, Texture2D groundLight, int price, int order, PetUse use, float solid, float height)
+        {
+            Material mat = PlantMat("MG_Room_" + file, shader, BakedTexture(HomeArt + "MG_Room_" + file + ".png"), groundLight, 0f);
+            mat.SetFloat("_Warm", 1f);
+            mat.SetFloat("_Receive", 0f);
+            ShopItem item = RoomItem(id, displayName, file, mat, price, order, 1, 1, null);
+            item.petUse = use;
+            item.solid = new Vector2(solid, solid);
+            item.petHeight = height;
+            EditorUtility.SetDirty(item);
+            return item;
+        }
+
+        // 반려동물 4종. 이름·가격·빠르기는 처음 만들 때만 정하고, 인스펙터에서 바꾼 값은 지켜요
+        private static PetCatalog MakePets(Shader shader, Texture2D groundLight)
+        {
+            EnsureFolder("Assets", "Data");
+            EnsureFolder("Assets/Data", "Pets");
+            const string path = "Assets/Data/Pets/PetCatalog.asset";
+            PetCatalog c = AssetDatabase.LoadAssetAtPath<PetCatalog>(path);
+            if (c == null)
+            {
+                c = ScriptableObject.CreateInstance<PetCatalog>();
+                AssetDatabase.CreateAsset(c, path);
+            }
+            PetDefinition[] made =
+            {
+                MakePet("cat", "고양이", "느긋하고 조용한 곳을 좋아해요", "Cat", PetGait.Walk, 0.5f, 1.6f, 11f, shader, groundLight, "치즈", "회색 줄무늬", "삼색"),
+                MakePet("dog", "강아지", "꼬리를 흔들며 정원을 구경해요", "Dog", PetGait.Walk, 0.65f, 9f, 22f, shader, groundLight, "갈색", "크림", "초코"),
+                MakePet("rabbit", "토끼", "깡충깡충 뛰며 풀 냄새를 맡아요", "Rabbit", PetGait.Hop, 0.6f, 5f, 8f, shader, groundLight, "하양", "갈색", "라벤더"),
+                MakePet("duck", "오리", "뒤뚱뒤뚱 천천히 산책해요", "Duck", PetGait.Waddle, 0.36f, 3f, 8f, shader, groundLight, "노랑", "하양", "얼룩"),
+            };
+            c.pets = made.Concat((c.pets ?? new PetDefinition[0]).Where(x => x != null && !made.Contains(x))).ToArray();
+            c.heartSprite = IconSprite(PetArt + "Icons/MG_Pet_Heart.png");
+            c.feedIcon = IconSprite(PetArt + "Icons/MG_Pet_Bowl.png");
+            EditorUtility.SetDirty(c);
+            return c;
+        }
+
+        private static PetDefinition MakePet(string id, string displayName, string text, string file, PetGait gait, float speed, float tailSpeed, float tailSwing,
+                                             Shader shader, Texture2D groundLight, params string[] colors)
+        {
+            string path = "Assets/Data/Pets/Pet_" + id + ".asset", model = PetArt + "MG_Pet_" + file;
+            PetDefinition d = AssetDatabase.LoadAssetAtPath<PetDefinition>(path);
+            if (d == null)
+            {
+                d = ScriptableObject.CreateInstance<PetDefinition>();
+                d.id = id;
+                d.displayName = displayName;
+                d.profileText = text;
+                d.gait = gait;
+                d.walkSpeed = speed;
+                d.tailSpeed = tailSpeed;
+                d.tailSwing = tailSwing;
+                d.coatNames = colors;
+                AssetDatabase.CreateAsset(d, path);
+            }
+            d.coats = new Material[colors.Length];
+            d.icons = new Sprite[colors.Length];
+            for (int i = 0; i < colors.Length; i++)
+            {
+                string n = file + "_" + (i + 1);
+                d.coats[i] = PlantMat("MG_Pet_" + n, shader, BakedTexture(PetArt + "MG_Pet_" + n + ".png"), groundLight, 0f);
+                d.coats[i].SetFloat("_Receive", 0f);
+                d.coats[i].SetFloat("_Warm", 0.5f);
+                d.icons[i] = IconSprite(PetArt + "Icons/MG_Icon_Pet_" + n + ".png");
+            }
+
+            ModelImporter m = AssetImporter.GetAtPath(model + ".fbx") as ModelImporter;
+            if (m != null && (m.importAnimation || m.materialImportMode != ModelImporterMaterialImportMode.None))
+            {
+                m.importAnimation = false;
+                m.materialImportMode = ModelImporterMaterialImportMode.None;
+                m.SaveAndReimport();
+            }
+            GameObject go = Place(model + ".fbx", null, "MG_Pet_" + file, Vector3.zero, 0f, d.coats[0]);
+            foreach (Animator a in go.GetComponentsInChildren<Animator>()) Object.DestroyImmediate(a);     // 몸짓은 PetRig가 만들어요
+            d.model = PrefabUtility.SaveAsPrefabAsset(go, model + ".prefab");
+            Object.DestroyImmediate(go);
+            EditorUtility.SetDirty(d);
+            return d;
         }
 
         // 이름과 가격은 처음 만들 때만 정해요. 나중에 인스펙터에서 바꾼 값은 지켜요

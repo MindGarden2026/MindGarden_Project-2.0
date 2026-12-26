@@ -9,6 +9,7 @@ namespace MindGarden
     //  - 다 자란 밭: 수확
     //  - 다 자란 나무: 정원으로 옮겨 심기 안내
     // 몽이를 톡 누르면 몽이가 말을 하고, 꾹 누르면 내 이름을 정할 수 있어요.
+    // 반려동물을 톡 누르면 프로필이 열려요 (정원과 방 모두).
     // 밭을 꾹 누르면 걸어가지 않고 식물 정보만 보여 줘요. 정원에 심은 나무도 볼 수 있어요.
     public class PlotInteraction : MonoBehaviour
     {
@@ -24,6 +25,8 @@ namespace MindGarden
         [SerializeField] private PlantInfoUI info;
         [SerializeField] private MongiTalkUI mongi;
         [SerializeField] private HomeController home;
+        [SerializeField] private PetKeeper pets;
+        [SerializeField] private PetUI petUi;
         [Tooltip("밭 가운데에서 이만큼 떨어져 서요 (미터)")]
         [SerializeField] private float standDistance = 0.78f;
 
@@ -99,6 +102,9 @@ namespace MindGarden
         {
             float far;
             GardenPlots.Plot hit = FindPlot(ray, out far);
+            float petFar;
+            Pet pet = pets.Hit(ray, out petFar);
+            if (pet != null && petFar < far && !OnMongi(ray, petFar)) { petUi.OpenProfile(pet); return true; }
             if (OnMongi(ray, far)) { mongi.Poke(); return true; }
             if (home != null && home.OnTap(ray, far)) return true;
             if (hit == null) return false;

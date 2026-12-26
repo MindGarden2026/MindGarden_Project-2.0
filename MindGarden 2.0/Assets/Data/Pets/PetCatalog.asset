@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1649c4e036c03934b917f49d2469b9f8, type: 3}
+  m_Name: PetCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PetCatalog
+  pets:
+  - {fileID: 11400000, guid: d106054790cda3b418368b483a7d83eb, type: 2}
+  - {fileID: 11400000, guid: 76d9c628c18b0fd41887194cdb682e2c, type: 2}
+  - {fileID: 11400000, guid: ff2a5adade8cd1041abcbbcfed2cebd3, type: 2}
+  - {fileID: 11400000, guid: f18091a828b3f1240b79288e0211aae1, type: 2}
+  adjectives:
+  - "\uC878\uB9B0"
+  - "\uD3EC\uADFC\uD55C"
+  - "\uB290\uAE0B\uD55C"
+  - "\uB9D0\uB791\uD55C"
+  - "\uC870\uC6A9\uD55C"
+  - "\uB2E4\uC815\uD55C"
+  maxPets: 3
+  freeAdoptions: 1
+  heartSprite: {fileID: 21300000, guid: 710e22472aae33c4f85ea47b9184dd5f, type: 3}
+  affinityMax: 100
+  feedGain: 5
+  feedCooldownHours: 5
+  feedIcon: {fileID: 21300000, guid: 08002d465ee12be4d81871054592a32e, type: 3}
+  affinityReward: 30
+  affinityStages:
+  - "\uC544\uC9C1 \uC870\uAE08 \uB0AF\uC124\uC5B4\uD574\uC694"
+  - "\uACC1\uC5D0 \uC640\uC11C \uC549\uAE30 \uC2DC\uC791\uD588\uC5B4\uC694"
+  - "\uAF64 \uD3B8\uC548\uD574 \uBCF4\uC5EC\uC694"
+  - "\uB9CE\uC774 \uC88B\uC544\uD558\uACE0 \uC788\uC5B4\uC694"
+  - "\uAC00\uC7A5 \uC88B\uC740 \uCE5C\uAD6C\uAC00 \uB410\uC5B4\uC694"

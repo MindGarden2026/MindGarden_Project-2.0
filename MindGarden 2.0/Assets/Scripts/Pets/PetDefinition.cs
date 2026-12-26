@@ -1,22 +1,22 @@
 // =============================================================
 // PetDefinition.cs
-// 반려동물 "종류" 하나(고양이, 강아지 등)의 설정 파일입니다.
-//
-// ▶ 그림 바꾸는 법: Assets/Data/Pets/Pet_○○ 파일을 클릭하고,
-//    Inspector의 그림 칸에 디자이너가 준 PNG를 마우스로 끌어다 놓으세요. (코드는 그대로 둬도 돼요)
-//    - Walk Frames : 걷는 그림 (2장 이상이면 번갈아 보여 줘요)
-//    - Sit Sprite  : 앉아 있는 그림
-//    - Sleep Sprite: 자는 그림
-//    - Icon        : 입양 창에 보이는 그림 (비우면 앉은 그림을 써요)
-//    ※ 그림의 "피벗"은 발 아래 가운데에 두세요. (Sprite Editor의 Pivot → Bottom 근처)
-// ▶ 새 종류 추가: 프로젝트 창에서 우클릭 → Create → MindGarden → 반려동물 종류 로 새 파일을 만들고,
-//    PetCatalog 파일의 Pets 목록에 끌어다 놓으면 끝이에요.
-// ※ 지금 들어 있는 그림은 모두 임시(더미)입니다.
+// 반려동물 "종류" 하나(고양이, 강아지 등)의 설정 파일입니다. (Assets/Data/Pets/Pet_○○)
+//  - 모델 하나에 털 색 머티리얼을 갈아입혀요. 색 이름과 아이콘은 같은 순서예요.
+//  - 새 종류 추가: 우클릭 → Create → MindGarden → 반려동물 종류 로 만들고, PetCatalog의 Pets 목록에 넣으세요.
+//    모델의 뼈 이름(Body, Head, FrontL ...)은 PetRig.cs를 봐 주세요.
 // =============================================================
 using UnityEngine;
 
 namespace MindGarden
 {
+    /// <summary>걷는 모양</summary>
+    public enum PetGait
+    {
+        Walk = 0,       // 네 발로 걷기 (고양이, 강아지)
+        Hop = 1,        // 깡충깡충 (토끼)
+        Waddle = 2,     // 뒤뚱뒤뚱 (오리)
+    }
+
     [CreateAssetMenu(fileName = "Pet_new", menuName = "MindGarden/반려동물 종류")]
     public class PetDefinition : ScriptableObject
     {
@@ -27,27 +27,28 @@ namespace MindGarden
         public string displayName = "고양이";
         [Tooltip("첫 친구 이후에 더 데려올 때 드는 햇살")]
         public int adoptPrice = 50;
-
-        [Tooltip("프로필에 보이는 한 줄 소개 (임시 문구)")]
+        [Tooltip("프로필에 보이는 한 줄 소개")]
         [TextArea(1, 3)] public string profileText = "";
 
-        [Header("그림 (디자이너 PNG를 끌어다 놓으세요)")]
-        public Sprite icon;
-        public Sprite[] walkFrames;
-        public Sprite sitSprite;
-        public Sprite sleepSprite;
-        public Color tint = Color.white;
-        [Tooltip("크기 배율. 1이 그림 원래 크기")]
-        public float scale = 1f;
+        [Header("모델과 털 색 (셋의 순서를 맞춰 주세요)")]
+        public GameObject model;
+        public Material[] coats = new Material[0];
+        public string[] coatNames = new string[0];
+        public Sprite[] icons = new Sprite[0];
 
         [Header("움직임")]
-        [Tooltip("걷는 빠르기 (1초에 월드 단위. 내 캐릭터는 4.5)")]
-        public float walkSpeed = 1.4f;
-        [Tooltip("걷는 그림이 바뀌는 빠르기 (1초에 몇 장)")]
-        public float walkFps = 4f;
-        [Tooltip("걸을 때 위아래로 튀는 높이")]
-        public float bobHeight = 0.04f;
+        public PetGait gait = PetGait.Walk;
+        [Tooltip("걷는 빠르기 (1초에 몇 미터)")]
+        public float walkSpeed = 0.5f;
+        [Tooltip("꼬리 흔드는 빠르기와 크기 (도)")]
+        public float tailSpeed = 2f;
+        public float tailSwing = 12f;
 
-        public Sprite IconOrSit { get { return icon != null ? icon : sitSprite; } }
+        public int CoatCount { get { return Mathf.Max(1, coats.Length); } }
+
+        public Sprite IconOf(int color)
+        {
+            return icons.Length > 0 ? icons[Mathf.Clamp(color, 0, icons.Length - 1)] : null;
+        }
     }
 }

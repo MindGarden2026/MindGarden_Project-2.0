@@ -50,10 +50,12 @@ namespace MindGarden
         public int PetCount { get { return Data.pets.Count; } }
 
         /// <summary>반려동물을 한 마리 데려옵니다. (한 번 데려오면 영구, 사라지지 않아요)</summary>
-        public void AddPet(string defId, int nameIndex)
+        public PetEntry AddPet(string defId, int nameIndex, int color)
         {
-            Data.pets.Add(new PetEntry { defId = defId, nameIndex = nameIndex });
+            PetEntry e = new PetEntry { defId = defId, nameIndex = nameIndex, color = color };
+            Data.pets.Add(e);
             Changed?.Invoke();
+            return e;
         }
 
         public bool IsOwned(string id)

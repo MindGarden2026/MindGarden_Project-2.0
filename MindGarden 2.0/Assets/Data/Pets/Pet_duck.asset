@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89c6b8dd98363b04aaeefc312b62b1c3, type: 3}
+  m_Name: Pet_duck
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PetDefinition
+  id: duck
+  displayName: "\uC624\uB9AC"
+  adoptPrice: 50
+  profileText: "\uB4A4\uB6B1\uB4A4\uB6B1 \uCC9C\uCC9C\uD788 \uC0B0\uCC45\uD574\uC694"
+  model: {fileID: 5514852836360335650, guid: ff347223f9dda7f41a50ee20e0708413, type: 3}
+  coats:
+  - {fileID: 2100000, guid: f5ce953168ab5ce49a84067f3c84b6a4, type: 2}
+  - {fileID: 2100000, guid: 0ab66e206a443b84a8af5a1ebf23faf5, type: 2}
+  - {fileID: 2100000, guid: 94a17ff90ef6ff84183bb4e971cc9706, type: 2}
+  coatNames:
+  - "\uB178\uB791"
+  - "\uD558\uC591"
+  - "\uC5BC\uB8E9"
+  icons:
+  - {fileID: 21300000, guid: d89926be67d99b8419408998ea1c437e, type: 3}
+  - {fileID: 21300000, guid: 3e581c51c6b8eee49a4e127f9134a595, type: 3}
+  - {fileID: 21300000, guid: 0efaa767e64ec7a43823b6f34b986038, type: 3}
+  gait: 2
+  walkSpeed: 0.36
+  tailSpeed: 3
+  tailSwing: 8

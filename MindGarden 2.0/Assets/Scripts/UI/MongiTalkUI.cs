@@ -23,6 +23,7 @@ namespace MindGarden
         [SerializeField] private HomeController home;
         [SerializeField] private GardenDecorEditor gardenDecor;
         [SerializeField] private AvatarUI avatar;
+        [SerializeField] private PetKeeper pets;
 
         [Header("말풍선 그림")]
         [SerializeField] private Sprite bubbleSprite;
@@ -75,6 +76,7 @@ namespace MindGarden
             if (home != null && home.Decor != null) home.Decor.Finished += OnDecorated;
             if (gardenDecor != null) gardenDecor.Finished += OnGardenDecorated;
             if (avatar != null) avatar.Closed += OnDressed;
+            if (pets != null) pets.Adopted += OnAdopted;
         }
 
         private void OnDisable()
@@ -92,6 +94,7 @@ namespace MindGarden
             if (home != null && home.Decor != null) home.Decor.Finished -= OnDecorated;
             if (gardenDecor != null) gardenDecor.Finished -= OnGardenDecorated;
             if (avatar != null) avatar.Closed -= OnDressed;
+            if (pets != null) pets.Adopted -= OnAdopted;
         }
 
         private void Start()
@@ -224,6 +227,11 @@ namespace MindGarden
             if (changed) Say(Pick("garden_decorated", CharacterDialogue.GardenDecorated));
         }
 
+        private void OnAdopted(Pet pet)
+        {
+            Say(Pick("pet_new", CharacterDialogue.PetArrived));
+        }
+
         private void OnDressed(bool changed)
         {
             if (changed) Say(Pick("dressed", CharacterDialogue.Dressed));
@@ -258,6 +266,7 @@ namespace MindGarden
             else Add("no_name", CharacterDialogue.IdleNoName, 1);
             EmotionEntry today = EmotionRecords.Today;
             if (today != null) Add("today" + (int)today.Emotion, CharacterDialogue.IdleForEmotion(today.Emotion), 3);
+            if (pets != null && pets.Pets.Count > 0) Add("pets", CharacterDialogue.IdlePets, 2);
             if (home != null && home.Inside) Add("room", CharacterDialogue.IdleRoom, 5);
             else if (!RestMode.On) AddGarden();      // 쉬어 가는 중이면 할 일 이야기는 하지 않아요
 

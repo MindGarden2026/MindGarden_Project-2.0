@@ -35,3 +35,4 @@ MonoBehaviour:
   flat: 0
   roomStartCell: {x: 2, y: 0}
   petUse: 0
+  petHeight: 0

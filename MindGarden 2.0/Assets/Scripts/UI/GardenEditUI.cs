@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace MindGarden
 {
-    // [정원 가꾸기]·[씨앗 가게]·[일기장]·[위로 카드]·[숨 고르기]·[꾸미기] 버튼과 밭 놓기 안내 패널
+    // [정원 가꾸기]·[씨앗 가게]·[일기장]·[위로 카드]·[숨 고르기]·[꾸미기]·[반려동물] 버튼과 밭 놓기 안내 패널
     public class GardenEditUI : GardenUIBase
     {
         [SerializeField] private GardenPlotEditor editor;
@@ -15,8 +15,9 @@ namespace MindGarden
         [SerializeField] private HomeController home;
         [SerializeField] private GardenDecorEditor decor;
         [SerializeField] private AvatarUI avatar;
+        [SerializeField] private PetUI pets;
 
-        private GameObject openButton, shopButton, journalButton, cardButton, breatheButton, avatarButton, editPanel, decorButton;
+        private GameObject openButton, shopButton, journalButton, cardButton, breatheButton, avatarButton, petButton, editPanel, decorButton;
         private Text title, hint, doneText, removeText;
         private Button removeButton;
         private string notice;      // 밭 늘리기 결과. 다음에 무언가를 누르면 원래 안내로 돌아가요
@@ -51,6 +52,7 @@ namespace MindGarden
             cardButton.SetActive(!busy);
             breatheButton.SetActive(!busy);
             avatarButton.SetActive(!busy);
+            petButton.SetActive(!busy);
             editPanel.SetActive(editor.IsActive);
             string say = notice;
             notice = null;
@@ -175,6 +177,14 @@ namespace MindGarden
             Anchor(dress.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-30f, -414f));
             dress.onClick.AddListener(() => { if (!home.IsMoving) avatar.Open(); });
             avatarButton = dress.gameObject;
+
+            // 평소: 꾸미기 아래
+            Button friend = MakeButton("Pets", Safe, "반려동물", pillSprite, null, new Vector2(270f, 108f));
+            SetSliced(friend.GetComponent<Image>(), pillSprite, 1.9f);
+            friend.GetComponentInChildren<Text>().fontSize = 38;
+            Anchor(friend.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-30f, -542f));
+            friend.onClick.AddListener(() => { if (!home.IsMoving) pets.OpenAdopt(); });
+            petButton = friend.gameObject;
 
             // 가꾸는 중: 아래 패널
             RectTransform panel = MakePanel("EditPanel", 500f);

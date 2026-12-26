@@ -57,6 +57,24 @@ namespace MindGarden
             "편한 옷이 제일 좋은 옷이래요. 편하죠?",
         };
 
+        // 새 반려동물이 왔을 때
+        public static readonly string[] PetArrived =
+        {
+            "새 친구다! 안녕, 나는 몽이야.",
+            "우와, 눈이 반짝반짝해요. 저 닮았나요?",
+            "정원이 더 북적북적해졌어요. 좋아요!",
+            "제가 정원을 구경시켜 줄게요. 이쪽이야!",
+        };
+
+        // 반려동물과 지낼 때 하는 혼잣말
+        public static readonly string[] IdlePets =
+        {
+            "저 친구, 자는 모습이 꼭 찐빵 같아요.",
+            "아까 같이 낮잠 잤어요. 비밀이에요.",
+            "쓰다듬어 주면 하트가 나와요. 저도 나올까요?",
+            "발소리가 다 달라요. 저는 이제 누군지 알아요.",
+        };
+
         // 집 안에서 눌렀을 때
         public static readonly string[] IdleRoom =
         {
