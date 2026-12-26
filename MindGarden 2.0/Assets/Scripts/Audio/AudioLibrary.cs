@@ -111,6 +111,12 @@ namespace MindGarden
         [Range(0f, 1f), Tooltip("방 배경음의 기본 크기 (설정의 배경음 슬라이더와 곱해져요)")]
         public float roomBgmVolume = 0.45f;
 
+        [Header("산책 배경음 (초원과 바닷가)")]
+        public AudioClip walkBgm;
+        [Tooltip("어두워진 뒤에 흐르는 곡 (비워 두면 낮 곡을 계속 틀어요)")]
+        public AudioClip walkNightBgm;
+        [Range(0f, 1f)] public float walkBgmVolume = 0.5f;
+
         [Header("기분별 차분한 음악 - 기분을 기록한 뒤 \"차분한 음악 듣기\"를 고르면 흘러요")]
         public List<MoodBgmEntry> moodBgms = new List<MoodBgmEntry>();
 

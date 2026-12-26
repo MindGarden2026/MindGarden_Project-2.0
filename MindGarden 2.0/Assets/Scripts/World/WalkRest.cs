@@ -1,0 +1,215 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace MindGarden
+{
+    // 산책 중 앉아서 쉬기
+    //  - 초원의 벤치, 큰 나무 아래, 모래사장의 통나무에 앉을 수 있어요. 누르거나, 가까이 가면 나오는 [앉아서 쉬기]로 앉아요.
+    //  - 앉으면 화면을 비우고 카메라가 천천히 물러나요. 시간 제한도 보상도 없어요.
+    //  - 화면을 누르면 [일어나기]가 보여요. 둘러보기와 확대·축소는 앉아서도 할 수 있어요.
+    //  - 앉는 자세는 대기 동작 위에 다리와 팔을 더 움직여서 만들어요 (PlayerActions와 같은 방법).
+    public class WalkRest : MonoBehaviour
+    {
+        public enum Place { Bench, Tree, Log }
+
+        private class Seat
+        {
+            public Place place;
+            public Vector3 middle, size;                // 누르는 자리
+            public Vector3 player, mongi, pet, stand;   // 모두 초원 가운데에서 본 자리. player와 mongi는 앉았을 때의 발 기준점
+            public float yaw, mongiYaw;
+            public float cameraYaw, cameraDistance;
+            public bool ground;                         // 땅바닥에 다리를 뻗고 앉아요
+        }
+
+        // 자리는 초원 모델과 함께 정했어요. 모델을 바꾸면 높이도 다시 맞춰야 해요
+        private static readonly Seat[] Seats =
+        {
+            new Seat
+            {
+                place = Place.Bench, middle = new Vector3(1.55f, 2.35f, 6.6f), size = new Vector3(1.7f, 1.1f, 1.6f),
+                player = new Vector3(1.72f, 2.078f, 6.33f), mongi = new Vector3(1.28f, 2.213f, 6.74f), pet = new Vector3(2.16f, 0f, 5.68f), stand = new Vector3(1.11f, 0f, 5.87f),
+                yaw = -142f, mongiYaw = -142f, cameraYaw = -122f, cameraDistance = 4.6f,      // 큰 나무가 가리지 않는 쪽
+            },
+            new Seat
+            {
+                place = Place.Tree, middle = new Vector3(4.2f, 3.9f, 9f), size = new Vector3(1.0f, 2.4f, 1.0f),
+                player = new Vector3(3.58f, 2.625f, 9.08f), mongi = new Vector3(3.31f, 2.685f, 8.74f), pet = new Vector3(3.42f, 0f, 9.63f), stand = new Vector3(2.98f, 0f, 9.32f),
+                yaw = -68f, mongiYaw = -58f, cameraYaw = 4f, cameraDistance = 5.2f, ground = true,
+            },
+            new Seat
+            {
+                place = Place.Log, middle = new Vector3(-0.08f, -0.45f, 22.6f), size = new Vector3(2.3f, 0.7f, 1.3f),
+                player = new Vector3(-0.515f, -0.555f, 22.515f), mongi = new Vector3(0.07f, -0.457f, 22.67f), pet = new Vector3(-1.18f, 0f, 22.77f), stand = new Vector3(-0.47f, 0f, 23.26f),
+                yaw = -21.3f, mongiYaw = -21.3f, cameraYaw = -14f, cameraDistance = 5.4f,
+            },
+        };
+
+        /// <summary>앉기 전에 서는 자리들 (초원 가운데에서 본 자리). 작은 발견을 이 위에 놓지 않아요</summary>
+        public static IEnumerable<Vector3> Stands { get { foreach (Seat s in Seats) yield return s.stand; } }
+
+        private const float NearDistance = 1.9f, SitSeconds = 0.55f;
+
+        [SerializeField] private MeadowNav nav;
+        [SerializeField] private PlayerMover3D mover;
+        [SerializeField] private CompanionFollower mongi;
+        [SerializeField] private PetKeeper pets;
+        [SerializeField] private PortraitCameraRig rig;
+        [SerializeField] private WalkUI ui;
+        [SerializeField] private Animator animator;
+
+        private Seat seat;              // 앉아 있거나 앉으러 가는 자리
+        private float blend, goal;      // 0 서 있음 ~ 1 앉음
+        private Vector3 from;
+        private Quaternion fromTurn;
+        private Transform legL, legR, shinL, shinR, armL, armR, foreL, foreR, spine;
+
+        /// <summary>앉아 있는지 (앉거나 일어나는 동안도 포함)</summary>
+        public static bool Resting { get; private set; }
+        /// <summary>앉았을 때</summary>
+        public static event Action<Place> Sat;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Resting = false;
+            Sat = null;
+        }
+
+        private void Awake()
+        {
+            legL = animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
+            legR = animator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+            shinL = animator.GetBoneTransform(HumanBodyBones.LeftLowerLeg);
+            shinR = animator.GetBoneTransform(HumanBodyBones.RightLowerLeg);
+            armL = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+            armR = animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            foreL = animator.GetBoneTransform(HumanBodyBones.LeftLowerArm);
+            foreR = animator.GetBoneTransform(HumanBodyBones.RightLowerArm);
+            spine = animator.GetBoneTransform(HumanBodyBones.Spine);
+        }
+
+        // 초원이 꺼질 때 (정원으로 돌아갈 때) 앉은 채로 남지 않게
+        private void OnDisable() { if (Resting && mover != null && mongi != null) Finish(); }
+
+        // ---------- 바깥에서 부르는 것 ----------
+
+        /// <summary>앉을 자리를 눌렀으면 true. 앉아 있을 때는 어디를 눌러도 [일어나기]를 보여 줘요.</summary>
+        public bool OnTap(Ray ray)
+        {
+            if (Resting) { ui.ShowRise(); return true; }
+            foreach (Seat s in Seats)
+            {
+                if (!new Bounds(transform.position + s.middle, s.size).IntersectRay(ray)) continue;
+                Go(s);
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>가까운 자리에 앉아요</summary>
+        public void SitNear()
+        {
+            Seat s = Nearest();
+            if (s != null && !Resting) Go(s);
+        }
+
+        /// <summary>일어나요</summary>
+        public void Rise()
+        {
+            if (!Resting || goal < 1f) return;
+            goal = 0f;
+            from = nav.Ground(transform.position + seat.stand);
+            mongi.LeaveSeat(nav.Ground(nav.NearestFree(transform.position + seat.stand + Quaternion.Euler(0f, seat.yaw, 0f) * new Vector3(0.5f, 0f, -0.1f))));
+            pets.RestSpot = null;
+            rig.EndRest();
+        }
+
+        // ---------- 앉기 ----------
+
+        private Seat Nearest()
+        {
+            Vector3 me = mover.transform.position - transform.position;
+            Seat found = null;
+            float best = NearDistance;
+            foreach (Seat s in Seats)
+            {
+                float d = new Vector2(me.x - s.player.x, me.z - s.player.z).magnitude;
+                if (d < best) { best = d; found = s; }
+            }
+            return found;
+        }
+
+        private void Go(Seat s)
+        {
+            Vector3 o = transform.position;
+            mover.WalkTo(o + s.stand, o + s.stand + Quaternion.Euler(0f, s.yaw, 0f) * Vector3.forward, () => Sit(s));
+        }
+
+        private void Sit(Seat s)
+        {
+            if (Resting) return;
+            seat = s;
+            Resting = true;
+            goal = 1f;
+            blend = 0f;
+            from = mover.transform.position;
+            fromTurn = mover.transform.rotation;
+            mover.Seated = true;
+            Vector3 o = transform.position;
+            mongi.SitAt(o + s.mongi, s.mongiYaw, s.ground);
+            pets.RestSpot = nav.Ground(o + s.pet);
+            rig.BeginRest(s.cameraYaw, s.cameraDistance);
+            ui.OnRest(true);
+            if (Sat != null) Sat(s.place);
+        }
+
+        private void Finish()
+        {
+            Resting = false;
+            blend = goal = 0f;
+            mover.Seated = false;
+            mongi.LeaveSeat(mongi.transform.position);
+            pets.RestSpot = null;
+            rig.EndRest();
+            ui.OnRest(false);
+        }
+
+        private void Update()
+        {
+            if (!Resting) { ui.ShowSit(!MeadowController.Instance.IsMoving && Nearest() != null); return; }
+            blend = Mathf.MoveTowards(blend, goal, Time.deltaTime / SitSeconds);
+            float k = Mathf.SmoothStep(0f, 1f, blend);
+            Transform t = mover.transform;
+            Vector3 p = Vector3.Lerp(from, transform.position + seat.player, k);
+            p.y += Mathf.Sin(k * Mathf.PI) * (seat.ground ? 0.02f : 0.07f);        // 엉덩이를 살짝 들어 올려 앉아요
+            t.SetPositionAndRotation(p, goal > 0f ? Quaternion.Slerp(fromTurn, Quaternion.Euler(0f, seat.yaw, 0f), k) : Quaternion.Euler(0f, seat.yaw, 0f));
+            if (goal <= 0f && blend <= 0f) Finish();
+        }
+
+        private void LateUpdate()
+        {
+            if (!Resting) return;
+            float k = Mathf.SmoothStep(0f, 1f, blend);
+            // 다리를 번갈아 살랑살랑 흔들어요. 땅에 앉으면 뻗은 채로 가만히 있어요
+            float swing = seat.ground || Accessibility.ReduceMotion ? 0f : Mathf.Sin(Time.time * 1.5f) * 9f * Mathf.Clamp01(blend * 2f - 1f);
+            float thigh = seat.ground ? -86f : -84f, shin = seat.ground ? 6f : 74f;
+            Bend(legL, thigh * k);
+            Bend(legR, (thigh + (seat.ground ? 4f : 0f)) * k);
+            Bend(shinL, (shin + swing) * k);
+            Bend(shinR, (shin - swing) * k);
+            Bend(spine, (seat.ground ? -7f : 2f) * k);
+            Bend(armL, -24f * k);
+            Bend(armR, -24f * k);
+            Bend(foreL, -34f * k);
+            Bend(foreR, -34f * k);
+        }
+
+        // 캐릭터의 오른쪽을 축으로 굽혀요 (- 앞으로 들기)
+        private void Bend(Transform bone, float degrees)
+        {
+            if (bone != null) bone.Rotate(mover.transform.right, degrees, Space.World);
+        }
+    }
+}

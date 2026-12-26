@@ -47,7 +47,7 @@ namespace MindGarden
         private AudioSource music, breathMusic, breathWind;
         private AudioLowPassFilter muffle;
         private AudioClip first, second;        // 지금 흐르는 배경음 두 곡
-        private float musicBase, musicFade, calm = 1f, breathing, indoor;
+        private float musicBase, musicFade, distance = 1f, calm = 1f, breathing, indoor;
         private int nextVoice, airNow;
         private bool night, tapped, played;
         private EmotionType? mood;
@@ -225,6 +225,7 @@ namespace MindGarden
             float volume;
             MoodBgmEntry m = mood.HasValue ? library.FindMoodBgm(mood.Value) : null;
             if (m != null) { a = m.clip; b = m.clip2; volume = m.volume; }
+            else if (MeadowController.Active && library.walkBgm != null) { a = night && library.walkNightBgm != null ? library.walkNightBgm : library.walkBgm; b = null; volume = library.walkBgmVolume; }
             else if (home != null && home.Inside && library.roomBgm != null) { a = library.roomBgm; b = library.roomBgm2; volume = library.roomBgmVolume; }
             else { a = library.bgm; b = library.bgm2; volume = library.bgmVolume; }
 
@@ -246,7 +247,15 @@ namespace MindGarden
                 if (first != null && !music.isPlaying && !AudioListener.pause)
                     StartSong(second == null ? first : music.clip == first ? second : first);
             }
-            music.volume = musicBase * musicFade * calm * MusicVolume;
+            // 산책 중: 바다가 가까울수록, 앉아 쉬는 동안에도 음악이 물러나고 자연 소리가 앞으로 나와요
+            float far = 1f;
+            if (MeadowController.Active)
+            {
+                far = Mathf.Lerp(0.5f, 1f, Mathf.InverseLerp(4f, 16f, MeadowController.Instance.SeaDistance));
+                if (WalkRest.Resting) far *= 0.65f;
+            }
+            distance = Mathf.MoveTowards(distance, far, dt / 4f);
+            music.volume = musicBase * musicFade * calm * distance * MusicVolume;
         }
 
         private void StartSong(AudioClip clip)
@@ -254,6 +263,7 @@ namespace MindGarden
             musicFade = 0f;
             music.Stop();
             music.clip = clip;
+            music.loop = second == null;        // 한 곡뿐이면 끊김 없이 이어서 틀어요
             music.volume = 0f;
             if (clip != null) music.Play();
         }

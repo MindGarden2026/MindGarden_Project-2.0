@@ -7,6 +7,7 @@ namespace MindGarden
     // 도감 (1.0과 같은 규칙)
     //  - [식물] 심어 본 식물만 보여요. 누르면 소개, 자라는 모습 4단계, 씨앗과 수확물을 볼 수 있어요.
     //  - [친구들] 함께 지내 본 반려동물 종류만 보여요. 호감도는 여기 나오지 않아요.
+    //  - [발견] 산책길에서 주워 본 물건만 보여요.
     //  - [물건] 가지고 있는 정원 가구, 방 가구, 꾸미기만 보여요.
     //  - "다 모아야 한다"는 부담이 없도록 모은 개수(3/18), 완성 보상, 빈칸은 만들지 않아요. 만나면 조용히 생겨요.
     public class CodexUI : GardenUIBase
@@ -14,14 +15,16 @@ namespace MindGarden
         [SerializeField] private GardenPlants plants;
         [SerializeField] private PetKeeper pets;
         [SerializeField] private ShopKeeper keeper;
+        [SerializeField] private WalkFinds finds;
 
-        private static readonly string[] TabNames = { "식물", "친구들", "물건" };
+        private static readonly string[] TabNames = { "식물", "친구들", "발견", "물건" };
         private static readonly string[] KindNames = { "꽃", "채소·열매", "나무" };     // PlantKind 순서
         private static readonly string[] StageNames = { "씨앗", "새싹", "성장", "완성" };
         private static readonly string[] EmptyTexts =
         {
             "아직 도감이 비어 있어요.\n씨앗을 심으면 이곳에 천천히 채워져요.",
             "아직 함께 지낸 친구가 없어요.\n[반려동물]에서 만나 볼 수 있어요.",
+            "아직 주운 것이 없어요.\n산책길에서 반짝이는 것을 만나 보세요.",
             "아직 가진 물건이 없어요.",
         };
 
@@ -67,6 +70,7 @@ namespace MindGarden
             y = 0f;
             if (index == 0) FillPlants();
             else if (index == 1) FillPets();
+            else if (index == 2) FillFinds();
             else FillItems();
             page.sizeDelta = new Vector2(0f, y);
             page.anchoredPosition = Vector2.zero;
@@ -171,6 +175,38 @@ namespace MindGarden
             FitText(t, 24);
         }
 
+        // ---------- 발견 ----------
+
+        private void FillFinds()
+        {
+            FindGroup("초원에서", false);
+            FindGroup("바닷가에서", true);
+        }
+
+        private void FindGroup(string title, bool beach)
+        {
+            List<string> met = ProgressStore.Data.metFinds;
+            bool titled = false;
+            for (int i = 0; i < WalkFinds.Book.Length; i++)
+            {
+                FindInfo f = WalkFinds.Book[i];
+                if (f.beach != beach || !met.Contains(f.id)) continue;
+                if (!titled) Header(title);
+                titled = true;
+                RectTransform card = NewRect("Find_" + f.id, page);
+                TopRow(card, y, 236f, 0f);
+                y += 236f + Gap;
+                SetSliced(card.gameObject.AddComponent<Image>(), disabledSprite, 1.8f);
+                Image icon = MakeImage("Icon", card);
+                icon.sprite = finds.IconOf(i);
+                icon.rectTransform.sizeDelta = new Vector2(176f, 176f);
+                Anchor(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(46f, 4f));
+                CardLine(card, f.name, 42, 30f, 60f);
+                CardLine(card, f.about, 32, 92f, 110f);
+            }
+            if (titled) y += 14f;
+        }
+
         // ---------- 물건 ----------
 
         private void FillItems()
@@ -270,14 +306,14 @@ namespace MindGarden
 
         private void BuildList(RectTransform p)
         {
-            const float tabStep = 288f;
+            const float tabStep = 226f;
             for (int i = 0; i < TabNames.Length; i++)
             {
                 int index = i;
                 Button t = MakeButton("Tab_" + i, p, TabNames[i], disabledSprite, null, new Vector2(tabStep - 12f, 90f));
                 Anchor(t.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2((i - (TabNames.Length - 1) * 0.5f) * tabStep, -PanelTop - 104f));
                 t.transition = Selectable.Transition.None;
-                t.GetComponentInChildren<Text>().fontSize = 38;
+                t.GetComponentInChildren<Text>().fontSize = 36;
                 t.onClick.AddListener(() => SelectTab(index));
                 tabs[i] = t.GetComponent<Image>();
             }

@@ -33,7 +33,10 @@ namespace MindGarden
         private WalkMap strollMap;          // 산책하는 동안의 지도
 
         /// <summary>산책할 때 따라 걷는 자리 (내 캐릭터의 왼쪽 앞)</summary>
-        public Vector3 StrollSpot { get { return player.position - player.right * 0.62f + player.forward * 0.22f; } }
+        public Vector3 StrollSpot { get { return RestSpot ?? player.position - player.right * 0.62f + player.forward * 0.22f; } }
+
+        /// <summary>앉아서 쉬는 동안 반려동물이 있을 자리 (쉬지 않으면 null)</summary>
+        public Vector3? RestSpot { get; set; }
 
         /// <summary>산책 시작. buddy가 null이면 반려동물은 모두 정원에 남아요.</summary>
         public void BeginWalk(Pet buddy, WalkMap map, Vector3 at)

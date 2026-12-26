@@ -204,7 +204,9 @@ namespace MindGarden
             {
                 speed = Mathf.MoveTowards(speed, 0f, dt * 7f);
                 still += dt;
-                if (still > 2.5f && rig.Current != PetRig.Pose.Sit) rig.SetPose(PetRig.Pose.Sit);
+                // 같이 앉아 쉬고 있으면 조금 뒤에 잠들어요
+                PetRig.Pose pose = still > 16f && keeper.RestSpot != null && !facing ? PetRig.Pose.Sleep : PetRig.Pose.Sit;
+                if (still > 2.5f && rig.Current != pose) rig.SetPose(pose);
                 if (facing) TurnTo(Flat(Eye.position - transform.position), 220f * dt);
             }
             LookAround(dt);

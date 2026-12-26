@@ -74,6 +74,8 @@ namespace MindGarden
             if (editor != null) editor.Transplanted += OnTransplanted;
             if (home != null) home.InsideChanged += OnHome;
             MeadowController.Changed += OnWalk;
+            WalkRest.Sat += OnSat;
+            WalkFinds.Picked += OnPicked;
             if (home != null && home.Decor != null) home.Decor.Finished += OnDecorated;
             if (gardenDecor != null) gardenDecor.Finished += OnGardenDecorated;
             if (avatar != null) avatar.Closed += OnDressed;
@@ -93,6 +95,8 @@ namespace MindGarden
             if (editor != null) editor.Transplanted -= OnTransplanted;
             if (home != null) home.InsideChanged -= OnHome;
             MeadowController.Changed -= OnWalk;
+            WalkRest.Sat -= OnSat;
+            WalkFinds.Picked -= OnPicked;
             if (home != null && home.Decor != null) home.Decor.Finished -= OnDecorated;
             if (gardenDecor != null) gardenDecor.Finished -= OnGardenDecorated;
             if (avatar != null) avatar.Closed -= OnDressed;
@@ -225,6 +229,10 @@ namespace MindGarden
             if (!RestMode.On) Chatter(MeadowController.Active ? Pick("walk_out", CharacterDialogue.WalkEnter) : Pick("walk_back", CharacterDialogue.WalkLeave));
         }
 
+        private void OnSat(WalkRest.Place place) { Chatter(Pick("sat" + (int)place, CharacterDialogue.SatAt(place))); }
+
+        private void OnPicked(FindInfo info, bool first) { Chatter(first ? Pick("find_new", CharacterDialogue.FindNew) : Pick("find_again", CharacterDialogue.FindAgain)); }
+
         private void OnDecorated(bool changed)
         {
             if (changed) Say(Pick("decorated", CharacterDialogue.Decorated));
@@ -278,7 +286,8 @@ namespace MindGarden
             AddWeather(hour);
             if (MeadowController.Active)
             {
-                Add("walk", CharacterDialogue.IdleWalk, 7);
+                if (WalkRest.Resting) Add("rest", CharacterDialogue.IdleRest, 24);
+                else Add("walk", CharacterDialogue.IdleWalk, 7);
                 if (MeadowController.Instance.Nav.ToSea(player.position) < 13f) Add("sea", CharacterDialogue.IdleSea, 24);
             }
             else if (home != null && home.Inside) Add("room", CharacterDialogue.IdleRoom, 5);

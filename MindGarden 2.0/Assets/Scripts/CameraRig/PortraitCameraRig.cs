@@ -168,6 +168,8 @@ namespace MindGarden
             walkTilt = 0f;
             walkZoom = walkDistance;
             lookedAt = -10f;
+            resting = false;
+            restBlend = 0f;
             walkFocus = walkBefore = target.position;
             walker = target.GetComponent<PlayerMover3D>();
             if (walker != null) walker.DragHandler = LookAround;
@@ -182,9 +184,25 @@ namespace MindGarden
             Snap();
         }
 
+        // ---------- 앉아서 쉬기 ----------
+
+        private bool resting, restTurn;
+        private float restYaw, restZoom, restBlend;
+
+        /// <summary>앉아서 쉬는 동안: 천천히 물러나며 yaw 쪽 풍경을 보여 줘요. 직접 둘러보면 그대로 둬요</summary>
+        public void BeginRest(float yaw, float distance)
+        {
+            resting = restTurn = true;
+            restYaw = yaw;
+            restZoom = distance;
+        }
+
+        public void EndRest() { resting = false; }
+
         // 손가락으로 민 만큼 둘러봐요
         private void LookAround(Vector2 delta)
         {
+            restTurn = false;
             walkYaw -= delta.x / Mathf.Max(1, Screen.width) * 130f;
             walkTilt = Mathf.Clamp(walkTilt + delta.y / Mathf.Max(1, Screen.height) * 70f, -14f, 20f);
             lookedAt = Time.time;
@@ -197,7 +215,17 @@ namespace MindGarden
             moved.y = 0f;
             walkBefore = target.position;
             // 걷는 쪽으로 천천히 돌아가요. 직접 둘러본 뒤에는 잠깐 그대로 두고, 이쪽으로 걸어올 때는 거의 돌지 않아요
-            if (dt > 0f && moved.magnitude / dt > 0.3f && Time.time - lookedAt > 2.5f)
+            restBlend = Mathf.MoveTowards(restBlend, resting ? 1f : 0f, dt / (resting ? 4.5f : 1.6f));
+            if (resting)
+            {
+                if (restTurn)
+                {
+                    float s = 1f - Mathf.Exp(-1.1f * dt);
+                    walkYaw += Mathf.DeltaAngle(walkYaw, restYaw) * s;
+                    walkTilt = Mathf.Lerp(walkTilt, 0f, s);
+                }
+            }
+            else if (dt > 0f && moved.magnitude / dt > 0.3f && Time.time - lookedAt > 2.5f)
             {
                 float turn = Mathf.DeltaAngle(walkYaw, Quaternion.LookRotation(moved).eulerAngles.y);
                 float ease = Mathf.InverseLerp(175f, 90f, Mathf.Abs(turn));
@@ -211,11 +239,12 @@ namespace MindGarden
         private void ApplyWalk()
         {
             cam.fieldOfView = walkFieldOfView;
-            float far = walkZoom / Mathf.Max(0.1f, walkDistance), high = walkHeight * Mathf.Lerp(0.75f, 1f, far);
-            Vector3 at = walkFocus - Quaternion.Euler(0f, walkYaw, 0f) * Vector3.forward * walkZoom;
+            float rest = Mathf.SmoothStep(0f, 1f, restBlend), zoom = Mathf.Lerp(walkZoom, restZoom, rest);
+            float far = Mathf.Lerp(walkZoom / Mathf.Max(0.1f, walkDistance), 1.12f, rest), high = walkHeight * Mathf.Lerp(0.75f, 1f, far);
+            Vector3 at = walkFocus - Quaternion.Euler(0f, walkYaw, 0f) * Vector3.forward * zoom;
             float ground = WalkMap.Current != null ? WalkMap.Current.HeightAt(at) : 0f;
             at.y = Mathf.Max(walkFocus.y + high, ground + 1.0f);      // 언덕 속으로 들어가지 않게
-            float lift = Mathf.Atan2(at.y - walkFocus.y - high, walkZoom) * Mathf.Rad2Deg;
+            float lift = Mathf.Atan2(at.y - walkFocus.y - high, zoom) * Mathf.Rad2Deg;
             cam.transform.SetPositionAndRotation(at, Quaternion.Euler(walkPitch + walkTilt + lift * 0.9f, walkYaw, 0f));
         }
 
@@ -239,9 +268,10 @@ namespace MindGarden
 
         private float Zoom
         {
-            get { return walking ? walkZoom : decorating ? decorZoom : inRoom ? roomZoom : overview ? overviewZoom : distance; }
+            get { return walking ? (resting ? restZoom : walkZoom) : decorating ? decorZoom : inRoom ? roomZoom : overview ? overviewZoom : distance; }
             set
             {
+                if (walking && resting) { restZoom = Mathf.Clamp(value, walkMinDistance, 8f); return; }
                 if (walking) { walkZoom = Mathf.Clamp(value, walkMinDistance, walkMaxDistance); return; }
                 float v = Mathf.Clamp(value, inRoom ? roomMinDistance : minDistance, inRoom ? roomMaxDistance : maxDistance);
                 if (decorating) decorZoom = v; else if (inRoom) roomZoom = v; else if (overview) overviewZoom = v; else distance = v;

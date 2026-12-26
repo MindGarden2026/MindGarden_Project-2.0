@@ -101,7 +101,7 @@ namespace MindGarden.EditorTools
                 HomeArt + "MG_Room_PetBed.fbx", HomeArt + "MG_Room_PetCushion.fbx", HomeArt + "MG_Room_PetBall.fbx",
                 PetArt + "MG_Pet_Cat.fbx", PetArt + "MG_Pet_Dog.fbx", PetArt + "MG_Pet_Rabbit.fbx", PetArt + "MG_Pet_Duck.fbx", PetArt + "Icons/MG_Pet_Heart.png", PetArt + "Icons/MG_Pet_Bowl.png",
                 GardenArt + "Butterflies/MG_Butterfly.png", GardenArt + "Butterflies/MG_Butterfly_1.fbx",
-                WalkArt + "MG_Walk_Ground.fbx", WalkArt + "MG_Walk_Trees.fbx", WalkArt + "MG_Walk_Gate.fbx", WalkArt + "MG_Walk_Map.bytes", WalkArt + "MG_Walk_Sea.fbx", WalkArt + "MG_Walk_Beach.fbx", WalkArt + "MG_Walk_Beach.png", WalkArt + "MG_Walk_Lighthouse.fbx", AudioArt + "Ambient/amb_waves.ogg", WalkArt + "MG_Walk_Clouds.png", WalkArt + "MG_Icon_Mongi.png", WalkArt + "MG_Walk_Stick_Base.png", WalkArt + "MG_Walk_Stick_Knob.png", WalkArt + "MG_Walk_Card.png", WalkArt + "MG_Walk_Minimap.png", WalkArt + "MG_Walk_Marker.png", WalkArt + "MG_Walk_Props.png",
+                WalkArt + "MG_Walk_Ground.fbx", WalkArt + "MG_Walk_Trees.fbx", WalkArt + "MG_Walk_Gate.fbx", WalkArt + "MG_Walk_Map.bytes", WalkArt + "MG_Walk_Sea.fbx", WalkArt + "MG_Walk_Beach.fbx", WalkArt + "MG_Walk_Beach.png", WalkArt + "MG_Walk_Lighthouse.fbx", AudioArt + "Ambient/amb_waves.ogg", AudioArt + "Main/bgm_walk_day.ogg", AudioArt + "Main/bgm_walk_night.ogg", WalkArt + "Finds/MG_Walk_Finds.png", WalkArt + "Finds/MG_Find_Sparkle.png", WalkArt + "Finds/MG_Find_Acorn.fbx", WalkArt + "MG_Walk_Clouds.png", WalkArt + "MG_Icon_Mongi.png", WalkArt + "MG_Walk_Stick_Base.png", WalkArt + "MG_Walk_Stick_Knob.png", WalkArt + "MG_Walk_Card.png", WalkArt + "MG_Walk_Minimap.png", WalkArt + "MG_Walk_Marker.png", WalkArt + "MG_Walk_Props.png",
                 AudioArt + "Main/bgm_main_1.ogg", AudioArt + "Ambient/amb_night.ogg", AudioArt + "Sfx/sfx_tap.wav",
                 GardenArt + "Furniture/MG_Garden_Furniture.png", GardenArt + "Furniture/MG_Garden_StreetLamp.fbx", GardenArt + "Furniture/MG_Garden_Pond.fbx",
             };
@@ -793,7 +793,7 @@ namespace MindGarden.EditorTools
             Set(walkUi, "stickBase", IconSprite(WalkArt + "MG_Walk_Stick_Base.png"));
             Set(walkUi, "stickKnob", IconSprite(WalkArt + "MG_Walk_Stick_Knob.png"));
             Set(walkUi, "cardSprite", BorderSprite(WalkArt + "MG_Walk_Card.png", 34f));
-            MakeMeadow(walk, plantShader, groundLight, outdoorMat, flowers, mask, mover.transform);
+            GameObject walkRoot = MakeMeadow(walk, plantShader, groundLight, outdoorMat, flowers, mask, mover.transform);
             Set(walk, "gardenMap", nav);
             Set(walk, "home", home);
             Set(walk, "curtain", homeUi);
@@ -806,6 +806,44 @@ namespace MindGarden.EditorTools
             Set(walk, "sun", sun);
             Set(walk, "ui", walkUi);
             Set(walk, "confirm", confirm);
+            WalkRest rest = walkRoot.AddComponent<WalkRest>();
+            Set(rest, "nav", walkRoot.GetComponent<MeadowNav>());
+            Set(rest, "mover", mover);
+            Set(rest, "mongi", follower);
+            Set(rest, "pets", petKeeper);
+            Set(rest, "rig", rig);
+            Set(rest, "ui", walkUi);
+            Set(rest, "animator", pAnim);
+            Set(walk, "rest", rest);
+            Set(walkUi, "rest", rest);
+
+            // 산책길의 작은 발견
+            FindUI findUi = new GameObject("FindUI").AddComponent<FindUI>();
+            SetKit(findUi);
+            Material findMat = PlantMat("MG_WalkFinds", plantShader, BakedTexture(WalkArt + "Finds/MG_Walk_Finds.png"), groundLight, 0f);
+            findMat.SetFloat("_SnowTake", 0.2f);
+            EditorUtility.SetDirty(findMat);
+            WalkFinds finds = walkRoot.AddComponent<WalkFinds>();
+            Set(finds, "nav", walkRoot.GetComponent<MeadowNav>());
+            Set(finds, "mover", mover);
+            Set(finds, "actions", actions);
+            Set(finds, "plants", plants_);
+            Set(finds, "ui", walkUi);
+            Set(finds, "card", findUi);
+            Set(finds, "cam", cam);
+            Set(finds, "sparkle", IconSprite(WalkArt + "Finds/MG_Find_Sparkle.png"));
+            SetObjects(finds, "icons", FindFiles.Select(n => (Object)IconSprite(WalkArt + "Finds/MG_Icon_Find_" + n + ".png")).ToArray());
+            SetObjects(finds, "models", FindFiles.Select(n =>
+            {
+                string path = WalkArt + "Finds/MG_Find_" + n;
+                GameObject go = Place(path + ".fbx", null, "MG_Find_" + n, Vector3.zero, 0f, findMat);
+                Object saved = PrefabUtility.SaveAsPrefabAsset(go, path + ".prefab");
+                Object.DestroyImmediate(go);
+                return saved;
+            }).ToArray());
+            Set(walk, "finds", finds);
+            Set(walkUi, "finds", finds);
+            Set(codex, "finds", finds);
             Set(touch, "walk", walk);
             Set(ui, "walk", walk);
 
@@ -847,7 +885,7 @@ namespace MindGarden.EditorTools
         // ---------- 산책 초원 ----------
 
         // 초원은 정원에서 멀리 떨어진 곳에 두고, 산책할 때만 켜요. 땅·나무·물건의 자리는 모델 안에 들어 있어요
-        private static void MakeMeadow(MeadowController walk, Shader plantShader, Texture2D groundLight, Material lampMat, Material gardenFlowers, byte[] mask, Transform player)
+        private static GameObject MakeMeadow(MeadowController walk, Shader plantShader, Texture2D groundLight, Material lampMat, Material gardenFlowers, byte[] mask, Transform player)
         {
             GameObject root = new GameObject("Meadow");
             root.transform.position = new Vector3(0f, 0f, 400f);
@@ -948,6 +986,7 @@ namespace MindGarden.EditorTools
             Set(walk, "beacon", beacon.transform);
             Set(walk, "gate", holder.transform);
             SetObjects(walk, "lamps", posts.Select(p => (Object)p.transform).ToArray());
+            return root;
         }
 
         // 돌길이 이어지는 오른쪽 아래부터 살펴봐요 (0 = 오른쪽, -90 = 앞쪽)
@@ -1001,6 +1040,13 @@ namespace MindGarden.EditorTools
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
+        // 작은 발견의 모델과 그림 이름. WalkFinds.Book과 같은 순서예요
+        private static readonly string[] FindFiles =
+        {
+            "Feather_Blue", "Feather_White", "Clover", "Acorn", "Pinecone", "Stone_Heart", "Seedbag",
+            "Shell", "Conch", "Seaglass", "Stone_Stripe", "Bottle",
+        };
+
         // ---------- 소리 목록 ----------
 
         // 소리 목록(Assets/Data/Audio/AudioLibrary)을 만들어요. 이미 있는 칸은 건드리지 않아서, 바꿔 둔 파일과 크기는 그대로 남아요.
@@ -1018,6 +1064,7 @@ namespace MindGarden.EditorTools
 
             if (lib.bgm == null) { lib.bgm = Clip("Main/bgm_main_1.ogg"); lib.bgm2 = Clip("Main/bgm_main_2.ogg"); lib.bgmVolume = 0.5f; }
             if (lib.roomBgm == null) { lib.roomBgm = Clip("Room/bgm_room_1.ogg"); lib.roomBgm2 = Clip("Room/bgm_room_2.ogg"); lib.roomBgmVolume = 0.45f; }
+            if (lib.walkBgm == null) { lib.walkBgm = Clip("Main/bgm_walk_day.ogg"); lib.walkNightBgm = Clip("Main/bgm_walk_night.ogg"); lib.walkBgmVolume = 0.5f; }
             if (lib.nightAmbient == null) { lib.nightAmbient = Clip("Ambient/amb_night.ogg"); lib.nightAmbientVolume = 0.22f; }
             if (lib.breatheMusic == null) { lib.breatheMusic = Clip("Breathe/bgm_breathe.ogg"); lib.breatheMusicVolume = 0.8f; }
             if (lib.breatheWind == null) { lib.breatheWind = Clip("Breathe/amb_breeze.ogg"); lib.breatheWindVolume = 0.6f; }

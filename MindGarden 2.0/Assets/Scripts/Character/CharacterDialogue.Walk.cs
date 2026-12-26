@@ -44,6 +44,60 @@ namespace MindGarden
             "언덕 너머에서 짠 냄새가 나는 것 같아요.",
         };
 
+        // 앉았을 때 (벤치, 큰 나무 아래, 바닷가 통나무)
+        public static string[] SatAt(WalkRest.Place place)
+        {
+            return place == WalkRest.Place.Bench ? SatBench : place == WalkRest.Place.Tree ? SatTree : SatLog;
+        }
+
+        private static readonly string[] SatBench =
+        {
+            "여기 앉으면 연못이 다 보여요.",
+            "제 자리도 있네요! 나란히 앉아요.",
+            "다리 쭉. 아, 좋다.",
+        };
+
+        private static readonly string[] SatTree =
+        {
+            "나무에 등을 기대면 나무가 숨 쉬는 것 같아요.",
+            "그늘이 시원해요. 여기서 조금 있다 가요.",
+            "나뭇잎 사이로 하늘이 조각조각 보여요.",
+        };
+
+        private static readonly string[] SatLog =
+        {
+            "여기가 제일 좋은 자리예요. 바다가 앞에 있어요.",
+            "파도 소리 듣기 딱 좋은 통나무네요.",
+            "같이 앉아서 바다 봐요.",
+        };
+
+        // 앉아서 쉬는 동안 하는 혼잣말
+        public static readonly string[] IdleRest =
+        {
+            "아무 말 안 해도 괜찮아요. 저도 그냥 있을게요.",
+            "쉬는 것도 오늘 한 일이에요.",
+            "생각이 지나가면, 지나가게 둬요. 구름처럼요.",
+            "어깨가 조금 내려왔어요?",
+            "더 있다 가도 돼요. 시간은 우리 편이에요.",
+            "같이 앉아 있으니까 좋아요.",
+        };
+
+        // 작은 발견을 주웠을 때 (처음 / 다시)
+        public static readonly string[] FindNew =
+        {
+            "우와, 이런 건 처음 봐요!",
+            "반짝이던 게 이거였네요.",
+            "잘 간직해요. 도감에 넣어 둘게요.",
+            "오늘 산책이 준 선물이에요.",
+        };
+
+        public static readonly string[] FindAgain =
+        {
+            "또 만났네요. 반가워요.",
+            "이건 지난번 거랑 조금 다르게 생겼어요.",
+            "주머니가 묵직해졌어요. 헤헤.",
+        };
+
         // 바다가 보이는 곳에서
         public static readonly string[] IdleSea =
         {

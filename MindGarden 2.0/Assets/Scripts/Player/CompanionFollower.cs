@@ -73,14 +73,93 @@ namespace MindGarden
         private Vector3 lookPoint;
         private float lookUntil;
 
+        // ---------- 앉기 ----------
+
+        /// <summary>폴짝 올라가 앉아요. ground면 땅에 다리를 뻗고 앉아요</summary>
+        public void SitAt(Vector3 point, float yaw, bool ground)
+        {
+            Leap(point, yaw);
+            sitting = true;
+            legAngle = ground ? -82f : -70f;
+        }
+
+        /// <summary>폴짝 내려와서 다시 따라다녀요</summary>
+        public void LeaveSeat(Vector3 point)
+        {
+            if (!sitting) return;
+            sitting = false;
+            Leap(point, transform.eulerAngles.y);
+        }
+
+        private void Leap(Vector3 point, float yaw)
+        {
+            path.Clear();
+            following = false;
+            CurrentSpeed = 0f;
+            leapFrom = transform.position;
+            leapTo = point;
+            leapYaw = yaw;
+            leapSeconds = Mathf.Clamp(Flat(point - leapFrom).magnitude / 1.6f, 0.4f, 2.2f);
+            leap = 0f;
+        }
+
+        private bool sitting;
+        private float leap = 1f, leapSeconds = 1f, leapYaw, legAngle, legNow;
+        private Vector3 leapFrom, leapTo;
+        private Transform legL, legR;
+        private Quaternion restL, restR;
+
+        private void FindLegs()
+        {
+            foreach (Transform t in GetComponentsInChildren<Transform>())
+            {
+                if (t.name == "LegL") { legL = t; restL = t.localRotation; }
+                else if (t.name == "LegR") { legR = t; restR = t.localRotation; }
+            }
+        }
+
+        // 앉아 있거나 뛰어오르내리는 동안. 짧은 거리는 한 번, 멀면 여러 번 폴짝거려요
+        private bool Seated()
+        {
+            if (leap < 1f)
+            {
+                leap = Mathf.Min(1f, leap + Time.deltaTime / leapSeconds);
+                int hops = Mathf.Max(1, Mathf.RoundToInt(leapSeconds / 0.5f));
+                Vector3 p = Vector3.Lerp(leapFrom, leapTo, leap);
+                WalkMap nav = WalkMap.Current;
+                if (nav != null && leap < 1f) p.y = Mathf.Max(p.y, nav.HeightAt(p));
+                p.y += Mathf.Abs(Mathf.Sin(leap * hops * Mathf.PI)) * 0.16f;
+                transform.position = p;
+                Vector3 dir = Flat(leapTo - leapFrom);
+                if (sitting && leap > 0.6f) dir = Quaternion.Euler(0f, leapYaw, 0f) * Vector3.forward;
+                if (dir.sqrMagnitude > 0.0001f) Turn(dir, turnSpeed);
+                return true;
+            }
+            if (!sitting) return false;
+            Turn(Quaternion.Euler(0f, leapYaw, 0f) * Vector3.forward, turnSpeed);
+            return true;
+        }
+
+        private void LateUpdate()
+        {
+            legNow = Mathf.MoveTowards(legNow, sitting && leap > 0.7f ? legAngle : 0f, Time.deltaTime * 320f);
+            if (legL == null || legR == null || Mathf.Abs(legNow) < 0.1f) return;
+            legL.localRotation = restL;
+            legR.localRotation = restR;
+            legL.Rotate(transform.right, legNow, Space.World);
+            legR.Rotate(transform.right, legNow, Space.World);
+        }
+
         private void Start()
         {
             if (visualRoot != null) visualBase = visualRoot.localPosition;
+            FindLegs();     // 동작이 시작되기 전의 다리 각도
         }
 
         private void Update()
         {
             if (target == null) return;
+            if (Seated()) { Animate(); return; }
 
             Vector3 slot = target.position - target.forward * behind + target.right * side;
             slot = Clamp(slot);
@@ -165,6 +244,8 @@ namespace MindGarden
         {
             path.Clear();
             following = false;
+            sitting = false;
+            leap = 1f;
             CurrentSpeed = 0f;
             transform.SetPositionAndRotation(point, Quaternion.Euler(0f, yaw, 0f));
         }

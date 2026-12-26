@@ -42,7 +42,12 @@ namespace MindGarden
         private readonly List<Cell> cells = new List<Cell>();
         private Window window;
         private Text note;
-        private GameObject leave, stick, map;
+        private GameObject leave, stick, map, sit;
+        private CanvasGroup rise;
+        private float riseTime;
+        [SerializeField] private WalkRest rest;
+        [SerializeField] private WalkFinds finds;
+        private GameObject pick;
         private RectTransform smallMarker, bigMarker;
         private Window mapWindow;
         private Action<Pet> onGo;
@@ -56,10 +61,54 @@ namespace MindGarden
 
         private void Refresh()
         {
-            if (leave != null) leave.SetActive(MeadowController.Active);
-            if (stick != null) stick.SetActive(MeadowController.Active);
-            if (map != null) map.SetActive(MeadowController.Active);
+            bool show = MeadowController.Active && !WalkRest.Resting;      // 앉아 쉬는 동안에는 화면을 비워요
+            if (leave != null) leave.SetActive(show);
+            if (stick != null) stick.SetActive(show);
+            if (map != null) map.SetActive(show);
+            if (sit != null && !show) sit.SetActive(false);
+            if (pick != null && !show) pick.SetActive(false);
+            if (rise != null) rise.gameObject.SetActive(MeadowController.Active && WalkRest.Resting);
             if (mapWindow != null && !MeadowController.Active) mapWindow.root.SetActive(false);
+        }
+
+        // ---------- 앉아서 쉬기 ----------
+
+        /// <summary>앉을 자리 가까이에 있으면 [앉아서 쉬기]를 보여 줘요</summary>
+        public void ShowSit(bool near)
+        {
+            near = near && !pick.activeSelf;        // 주울 것이 있으면 그쪽이 먼저예요
+            if (sit.activeSelf != near) sit.SetActive(near);
+        }
+
+        /// <summary>반짝이는 물건 가까이에 있으면 [주워 보기]를 보여 줘요</summary>
+        public void ShowPick(bool near)
+        {
+            if (pick.activeSelf != near) pick.SetActive(near);
+        }
+
+        /// <summary>앉거나 일어났을 때</summary>
+        public void OnRest(bool on)
+        {
+            Refresh();
+            if (!on) return;
+            riseTime = 0f;
+            rise.alpha = 0f;
+            rise.blocksRaycasts = false;
+            if (PlayerPrefs.GetInt("walk_hint_rest", 0) == 1) return;
+            PlayerPrefs.SetInt("walk_hint_rest", 1);
+            messages.Toast("쉬고 싶은 만큼 쉬어요.\n화면을 누르면 일어날 수 있어요.");
+        }
+
+        /// <summary>[일어나기]를 잠깐 보여 줘요. 누르지 않으면 다시 사라져요</summary>
+        public void ShowRise() { riseTime = 4f; }
+
+        protected override void Update()
+        {
+            base.Update();
+            if (!rise.gameObject.activeSelf) return;
+            riseTime = Mathf.Max(0f, riseTime - Time.unscaledDeltaTime);
+            rise.alpha = Mathf.MoveTowards(rise.alpha, riseTime > 0f ? 1f : 0f, Time.unscaledDeltaTime * (riseTime > 0f ? 5f : 1.5f));
+            rise.blocksRaycasts = riseTime > 0f;
         }
 
         // ---------- 지도 ----------
@@ -217,6 +266,24 @@ namespace MindGarden
             back.onClick.AddListener(() => walk.AskLeave());
             leave = back.gameObject;
             leave.SetActive(false);
+
+            Button down = MakeButton("Sit", Safe, "앉아서 쉬기", buttonSprite, null, new Vector2(340f, 132f));
+            Anchor(down.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 212f));
+            down.onClick.AddListener(() => rest.SitNear());
+            sit = down.gameObject;
+            sit.SetActive(false);
+
+            Button take = MakeButton("Pick", Safe, "주워 보기", buttonSprite, null, new Vector2(340f, 132f));
+            Anchor(take.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 212f));
+            take.onClick.AddListener(() => finds.PickNear());
+            pick = take.gameObject;
+            pick.SetActive(false);
+
+            Button up = MakeButton("Rise", Safe, "일어나기", pillSprite, null, new Vector2(340f, 132f));
+            Anchor(up.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 90f));
+            up.onClick.AddListener(() => rest.Rise());
+            rise = up.gameObject.AddComponent<CanvasGroup>();
+            up.gameObject.SetActive(false);
 
             // 조이스틱: 왼쪽 아래의 넓은 자리 어디를 눌러도 돼요
             RectTransform area = NewRect("Stick", Safe);

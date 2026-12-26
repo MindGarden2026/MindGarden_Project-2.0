@@ -46,6 +46,19 @@ namespace MindGarden
         public bool InputLocked { get; set; }
         /// <summary>물주기·수확 동작 중이라 잠깐 움직이지 않아요</summary>
         public bool Busy { get; set; }
+        /// <summary>앉아 있어요. 걷지는 않지만 둘러보고 누를 수는 있어요 (WalkRest)</summary>
+        public bool Seated
+        {
+            get { return seated; }
+            set
+            {
+                seated = value;
+                runMode = false;
+                CurrentSpeed = 0f;
+                Stop();
+            }
+        }
+        private bool seated;
         public float WalkSpeed { get { return walkSpeed; } }
         public float RunSpeed { get { return runSpeed; } }
         public float BoundsHalfSize { get { return boundsHalfSize; } }
@@ -183,7 +196,7 @@ namespace MindGarden
                 }
                 lastPointer = pos;
 
-                if (held) return;       // 정보 창을 보는 중
+                if (held || seated) return;       // 정보 창을 보는 중이거나 앉아 있어요
                 if (!runMode && Time.time - pressTime >= holdToRunSeconds)
                 {
                     if (cam != null && HoldHandler != null && HoldHandler(cam.ScreenPointToRay(pos)))
@@ -222,7 +235,7 @@ namespace MindGarden
                 {
                     // 밭을 눌렀어요: 어디로 갈지는 PlotInteraction이 정해요
                 }
-                else if (RaycastGround(lastPointer, out p))
+                else if (!seated && RaycastGround(lastPointer, out p))
                 {
                     SetPath(p);           // 톡: 그곳으로 걸어가요
                     IsRunning = false;
@@ -363,7 +376,7 @@ namespace MindGarden
                 }
             }
 
-            Vector2 stick = InputLocked || Busy ? Vector2.zero : WalkStick.Value;
+            Vector2 stick = InputLocked || Busy || seated ? Vector2.zero : WalkStick.Value;
             if (stick != Vector2.zero && cam != null)
             {
                 // 살짝 밀면 걷고, 끝까지 밀면 뛰어요. 막힌 곳에서는 옆으로 미끄러져요

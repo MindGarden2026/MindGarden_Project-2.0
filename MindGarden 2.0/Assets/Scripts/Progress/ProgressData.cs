@@ -38,6 +38,16 @@ namespace MindGarden
         public int gy;
     }
 
+    /// <summary>오늘 산책길에 놓인 작은 발견 하나</summary>
+    [Serializable]
+    public class FindSave
+    {
+        public string id;       // 물건 종류 (WalkFinds.Book의 id)
+        public float x;         // 초원 가운데에서 본 자리 (미터)
+        public float z;
+        public bool taken;      // 주웠는지
+    }
+
     /// <summary>저장 파일 하나에 들어가는 전체 진행 상황</summary>
     [Serializable]
     public class ProgressData
@@ -62,5 +72,8 @@ namespace MindGarden
         public ShopData shop = new ShopData();   // 산 아이템과 입고 있는 것
         public List<string> metPlants = new List<string>();   // 도감: 심어 본 식물 (PlantData.id)
         public List<string> metPets = new List<string>();     // 도감: 함께 지내 본 반려동물 종류 (PetDefinition.id)
+        public List<string> metFinds = new List<string>();    // 도감: 산책길에서 주워 본 물건 (WalkFinds.Book의 id)
+        public string findDay;                                // 아래 물건을 놓은 날 (yyyy-MM-dd)
+        public List<FindSave> finds = new List<FindSave>();   // 오늘 산책길에 놓인 물건
     }
 }
