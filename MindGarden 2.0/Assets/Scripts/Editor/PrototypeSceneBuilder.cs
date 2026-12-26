@@ -373,6 +373,10 @@ namespace MindGarden.EditorTools
             Set(journal, "editor", plotEditor);
             Set(journal, "messages", picker);
             Set(ui, "journal", journal);
+            ComfortCardUI cards = new GameObject("ComfortCardUI").AddComponent<ComfortCardUI>();
+            SetKit(cards);
+            Set(cards, "library", AssetDatabase.LoadAssetAtPath<ComfortCardLibrary>("Assets/Data/Cards/ComfortCards.asset"));
+            Set(ui, "cards", cards);
 
             // ---------- 저장·설정 ----------
             EditorSceneManager.SaveScene(scene, ScenePath);

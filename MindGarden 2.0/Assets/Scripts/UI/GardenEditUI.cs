@@ -3,15 +3,16 @@ using UnityEngine.UI;
 
 namespace MindGarden
 {
-    // [정원 가꾸기]·[씨앗 가게]·[일기장] 버튼과 밭 놓기 안내 패널
+    // [정원 가꾸기]·[씨앗 가게]·[일기장]·[위로 카드] 버튼과 밭 놓기 안내 패널
     public class GardenEditUI : GardenUIBase
     {
         [SerializeField] private GardenPlotEditor editor;
         [SerializeField] private ConfirmUI confirm;
         [SerializeField] private SeedShopUI shop;
         [SerializeField] private JournalUI journal;
+        [SerializeField] private ComfortCardUI cards;
 
-        private GameObject openButton, shopButton, journalButton, editPanel;
+        private GameObject openButton, shopButton, journalButton, cardButton, editPanel;
         private Text title, hint, doneText, removeText;
         private Button removeButton;
         private string notice;      // 밭 늘리기 결과. 다음에 무언가를 누르면 원래 안내로 돌아가요
@@ -37,6 +38,7 @@ namespace MindGarden
             openButton.SetActive(!editor.IsActive);
             shopButton.SetActive(!editor.IsActive);
             journalButton.SetActive(!editor.IsActive);
+            cardButton.SetActive(!editor.IsActive);
             editPanel.SetActive(editor.IsActive);
             string say = notice;
             notice = null;
@@ -135,6 +137,14 @@ namespace MindGarden
             Anchor(diary.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(-20f, 60f));
             diary.onClick.AddListener(() => journal.Open());
             journalButton = diary.gameObject;
+
+            // 평소: 오른쪽 위, 햇살 아래
+            Button card = MakeButton("Cards", Safe, "위로 카드", pillSprite, null, new Vector2(270f, 108f));
+            SetSliced(card.GetComponent<Image>(), pillSprite, 1.9f);
+            card.GetComponentInChildren<Text>().fontSize = 38;
+            Anchor(card.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-30f, -158f));
+            card.onClick.AddListener(() => cards.Open());
+            cardButton = card.gameObject;
 
             // 가꾸는 중: 아래 패널
             RectTransform panel = MakePanel("EditPanel", 500f);

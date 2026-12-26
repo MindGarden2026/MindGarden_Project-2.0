@@ -1,0 +1,1066 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3f36368f610756449a9a0b55fc20473, type: 3}
+  m_Name: ComfortCards
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.ComfortCardLibrary
+  cards:
+  - id: calm_1
+    text: "\uACE0\uC694\uD55C \uB9C8\uC74C\uC740 \uADF8 \uC790\uCCB4\uB85C \uCDA9\uBD84\uD788 \uBA4B\uC9C4 \uC120\uBB3C\uC774\uC5D0\uC694."
+    anyEmotion: 0
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: calm_2
+    text: "\uC9C0\uAE08\uC758 \uD3C9\uC628\uC744 \uCC9C\uCC9C\uD788 \uB208\uC5D0 \uB2F4\uC544 \uB450\uC138\uC694."
+    anyEmotion: 0
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: joy_1
+    text: "\uAE30\uC05C \uC77C\uC774 \uC788\uC5C8\uAD70\uC694. \uADF8 \uB9C8\uC74C\uC744 \uC624\uB798 \uB204\uB824\uB3C4 \uAD1C\uCC2E\uC544\uC694."
+    anyEmotion: 0
+    emotion: 1
+    art: {fileID: 0}
+    reviewed: 0
+  - id: joy_2
+    text: "\uC6C3\uC74C\uC774 \uB09C \uC21C\uAC04\uC744 \uAE30\uC5B5\uD574 \uB450\uC138\uC694. \uD798\uB4E0 \uB0A0 \uC791\uC740 \uB4F1\uBD88\uC774 \uB418\uC5B4 \uC904 \uAC70\uC608\uC694."
+    anyEmotion: 0
+    emotion: 1
+    art: {fileID: 0}
+    reviewed: 0
+  - id: tired_1
+    text: "\uC624\uB298\uB3C4 \uC5EC\uAE30\uAE4C\uC9C0 \uC624\uB290\uB77C \uC560\uC37C\uC5B4\uC694. \uC26C\uC5B4\uB3C4 \uAD1C\uCC2E\uC544\uC694."
+    anyEmotion: 0
+    emotion: 2
+    art: {fileID: 0}
+    reviewed: 0
+  - id: tired_2
+    text: "\uC7A0\uAE50 \uBA48\uCD94\uB294 \uAC83\uB3C4 \uC55E\uC73C\uB85C \uB098\uC544\uAC00\uB294 \uBC29\uBC95\uC774\uC5D0\uC694."
+    anyEmotion: 0
+    emotion: 2
+    art: {fileID: 0}
+    reviewed: 0
+  - id: sad_1
+    text: "\uC2AC\uD514\uC740 \uC57D\uD568\uC774 \uC544\uB2C8\uB77C \uB9C8\uC74C\uC774 \uC0B4\uC544 \uC788\uB2E4\uB294 \uC2E0\uD638\uC608\uC694."
+    anyEmotion: 0
+    emotion: 3
+    art: {fileID: 0}
+    reviewed: 0
+  - id: sad_2
+    text: "\uC9C0\uAE08\uC740 \uAD1C\uCC2E\uC544\uC9C0\uB824\uACE0 \uC560\uC4F0\uC9C0 \uC54A\uC544\uB3C4 \uB3FC\uC694. \uC5EC\uAE30 \uC788\uC744\uAC8C\uC694."
+    anyEmotion: 0
+    emotion: 3
+    art: {fileID: 0}
+    reviewed: 0
+  - id: anxious_1
+    text: "\uAC71\uC815\uC774 \uB9CE\uC740 \uB0A0\uC5D0\uB294 \uC9C0\uAE08 \uC774 \uC21C\uAC04 \uD558\uB098\uB9CC \uBC14\uB77C\uBD10\uC694. \uC228\uC744 \uCC9C\uCC9C\uD788 \uB0B4\uC26C\uC5B4 \uBD10\uC694."
+    anyEmotion: 0
+    emotion: 4
+    art: {fileID: 0}
+    reviewed: 0
+  - id: anxious_2
+    text: "\uB2E4 \uD574\uACB0\uD558\uC9C0 \uC54A\uC544\uB3C4 \uB3FC\uC694. \uC624\uB298\uC740 \uD55C \uAC78\uC74C\uC774\uBA74 \uCDA9\uBD84\uD574\uC694."
+    anyEmotion: 0
+    emotion: 4
+    art: {fileID: 0}
+    reviewed: 0
+  - id: angry_1
+    text: "\uD654\uAC00 \uB09C \uB370\uC5D0\uB294 \uC774\uC720\uAC00 \uC788\uC744 \uAC70\uC608\uC694. \uADF8 \uB9C8\uC74C\uB3C4 \uB4E4\uC5B4 \uC904\uAC8C\uC694."
+    anyEmotion: 0
+    emotion: 5
+    art: {fileID: 0}
+    reviewed: 0
+  - id: angry_2
+    text: "\uC7A0\uC2DC \uC228\uC744 \uACE0\uB974\uACE0, \uCC9C\uCC9C\uD788 \uD574\uB3C4 \uAD1C\uCC2E\uC544\uC694."
+    anyEmotion: 0
+    emotion: 5
+    art: {fileID: 0}
+    reviewed: 0
+  - id: lonely_1
+    text: "\uD63C\uC790\uB77C\uACE0 \uB290\uB07C\uB294 \uB0A0\uC5D0\uB3C4 \uC774 \uC815\uC6D0\uC740 \uB2F9\uC2E0\uC744 \uAE30\uB2E4\uB9AC\uACE0 \uC788\uC5B4\uC694."
+    anyEmotion: 0
+    emotion: 6
+    art: {fileID: 0}
+    reviewed: 0
+  - id: lonely_2
+    text: "\uC678\uB85C\uC6B4 \uB9C8\uC74C\uC744 \uC54C\uC544\uCC28\uB9B0 \uAC83\uB9CC\uC73C\uB85C\uB3C4 \uC798\uD558\uACE0 \uC788\uB294 \uAC70\uC608\uC694."
+    anyEmotion: 0
+    emotion: 6
+    art: {fileID: 0}
+    reviewed: 0
+  - id: numb_1
+    text: "\uC544\uBB34 \uB290\uB08C\uC774 \uC5C6\uB294 \uB0A0\uB3C4 \uC788\uC5B4\uC694. \uADF8\uB798\uB3C4 \uAD1C\uCC2E\uC544\uC694."
+    anyEmotion: 0
+    emotion: 7
+    art: {fileID: 0}
+    reviewed: 0
+  - id: numb_2
+    text: "\uB290\uAEF4\uC9C0\uC9C0 \uC54A\uC544\uB3C4 \uAD1C\uCC2E\uC544\uC694. \uCC9C\uCC9C\uD788, \uC544\uBB34\uAC83\uB3C4 \uD558\uC9C0 \uC54A\uC544\uB3C4 \uB3FC\uC694."
+    anyEmotion: 0
+    emotion: 7
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_1
+    text: "\uC624\uB298\uC758 \uB2F9\uC2E0\uB3C4, \uCDA9\uBD84\uD788 \uC18C\uC911\uD574\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_2
+    text: "\uC815\uC6D0\uC740 \uC5B8\uC81C\uB098 \uB2F9\uC2E0\uC758 \uC18D\uB3C4\uC5D0 \uB9DE\uCDB0 \uC790\uB77C\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: calm_3
+    text: "\uACE0\uC694\uD55C \uC21C\uAC04\uC740 \uC5B5\uC9C0\uB85C \uB9CC\uB4E4\uC9C0 \uC54A\uC544\uB3C4 \uC774\uB807\uAC8C \uCC3E\uC544\uC640\uC694."
+    anyEmotion: 0
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: calm_4
+    text: "\uC794\uC794\uD55C \uB9C8\uC74C\uC744 \uADF8\uB300\uB85C \uB450\uC5B4\uC694. \uBB34\uC5B8\uAC00 \uD558\uB824\uACE0 \uD558\uC9C0 \uC54A\uC544\uB3C4 \uB3FC\uC694."
+    anyEmotion: 0
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: calm_5
+    text: "\uD3C9\uC628\uD560 \uB550 \uC228\uC18C\uB9AC\uAC00 \uB4E4\uB824\uC694. \uD55C \uBC88 \uADC0 \uAE30\uC6B8\uC5EC \uBD10\uC694."
+    anyEmotion: 0
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: calm_6
+    text: "\uC624\uB298 \uAC19\uC740 \uB0A0\uC744 \uB9C8\uC74C \uD55C\uCABD\uC5D0 \uC811\uC5B4 \uB450\uC5C8\uB2E4\uAC00, \uD798\uB4E0 \uB0A0 \uAEBC\uB0B4 \uBD10\uC694."
+    anyEmotion: 0
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: calm_7
+    text: "\uC544\uBB34 \uC77C\uB3C4 \uC5C6\uB2E4\uB294 \uAC74, \uC0DD\uAC01\uBCF4\uB2E4 \uD070 \uC120\uBB3C\uC774\uC5D0\uC694."
+    anyEmotion: 0
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: calm_8
+    text: "\uC870\uC6A9\uD55C \uB9C8\uC74C\uC5D0\uB3C4 \uC815\uC6D0\uC740 \uC790\uB77C\uC694. \uBCF4\uC774\uC9C0 \uC54A\uAC8C, \uAE4A\uC774."
+    anyEmotion: 0
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: calm_9
+    text: "\uC9C0\uAE08\uC758 \uC774 \uB290\uB08C\uC744 \uB9D0\uB85C \uBD99\uC7A1\uC9C0 \uC54A\uC544\uB3C4 \uAD1C\uCC2E\uC544\uC694. \uADF8\uB0E5 \uBA38\uBB3C\uB7EC\uC694."
+    anyEmotion: 0
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: calm_10
+    text: "\uD3C9\uC628\uD568\uC740 \uBA40\uB9AC \uC788\uC9C0 \uC54A\uC558\uC5B4\uC694. \uB298 \uB2F9\uC2E0 \uC548\uC5D0 \uC788\uC5C8\uC5B4\uC694."
+    anyEmotion: 0
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: calm_11
+    text: "\uBC14\uB78C\uC774 \uBA48\uCD98 \uD638\uC218\uCC98\uB7FC, \uC624\uB298\uC740 \uBAA8\uB4E0 \uAC8C \uB610\uB837\uD558\uAC8C \uBE44\uCCD0\uC694."
+    anyEmotion: 0
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: calm_12
+    text: "\uC774\uB7F0 \uB0A0\uC5D4 \uC88B\uC544\uD558\uB294 \uAC83 \uD558\uB098\uB9CC \uACC1\uC5D0 \uB450\uC5B4\uB3C4 \uCDA9\uBD84\uD574\uC694."
+    anyEmotion: 0
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: calm_13
+    text: "\uACE0\uC694\uD568\uC744 \uB204\uB9AC\uB294 \uB370 \uC790\uACA9\uC740 \uB530\uB85C \uD544\uC694\uD558\uC9C0 \uC54A\uC544\uC694."
+    anyEmotion: 0
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: calm_14
+    text: "\uCC9C\uCC9C\uD788 \uC228 \uC26C\uB294 \uC9C0\uAE08\uC774 \uC624\uB298\uC758 \uAC00\uC7A5 \uC88B\uC740 \uC21C\uAC04\uC77C\uC9C0\uB3C4 \uBAB0\uB77C\uC694."
+    anyEmotion: 0
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: calm_15
+    text: "\uB9C8\uC74C\uC774 \uC794\uC794\uD560 \uB54C \uCC3D\uBC16\uC744 \uD55C\uBC88 \uBC14\uB77C\uBD10\uC694. \uD3C9\uC18C\uC640 \uB2E4\uB974\uAC8C \uBCF4\uC77C \uAC70\uC608\uC694."
+    anyEmotion: 0
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: calm_16
+    text: "\uD3C9\uC628\uC744 \uC9C0\uD0A4\uB824 \uC560\uC4F0\uC9C0 \uC54A\uC544\uB3C4 \uB3FC\uC694. \uD754\uB4E4\uB9AC\uBA74 \uB610 \uB3CC\uC544\uC624\uBA74 \uB418\uB2C8\uAE4C\uC694."
+    anyEmotion: 0
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: joy_3
+    text: "\uC88B\uC740 \uC77C\uC740 \uCDA9\uBD84\uD788 \uAE30\uBED0\uD574\uB3C4 \uB3FC\uC694. \uBBF8\uC548\uD574\uD558\uC9C0 \uC54A\uC544\uB3C4 \uB3FC\uC694."
+    anyEmotion: 0
+    emotion: 1
+    art: {fileID: 0}
+    reviewed: 0
+  - id: joy_4
+    text: "\uAE30\uC05C \uB9C8\uC74C\uC774 \uBC88\uC9C0\uB294 \uAC78 \uAC00\uB9CC\uD788 \uB290\uAEF4 \uBD10\uC694."
+    anyEmotion: 0
+    emotion: 1
+    art: {fileID: 0}
+    reviewed: 0
+  - id: joy_5
+    text: "\uC624\uB298\uC758 \uC6C3\uC74C\uC740 \uB0B4\uC77C\uC758 \uB098\uC5D0\uAC8C \uBCF4\uB0B4\uB294 \uC791\uC740 \uC120\uBB3C\uC774\uC5D0\uC694."
+    anyEmotion: 0
+    emotion: 1
+    art: {fileID: 0}
+    reviewed: 0
+  - id: joy_6
+    text: "\uAE30\uC068\uC740 \uB098\uB20C\uC218\uB85D \uCEE4\uC9C4\uB300\uC694. \uB5A0\uC624\uB974\uB294 \uC0AC\uB78C\uC774 \uC788\uB2E4\uBA74 \uC548\uBD80\uB97C \uBCF4\uB0B4 \uBD10\uC694."
+    anyEmotion: 0
+    emotion: 1
+    art: {fileID: 0}
+    reviewed: 0
+  - id: joy_7
+    text: "\uD589\uBCF5\uD55C \uC21C\uAC04\uC740 \uC624\uB798 \uBA38\uBB34\uB974\uC9C0 \uC54A\uC544\uB3C4 \uD754\uC801\uC744 \uB0A8\uACA8\uC694."
+    anyEmotion: 0
+    emotion: 1
+    art: {fileID: 0}
+    reviewed: 0
+  - id: joy_8
+    text: "\uC774 \uAE30\uC068\uC774 \uC5BC\uB9C8\uB098 \uC624\uB798\uAC08\uC9C0 \uAC71\uC815\uD558\uC9C0 \uC54A\uC544\uB3C4 \uB3FC\uC694. \uC9C0\uAE08\uC744 \uB204\uB824\uC694."
+    anyEmotion: 0
+    emotion: 1
+    art: {fileID: 0}
+    reviewed: 0
+  - id: joy_9
+    text: "\uB2F9\uC2E0\uC774 \uC6C3\uC73C\uBA74 \uC815\uC6D0\uB3C4 \uD658\uD574\uC838\uC694."
+    anyEmotion: 0
+    emotion: 1
+    art: {fileID: 0}
+    reviewed: 0
+  - id: joy_10
+    text: "\uAE30\uBD84 \uC88B\uC740 \uB0A0\uC5D4 \uC88B\uC544\uD558\uB294 \uB178\uB798\uB97C \uD55C \uACE1 \uB4E4\uC5B4 \uBD10\uC694."
+    anyEmotion: 0
+    emotion: 1
+    art: {fileID: 0}
+    reviewed: 0
+  - id: joy_11
+    text: "\uC88B\uC740 \uC77C\uC774 \uC0DD\uAE34 \uAC74 \uC6B0\uC5F0\uC774 \uC544\uB2C8\uB77C, \uB2F9\uC2E0\uC774 \uAC78\uC5B4\uC628 \uAE38 \uC704\uC5D0\uC11C \uC77C\uC5B4\uB09C \uC77C\uC774\uC5D0\uC694."
+    anyEmotion: 0
+    emotion: 1
+    art: {fileID: 0}
+    reviewed: 0
+  - id: joy_12
+    text: "\uC624\uB298\uC758 \uBC18\uC9DD\uC784\uC744 \uB9C8\uC74C\uC758 \uC11C\uB78D\uC5D0 \uB123\uC5B4 \uB450\uC5B4\uC694."
+    anyEmotion: 0
+    emotion: 1
+    art: {fileID: 0}
+    reviewed: 0
+  - id: joy_13
+    text: "\uAE30\uC05C \uB0A0\uC758 \uB2F9\uC2E0\uB3C4, \uD798\uB4E0 \uB0A0\uC758 \uB2F9\uC2E0\uB3C4 \uBAA8\uB450 \uB2F9\uC2E0\uC774\uC5D0\uC694."
+    anyEmotion: 0
+    emotion: 1
+    art: {fileID: 0}
+    reviewed: 0
+  - id: joy_14
+    text: "\uC791\uC740 \uAE30\uC068\uB3C4 \uAE30\uC068\uC774\uC5D0\uC694. \uD06C\uAE30\uB97C \uC7AC\uC9C0 \uC54A\uC544\uB3C4 \uB3FC\uC694."
+    anyEmotion: 0
+    emotion: 1
+    art: {fileID: 0}
+    reviewed: 0
+  - id: joy_15
+    text: "\uB9C8\uC74C\uC774 \uAC00\uBCBC\uC6B4 \uB0A0\uC5D4 \uBAB8\uB3C4 \uC870\uAE08 \uAC00\uBCBC\uC6CC\uC838\uC694. \uAC00\uBCCD\uAC8C \uAC78\uC5B4 \uBD10\uC694."
+    anyEmotion: 0
+    emotion: 1
+    art: {fileID: 0}
+    reviewed: 0
+  - id: joy_16
+    text: "\uC774 \uC21C\uAC04\uC744 \uAE30\uC5B5\uD574 \uB450\uACE0 \uC2F6\uB2E4\uBA74, \uC77C\uAE30\uC7A5\uC5D0 \uD55C \uC904\uB9CC \uB0A8\uACA8 \uBD10\uC694."
+    anyEmotion: 0
+    emotion: 1
+    art: {fileID: 0}
+    reviewed: 0
+  - id: tired_3
+    text: "\uC9C0\uCE5C \uAC74 \uAC8C\uC73C\uB978 \uAC8C \uC544\uB2C8\uB77C \uADF8\uB9CC\uD07C \uC560\uC37C\uB2E4\uB294 \uB73B\uC774\uC5D0\uC694."
+    anyEmotion: 0
+    emotion: 2
+    art: {fileID: 0}
+    reviewed: 0
+  - id: tired_4
+    text: "\uC624\uB298 \uBABB \uD55C \uC77C\uC740 \uC548 \uD574\uB3C4 \uB418\uB294 \uC77C\uC77C \uC218\uB3C4 \uC788\uC5B4\uC694."
+    anyEmotion: 0
+    emotion: 2
+    art: {fileID: 0}
+    reviewed: 0
+  - id: tired_5
+    text: "\uB208\uC744 \uAC10\uACE0 \uCC9C\uCC9C\uD788 \uC5F4\uC744 \uC138\uC5B4 \uBD10\uC694. \uADF8\uB3D9\uC548\uC740 \uC544\uBB34\uAC83\uB3C4 \uC548 \uD574\uB3C4 \uB3FC\uC694."
+    anyEmotion: 0
+    emotion: 2
+    art: {fileID: 0}
+    reviewed: 0
+  - id: tired_6
+    text: "\uCDA9\uC804\uC774 \uD544\uC694\uD55C \uAC74 \uC57D\uD574\uC11C\uAC00 \uC544\uB2C8\uB77C \uC0AC\uB78C\uC774\uAE30 \uB54C\uBB38\uC774\uC5D0\uC694."
+    anyEmotion: 0
+    emotion: 2
+    art: {fileID: 0}
+    reviewed: 0
+  - id: tired_7
+    text: "\uC26C\uB294 \uAC83\uB3C4 \uC624\uB298\uC758 \uC911\uC694\uD55C \uC77C\uC774\uC5D0\uC694."
+    anyEmotion: 0
+    emotion: 2
+    art: {fileID: 0}
+    reviewed: 0
+  - id: tired_8
+    text: "\uBAB8\uC774 \uBCF4\uB0B4\uB294 \uC2E0\uD638\uB97C \uC54C\uC544\uCC44 \uC918\uC11C \uACE0\uB9C8\uC6CC\uC694. \uC774\uC81C \uC26C\uC5B4 \uC918\uC694."
+    anyEmotion: 0
+    emotion: 2
+    art: {fileID: 0}
+    reviewed: 0
+  - id: tired_9
+    text: "\uB530\uB73B\uD55C \uBB3C \uD55C \uC794, \uD3EC\uADFC\uD55C \uB2F4\uC694 \uD558\uB098\uBA74 \uC624\uB298\uC740 \uCDA9\uBD84\uD574\uC694."
+    anyEmotion: 0
+    emotion: 2
+    art: {fileID: 0}
+    reviewed: 0
+  - id: tired_10
+    text: "\uC9C0\uAE08 \uD558\uB294 \uC77C\uC744 \uC7A0\uAE50 \uB0B4\uB824\uB193\uC544\uB3C4 \uC138\uC0C1\uC740 \uBB34\uB108\uC9C0\uC9C0 \uC54A\uC544\uC694."
+    anyEmotion: 0
+    emotion: 2
+    art: {fileID: 0}
+    reviewed: 0
+  - id: tired_11
+    text: "\uC644\uBCBD\uD558\uC9C0 \uC54A\uC544\uB3C4 \uC624\uB298\uC744 \uBCF4\uB0B8 \uAC83\uB9CC\uC73C\uB85C \uC798\uD55C \uAC70\uC608\uC694."
+    anyEmotion: 0
+    emotion: 2
+    art: {fileID: 0}
+    reviewed: 0
+  - id: tired_12
+    text: "\uBC30\uD130\uB9AC\uAC00 \uB0AE\uC744 \uB550 \uC808\uC804 \uBAA8\uB4DC\uAC00 \uD544\uC694\uD574\uC694. \uC624\uB298\uC740 \uB290\uB9AC\uAC8C \uAC00\uC694."
+    anyEmotion: 0
+    emotion: 2
+    art: {fileID: 0}
+    reviewed: 0
+  - id: tired_13
+    text: "\uC77C\uCC0D \uB204\uC6CC\uB3C4 \uAD1C\uCC2E\uC544\uC694. \uC7A0\uC774 \uC548 \uC640\uB3C4 \uB204\uC6CC \uC788\uB294 \uAC83\uB9CC\uC73C\uB85C \uC26C\uB294 \uAC70\uC608\uC694."
+    anyEmotion: 0
+    emotion: 2
+    art: {fileID: 0}
+    reviewed: 0
+  - id: tired_14
+    text: "\uD798\uB4E4\uB2E4\uACE0 \uB9D0\uD558\uB294 \uAC83\uB3C4 \uC6A9\uAE30\uC608\uC694."
+    anyEmotion: 0
+    emotion: 2
+    art: {fileID: 0}
+    reviewed: 0
+  - id: tired_15
+    text: "\uC5EC\uAE30\uAE4C\uC9C0 \uC624\uB294 \uAE38\uC774 \uAF64 \uAE38\uC5C8\uC8E0. \uC549\uC544\uC11C \uC228 \uB3CC\uB824\uC694."
+    anyEmotion: 0
+    emotion: 2
+    art: {fileID: 0}
+    reviewed: 0
+  - id: tired_16
+    text: "\uB0B4\uC77C\uC758 \uAC71\uC815\uC740 \uB0B4\uC77C\uC758 \uB0B4\uAC00 \uD574\uC694. \uC624\uB298\uC740 \uC26C\uC5B4\uC694."
+    anyEmotion: 0
+    emotion: 2
+    art: {fileID: 0}
+    reviewed: 0
+  - id: sad_3
+    text: "\uC2AC\uD508 \uB9C8\uC74C\uC744 \uC228\uAE30\uC9C0 \uC54A\uC544\uB3C4 \uB3FC\uC694. \uC5EC\uAE30\uC120 \uADF8\uB300\uB85C \uC788\uC5B4\uB3C4 \uB3FC\uC694."
+    anyEmotion: 0
+    emotion: 3
+    art: {fileID: 0}
+    reviewed: 0
+  - id: sad_4
+    text: "\uB208\uBB3C\uC740 \uB9C8\uC74C\uC774 \uC2A4\uC2A4\uB85C\uB97C \uB3CC\uBCF4\uB294 \uBC29\uBC95\uC774\uC5D0\uC694."
+    anyEmotion: 0
+    emotion: 3
+    art: {fileID: 0}
+    reviewed: 0
+  - id: sad_5
+    text: "\uC2AC\uD514\uC774 \uC9C0\uB098\uAC00\uB294 \uB370\uC5D0\uB3C4 \uC2DC\uAC04\uC774 \uD544\uC694\uD574\uC694. \uC7AC\uCD09\uD558\uC9C0 \uC54A\uC744\uAC8C\uC694."
+    anyEmotion: 0
+    emotion: 3
+    art: {fileID: 0}
+    reviewed: 0
+  - id: sad_6
+    text: "\uBB34\uAC70\uC6B4 \uB9C8\uC74C\uC744 \uD63C\uC790 \uB4E4\uACE0 \uC788\uC9C0 \uC54A\uC544\uB3C4 \uB3FC\uC694. \uC7A0\uAE50 \uB0B4\uB824\uB193\uC544\uC694."
+    anyEmotion: 0
+    emotion: 3
+    art: {fileID: 0}
+    reviewed: 0
+  - id: sad_7
+    text: "\uC544\uBB34 \uB9D0 \uD558\uC9C0 \uC54A\uC544\uB3C4 \uAD1C\uCC2E\uC544\uC694. \uACC1\uC5D0 \uC788\uC744\uAC8C\uC694."
+    anyEmotion: 0
+    emotion: 3
+    art: {fileID: 0}
+    reviewed: 0
+  - id: sad_8
+    text: "\uC2AC\uD50C \uB550 \uC2AC\uD37C\uD574\uB3C4 \uAD1C\uCC2E\uC544\uC694. \uC5B5\uC9C0\uB85C \uC6C3\uC9C0 \uC54A\uC544\uB3C4 \uB3FC\uC694."
+    anyEmotion: 0
+    emotion: 3
+    art: {fileID: 0}
+    reviewed: 0
+  - id: sad_9
+    text: "\uC624\uB298 \uB9C8\uC74C\uC774 \uC544\uD508 \uAC74, \uADF8\uB9CC\uD07C \uC18C\uC911\uD55C \uAC8C \uC788\uC5C8\uAE30 \uB54C\uBB38\uC77C\uC9C0\uB3C4 \uBAB0\uB77C\uC694."
+    anyEmotion: 0
+    emotion: 3
+    art: {fileID: 0}
+    reviewed: 0
+  - id: sad_10
+    text: "\uB530\uB73B\uD55C \uAC83\uC744 \uB9C8\uC2DC\uACE0, \uD3EC\uADFC\uD55C \uAC83\uC5D0 \uAE30\uB300\uC5B4 \uBD10\uC694."
+    anyEmotion: 0
+    emotion: 3
+    art: {fileID: 0}
+    reviewed: 0
+  - id: sad_11
+    text: "\uC9C0\uAE08\uC758 \uC2AC\uD514\uC774 \uC804\uBD80\uB294 \uC544\uB2C8\uC5D0\uC694. \uD558\uC9C0\uB9CC \uC9C0\uAE08\uC740 \uADF8\uB0E5 \uB290\uAEF4\uB3C4 \uB3FC\uC694."
+    anyEmotion: 0
+    emotion: 3
+    art: {fileID: 0}
+    reviewed: 0
+  - id: sad_12
+    text: "\uBE44 \uC628 \uB4A4 \uB545\uC774 \uB2E8\uB2E8\uD574\uC9C0\uB4EF, \uB9C8\uC74C\uB3C4 \uCC9C\uCC9C\uD788 \uB2E8\uB2E8\uD574\uC9C8 \uAC70\uC608\uC694."
+    anyEmotion: 0
+    emotion: 3
+    art: {fileID: 0}
+    reviewed: 0
+  - id: sad_13
+    text: "\uAD1C\uCC2E\uC9C0 \uC54A\uC544\uB3C4 \uAD1C\uCC2E\uC544\uC694."
+    anyEmotion: 0
+    emotion: 3
+    art: {fileID: 0}
+    reviewed: 0
+  - id: sad_14
+    text: "\uB2F9\uC2E0\uC758 \uC2AC\uD514\uC744 \uC791\uAC8C \uC5EC\uAE30\uC9C0 \uC54A\uC544\uC694. \uD06C\uAE30\uC640 \uC0C1\uAD00\uC5C6\uC774 \uC18C\uC911\uD574\uC694."
+    anyEmotion: 0
+    emotion: 3
+    art: {fileID: 0}
+    reviewed: 0
+  - id: sad_15
+    text: "\uC624\uB298\uC740 \uD558\uB298\uC774 \uB300\uC2E0 \uC6B8\uC5B4 \uC8FC\uB294 \uAC78\uC9C0\uB3C4 \uBAB0\uB77C\uC694."
+    anyEmotion: 0
+    emotion: 3
+    art: {fileID: 0}
+    reviewed: 0
+  - id: sad_16
+    text: "\uC2AC\uD514 \uACC1\uC5D0 \uBA38\uBB3C\uB7EC \uC900 \uB2F9\uC2E0, \uB300\uB2E8\uD574\uC694."
+    anyEmotion: 0
+    emotion: 3
+    art: {fileID: 0}
+    reviewed: 0
+  - id: anxious_3
+    text: "\uBC1C\uBC14\uB2E5\uC5D0 \uB2FF\uC740 \uBC14\uB2E5\uC744 \uB290\uAEF4 \uBD10\uC694. \uCC9C\uCC9C\uD788, \uC9C0\uAE08 \uC5EC\uAE30\uB85C \uB3CC\uC544\uC640\uC694."
+    anyEmotion: 0
+    emotion: 4
+    art: {fileID: 0}
+    reviewed: 0
+  - id: anxious_4
+    text: "\uAC71\uC815\uC740 \uB300\uBD80\uBD84 \uC544\uC9C1 \uC77C\uC5B4\uB098\uC9C0 \uC54A\uC740 \uC77C\uC774\uC5D0\uC694. \uC9C0\uAE08\uC73C\uB85C \uB3CC\uC544\uC640\uC694."
+    anyEmotion: 0
+    emotion: 4
+    art: {fileID: 0}
+    reviewed: 0
+  - id: anxious_5
+    text: "\uC228\uC744 4\uCD08 \uB4E4\uC774\uC26C\uACE0, 6\uCD08 \uB0B4\uC26C\uC5B4 \uBD10\uC694. \uCC9C\uCC9C\uD788 \uB450\uC138 \uBC88\uB9CC\uC694."
+    anyEmotion: 0
+    emotion: 4
+    art: {fileID: 0}
+    reviewed: 0
+  - id: anxious_6
+    text: "\uB208\uC5D0 \uBCF4\uC774\uB294 \uAC83 \uC138 \uAC00\uC9C0\uB9CC \uB9D0\uD574 \uBD10\uC694. \uB9C8\uC74C\uC774 \uC870\uAE08 \uB0B4\uB824\uC549\uC544\uC694."
+    anyEmotion: 0
+    emotion: 4
+    art: {fileID: 0}
+    reviewed: 0
+  - id: anxious_7
+    text: "\uD55C \uBC88\uC5D0 \uD558\uB098\uC529\uB9CC \uD574\uC694. \uC9C0\uAE08 \uD560 \uC218 \uC788\uB294 \uAC74 \uD55C \uAC00\uC9C0\uBFD0\uC774\uC5D0\uC694."
+    anyEmotion: 0
+    emotion: 4
+    art: {fileID: 0}
+    reviewed: 0
+  - id: anxious_8
+    text: "\uBD88\uC548\uD55C \uB9C8\uC74C\uC740 \uB2F9\uC2E0\uC744 \uC9C0\uD0A4\uB824\uACE0 \uC560\uC4F0\uB294 \uC911\uC774\uC5D0\uC694. \uACE0\uB9D9\uB2E4\uACE0 \uB9D0\uD574 \uC918\uC694."
+    anyEmotion: 0
+    emotion: 4
+    art: {fileID: 0}
+    reviewed: 0
+  - id: anxious_9
+    text: "\uBAA8\uB4E0 \uAC78 \uD1B5\uC81C\uD558\uC9C0 \uC54A\uC544\uB3C4 \uB3FC\uC694. \uC190\uC774 \uB2FF\uB294 \uB9CC\uD07C\uB9CC\uC694."
+    anyEmotion: 0
+    emotion: 4
+    art: {fileID: 0}
+    reviewed: 0
+  - id: anxious_10
+    text: "\uC624\uB298\uC758 \uAC71\uC815\uC744 \uC885\uC774\uC5D0 \uC801\uC5B4 \uC811\uC5B4 \uB450\uACE0, \uB0B4\uC77C \uC5F4\uC5B4 \uBD10\uC694."
+    anyEmotion: 0
+    emotion: 4
+    art: {fileID: 0}
+    reviewed: 0
+  - id: anxious_11
+    text: "\uB5A8\uB9AC\uB294 \uAC74 \uC57D\uD574\uC11C\uAC00 \uC544\uB2C8\uB77C \uC911\uC694\uD55C \uC77C\uC774\uB77C\uC11C\uC77C \uAC70\uC608\uC694."
+    anyEmotion: 0
+    emotion: 4
+    art: {fileID: 0}
+    reviewed: 0
+  - id: anxious_12
+    text: "\uC5B4\uAE68\uC758 \uD798\uC744 \uD480\uACE0 \uD131\uC744 \uB0B4\uB824\uC694. \uBAB8\uC774 \uBA3C\uC800 \uD480\uB9AC\uBA74 \uB9C8\uC74C\uC774 \uB530\uB77C\uC640\uC694."
+    anyEmotion: 0
+    emotion: 4
+    art: {fileID: 0}
+    reviewed: 0
+  - id: anxious_13
+    text: "\uB2F5\uC744 \uC9C0\uAE08 \uCC3E\uC9C0 \uC54A\uC544\uB3C4 \uB3FC\uC694. \uC2DC\uAC04\uC774 \uD574 \uC904 \uC77C\uB3C4 \uC788\uC5B4\uC694."
+    anyEmotion: 0
+    emotion: 4
+    art: {fileID: 0}
+    reviewed: 0
+  - id: anxious_14
+    text: "\uD63C\uC790 \uB2E4 \uC9CA\uC5B4\uC9C0\uB824 \uD558\uC9C0 \uC54A\uC544\uB3C4 \uB3FC\uC694."
+    anyEmotion: 0
+    emotion: 4
+    art: {fileID: 0}
+    reviewed: 0
+  - id: anxious_15
+    text: "\uB9C8\uC74C\uC774 \uBE68\uB77C\uC9C8 \uB550 \uAC78\uC74C\uC744 \uB290\uB9AC\uAC8C \uD574 \uBD10\uC694."
+    anyEmotion: 0
+    emotion: 4
+    art: {fileID: 0}
+    reviewed: 0
+  - id: anxious_16
+    text: "\uB530\uB73B\uD55C \uBB3C\uC5D0 \uC190\uC744 \uC7A0\uAE50 \uB300\uC5B4 \uBD10\uC694. \uC9C0\uAE08 \uC5EC\uAE30\uB85C \uB3CC\uC544\uC624\uB294 \uB370 \uB3C4\uC6C0\uC774 \uB3FC\uC694."
+    anyEmotion: 0
+    emotion: 4
+    art: {fileID: 0}
+    reviewed: 0
+  - id: angry_3
+    text: "\uD654\uAC00 \uB09C \uAC74 \uB2F9\uC2E0\uC758 \uACBD\uACC4\uAC00 \uAC74\uB4DC\uB824\uC84C\uB2E4\uB294 \uC2E0\uD638\uC608\uC694."
+    anyEmotion: 0
+    emotion: 5
+    art: {fileID: 0}
+    reviewed: 0
+  - id: angry_4
+    text: "\uD654\uB97C \uB0B4\uB3C4 \uB2F9\uC2E0\uC740 \uB098\uC05C \uC0AC\uB78C\uC774 \uC544\uB2C8\uC5D0\uC694."
+    anyEmotion: 0
+    emotion: 5
+    art: {fileID: 0}
+    reviewed: 0
+  - id: angry_5
+    text: "\uC228\uC744 \uAE4A\uC774 \uB4E4\uC774\uC26C\uACE0, \uCC9C\uCC9C\uD788 \uB0B4\uC26C\uC5B4 \uBD10\uC694. \uD654\uB294 \uC870\uAE08\uC529 \uC2DD\uC5B4\uC694."
+    anyEmotion: 0
+    emotion: 5
+    art: {fileID: 0}
+    reviewed: 0
+  - id: angry_6
+    text: "\uC9C0\uAE08 \uBC14\uB85C \uB2F5\uD558\uC9C0 \uC54A\uC544\uB3C4 \uB3FC\uC694. \uC2DC\uAC04\uC744 \uB450\uC5B4\uB3C4 \uAD1C\uCC2E\uC544\uC694."
+    anyEmotion: 0
+    emotion: 5
+    art: {fileID: 0}
+    reviewed: 0
+  - id: angry_7
+    text: "\uC18D\uC0C1\uD55C \uB9C8\uC74C\uC744 \uAE00\uB85C \uC3DF\uC544 \uB0B4\uACE0 \uC9C0\uC6CC\uB3C4 \uC88B\uC544\uC694."
+    anyEmotion: 0
+    emotion: 5
+    art: {fileID: 0}
+    reviewed: 0
+  - id: angry_8
+    text: "\uD654 \uBC11\uC5D0\uB294 \uC11C\uC6B4\uD568\uC774\uB098 \uC9C0\uCE68\uC774 \uC228\uC5B4 \uC788\uC744 \uB54C\uAC00 \uB9CE\uC544\uC694. \uC0B4\uC9DD \uB4E4\uC5EC\uB2E4\uBD10\uC694."
+    anyEmotion: 0
+    emotion: 5
+    art: {fileID: 0}
+    reviewed: 0
+  - id: angry_9
+    text: "\uC8FC\uBA39\uC5D0 \uD798\uC774 \uB4E4\uC5B4\uAC14\uB2E4\uBA74, \uC190\uC744 \uCC9C\uCC9C\uD788 \uD3B4 \uBD10\uC694."
+    anyEmotion: 0
+    emotion: 5
+    art: {fileID: 0}
+    reviewed: 0
+  - id: angry_10
+    text: "\uD654\uAC00 \uB0A0 \uB54C\uB294 \uC7A0\uAE50 \uC790\uB9AC\uB97C \uC62E\uAE30\uB294 \uAC83\uB9CC\uC73C\uB85C\uB3C4 \uB3C4\uC6C0\uC774 \uB3FC\uC694."
+    anyEmotion: 0
+    emotion: 5
+    art: {fileID: 0}
+    reviewed: 0
+  - id: angry_11
+    text: "\uB2F9\uC2E0\uC758 \uBD84\uB178\uB3C4 \uC774 \uC815\uC6D0\uC5D0\uC120 \uD658\uC601\uC774\uC5D0\uC694."
+    anyEmotion: 0
+    emotion: 5
+    art: {fileID: 0}
+    reviewed: 0
+  - id: angry_12
+    text: "\uCC38\uAE30\uB9CC \uD558\uC9C0 \uC54A\uC544\uB3C4 \uB3FC\uC694. \uC548\uC804\uD55C \uACF3\uC5D0\uC11C \uD138\uC5B4\uB193\uC544\uC694."
+    anyEmotion: 0
+    emotion: 5
+    art: {fileID: 0}
+    reviewed: 0
+  - id: angry_13
+    text: "\uC2DC\uAC04\uC774 \uC9C0\uB098\uBA74 \uAC00\uB77C\uC549\uC544\uC694. \uADF8\uB54C\uAE4C\uC9C0 \uACC1\uC5D0 \uC788\uC744\uAC8C\uC694."
+    anyEmotion: 0
+    emotion: 5
+    art: {fileID: 0}
+    reviewed: 0
+  - id: angry_14
+    text: "\uC624\uB298 \uB9C8\uC74C\uC774 \uB728\uAC70\uC6E0\uB2E4\uBA74, \uBB3C \uD55C \uC794\uC73C\uB85C \uC2DD\uD600 \uC918\uC694."
+    anyEmotion: 0
+    emotion: 5
+    art: {fileID: 0}
+    reviewed: 0
+  - id: angry_15
+    text: "\uD654\uAC00 \uB09C \uC774\uC720\uB97C \uC54C\uC544\uC8FC\uB294 \uAC83\uB9CC\uC73C\uB85C \uB9C8\uC74C\uC774 \uD480\uB9AC\uAE30\uB3C4 \uD574\uC694."
+    anyEmotion: 0
+    emotion: 5
+    art: {fileID: 0}
+    reviewed: 0
+  - id: angry_16
+    text: "\uD06C\uAC8C \uC228\uC744 \uB0B4\uC26C\uBA70 \uC5B4\uAE68\uB97C \uB5A8\uC5B4\uB728\uB824 \uBD10\uC694."
+    anyEmotion: 0
+    emotion: 5
+    art: {fileID: 0}
+    reviewed: 0
+  - id: lonely_3
+    text: "\uC678\uB85C\uC6C0\uC740 \uC5F0\uACB0\uC744 \uC6D0\uD558\uB294 \uB9C8\uC74C\uC758 \uB2E4\uB978 \uC774\uB984\uC774\uC5D0\uC694."
+    anyEmotion: 0
+    emotion: 6
+    art: {fileID: 0}
+    reviewed: 0
+  - id: lonely_4
+    text: "\uD63C\uC790 \uC788\uB294 \uC2DC\uAC04\uACFC \uC678\uB85C\uC6B4 \uC2DC\uAC04\uC740 \uB2EC\uB77C\uC694. \uC5B4\uB290 \uCABD\uC774\uB4E0 \uAD1C\uCC2E\uC544\uC694."
+    anyEmotion: 0
+    emotion: 6
+    art: {fileID: 0}
+    reviewed: 0
+  - id: lonely_5
+    text: "\uC624\uB298\uC740 \uC815\uC6D0\uC774 \uACC1\uC5D0 \uC788\uC5B4\uC694. \uC2DD\uBB3C\uB4E4\uB3C4, \uC800\uB3C4\uC694."
+    anyEmotion: 0
+    emotion: 6
+    art: {fileID: 0}
+    reviewed: 0
+  - id: lonely_6
+    text: "\uB204\uAD70\uAC00\uC5D0\uAC8C \uC9E7\uC740 \uC548\uBD80\uB97C \uBCF4\uB0B4 \uBD10\uC694. \uB2F5\uC774 \uC5C6\uC5B4\uB3C4 \uAD1C\uCC2E\uC544\uC694."
+    anyEmotion: 0
+    emotion: 6
+    art: {fileID: 0}
+    reviewed: 0
+  - id: lonely_7
+    text: "\uC678\uB86D\uB2E4\uACE0 \uB290\uB07C\uB294 \uAC74 \uC774\uC0C1\uD55C \uAC8C \uC544\uB2C8\uC5D0\uC694. \uB9CE\uC740 \uC0AC\uB78C\uC774 \uADF8\uB798\uC694."
+    anyEmotion: 0
+    emotion: 6
+    art: {fileID: 0}
+    reviewed: 0
+  - id: lonely_8
+    text: "\uC774 \uC4F8\uC4F8\uD568\uC774 \uC601\uC6D0\uD558\uC9C0 \uC54A\uC544\uC694. \uC624\uB298\uC740 \uADF8\uB0E5 \uAC19\uC774 \uC788\uC5B4\uC694."
+    anyEmotion: 0
+    emotion: 6
+    art: {fileID: 0}
+    reviewed: 0
+  - id: lonely_9
+    text: "\uC88B\uC544\uD558\uB294 \uC74C\uC545\uC774\uB098 \uC601\uC0C1\uC73C\uB85C \uACC1\uC744 \uCC44\uC6CC\uB3C4 \uC88B\uC544\uC694."
+    anyEmotion: 0
+    emotion: 6
+    art: {fileID: 0}
+    reviewed: 0
+  - id: lonely_10
+    text: "\uB2F9\uC2E0\uC744 \uB5A0\uC62C\uB9AC\uB294 \uC0AC\uB78C\uC774 \uC5B4\uB518\uAC00\uC5D0 \uC788\uC744 \uAC70\uC608\uC694."
+    anyEmotion: 0
+    emotion: 6
+    art: {fileID: 0}
+    reviewed: 0
+  - id: lonely_11
+    text: "\uD63C\uC790\uB77C\uB294 \uB290\uB08C\uC774 \uB4E4 \uB54C \uC190\uC744 \uAC00\uC2B4\uC5D0 \uC5B9\uC5B4 \uBCF4\uC138\uC694. \uB530\uB73B\uD568\uC744 \uB290\uAEF4 \uBD10\uC694."
+    anyEmotion: 0
+    emotion: 6
+    art: {fileID: 0}
+    reviewed: 0
+  - id: lonely_12
+    text: "\uC678\uB85C\uC6B4 \uBC24\uC5D4 \uC791\uC740 \uBD88\uC744 \uCF1C \uB450\uC5B4\uB3C4 \uC88B\uC544\uC694."
+    anyEmotion: 0
+    emotion: 6
+    art: {fileID: 0}
+    reviewed: 0
+  - id: lonely_13
+    text: "\uB2F9\uC2E0\uC740 \uB204\uAD70\uAC00\uC5D0\uAC8C \uC18C\uC911\uD55C \uC0AC\uB78C\uC774\uC5D0\uC694. \uC9C0\uAE08 \uB290\uB07C\uC9C0 \uBABB\uD574\uB3C4\uC694."
+    anyEmotion: 0
+    emotion: 6
+    art: {fileID: 0}
+    reviewed: 0
+  - id: lonely_14
+    text: "\uB9D0\uD558\uACE0 \uC2F6\uC744 \uB54C \uB9D0\uD560 \uC218 \uC788\uB294 \uACF3\uC774 \uB418\uC5B4 \uC904\uAC8C\uC694."
+    anyEmotion: 0
+    emotion: 6
+    art: {fileID: 0}
+    reviewed: 0
+  - id: lonely_15
+    text: "\uC0B0\uCC45\uC774 \uC5B4\uB835\uB2E4\uBA74 \uCC3D\uBB38 \uC55E\uC5D0 \uC11C\uC11C \uBC14\uAE65\uC744 \uBC14\uB77C\uBD10\uB3C4 \uC88B\uC544\uC694."
+    anyEmotion: 0
+    emotion: 6
+    art: {fileID: 0}
+    reviewed: 0
+  - id: lonely_16
+    text: "\uC678\uB85C\uC6C0\uC744 \uC54C\uC544\uCC28\uB9B0 \uAC74 \uB9C8\uC74C\uC774 \uC2A4\uC2A4\uB85C\uB97C \uB3CC\uBCF4\uACE0 \uC788\uB2E4\uB294 \uB73B\uC774\uC5D0\uC694."
+    anyEmotion: 0
+    emotion: 6
+    art: {fileID: 0}
+    reviewed: 0
+  - id: numb_3
+    text: "\uC544\uBB34 \uB290\uB08C\uC774 \uC5C6\uB294 \uAC83\uB3C4 \uB9C8\uC74C\uC774 \uC2A4\uC2A4\uB85C\uB97C \uC9C0\uD0A4\uB294 \uBC29\uBC95\uC77C \uC218 \uC788\uC5B4\uC694."
+    anyEmotion: 0
+    emotion: 7
+    art: {fileID: 0}
+    reviewed: 0
+  - id: numb_4
+    text: "\uB290\uB07C\uC9C0 \uBABB\uD574\uB3C4 \uAD1C\uCC2E\uC544\uC694. \uC5B5\uC9C0\uB85C \uB290\uB07C\uB824\uACE0 \uD558\uC9C0 \uC54A\uC544\uB3C4 \uB3FC\uC694."
+    anyEmotion: 0
+    emotion: 7
+    art: {fileID: 0}
+    reviewed: 0
+  - id: numb_5
+    text: "\uBA4D\uD55C \uC0C1\uD0DC\uC5D0\uB3C4 \uC27C\uC774 \uD544\uC694\uD55C \uC774\uC720\uAC00 \uC788\uC5B4\uC694."
+    anyEmotion: 0
+    emotion: 7
+    art: {fileID: 0}
+    reviewed: 0
+  - id: numb_6
+    text: "\uC9C0\uAE08\uC740 \uC544\uBB34\uAC83\uB3C4 \uD558\uC9C0 \uC54A\uC544\uB3C4 \uB3FC\uC694. \uC228 \uC26C\uACE0 \uC788\uC73C\uBA74 \uCDA9\uBD84\uD574\uC694."
+    anyEmotion: 0
+    emotion: 7
+    art: {fileID: 0}
+    reviewed: 0
+  - id: numb_7
+    text: "\uC190\uBC14\uB2E5\uC744 \uC11C\uB85C \uBE44\uBCBC \uB530\uB73B\uD568\uC744 \uB290\uAEF4 \uBD10\uC694. \uC791\uC740 \uAC10\uAC01\uBD80\uD130\uC694."
+    anyEmotion: 0
+    emotion: 7
+    art: {fileID: 0}
+    reviewed: 0
+  - id: numb_8
+    text: "\uB530\uB73B\uD55C \uCC28\uC758 \uC628\uAE30\uB97C \uC190\uC73C\uB85C \uB290\uAEF4 \uBD10\uC694."
+    anyEmotion: 0
+    emotion: 7
+    art: {fileID: 0}
+    reviewed: 0
+  - id: numb_9
+    text: "\uD145 \uBE48 \uB290\uB08C\uC740 \uC601\uC6D0\uD558\uC9C0 \uC54A\uC544\uC694. \uCC9C\uCC9C\uD788 \uB3CC\uC544\uC62C \uAC70\uC608\uC694."
+    anyEmotion: 0
+    emotion: 7
+    art: {fileID: 0}
+    reviewed: 0
+  - id: numb_10
+    text: "\uC624\uB298\uC740 \uC88B\uC544\uD558\uB294 \uAC83\uB4E4\uC744 \uADF8\uB0E5 \uBC14\uB77C\uBCF4\uAE30\uB9CC \uD574\uB3C4 \uB3FC\uC694."
+    anyEmotion: 0
+    emotion: 7
+    art: {fileID: 0}
+    reviewed: 0
+  - id: numb_11
+    text: "\uBB34\uC5B8\uAC00\uB97C \uD574\uC57C \uD55C\uB2E4\uB294 \uC0DD\uAC01\uC744 \uC7A0\uAE50 \uB0B4\uB824\uB193\uC544\uC694."
+    anyEmotion: 0
+    emotion: 7
+    art: {fileID: 0}
+    reviewed: 0
+  - id: numb_12
+    text: "\uB9C8\uC74C\uC774 \uC26C\uB294 \uB3D9\uC548\uC5D0\uB3C4 \uB2F9\uC2E0\uC740 \uC5EC\uC804\uD788 \uB2F9\uC2E0\uC774\uC5D0\uC694."
+    anyEmotion: 0
+    emotion: 7
+    art: {fileID: 0}
+    reviewed: 0
+  - id: numb_13
+    text: "\uCC3D\uBC16\uC758 \uD558\uB298\uC0C9\uC744 \uD558\uB098 \uC54C\uC544\uBCF4\uB294 \uAC83\uC73C\uB85C \uCDA9\uBD84\uD574\uC694."
+    anyEmotion: 0
+    emotion: 7
+    art: {fileID: 0}
+    reviewed: 0
+  - id: numb_14
+    text: "\uC544\uBB34 \uAC10\uC815\uC774 \uC5C6\uB2E4\uACE0 \uB9D0\uD574 \uC918\uC11C \uACE0\uB9C8\uC6CC\uC694. \uADF8\uAC83\uB3C4 \uC18C\uC911\uD55C \uC774\uC57C\uAE30\uC608\uC694."
+    anyEmotion: 0
+    emotion: 7
+    art: {fileID: 0}
+    reviewed: 0
+  - id: numb_15
+    text: "\uC624\uB298\uC740 \uC815\uC6D0\uC774 \uB300\uC2E0 \uB290\uAEF4 \uC904\uAC8C\uC694. \uBC14\uB78C, \uD587\uC0B4, \uD759\uB0C4\uC0C8\uB97C\uC694."
+    anyEmotion: 0
+    emotion: 7
+    art: {fileID: 0}
+    reviewed: 0
+  - id: numb_16
+    text: "\uC2DC\uAC04\uC774 \uD544\uC694\uD560 \uBFD0\uC774\uC5D0\uC694. \uC11C\uB450\uB974\uC9C0 \uC54A\uC744\uAC8C\uC694."
+    anyEmotion: 0
+    emotion: 7
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_3
+    text: "\uB2F9\uC2E0\uC774 \uC624\uB298 \uC5EC\uAE30\uC5D0 \uC628 \uAC83\uB9CC\uC73C\uB85C \uCDA9\uBD84\uD574\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_4
+    text: "\uC798\uD558\uC9C0 \uC54A\uC544\uB3C4 \uAD1C\uCC2E\uC544\uC694. \uADF8\uB0E5 \uC788\uC5B4\uB3C4 \uAD1C\uCC2E\uC544\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_5
+    text: "\uC9C0\uAE08 \uC774 \uC21C\uAC04\uC758 \uB2F9\uC2E0\uC744 \uC788\uB294 \uADF8\uB300\uB85C \uBC1B\uC544\uB4E4\uC5EC\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_6
+    text: "\uB2F9\uC2E0\uC758 \uC18D\uB3C4\uB294 \uD2C0\uB9AC\uC9C0 \uC54A\uC558\uC5B4\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_7
+    text: "\uC624\uB298 \uD558\uB8E8\uB3C4 \uC0B4\uC544\uB0B8 \uB2F9\uC2E0\uC5D0\uAC8C \uACE0\uB9C8\uC6CC\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_8
+    text: "\uB9C8\uC74C\uC5D0\uB3C4 \uB0A0\uC528\uAC00 \uC788\uC5B4\uC694. \uC624\uB298\uC740 \uC5B4\uB5A4 \uB0A0\uC528\uC5EC\uB3C4 \uAD1C\uCC2E\uC544\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_9
+    text: "\uC791\uC740 \uAC83 \uD558\uB098\uB97C \uD574\uB0B8 \uAC83\uB3C4 \uD574\uB0B8 \uAC70\uC608\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_10
+    text: "\uBE44\uAD50\uD558\uC9C0 \uC54A\uC544\uB3C4 \uB3FC\uC694. \uB2F9\uC2E0\uC758 \uC815\uC6D0\uC740 \uB2F9\uC2E0\uB9CC\uC758 \uAC83\uC774\uC5D0\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_11
+    text: "\uC544\uBB34\uB3C4 \uBCF4\uC9C0 \uC54A\uC544\uB3C4 \uB2F9\uC2E0\uC740 \uCDA9\uBD84\uD788 \uAC00\uCE58 \uC788\uC5B4\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_12
+    text: "\uC26C\uC5B4 \uAC00\uB294 \uAE38\uC5D0\uB3C4 \uD48D\uACBD\uC774 \uC788\uC5B4\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_13
+    text: "\uC624\uB298\uC758 \uB098\uB97C \uD55C \uBC88 \uC548\uC544 \uC8FC\uC138\uC694. \uD314\uC744 \uAC10\uC2F8\uACE0 \uD1A0\uB2E5\uD1A0\uB2E5."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_14
+    text: "\uC9C0\uAE08 \uB290\uB07C\uB294 \uBAA8\uB4E0 \uAC10\uC815\uC740 \uD658\uC601\uBC1B\uC544\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_15
+    text: "\uC2E4\uC218\uD574\uB3C4 \uAD1C\uCC2E\uC544\uC694. \uC2DD\uBB3C\uB3C4 \uAC00\uB054\uC740 \uC78E\uC774 \uC2DC\uB4E4\uC5B4\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_16
+    text: "\uC644\uBCBD\uD55C \uB0A0\uC740 \uC5C6\uC5B4\uC694. \uAD1C\uCC2E\uC740 \uB0A0\uC774\uBA74 \uCDA9\uBD84\uD574\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_17
+    text: "\uC624\uB298 \uBB3C \uD55C \uC794 \uB9C8\uC168\uB2E4\uBA74 \uC774\uBBF8 \uC790\uC2E0\uC744 \uB3CC\uBCF8 \uAC70\uC608\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_18
+    text: "\uB0B4\uC77C\uC740 \uB0B4\uC77C\uC758 \uBC14\uB78C\uC774 \uBD88\uC5B4\uC694. \uC624\uB298\uC740 \uC624\uB298\uC758 \uBC14\uB78C\uC744 \uB290\uAEF4\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_19
+    text: "\uC228\uC744 \uD55C \uBC88 \uAE38\uAC8C \uB0B4\uC26C\uC5B4 \uBD10\uC694. \uC5B4\uAE68\uAC00 \uC870\uAE08 \uB0B4\uB824\uAC00\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_20
+    text: "\uB2F9\uC2E0 \uACC1\uC5D4 \uB298 \uC815\uC6D0\uC774 \uC788\uC5B4\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_21
+    text: "\uC88B\uC740 \uC77C\uB3C4 \uD798\uB4E0 \uC77C\uB3C4 \uC9C0\uB098\uAC00\uC694. \uC9C0\uAE08\uC740 \uC9C0\uAE08\uB300\uB85C \uC788\uC5B4\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_22
+    text: "\uC2A4\uC2A4\uB85C\uC5D0\uAC8C \uCE5C\uC808\uD574\uB3C4 \uAD1C\uCC2E\uC544\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_23
+    text: "\uD558\uB8E8\uB97C \uB9C8\uCE58\uACE0 \uB3CC\uC544\uC62C \uACF3\uC774 \uC788\uB2E4\uB294 \uAC74 \uB4E0\uB4E0\uD55C \uC77C\uC774\uC5D0\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_24
+    text: "\uB290\uB9AC\uAC8C \uC790\uB77C\uB294 \uB098\uBB34\uC77C\uC218\uB85D \uBFCC\uB9AC\uAC00 \uAE4A\uC5B4\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_25
+    text: "\uB2F9\uC2E0\uC774 \uC5BC\uB9C8\uB098 \uC560\uC4F0\uACE0 \uC788\uB294\uC9C0 \uC800\uB294 \uC54C\uC544\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_26
+    text: "\uC624\uB298\uC740 \uC5B4\uB5A4 \uBAA8\uC2B5\uC774\uC5B4\uB3C4 \uAD1C\uCC2E\uC544\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_27
+    text: "\uB9C8\uC74C\uC774 \uBCF5\uC7A1\uD560 \uB550 \uD558\uB298\uC744 \uD55C\uBC88 \uC62C\uB824\uB2E4\uBD10\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_28
+    text: "\uB2F9\uC2E0\uC5D0\uAC8C \uD544\uC694\uD55C \uAC74 \uB300\uB2E8\uD55C \uBCC0\uD654\uAC00 \uC544\uB2C8\uB77C \uC791\uC740 \uC27C\uC77C\uC9C0\uB3C4 \uBAB0\uB77C\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_29
+    text: "\uACE0\uBBFC\uC740 \uC7A0\uC2DC \uB0B4\uB824\uB193\uACE0 \uC815\uC6D0\uC744 \uBC14\uB77C\uBD10\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_30
+    text: "\uCC9C\uCC9C\uD788 \uAC77\uB294 \uC0AC\uB78C\uB3C4 \uACB0\uAD6D \uB3C4\uCC29\uD574\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_31
+    text: "\uB204\uAD70\uAC00\uC5D0\uAC8C \uB9D0\uD558\uC9C0 \uBABB\uD55C \uC774\uC57C\uAE30\uB3C4 \uC5EC\uAE30\uC11C\uB294 \uC548\uC804\uD574\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_32
+    text: "\uB2F9\uC2E0\uC758 \uC624\uB298\uC740 \uB2F9\uC2E0\uC774 \uC815\uD55C \uB9CC\uD07C\uB9CC \uD574\uB3C4 \uB3FC\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_33
+    text: "\uB208\uC744 \uAC10\uACE0 \uC88B\uC544\uD558\uB294 \uC7A5\uC18C\uB97C \uB5A0\uC62C\uB824 \uBD10\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_34
+    text: "\uC9C0\uAE08 \uC774\uB300\uB85C\uB3C4 \uCDA9\uBD84\uD788 \uAD1C\uCC2E\uC740 \uC0AC\uB78C\uC774\uC5D0\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_35
+    text: "\uD558\uB8E8\uC5D0 \uD55C \uBC88, \uC2A4\uC2A4\uB85C\uC5D0\uAC8C '\uACE0\uC0DD\uD588\uC5B4'\uB77C\uACE0 \uB9D0\uD574 \uC918\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_36
+    text: "\uD53C\uC5B4\uB098\uB294 \uC2DC\uAE30\uB294 \uBAA8\uB450 \uB2EC\uB77C\uC694. \uB2F9\uC2E0\uC758 \uB54C\uAC00 \uC624\uACE0 \uC788\uC5B4\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_37
+    text: "\uB9C8\uC74C\uC774 \uC26C\uBA74 \uC815\uC6D0\uB3C4 \uB530\uB77C \uC26C\uC5B4\uC694. \uCC9C\uCC9C\uD788 \uC788\uC5B4\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  - id: any_38
+    text: "\uC624\uB298\uC758 \uAE30\uBD84\uC774 \uC5B4\uB5BB\uB4E0, \uB2F9\uC2E0\uC774 \uC5EC\uAE30\uC5D0 \uC788\uB2E4\uB294 \uC0AC\uC2E4\uC774 \uC18C\uC911\uD574\uC694."
+    anyEmotion: 1
+    emotion: 0
+    art: {fileID: 0}
+    reviewed: 0
+  emotionArts:
+  - emotion: 0
+    arts:
+    - {fileID: 21300000, guid: 939820dbe69dcec4aa36b74f483d2a26, type: 3}
+    - {fileID: 21300000, guid: aefe492f7436e9b46bea0d0372dbff96, type: 3}
+    - {fileID: 21300000, guid: 263441c6063397a49b8a9be508faab04, type: 3}
+    - {fileID: 21300000, guid: 820413de4e6fb6b4294ae4db240cfd40, type: 3}
+  - emotion: 1
+    arts:
+    - {fileID: 21300000, guid: f712869eeff0046458b400120985d9d4, type: 3}
+    - {fileID: 21300000, guid: fe8946557738dd445b02f1502111eb9c, type: 3}
+    - {fileID: 21300000, guid: 277cce8c62b40974f8c5bc3bb841db5c, type: 3}
+    - {fileID: 21300000, guid: 35b13aadb708c744f95abbcb13923f2d, type: 3}
+  - emotion: 2
+    arts:
+    - {fileID: 21300000, guid: c92a64d2dee2d614db1e3659af49eee4, type: 3}
+    - {fileID: 21300000, guid: 04a359d486f49b8449041602cf00e200, type: 3}
+    - {fileID: 21300000, guid: 0a7fb0985e0920a4a9837601f5dfc4bc, type: 3}
+    - {fileID: 21300000, guid: e44c2bc4675a40b4bbdbc72d03d76527, type: 3}
+  - emotion: 3
+    arts:
+    - {fileID: 21300000, guid: 6fa4ba8cf6ddc4945a00cda6fb557e01, type: 3}
+    - {fileID: 21300000, guid: 34315e52ca63ea645bdafcbad822c469, type: 3}
+    - {fileID: 21300000, guid: 364b8c9e7fc0bd1499f9d755ac8d8563, type: 3}
+    - {fileID: 21300000, guid: d53e0b7a382fab6499a37271f8851ec2, type: 3}
+  - emotion: 4
+    arts:
+    - {fileID: 21300000, guid: ac66a7729833999499bc018a3eb01a45, type: 3}
+    - {fileID: 21300000, guid: c7bc2bfba1917ec469ad7100e51d847d, type: 3}
+    - {fileID: 21300000, guid: 710c8c66e5d453f4b9e8fbabf4191f3a, type: 3}
+    - {fileID: 21300000, guid: 5525477941524d44eb4afee746d0f8e0, type: 3}
+  - emotion: 5
+    arts:
+    - {fileID: 21300000, guid: 91ca53529c01ae241a07251966f64ffd, type: 3}
+    - {fileID: 21300000, guid: 53f4363594d465f438cf4a578f8a4b3b, type: 3}
+    - {fileID: 21300000, guid: 411704050839eb84d9c67f64ad9553ca, type: 3}
+    - {fileID: 21300000, guid: 667a94669d98c034c8936390d7b2b38e, type: 3}
+  - emotion: 6
+    arts:
+    - {fileID: 21300000, guid: 69a7c3ee13fecff4a851943ea9944279, type: 3}
+    - {fileID: 21300000, guid: fcc201ecfa9e1694ab41a28bd67a5c26, type: 3}
+    - {fileID: 21300000, guid: 75c6287414df9ca4eae41ef20702cb63, type: 3}
+    - {fileID: 21300000, guid: db87f788291cd6d4997f00e922262bf2, type: 3}
+  - emotion: 7
+    arts:
+    - {fileID: 21300000, guid: 03f21266ce69c6d41ba05b6d959eba62, type: 3}
+    - {fileID: 21300000, guid: 978aada112b2b85409eff97e9cb77eea, type: 3}
+    - {fileID: 21300000, guid: 2c4566d34072575478aa4ad20433b34c, type: 3}
+    - {fileID: 21300000, guid: 5a323063ebb1f0847aaeea6816b53248, type: 3}
+  commonArts:
+  - {fileID: 21300000, guid: 24f344579f7fb194cba3866a53553d3c, type: 3}
+  - {fileID: 21300000, guid: 8855a677c24ff914f9470b3e20910fd5, type: 3}
+  - {fileID: 21300000, guid: 317ac21507166e5439e02741b6b06254, type: 3}
+  - {fileID: 21300000, guid: 42d59e753b60c0f41b11fb2b88506d1f, type: 3}
+  emotionSpecificChance: 0.75
