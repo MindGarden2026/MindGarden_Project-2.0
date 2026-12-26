@@ -12,6 +12,7 @@ namespace MindGarden
         [SerializeField] private Animator animator;
         [SerializeField] private GameObject canPrefab;
         [SerializeField] private GardenFx fx;
+        [SerializeField] private AvatarLook look;
         [Tooltip("물뿌리개 크기 (캐릭터 키에 맞춰요)")]
         [SerializeField] private float canScale = 1f;
         [SerializeField] private float waterSeconds = 1.5f;
@@ -72,6 +73,7 @@ namespace MindGarden
             dropTimer = 0f;
             mover.Busy = true;
             if (can != null) can.SetActive(water);
+            if (look != null) look.HandHidden = true;       // 손에 든 꽃이나 바구니는 잠깐 치워요
         }
 
         private void Finish()
@@ -80,6 +82,7 @@ namespace MindGarden
             onHit = null;
             if (mover != null) mover.Busy = false;
             if (can != null) can.SetActive(false);
+            if (look != null) look.HandHidden = false;
         }
 
         private void LateUpdate()

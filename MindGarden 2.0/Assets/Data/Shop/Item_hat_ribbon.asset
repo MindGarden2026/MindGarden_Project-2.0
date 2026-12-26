@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c592f9727e59e9646ad7340b9f0d8603, type: 3}
+  m_Name: Item_hat_ribbon
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.ShopItem
+  id: hat_ribbon
+  displayName: "\uB9AC\uBCF8 \uBA38\uB9AC\uB760"
+  kind: 0
+  slot: 4
+  price: 25
+  sortOrder: 3
+  icon: {fileID: 21300000, guid: e2a3721d69999714dae33f8b434c5163, type: 3}
+  layerSprite: {fileID: 0}
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  model: {fileID: 0}
+  modelPart: Hat_Ribbon
+  colorMaterial: {fileID: 0}
+  coversHair: 0
+  freeAtStart: 0
+  equipAtStart: 0
+  footprint: {x: 1, y: 1}
+  solid: {x: 0, y: 0}
+  glowsAtNight: 0
+  walkable: 0
+  unlimited: 0
+  flat: 0
+  roomStartCell: {x: 0, y: 0}
+  petUse: 0

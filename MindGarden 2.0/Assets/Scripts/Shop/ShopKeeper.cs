@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace MindGarden
 {
-    // 상점 목록과 "내가 가진 것"을 이어 주는 창구. 방 가구가 먼저 쓰고, 정원 가구와 캐릭터 꾸미기도 같이 쓸 거예요.
+    // 상점 목록과 "내가 가진 것"을 이어 주는 창구. 방 가구, 정원 가구, 캐릭터 꾸미기가 같이 써요.
     public class ShopKeeper : MonoBehaviour
     {
         [SerializeField] private ShopCatalog catalog;
@@ -32,6 +32,27 @@ namespace MindGarden
             Shop.AddFurniture(item, 1);
             ProgressStore.Save();
             return true;
+        }
+
+        /// <summary>햇살로 옷·머리·모자를 사요. 햇살이 모자라거나 이미 있으면 아무것도 줄지 않고 false.</summary>
+        public bool TryBuyAvatar(ShopItem item)
+        {
+            if (item == null || Shop.IsOwned(item.id) || item.price <= 0 || !Sunshine.TrySpend(item.price)) return false;
+            Shop.AddOwned(item);
+            ProgressStore.Save();
+            return true;
+        }
+
+        /// <summary>가진 것을 입어요</summary>
+        public void Wear(ShopItem item)
+        {
+            if (Shop.Equip(item)) ProgressStore.Save();
+        }
+
+        /// <summary>벗어요 (얼굴·모자·손에 든 것만)</summary>
+        public void TakeOff(AvatarSlot slot)
+        {
+            if (Shop.Unequip(slot)) ProgressStore.Save();
         }
     }
 }

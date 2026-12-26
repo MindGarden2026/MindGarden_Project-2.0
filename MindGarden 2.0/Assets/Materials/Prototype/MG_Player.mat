@@ -24,7 +24,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 9ad4cf965707fe0448e3f6b309a4eafd, type: 3}
+        m_Texture: {fileID: 2800000, guid: 6f5d26b377017584d9044dc22c58b224, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _LightMap:
@@ -40,7 +40,7 @@ Material:
     - _Soft: 0
     - _Strength: 0.9
     - _Surface: 0
-    - _Warm: 0
+    - _Warm: 0.5
     - _WindAmount: 0
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}

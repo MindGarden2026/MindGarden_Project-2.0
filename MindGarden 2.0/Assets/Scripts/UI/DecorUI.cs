@@ -14,15 +14,7 @@ namespace MindGarden
         [SerializeField] private ConfirmUI confirm;
         [SerializeField] private Sprite sunSprite;
 
-        private class Card
-        {
-            public ShopItem item;
-            public Image back;
-            public Text line;
-            public GameObject sun;
-        }
-
-        private readonly List<Card> cards = new List<Card>();
+        private readonly List<ItemCard> cards = new List<ItemCard>();
         private GameObject panel;
         private Text hint;
         private Button turnButton, stowButton;
@@ -50,13 +42,11 @@ namespace MindGarden
             if (!editor.IsActive) return;
 
             PlayerShop shop = editor.Furniture.Shop;
-            foreach (Card c in cards)
+            foreach (ItemCard c in cards)
             {
                 int left = shop.FurnitureAvailable(c.item.id), have = shop.FurnitureOwnedCount(c.item.id);
                 bool sell = left <= 0 && c.item.price > 0;
-                c.line.text = c.item.unlimited ? "마음껏 놓아요" : left > 0 ? "창고에 " + left + "개" : sell ? c.item.price.ToString() : "놓여 있어요";
-                c.sun.SetActive(sell);
-                c.line.rectTransform.offsetMin = new Vector2(sell ? 52f : 8f, c.line.rectTransform.offsetMin.y);
+                SetCardLine(c, c.item.unlimited ? "마음껏 놓아요" : left > 0 ? "창고에 " + left + "개" : sell ? c.item.price.ToString() : "놓여 있어요", sell);
                 SetSliced(c.back, editor.Picked == c.item ? buttonSprite : disabledSprite, 2.2f);
             }
 
@@ -96,62 +86,13 @@ namespace MindGarden
             TopRow(hint.rectTransform, PanelTop, 84f, 90f);
             FitText(hint, 26);
 
-            // 옆으로 넘기는 목록
-            RectTransform view = NewRect("List", p);
-            Row(view, 196f, 326f, 62f);
-            Image touch = view.gameObject.AddComponent<Image>();
-            touch.color = Color.clear;          // 빈 곳을 잡고도 넘길 수 있게
-            view.gameObject.AddComponent<RectMask2D>();
-            RectTransform content = NewRect("Content", view);
-            content.anchorMin = new Vector2(0f, 0f);
-            content.anchorMax = new Vector2(0f, 1f);
-            content.pivot = new Vector2(0f, 0.5f);
-            ScrollRect scroll = view.gameObject.AddComponent<ScrollRect>();
-            scroll.content = content;
-            scroll.viewport = view;
-            scroll.vertical = false;
-            scroll.movementType = ScrollRect.MovementType.Elastic;
-
-            const float step = 246f;
             List<ShopItem> items = editor.Furniture.Items;
+            RectTransform page = MakeItemPage(MakeItemList(p, 196f), items.Count);
             for (int i = 0; i < items.Count; i++)
             {
                 ShopItem item = items[i];
-                Button b = MakeButton("Item_" + item.id, content, null, disabledSprite, null, new Vector2(232f, 316f));
-                RectTransform r = b.GetComponent<RectTransform>();
-                r.anchorMin = r.anchorMax = r.pivot = new Vector2(0f, 0.5f);
-                r.anchoredPosition = new Vector2(i * step + 4f, 0f);
-                b.transition = Selectable.Transition.None;      // 칸 색은 "고른 가구" 표시로 써요
-                b.onClick.AddListener(() => OnCard(item));
-
-                RectTransform icon = NewRect("Icon", b.transform);
-                Row(icon, 124f, 168f, 24f);
-                Image img = icon.gameObject.AddComponent<Image>();
-                img.sprite = item.icon;
-                img.preserveAspect = true;
-                img.raycastTarget = false;
-
-                Text name = MakeText("Name", b.transform, 32, TextAnchor.MiddleCenter);
-                name.text = item.displayName;
-                Row(name.rectTransform, 76f, 48f, 14f);
-                FitText(name, 22);
-
-                Card c = new Card { item = item, back = b.GetComponent<Image>() };
-                c.line = MakeText("Line", b.transform, 30, TextAnchor.MiddleCenter);
-                Row(c.line.rectTransform, 32f, 44f, 8f);
-                FitText(c.line, 22);
-                RectTransform sun = NewRect("Sun", b.transform);
-                sun.anchorMin = sun.anchorMax = new Vector2(0.5f, 0f);
-                sun.sizeDelta = new Vector2(40f, 40f);
-                sun.anchoredPosition = new Vector2(-28f, 54f);
-                Image si = sun.gameObject.AddComponent<Image>();
-                si.sprite = sunSprite;
-                si.raycastTarget = false;
-                c.sun = sun.gameObject;
-                cards.Add(c);
+                cards.Add(MakeItemCard(page, item, i, sunSprite, () => OnCard(item)));
             }
-            content.sizeDelta = new Vector2(items.Count * step + 4f, 0f);
-            content.anchoredPosition = Vector2.zero;
 
             bool more = editor.SwitchLabel != null;
             int count = more ? 4 : 3, at = 0;

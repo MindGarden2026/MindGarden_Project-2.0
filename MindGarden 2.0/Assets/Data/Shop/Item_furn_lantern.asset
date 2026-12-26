@@ -22,6 +22,9 @@ MonoBehaviour:
   layerSprite: {fileID: 0}
   tint: {r: 1, g: 1, b: 1, a: 1}
   model: {fileID: 6518564252709330660, guid: f9bca0094db61134fa8afddb01fba348, type: 3}
+  modelPart: 
+  colorMaterial: {fileID: 0}
+  coversHair: 0
   freeAtStart: 0
   equipAtStart: 0
   footprint: {x: 1, y: 1}

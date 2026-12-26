@@ -3,7 +3,7 @@
 // "내가 가진 것 / 입고 있는 것"을 관리하는 도우미입니다. (GardenManager가 만들어 가지고 있어요)
 //  - 처음 지급 아이템 주기, 입기/벗기, 가졌는지 확인
 //  - 구매(햇살 쓰기)는 GardenManager.TryBuy가 맡고, 이 클래스는 "가졌다"만 기록해요.
-//  - 피부·옷·머리는 필수 부위라서 벗을 수 없고 다른 것으로만 바꿀 수 있어요.
+//  - 피부·옷·머리·머리 색은 필수 부위라서 벗을 수 없고 다른 것으로만 바꿀 수 있어요.
 // =============================================================
 using System;
 using System.Collections.Generic;
@@ -37,7 +37,7 @@ namespace MindGarden
 
         public static bool IsRequired(AvatarSlot slot)
         {
-            return slot == AvatarSlot.Skin || slot == AvatarSlot.Top || slot == AvatarSlot.Hair;
+            return slot == AvatarSlot.Skin || slot == AvatarSlot.Top || slot == AvatarSlot.Hair || slot == AvatarSlot.HairColor;
         }
 
         /// <summary>id로 아이템 파일 찾기 (목록에 없으면 null)</summary>
@@ -304,7 +304,7 @@ namespace MindGarden
             }
 
             // 필수 부위가 비었으면 가진 것 중 첫 번째로 채움
-            foreach (AvatarSlot slot in new[] { AvatarSlot.Skin, AvatarSlot.Top, AvatarSlot.Hair })
+            foreach (AvatarSlot slot in new[] { AvatarSlot.Skin, AvatarSlot.Top, AvatarSlot.Hair, AvatarSlot.HairColor })
             {
                 if (GetEquipped(slot) != null) continue;
                 foreach (ShopItem item in catalog.GetAvatarItems(slot))

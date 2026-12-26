@@ -261,6 +261,89 @@ namespace MindGarden
             return c;
         }
 
+        /// <summary>옆으로 넘기는 물건 목록의 칸 하나</summary>
+        protected class ItemCard
+        {
+            public ShopItem item;
+            public Image back;
+            public Text line;
+            public GameObject sun;
+        }
+
+        private const float ItemStep = 246f;
+
+        // 옆으로 넘기는 목록 (bottom: 패널 아래에서부터 높이)
+        protected static ScrollRect MakeItemList(RectTransform panel, float bottom)
+        {
+            RectTransform view = NewRect("List", panel);
+            Row(view, bottom, 326f, 62f);
+            Image touch = view.gameObject.AddComponent<Image>();
+            touch.color = Color.clear;          // 빈 곳을 잡고도 넘길 수 있게
+            view.gameObject.AddComponent<RectMask2D>();
+            ScrollRect scroll = view.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = view;
+            scroll.vertical = false;
+            scroll.movementType = ScrollRect.MovementType.Elastic;
+            return scroll;
+        }
+
+        // 목록 안의 한 쪽 (count칸)
+        protected static RectTransform MakeItemPage(ScrollRect scroll, int count)
+        {
+            RectTransform content = NewRect("Content", scroll.viewport);
+            content.anchorMin = new Vector2(0f, 0f);
+            content.anchorMax = new Vector2(0f, 1f);
+            content.pivot = new Vector2(0f, 0.5f);
+            content.sizeDelta = new Vector2(count * ItemStep + 4f, 0f);
+            content.anchoredPosition = Vector2.zero;
+            scroll.content = content;
+            return content;
+        }
+
+        protected ItemCard MakeItemCard(RectTransform page, ShopItem item, int index, Sprite sunSprite, UnityEngine.Events.UnityAction act)
+        {
+            Button b = MakeButton("Item_" + item.id, page, null, disabledSprite, null, new Vector2(232f, 316f));
+            RectTransform r = b.GetComponent<RectTransform>();
+            r.anchorMin = r.anchorMax = r.pivot = new Vector2(0f, 0.5f);
+            r.anchoredPosition = new Vector2(index * ItemStep + 4f, 0f);
+            b.transition = Selectable.Transition.None;      // 칸 색은 "고른 것" 표시로 써요
+            b.onClick.AddListener(act);
+
+            RectTransform icon = NewRect("Icon", b.transform);
+            Row(icon, 124f, 168f, 24f);
+            Image img = icon.gameObject.AddComponent<Image>();
+            img.sprite = item.icon;
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+
+            Text name = MakeText("Name", b.transform, 32, TextAnchor.MiddleCenter);
+            name.text = item.displayName;
+            Row(name.rectTransform, 76f, 48f, 14f);
+            FitText(name, 22);
+
+            ItemCard c = new ItemCard { item = item, back = b.GetComponent<Image>() };
+            c.line = MakeText("Line", b.transform, 30, TextAnchor.MiddleCenter);
+            Row(c.line.rectTransform, 32f, 44f, 8f);
+            FitText(c.line, 22);
+            RectTransform sun = NewRect("Sun", b.transform);
+            sun.anchorMin = sun.anchorMax = new Vector2(0.5f, 0f);
+            sun.sizeDelta = new Vector2(40f, 40f);
+            sun.anchoredPosition = new Vector2(-28f, 54f);
+            Image si = sun.gameObject.AddComponent<Image>();
+            si.sprite = sunSprite;
+            si.raycastTarget = false;
+            c.sun = sun.gameObject;
+            return c;
+        }
+
+        // 칸 맨 아랫줄. price면 앞에 해 그림이 붙어요
+        protected static void SetCardLine(ItemCard c, string text, bool price)
+        {
+            c.line.text = text;
+            c.sun.SetActive(price);
+            c.line.rectTransform.offsetMin = new Vector2(price ? 52f : 8f, c.line.rectTransform.offsetMin.y);
+        }
+
         protected Text MakeText(string name, Transform parent, int size, TextAnchor align)
         {
             Text t = NewRect(name, parent).gameObject.AddComponent<Text>();

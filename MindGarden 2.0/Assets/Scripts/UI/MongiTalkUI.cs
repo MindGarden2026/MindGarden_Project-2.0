@@ -22,6 +22,7 @@ namespace MindGarden
         [SerializeField] private NoteUI note;
         [SerializeField] private HomeController home;
         [SerializeField] private GardenDecorEditor gardenDecor;
+        [SerializeField] private AvatarUI avatar;
 
         [Header("말풍선 그림")]
         [SerializeField] private Sprite bubbleSprite;
@@ -73,6 +74,7 @@ namespace MindGarden
             if (home != null) home.InsideChanged += OnHome;
             if (home != null && home.Decor != null) home.Decor.Finished += OnDecorated;
             if (gardenDecor != null) gardenDecor.Finished += OnGardenDecorated;
+            if (avatar != null) avatar.Closed += OnDressed;
         }
 
         private void OnDisable()
@@ -89,6 +91,7 @@ namespace MindGarden
             if (home != null) home.InsideChanged -= OnHome;
             if (home != null && home.Decor != null) home.Decor.Finished -= OnDecorated;
             if (gardenDecor != null) gardenDecor.Finished -= OnGardenDecorated;
+            if (avatar != null) avatar.Closed -= OnDressed;
         }
 
         private void Start()
@@ -219,6 +222,11 @@ namespace MindGarden
         private void OnGardenDecorated(bool changed)
         {
             if (changed) Say(Pick("garden_decorated", CharacterDialogue.GardenDecorated));
+        }
+
+        private void OnDressed(bool changed)
+        {
+            if (changed) Say(Pick("dressed", CharacterDialogue.Dressed));
         }
 
         // ---------- 혼잣말 고르기 ----------

@@ -44,6 +44,7 @@ namespace MindGarden.EditorTools
         // 16m 섬: 평평한 부분 반지름 8m
         // 내 캐릭터 (키 77cm 꼬마). 걷기·뛰기 동작은 MG_Char_Player.fbx의 것을 새 몸에 맞춰 써요
         private const string Kid = "Assets/Art/Characters/MG_Char_Kid";
+        private const string KidArt = "Assets/Art/Characters/Kid/";     // 옷·피부·머리 색 그림과 아이콘
         private const float KidWalk = 1.1f;
         private const float KidRun = 2.6f;
 
@@ -80,7 +81,7 @@ namespace MindGarden.EditorTools
             {
                 "Assets/MG_Daylight/MG16_Daylight.unity", Day + "Sky.mat", Day + "MG_GroundLight.png",
                 Day + "Char_PlayerMat.mat", Day + "Pet_MongiMat.mat",
-                Art + "Characters/MG_Char_Player.fbx", Kid + ".fbx", Kid + ".png", Art + "Characters/MG_Pet_Mongi.fbx",
+                Art + "Characters/MG_Char_Player.fbx", Kid + ".fbx", KidArt + "MG_Kid_Cloth.png", KidArt + "MG_Kid_Skin_1.png", KidArt + "MG_Kid_Hair_1.png", KidArt + "Icons/MG_Icon_Kid_Top_Coat.png", Art + "Characters/MG_Pet_Mongi.fbx",
                 Art + "Flora/MG_Grass_Blade_01.fbx", Art + "Flora/MG_Grass_Blade_02.fbx", Art + "Flora/MG_Grass_Blade_03.fbx",
                 Art + "Flora/MG_Flower_White.fbx", Art + "Flora/MG_Flower_Blue.fbx", Art + "Flora/MG_Flower_Yellow.fbx", Art + "Flora/MG_Flower_Pink.fbx",
                 Art + "Flora/MG_Flowers.mat",
@@ -121,11 +122,12 @@ namespace MindGarden.EditorTools
             flowers.SetFloat("_GroundLightSize", 18f);
             EditorUtility.SetDirty(flowers);
             // 캐릭터: 빛 계산은 Astra와 같고, 바닥에 그림자를 드리워요
-            UsePaletteImport(Kid + ".png");
             UseHumanImport(Kid + ".fbx");
-            Material playerMat = PlantMat("MG_Player", plantShader, AssetDatabase.LoadAssetAtPath<Texture2D>(Kid + ".png"), groundLight, 0f);
+            Material playerMat = PlantMat("MG_Player", plantShader, BakedTexture(KidArt + "MG_Kid_Cloth.png"), groundLight, 0f);
+            Material[] skinMats = KidColors("Skin", 3, plantShader, groundLight), hairMats = KidColors("Hair", 6, plantShader, groundLight);
             Material mongiMat = PlantMat("MG_Mongi", plantShader, AssetDatabase.LoadAssetAtPath<Material>(Day + "Pet_MongiMat.mat").GetTexture("_BaseMap") as Texture2D, groundLight, 0f);
             playerMat.SetFloat("_Receive", 0f);
+            playerMat.SetFloat("_Warm", 0.5f);      // 해를 등져도 얼굴이 잿빛이 되지 않게
             mongiMat.SetFloat("_Receive", 0f);
             Material marker = LitMat("MG_TapMarker", litShader, "#FFFFFF");
 
@@ -255,6 +257,7 @@ namespace MindGarden.EditorTools
             GameObject player = new GameObject("Player");
             player.transform.position = new Vector3(-0.28f, 0f, -1.2f);
             GameObject pModel = Place(Kid + ".fbx", player.transform, "Visual", Vector3.zero, 0f, playerMat);
+            DressKid(pModel, skinMats[0], hairMats[0]);
             Animator pAnim = SetupAnimator(pModel, playerAnim);
 
             GameObject markerGo = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -499,6 +502,45 @@ namespace MindGarden.EditorTools
                 GardenItem("furn_pond", "작은 연못", "Pond", outdoorMat, 80, 10, 2, 2, 1.84f, 1.84f, false),
                 GardenItem("furn_streetlamp", "가로등", "StreetLamp", outdoorMat, 45, 11, 1, 1, 0.3f, 0.3f, true));
 
+            // 캐릭터 꾸미기 (앞의 것은 1.0과 같은 이름·가격, 뒤에 새로 만든 것)
+            catalog = MakeCatalog(
+                KidItem("top_coat", "빨간 더플코트", AvatarSlot.Top, "Top_Coat", 0, 0, true),
+                KidItem("top_tee", "산호색 티셔츠", AvatarSlot.Top, "Top_Tee", 0, 1),
+                KidItem("top_apron", "정원사 앞치마", AvatarSlot.Top, "Top_Apron", 0, 2),
+                KidItem("top_hoodie", "포근한 후드", AvatarSlot.Top, "Top_Hoodie", 35, 3),
+                KidItem("top_overalls", "멜빵바지", AvatarSlot.Top, "Top_Overalls", 40, 4),
+                KidItem("top_dress", "꽃무늬 원피스", AvatarSlot.Top, "Top_Dress", 45, 5),
+                KidItem("top_raincoat", "노란 비옷", AvatarSlot.Top, "Top_Rain", 45, 6),
+                KidItem("top_pajama", "별밤 잠옷", AvatarSlot.Top, "Top_Pajama", 50, 7),
+                KidItem("hair_bob", "단발머리", AvatarSlot.Hair, "Hair_Bob", 0, 0, true),
+                KidItem("hair_short", "짧은 머리", AvatarSlot.Hair, "Hair_Short", 0, 1),
+                KidItem("hair_long", "긴 머리", AvatarSlot.Hair, "Hair_Long", 30, 2),
+                KidItem("hair_bun", "올림머리", AvatarSlot.Hair, "Hair_Bun", 30, 3),
+                KidItem("hair_ponytail", "하나로 묶은 머리", AvatarSlot.Hair, "Hair_Tail", 30, 4),
+                KidItem("hair_braids", "양갈래 땋은 머리", AvatarSlot.Hair, "Hair_Braid", 35, 5),
+                KidItem("hair_curly", "곱슬머리", AvatarSlot.Hair, "Hair_Curly", 35, 6),
+                KidColor("haircolor_chestnut", "밤색", AvatarSlot.HairColor, hairMats, 0),
+                KidColor("haircolor_black", "검정", AvatarSlot.HairColor, hairMats, 1),
+                KidColor("haircolor_maple", "단풍", AvatarSlot.HairColor, hairMats, 2),
+                KidColor("haircolor_honey", "꿀색", AvatarSlot.HairColor, hairMats, 3),
+                KidColor("haircolor_ash", "재색", AvatarSlot.HairColor, hairMats, 4),
+                KidColor("haircolor_lavender", "라벤더", AvatarSlot.HairColor, hairMats, 5),
+                KidItem("hat_dandelion", "민들레 머리핀", AvatarSlot.Hat, "Hat_Pin", 0, 0, true),
+                KidItem("hat_straw", "밀짚모자", AvatarSlot.Hat, "Hat_Straw", 0, 1),
+                KidItem("hat_beanie", "털모자", AvatarSlot.Hat, "Hat_Beanie", 25, 2),
+                KidItem("hat_ribbon", "리본 머리띠", AvatarSlot.Hat, "Hat_Ribbon", 25, 3),
+                KidItem("hat_flower", "꽃관", AvatarSlot.Hat, "Hat_Flower", 35, 4),
+                KidItem("hat_mongi", "몽이 모자", AvatarSlot.Hat, "Hat_Mongi", 50, 5),
+                KidItem("face_freckles", "주근깨", AvatarSlot.Face, "Face_Freckles", 0, 0),
+                KidItem("face_glasses", "동그란 안경", AvatarSlot.Face, "Face_Glasses", 20, 1),
+                KidItem("hand_flower", "들꽃 다발", AvatarSlot.Hand, "Hand_Flower", 20, 0),
+                KidItem("hand_pinwheel", "바람개비", AvatarSlot.Hand, "Hand_Pinwheel", 25, 1),
+                KidItem("hand_can", "물뿌리개", AvatarSlot.Hand, "Hand_Can", 30, 2),
+                KidItem("hand_basket", "꽃바구니", AvatarSlot.Hand, "Hand_Basket", 35, 3),
+                KidColor("skin_1", "밝은 피부", AvatarSlot.Skin, skinMats, 0),
+                KidColor("skin_2", "보통 피부", AvatarSlot.Skin, skinMats, 1),
+                KidColor("skin_3", "짙은 피부", AvatarSlot.Skin, skinMats, 2));
+
             GameObject homeGo = new GameObject("Home");
             ShopKeeper keeper = homeGo.AddComponent<ShopKeeper>();
             Set(keeper, "catalog", catalog);
@@ -564,6 +606,50 @@ namespace MindGarden.EditorTools
             Set(touch, "home", home);
             Set(talk, "home", home);
             Set(ui, "home", home);
+
+            // ---------- 캐릭터 꾸미기 ----------
+            AvatarLook look = pModel.AddComponent<AvatarLook>();
+            Set(look, "keeper", keeper);
+            Set(actions, "look", look);
+
+            // 옷방: 방 모양을 빌려 쓰고, 꾸미는 동안에만 켜요
+            GameObject dressing = new GameObject("DressingRoom");
+            dressing.transform.position = new Vector3(260f, 0f, 0f);
+            GameObject walls = Place(HomeArt + "MG_Room.fbx", dressing.transform, "MG_Room", Vector3.zero, HomeYaw, roomMat);
+            foreach (Renderer wall in walls.GetComponentsInChildren<Renderer>()) wall.shadowCastingMode = ShadowCastingMode.Off;
+            Place(HomeArt + "MG_Room_Dresser.fbx", dressing.transform, "Dresser", new Vector3(-0.35f, 0f, 1.62f), HomeYaw, moreMat);
+            Place(HomeArt + "MG_Room_Plant.fbx", dressing.transform, "Plant", new Vector3(-1.62f, 0f, 1.62f), HomeYaw, moreMat);
+            Place(HomeArt + "MG_Room_Armchair.fbx", dressing.transform, "Armchair", new Vector3(-1.55f, 0f, 0.35f), HomeYaw + 90f, moreMat);
+            GameObject dollGo = new GameObject("Doll");
+            dollGo.transform.SetParent(dressing.transform, false);
+            dollGo.transform.localPosition = new Vector3(0.25f, 0f, -0.25f);
+            dollGo.transform.localRotation = Quaternion.Euler(0f, 135f, 0f);
+            GameObject dollModel = Place(Kid + ".fbx", dollGo.transform, "Visual", Vector3.zero, 0f, playerMat);
+            DressKid(dollModel, skinMats[0], hairMats[0]);
+            SetupAnimator(dollModel, playerAnim);
+            AvatarLook doll = dollGo.AddComponent<AvatarLook>();
+            Set(doll, "keeper", keeper);
+            SetBool(doll, "followShop", false);
+            GameObject friend = new GameObject("Mongi_Watching");
+            friend.transform.SetParent(dressing.transform, false);
+            friend.transform.localPosition = new Vector3(0.28f, 0f, 0.36f);
+            friend.transform.localRotation = Quaternion.Euler(0f, 150f, 0f);
+            SetupAnimator(Place(Art + "Characters/MG_Pet_Mongi.fbx", friend.transform, "Visual", Vector3.zero, 0f, mongiMat), mongiAnim);
+            dressing.SetActive(false);
+
+            AvatarUI avatarUi = new GameObject("AvatarUI").AddComponent<AvatarUI>();
+            SetKit(avatarUi);
+            Set(avatarUi, "keeper", keeper);
+            Set(avatarUi, "mover", mover);
+            Set(avatarUi, "rig", rig);
+            Set(avatarUi, "cam", cam);
+            Set(avatarUi, "home", homeUi);
+            Set(avatarUi, "stage", dressing);
+            Set(avatarUi, "doll", doll);
+            Set(avatarUi, "sun", sun);
+            Set(avatarUi, "sunSprite", IconSprite(GardenArt + "MG_Icon_Sunshine.png"));
+            Set(ui, "avatar", avatarUi);
+            Set(talk, "avatar", avatarUi);
 
             // ---------- 저장·설정 ----------
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -701,6 +787,56 @@ namespace MindGarden.EditorTools
                 t.SaveAndReimport();
             }
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        // 피부색·머리 색마다 머티리얼 하나씩
+        private static Material[] KidColors(string kind, int count, Shader shader, Texture2D groundLight)
+        {
+            Material[] list = new Material[count];
+            for (int i = 0; i < count; i++)
+            {
+                list[i] = PlantMat("MG_Player_" + kind + "_" + (i + 1), shader, BakedTexture(KidArt + "MG_Kid_" + kind + "_" + (i + 1) + ".png"), groundLight, 0f);
+                list[i].SetFloat("_Receive", 0f);
+                list[i].SetFloat("_Warm", 0.5f);
+            }
+            return list;
+        }
+
+        // 모델에는 모든 옷과 머리가 들어 있어요. 색을 나눠 입히고, 처음 모습만 켜 둬요
+        private static void DressKid(GameObject model, Material skin, Material hair)
+        {
+            foreach (Renderer r in model.GetComponentsInChildren<Renderer>())
+            {
+                string n = r.gameObject.name;
+                if (n.EndsWith("__Skin")) r.sharedMaterial = skin;
+                else if (n.EndsWith("__Hair")) r.sharedMaterial = hair;
+                r.gameObject.SetActive(n.StartsWith("Base") || n == "Top_Coat" || n == "Hair_Bob__Hair" || n == "Hat_Pin");
+            }
+        }
+
+        // 옷·머리·모자 하나. 값이 0이면 처음부터 가지고 있고, wear면 처음에 입고 시작해요
+        private static ShopItem KidItem(string id, string displayName, AvatarSlot slot, string part, int price, int order, bool wear = false)
+        {
+            ShopItem item = MakeItem(id, displayName, price, order);
+            item.kind = ShopItemKind.Avatar;
+            item.slot = slot;
+            item.modelPart = part;
+            item.coversHair = part == "Hat_Straw" || part == "Hat_Beanie" || part == "Hat_Mongi";
+            item.freeAtStart = price == 0;
+            item.equipAtStart = wear;
+            item.icon = IconSprite(KidArt + "Icons/MG_Icon_Kid_" + part + ".png");
+            EditorUtility.SetDirty(item);
+            return item;
+        }
+
+        // 피부색·머리 색 하나 (모두 무료)
+        private static ShopItem KidColor(string id, string displayName, AvatarSlot slot, Material[] colors, int index)
+        {
+            ShopItem item = KidItem(id, displayName, slot, "", 0, index, index == 0);
+            item.colorMaterial = colors[index];
+            item.icon = IconSprite(KidArt + "Icons/MG_Icon_Kid_" + slot + "_" + (index + 1) + ".png");
+            EditorUtility.SetDirty(item);
+            return item;
         }
 
         // 정원 가구 하나. free면 처음에 1개를 창고에 받아요
@@ -1010,6 +1146,13 @@ namespace MindGarden.EditorTools
             SerializedProperty p = so.FindProperty(field);
             if (p == null) { Debug.LogWarning("[마음 정원] 칸을 찾지 못했어요: " + target.GetType().Name + "." + field); return; }
             p.objectReferenceValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetBool(Object target, string field, bool value)
+        {
+            SerializedObject so = new SerializedObject(target);
+            so.FindProperty(field).boolValue = value;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

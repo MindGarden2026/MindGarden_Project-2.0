@@ -40,6 +40,7 @@ namespace MindGarden
         Face = 3,   // 얼굴 (안경 등)
         Hat = 4,    // 모자
         Hand = 5,   // 손에 든 것
+        HairColor = 6,  // 머리 색 (필수, 2.0)
     }
 
     [CreateAssetMenu(menuName = "MindGarden/상점 아이템", fileName = "Item_")]
@@ -59,6 +60,14 @@ namespace MindGarden
         public Color tint = Color.white;  // 그림에 곱하는 색
         [Tooltip("가구 모델 프리팹 (2.0). 앞쪽이 -Z, 바닥 가운데가 원점이에요.")]
         public GameObject model;
+
+        [Header("캐릭터 꾸미기 전용 (2.0)")]
+        [Tooltip("캐릭터 모델 안의 조각 이름. 예: Top_Coat, Hair_Bob, Hat_Straw")]
+        public string modelPart;
+        [Tooltip("피부색·머리 색이면 여기에 그 색의 머티리얼을 넣어요")]
+        public Material colorMaterial;
+        [Tooltip("켜면 머리 모양이 모자 안에 맞게 정리돼요 (밀짚모자, 털모자 같은 큰 모자)")]
+        public bool coversHair;
 
         [Header("처음 지급")]
         public bool freeAtStart;          // 처음부터 가지고 있는 아이템

@@ -56,6 +56,10 @@ namespace MindGarden
         [Tooltip("방 꾸미기: 아래 창에 가리지 않게 방을 화면 위로 올리는 정도 (미터)")]
         [SerializeField] private float decorLift = 2.1f;
 
+        private bool portrait;              // 캐릭터 꾸미기: 가까이서 마주 보기
+        private Vector3 portraitAt;
+        private float faceY, faceView, faceScreen, faceYNow, faceViewNow, faceScreenNow;
+
         private bool decorating;
         private float decorBlend, decorZoom;
         private Vector3 decorFocus;
@@ -115,6 +119,31 @@ namespace MindGarden
             Snap();
         }
 
+        /// <summary>
+        /// 캐릭터 꾸미기: at에 선 캐릭터를 마주 봐요. height(미터) 높이가 화면 아래에서 screenY(0~1) 자리에 오고,
+        /// 화면 위아래로 view미터가 보여요. 처음에는 바로, 그다음부터는 부드럽게 옮겨 가요.
+        /// </summary>
+        public void Portrait(Vector3 at, float height, float view, float screenY)
+        {
+            portraitAt = at;
+            faceY = height;
+            faceView = view;
+            faceScreen = screenY;
+            if (portrait) return;
+            portrait = true;
+            faceYNow = height;
+            faceViewNow = view;
+            faceScreenNow = screenY;
+            Apply();
+        }
+
+        public void EndPortrait()
+        {
+            if (!portrait) return;
+            portrait = false;
+            Apply();
+        }
+
         private void Snap()
         {
             if (target != null) focus = ClampFocus(target.position);
@@ -152,6 +181,17 @@ namespace MindGarden
 
         private void LateUpdate()
         {
+            if (portrait)
+            {
+                IsPinching = false;
+                pinchPrev = -1f;
+                float s = 1f - Mathf.Exp(-7f * Time.unscaledDeltaTime);
+                faceYNow = Mathf.Lerp(faceYNow, faceY, s);
+                faceViewNow = Mathf.Lerp(faceViewNow, faceView, s);
+                faceScreenNow = Mathf.Lerp(faceScreenNow, faceScreen, s);
+                Apply();
+                return;
+            }
             HandleZoom();
             if (target != null)
             {
@@ -178,6 +218,14 @@ namespace MindGarden
         {
             if (cam == null) return;
             cam.fieldOfView = fieldOfView;
+            if (portrait)
+            {
+                Quaternion face = Quaternion.Euler(8f, roomYaw, 0f);
+                Vector3 middle = portraitAt + Vector3.up * faceYNow - face * Vector3.up * (faceViewNow * (faceScreenNow - 0.5f));
+                float back = faceViewNow * 0.5f / Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad);
+                cam.transform.SetPositionAndRotation(middle - face * Vector3.forward * back, face);
+                return;
+            }
             float k = Mathf.SmoothStep(0f, 1f, overviewBlend);
             Quaternion rot = Quaternion.Euler(Mathf.Lerp(inRoom ? roomPitch : pitch, overviewPitch, k), inRoom ? roomYaw : yaw, 0f);
             Vector3 above = overviewFocus + new Vector3(0f, 0f, overviewShift + extraNow);
