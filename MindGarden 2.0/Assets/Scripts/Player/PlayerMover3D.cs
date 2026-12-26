@@ -233,7 +233,9 @@ namespace MindGarden
 
         private Vector3 ClampToBounds(Vector3 p)
         {
-            // 둥근 섬: 가운데에서 boundsHalfSize(반지름)보다 멀리 못 가요
+            if (WalkMap.Current != null) return WalkMap.Current.Clamp(p);
+
+            // 지도가 없으면 가운데에서 boundsHalfSize(반지름)보다 멀리 못 가요
             Vector2 flat = new Vector2(p.x, p.z);
             if (flat.sqrMagnitude > boundsHalfSize * boundsHalfSize)
             {
@@ -258,12 +260,20 @@ namespace MindGarden
             HideMarker();
         }
 
+        /// <summary>다른 곳으로 바로 옮겨요 (집에 드나들 때)</summary>
+        public void Warp(Vector3 point, float yaw)
+        {
+            Stop();
+            CurrentSpeed = 0f;
+            transform.SetPositionAndRotation(point, Quaternion.Euler(0f, yaw, 0f));
+        }
+
         private void SetPath(Vector3 goal)
         {
             onArrive = null;
             faceOnArrive = false;
             pathAt = 0;
-            GardenNav nav = GardenNav.Instance;
+            WalkMap nav = WalkMap.Current;
             if (nav != null) nav.FindPath(transform.position, goal, path);
             else { path.Clear(); path.Add(goal); }
             hasTarget = path.Count > 0;

@@ -47,6 +47,8 @@ namespace MindGarden.EditorTools
         private const float KidWalk = 1.1f;
         private const float KidRun = 2.6f;
 
+        private const string HomeArt = "Assets/Art/Home/";
+        private const float HomeYaw = 180f;     // Unity가 이 모델들을 읽을 때 반 바퀴 돌려 놓아서, 문이 앞을 보게 다시 돌려요
         private const float GrassRadius = 7.7f;
         private const float WalkRadius = 7.2f;
         private const float Tile = 4f;
@@ -79,6 +81,8 @@ namespace MindGarden.EditorTools
                 GardenArt + PlotModel + ".fbx", GardenArt + "MG_Plot.png", FontPath, UiKit,
                 PlantArt + "MG_Plants.png",
                 GardenArt + "MG_WateringCan.fbx", GardenArt + "MG_WateringCan.png", GardenArt + "MG_Icon_Sunshine.png",
+                HomeArt + "MG_House.fbx", HomeArt + "MG_House.png", HomeArt + "MG_Room.fbx", HomeArt + "MG_Room.png",
+                HomeArt + "MG_Room_Bed.fbx", HomeArt + "MG_Room_Nightstand.fbx", HomeArt + "MG_Room_Lamp.fbx", HomeArt + "MG_Room_Rug.fbx", HomeArt + "MG_Room_Basics.png",
             };
             List<string> missing = needed.Where(n => AssetDatabase.LoadMainAssetAtPath(n) == null).ToList();
             if (missing.Count > 0)
@@ -425,6 +429,65 @@ namespace MindGarden.EditorTools
             Set(talk, "tailSprite", IconSprite("Assets/Art/UI/Talk/MG_Bubble_Tail.png"));
             Set(touch, "mongi", talk);
 
+            // ---------- 집과 방 ----------
+            GameObject houseGo = new GameObject("House");
+            GameObject houseView = new GameObject("View");
+            houseView.transform.SetParent(houseGo.transform, false);
+            Material houseMat = PlantMat("MG_House", plantShader, BakedTexture(HomeArt + "MG_House.png"), groundLight, 0f);
+            houseMat.SetFloat("_Warm", 0.8f);
+            houseMat.SetFloat("_Receive", 0f);      // 부드러운 그늘은 그림에 이미 구워져 있어요
+            Place(HomeArt + "MG_House.fbx", houseView.transform, "MG_House", Vector3.zero, HomeYaw, houseMat);
+            GardenHouse house = houseGo.AddComponent<GardenHouse>();
+            Set(house, "plots", plots);
+            Set(house, "player", player.transform);
+            Set(house, "companion", mongi.transform);
+            Set(house, "cam", cam);
+            Set(house, "view", houseView.transform);
+            Set(nav, "house", house);
+            Set(plotEditor, "house", house);
+
+            // 방은 정원에서 멀리 떨어진 곳에 두고, 들어갈 때만 켜요
+            GameObject roomGo = new GameObject("Room");
+            roomGo.transform.position = new Vector3(200f, 0f, 0f);
+            Material roomMat = PlantMat("MG_Room", plantShader, BakedTexture(HomeArt + "MG_Room.png"), groundLight, 0f);
+            roomMat.SetFloat("_Warm", 1f);
+            GameObject shell = Place(HomeArt + "MG_Room.fbx", roomGo.transform, "MG_Room", Vector3.zero, HomeYaw, roomMat);
+            foreach (Renderer wall in shell.GetComponentsInChildren<Renderer>()) wall.shadowCastingMode = ShadowCastingMode.Off;   // 벽이 바닥을 어둡게 덮지 않게
+            Material basicsMat = PlantMat("MG_Room_Basics", plantShader, BakedTexture(HomeArt + "MG_Room_Basics.png"), groundLight, 0f);
+            basicsMat.SetFloat("_Warm", 1f);
+            basicsMat.SetFloat("_Receive", 0f);
+            Place(HomeArt + "MG_Room_Bed.fbx", roomGo.transform, "Bed", new Vector3(-1.5f, 0f, 1.43f), HomeYaw, basicsMat);
+            Place(HomeArt + "MG_Room_Nightstand.fbx", roomGo.transform, "Nightstand", new Vector3(-0.86f, 0f, 1.72f), HomeYaw, basicsMat);
+            Place(HomeArt + "MG_Room_Lamp.fbx", roomGo.transform, "Lamp", new Vector3(-1.7f, 0f, 0.55f), HomeYaw, basicsMat);
+            GameObject rug = Place(HomeArt + "MG_Room_Rug.fbx", roomGo.transform, "Rug", new Vector3(0.05f, 0f, 0f), HomeYaw, basicsMat);
+            foreach (Renderer flat in rug.GetComponentsInChildren<Renderer>()) flat.shadowCastingMode = ShadowCastingMode.Off;
+
+            GameObject homeGo = new GameObject("Home");
+            RoomNav roomNav = homeGo.AddComponent<RoomNav>();
+            Set(roomNav, "room", roomGo.transform);
+            SetVectors(roomNav, "furniture",
+                new Vector4(-1.5f, 1.43f, 0.45f, 0.52f), new Vector4(-0.86f, 1.72f, 0.21f, 0.2f), new Vector4(-1.7f, 0.55f, 0.13f, 0.13f));
+            HomeController home = homeGo.AddComponent<HomeController>();
+            HomeUI homeUi = new GameObject("HomeUI").AddComponent<HomeUI>();
+            SetKit(homeUi);
+            Set(homeUi, "home", home);
+            Set(homeUi, "editor", plotEditor);
+            Set(homeUi, "note", note);
+            Set(home, "house", house);
+            Set(home, "mover", mover);
+            Set(home, "mongi", follower);
+            Set(home, "rig", rig);
+            Set(home, "cam", cam);
+            Set(home, "gardenMap", nav);
+            Set(home, "roomMap", roomNav);
+            Set(home, "ui", homeUi);
+            Set(home, "confirm", confirm);
+            Set(home, "messages", picker);
+            Set(home, "room", roomGo.transform);
+            Set(touch, "home", home);
+            Set(talk, "home", home);
+            Set(ui, "home", home);
+
             // ---------- 저장·설정 ----------
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddSceneFirstInBuild(ScenePath);
@@ -436,7 +499,7 @@ namespace MindGarden.EditorTools
             EditorUtility.DisplayDialog("마음 정원",
                 "Astra 16m 정원과 합친 시험판 장면을 만들었어요.\n\n" +
                 "Game 창 위쪽 해상도를 세로(예: 1080x1920)로 바꾼 뒤 ▶(Play)를 눌러 보세요.\n" +
-                "· [정원 가꾸기]: 밭 놓기\n· 밭 클릭: 심기·물주기·수확\n· 밭 꾹 누르기: 식물 정보\n· 몽이 클릭: 말 걸기 / 꾹 누르기: 이름 정하기\n· 땅 클릭: 걷기\n· 길게 누르기: 뛰기\n· 마우스 휠: 확대·축소", "확인");
+                "· [정원 가꾸기]: 밭 놓기\n· 밭 클릭: 심기·물주기·수확\n· 밭 꾹 누르기: 식물 정보\n· 몽이 클릭: 말 걸기 / 꾹 누르기: 이름 정하기\n· 집 클릭: 들어가기\n· 땅 클릭: 걷기\n· 길게 누르기: 뛰기\n· 마우스 휠: 확대·축소", "확인");
         }
 
         // ---------- 도우미 ----------
@@ -545,6 +608,31 @@ namespace MindGarden.EditorTools
                 t.SaveAndReimport();
             }
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+
+        // 집과 방: 색과 그늘을 한 장에 구워 둔 그림. 멀리서 지글거리지 않게 밉맵을 켜요
+        private static Texture2D BakedTexture(string path)
+        {
+            TextureImporter t = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (t != null && (t.anisoLevel != 4 || t.wrapMode != TextureWrapMode.Clamp || t.textureCompression != TextureImporterCompression.CompressedHQ))
+            {
+                t.maxTextureSize = 2048;
+                t.mipmapEnabled = true;
+                t.anisoLevel = 4;
+                t.wrapMode = TextureWrapMode.Clamp;
+                t.textureCompression = TextureImporterCompression.CompressedHQ;
+                t.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        private static void SetVectors(Object target, string field, params Vector4[] values)
+        {
+            SerializedObject so = new SerializedObject(target);
+            SerializedProperty p = so.FindProperty(field);
+            p.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++) p.GetArrayElementAtIndex(i).vector4Value = values[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // 단계별 프리팹 4개를 만들고 식물 파일에 연결해요

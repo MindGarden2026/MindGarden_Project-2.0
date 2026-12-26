@@ -40,6 +40,9 @@ namespace MindGarden
         /// <summary>나무처럼 밭이 아닌 것이 칸을 차지하고 있는지 (GardenTrees가 알려 줘요)</summary>
         public Func<Vector2Int, bool> Occupied { get; set; }
 
+        /// <summary>집이 칸을 차지하고 있는지 (GardenHouse가 알려 줘요)</summary>
+        public Func<Vector2Int, bool> HouseAt { get; set; }
+
         /// <summary>심은 채로 옮겨도 되는 밭인지 (GardenPlants가 알려 줘요)</summary>
         public Func<Plot, bool> MovablePlant { get; set; }
 
@@ -77,8 +80,6 @@ namespace MindGarden
 
         private void Start()
         {
-            foreach (int b in blockedCells) blocked.Add(b);
-
             foreach (PlotCellSave s in ProgressStore.Data.plotCells)
             {
                 if (s == null || s.index < 0 || s.index >= MaxPlots || ByIndex(s.index) != null) continue;
@@ -105,8 +106,20 @@ namespace MindGarden
         /// <summary>이 칸에 밭을 놓을 수 있는지 (남은 밭 수는 따지지 않아요)</summary>
         public bool CanPlace(Vector2Int c)
         {
-            if (!InGrid(c) || blocked.Contains(Encode(c.x, c.y)) || At(c) != null) return false;
-            if (Occupied != null && Occupied(c)) return false;
+            return IsEmptyGround(c) && (HouseAt == null || !HouseAt(c));
+        }
+
+        /// <summary>밭도 나무도 없는 빈 땅인지 (집은 따지지 않아요. 집을 옮길 때 써요)</summary>
+        public bool IsEmptyGround(Vector2Int c)
+        {
+            return IsOpenLand(c) && At(c) == null && (Occupied == null || !Occupied(c));
+        }
+
+        /// <summary>돌길·바위·고정 나무가 없고 섬 안쪽인 땅인지 (놓인 것은 따지지 않아요)</summary>
+        public bool IsOpenLand(Vector2Int c)
+        {
+            if (blocked.Count == 0) foreach (int b in blockedCells) blocked.Add(b);
+            if (!InGrid(c) || blocked.Contains(Encode(c.x, c.y))) return false;
             // 칸에서 섬 가운데와 가장 먼 모서리
             float x = Mathf.Max(Mathf.Abs(c.x), Mathf.Abs(c.x + 1));
             float z = Mathf.Max(Mathf.Abs(c.y), Mathf.Abs(c.y + 1));

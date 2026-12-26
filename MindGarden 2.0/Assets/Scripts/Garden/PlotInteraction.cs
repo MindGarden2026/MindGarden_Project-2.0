@@ -23,6 +23,7 @@ namespace MindGarden
         [SerializeField] private GardenTrees trees;
         [SerializeField] private PlantInfoUI info;
         [SerializeField] private MongiTalkUI mongi;
+        [SerializeField] private HomeController home;
         [Tooltip("밭 가운데에서 이만큼 떨어져 서요 (미터)")]
         [SerializeField] private float standDistance = 0.78f;
 
@@ -76,6 +77,7 @@ namespace MindGarden
             float far;
             GardenPlots.Plot plot = FindPlot(ray, out far);
             if (OnMongi(ray, far)) { mongi.AskName(); return true; }
+            if (home != null && home.Inside) return false;
             if (plot != null)
             {
                 Vector3 above = GardenPlots.CellCenter(plot.cell) + Vector3.up * (Mathf.Max(0.3f, plants.HeightAt(plot)) + 0.12f);
@@ -98,6 +100,7 @@ namespace MindGarden
             float far;
             GardenPlots.Plot hit = FindPlot(ray, out far);
             if (OnMongi(ray, far)) { mongi.Poke(); return true; }
+            if (home != null && home.OnTap(ray, far)) return true;
             if (hit == null) return false;
 
             Vector3 center = GardenPlots.CellCenter(hit.cell);
@@ -115,7 +118,7 @@ namespace MindGarden
         private bool FindStand(Vector3 center, out Vector3 stand)
         {
             stand = center;
-            GardenNav nav = GardenNav.Instance;
+            WalkMap nav = WalkMap.Current;
             Vector3 me = mover.transform.position;
             float best = float.MaxValue;
             for (int i = 0; i < 4; i++)

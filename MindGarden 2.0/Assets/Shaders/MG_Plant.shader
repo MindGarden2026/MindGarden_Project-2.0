@@ -17,6 +17,8 @@ Shader "MindGarden/Plant"
         _Soft ("잎의 부드러운 빛", Range(0, 1)) = 0
         _Cutoff ("투명 자르기", Range(0, 1)) = 0
         _WindAmount ("바람 영향", Range(0, 2)) = 0
+        _Warm ("따뜻한 반사광 (집과 방)", Range(0, 1)) = 0
+        _Fade ("비쳐 보이기 (1 = 그대로)", Range(0, 1)) = 1
     }
     SubShader
     {
@@ -40,6 +42,8 @@ Shader "MindGarden/Plant"
             half _Soft;
             half _Cutoff;
             float _WindAmount;
+            half _Warm;
+            half _Fade;
         CBUFFER_END
 
         float4 _MG_WindDir;
@@ -105,6 +109,10 @@ Shader "MindGarden/Plant"
             {
                 half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
                 clip(tex.a - _Cutoff);
+                // 집 뒤에 누가 있을 때: 촘촘한 점무늬로 솎아 내서 비쳐 보이게 해요
+                uint2 px = uint2(i.positionCS.xy) & 3;
+                const half bayer[16] = { 0.03h, 0.53h, 0.16h, 0.66h, 0.78h, 0.28h, 0.91h, 0.41h, 0.22h, 0.72h, 0.09h, 0.59h, 0.97h, 0.47h, 0.84h, 0.34h };
+                clip(_Fade - bayer[px.y * 4 + px.x]);
                 half3 base = tex.rgb * _BaseColor.rgb;
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
@@ -117,7 +125,8 @@ Shader "MindGarden/Plant"
                 nl = lerp(nl, 0.35h + 0.65h * nl, _Soft * 0.6h);        // 얇은 잎은 뒤쪽도 빛이 조금 비쳐요
 
                 half3 bounce = lerp(half3(0.30, 0.42, 0.44), half3(0.41, 0.48, 0.50), up);
-                half3 lit = bounce + sun.color * nl * 0.71h * shadow;
+                bounce = lerp(bounce, half3(0.70, 0.65, 0.57), _Warm);     // 해를 등진 벽도 포근하게
+                half3 lit = bounce + sun.color * nl * lerp(0.71h, 0.42h, _Warm) * shadow;
 
                 half3 mask = SAMPLE_TEXTURE2D(_LightMap, sampler_LightMap, i.positionWS.xz / 18.0 + 0.5).rgb;
                 float2 drift = float2(0.057 * sin(_Time.y * 0.09), 0.018 * cos(_Time.y * 0.063));

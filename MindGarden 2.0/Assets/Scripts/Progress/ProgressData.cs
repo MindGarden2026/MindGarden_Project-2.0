@@ -56,7 +56,7 @@ namespace MindGarden
         public bool hasSplitExpansion;           // 위 두 값이 저장된 파일인지 (false면 예전 단계 값을 옮겨 써요)
         public List<PlotCellSave> plotCells = new List<PlotCellSave>();   // 내가 놓은 밭의 칸 (놓지 않은 밭은 목록에 없어요)
         public bool hasPlotLayout;
-        public int houseGx;                      // 내가 옮긴 집의 칸 (가장 뒤쪽 칸)
+        public int houseGx;                      // 내가 옮긴 집의 칸 (집 가운데 칸)
         public int houseGy;
         public bool hasHouseCell;                // 집을 옮긴 적이 있는지 (false면 기본 자리)               // plotCells가 저장된 파일인지 (false면 예전 저장: 기본 자리 그대로)            // expansionStep이 저장된 파일인지 (false면 예전 저장)
         public ShopData shop = new ShopData();   // 산 아이템과 입고 있는 것

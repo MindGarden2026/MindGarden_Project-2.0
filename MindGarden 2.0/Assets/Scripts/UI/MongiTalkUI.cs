@@ -20,6 +20,7 @@ namespace MindGarden
         [SerializeField] private GardenPlants plants;
         [SerializeField] private GardenPlotEditor editor;
         [SerializeField] private NoteUI note;
+        [SerializeField] private HomeController home;
 
         [Header("말풍선 그림")]
         [SerializeField] private Sprite bubbleSprite;
@@ -68,6 +69,7 @@ namespace MindGarden
                 plants.Harvested += OnHarvested;
             }
             if (editor != null) editor.Transplanted += OnTransplanted;
+            if (home != null) home.InsideChanged += OnHome;
         }
 
         private void OnDisable()
@@ -81,6 +83,7 @@ namespace MindGarden
                 plants.Harvested -= OnHarvested;
             }
             if (editor != null) editor.Transplanted -= OnTransplanted;
+            if (home != null) home.InsideChanged -= OnHome;
         }
 
         private void Start()
@@ -198,6 +201,11 @@ namespace MindGarden
             Say(Pick("tree_moved", CharacterDialogue.TreeMoved));
         }
 
+        private void OnHome()
+        {
+            if (!RestMode.On) Chatter(home.Inside ? Pick("home_in", CharacterDialogue.HomeEnter) : Pick("home_out", CharacterDialogue.HomeLeave));
+        }
+
         // ---------- 혼잣말 고르기 ----------
 
         private readonly List<string> keys = new List<string>();
@@ -227,7 +235,8 @@ namespace MindGarden
             else Add("no_name", CharacterDialogue.IdleNoName, 1);
             EmotionEntry today = EmotionRecords.Today;
             if (today != null) Add("today" + (int)today.Emotion, CharacterDialogue.IdleForEmotion(today.Emotion), 3);
-            if (!RestMode.On) AddGarden();      // 쉬어 가는 중이면 할 일 이야기는 하지 않아요
+            if (home != null && home.Inside) Add("room", CharacterDialogue.IdleRoom, 5);
+            else if (!RestMode.On) AddGarden();      // 쉬어 가는 중이면 할 일 이야기는 하지 않아요
 
             int total = 0;
             foreach (int w in weights) total += w;

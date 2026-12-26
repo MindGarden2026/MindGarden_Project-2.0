@@ -12,6 +12,7 @@ namespace MindGarden
         [SerializeField] private JournalUI journal;
         [SerializeField] private ComfortCardUI cards;
         [SerializeField] private BreatheUI breathe;
+        [SerializeField] private HomeController home;
 
         private GameObject openButton, shopButton, journalButton, cardButton, breatheButton, editPanel;
         private Text title, hint, doneText, removeText;
@@ -21,11 +22,13 @@ namespace MindGarden
         private void OnEnable()
         {
             if (editor != null) editor.StateChanged += Refresh;
+            if (home != null) home.InsideChanged += Refresh;
         }
 
         private void OnDisable()
         {
             if (editor != null) editor.StateChanged -= Refresh;
+            if (home != null) home.InsideChanged -= Refresh;
         }
 
         private void Start()
@@ -36,8 +39,9 @@ namespace MindGarden
         private void Refresh()
         {
             if (editor == null || openButton == null) return;
-            openButton.SetActive(!editor.IsActive);
-            shopButton.SetActive(!editor.IsActive);
+            bool inside = home != null && home.Inside;      // 집 안에서는 정원 일 버튼을 치워요
+            openButton.SetActive(!editor.IsActive && !inside);
+            shopButton.SetActive(!editor.IsActive && !inside);
             journalButton.SetActive(!editor.IsActive);
             cardButton.SetActive(!editor.IsActive);
             breatheButton.SetActive(!editor.IsActive);
@@ -63,11 +67,12 @@ namespace MindGarden
             bool planted = selected && p.HasPlant(editor.Selected);
             bool tree = editor.IsTreeSelected;
             // 아무것도 고르지 않았을 때 왼쪽 버튼은 [밭 늘리기]
-            bool nothing = !tree && !selected;
+            bool nothing = !tree && !selected && !editor.HouseSelected;
             removeButton.interactable = tree || (selected && !planted) || (nothing && p.CanBuy);
-            removeText.text = tree ? "없애기" : selected ? "거두기" : p.CanBuy ? "밭 늘리기" : "모두 늘렸어요";
+            removeText.text = tree ? "없애기" : selected || editor.HouseSelected ? "거두기" : p.CanBuy ? "밭 늘리기" : "모두 늘렸어요";
 
             if (say != null) hint.text = say;
+            else if (editor.HouseSelected) hint.text = "집을 골랐어요. 밝은 칸을 누르면\n그 칸을 가운데로 집을 옮겨요.";
             else if (editor.SelectedTree != null) hint.text = "나무를 골랐어요.\n옮길 칸을 누르거나 없앨 수 있어요.";
             else if (tree) hint.text = "묘목이 자라는 밭이에요.\n옮길 칸을 누르거나 묘목을 없앨 수 있어요.";
             else if (planted) hint.text = "식물이 자라는 밭이에요. 수확한 뒤에 옮길 수 있어요.";

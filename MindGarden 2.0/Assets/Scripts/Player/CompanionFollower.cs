@@ -84,7 +84,7 @@ namespace MindGarden
 
             Vector3 slot = target.position - target.forward * behind + target.right * side;
             slot = Clamp(slot);
-            GardenNav nav = GardenNav.Instance;
+            WalkMap nav = WalkMap.Current;
             if (nav != null) slot = nav.NearestFree(slot);
 
             Vector3 to = slot - transform.position;
@@ -149,7 +149,7 @@ namespace MindGarden
             if (d < personalSpace && d > 0.0001f)
             {
                 Vector3 p = Clamp(target.position + away / d * personalSpace);
-                GardenNav nav = GardenNav.Instance;
+                WalkMap nav = WalkMap.Current;
                 if (nav == null || nav.IsFree(p)) transform.position = p;
             }
         }
@@ -160,9 +160,20 @@ namespace MindGarden
             return v;
         }
 
+        /// <summary>다른 곳으로 바로 옮겨요 (집에 드나들 때)</summary>
+        public void Warp(Vector3 point, float yaw)
+        {
+            path.Clear();
+            following = false;
+            CurrentSpeed = 0f;
+            transform.SetPositionAndRotation(point, Quaternion.Euler(0f, yaw, 0f));
+        }
+
         private Vector3 Clamp(Vector3 p)
         {
-            // 둥근 섬: 가운데에서 boundsHalfSize(반지름)보다 멀리 못 가요
+            if (WalkMap.Current != null) return WalkMap.Current.Clamp(p);
+
+            // 지도가 없으면 가운데에서 boundsHalfSize(반지름)보다 멀리 못 가요
             Vector2 flat = new Vector2(p.x, p.z);
             if (flat.sqrMagnitude > boundsHalfSize * boundsHalfSize)
             {

@@ -42,6 +42,19 @@ namespace MindGarden
         [Tooltip("가꾸기 패널이 아래를 가려서, 화면 중심을 이만큼(미터) 앞으로 당겨요.")]
         [SerializeField] private float overviewShift = -1.6f;
 
+        [Header("집 안")]
+        [Range(20f, 70f)] [SerializeField] private float roomPitch = 38f;
+        [SerializeField] private float roomYaw = -45f;
+        [SerializeField] private float roomDistance = 12f;
+        [SerializeField] private float roomMinDistance = 5f;
+        [SerializeField] private float roomMaxDistance = 19f;
+        [Tooltip("화면 중심이 방 가운데에서 이만큼까지만 따라가요 (미터)")]
+        [SerializeField] private float roomClamp = 1.1f;
+
+        private bool inRoom;
+        private Vector3 roomCenter;
+        private float roomZoom;
+
         private bool overview;
         private float overviewBlend;        // 0 = 평소, 1 = 위에서 보기
         private float overviewZoom;
@@ -63,6 +76,28 @@ namespace MindGarden
         /// <summary>평소 카메라로 돌아가기</summary>
         public void EndOverview() { overview = false; }
 
+        /// <summary>집 안을 비추기 시작 (내 캐릭터를 방으로 옮긴 뒤에 불러 주세요)</summary>
+        public void EnterRoom(Vector3 center)
+        {
+            inRoom = true;
+            roomCenter = center;
+            roomZoom = roomDistance;
+            Snap();
+        }
+
+        /// <summary>정원으로 돌아가기 (내 캐릭터를 정원으로 옮긴 뒤에 불러 주세요)</summary>
+        public void LeaveRoom()
+        {
+            inRoom = false;
+            Snap();
+        }
+
+        private void Snap()
+        {
+            if (target != null) focus = ClampFocus(target.position);
+            Apply();
+        }
+
         /// <summary>위에서 보는 동안 화면을 끌어서 옮기기 (월드 미터)</summary>
         public void Pan(Vector3 delta)
         {
@@ -71,8 +106,12 @@ namespace MindGarden
 
         private float Zoom
         {
-            get { return overview ? overviewZoom : distance; }
-            set { if (overview) overviewZoom = value; else distance = value; }
+            get { return inRoom ? roomZoom : overview ? overviewZoom : distance; }
+            set
+            {
+                float v = Mathf.Clamp(value, inRoom ? roomMinDistance : minDistance, inRoom ? roomMaxDistance : maxDistance);
+                if (inRoom) roomZoom = v; else if (overview) overviewZoom = v; else distance = v;
+            }
         }
 
         private void Start()
@@ -96,8 +135,10 @@ namespace MindGarden
 
         private Vector3 ClampFocus(Vector3 p)
         {
-            p.x = Mathf.Clamp(p.x, -lookClamp, lookClamp);
-            p.z = Mathf.Clamp(p.z, -lookClamp, lookClamp);
+            Vector3 c = inRoom ? roomCenter : Vector3.zero;
+            float reach = inRoom ? roomClamp : lookClamp;
+            p.x = Mathf.Clamp(p.x, c.x - reach, c.x + reach);
+            p.z = Mathf.Clamp(p.z, c.z - reach, c.z + reach);
             p.y = 0f;
             return p;
         }
@@ -107,10 +148,10 @@ namespace MindGarden
             if (cam == null) return;
             cam.fieldOfView = fieldOfView;
             float k = Mathf.SmoothStep(0f, 1f, overviewBlend);
-            Quaternion rot = Quaternion.Euler(Mathf.Lerp(pitch, overviewPitch, k), yaw, 0f);
+            Quaternion rot = Quaternion.Euler(Mathf.Lerp(inRoom ? roomPitch : pitch, overviewPitch, k), inRoom ? roomYaw : yaw, 0f);
             Vector3 above = overviewFocus + new Vector3(0f, 0f, overviewShift);
             Vector3 look = Vector3.Lerp(focus + lookOffset, above, k);
-            float dist = Mathf.Lerp(distance, overviewZoom, k);
+            float dist = Mathf.Lerp(inRoom ? roomZoom : distance, overviewZoom, k);
             cam.transform.SetPositionAndRotation(look - rot * Vector3.forward * dist, rot);
         }
 
@@ -137,7 +178,7 @@ namespace MindGarden
                     if (pinchPrev > 0f)
                     {
                         float ratio = pinchPrev / Mathf.Max(d, 1f);
-                        Zoom = Mathf.Clamp(Zoom * Mathf.Pow(ratio, pinchSensitivity), minDistance, maxDistance);
+                        Zoom = Zoom * Mathf.Pow(ratio, pinchSensitivity);
                     }
                     pinchPrev = d;
                     return;
@@ -150,7 +191,7 @@ namespace MindGarden
             {
                 float s = mouse.scroll.ReadValue().y;
                 if (Mathf.Abs(s) > 0.01f)
-                    Zoom = Mathf.Clamp(Zoom - s * wheelSensitivity * Zoom, minDistance, maxDistance);
+                    Zoom = Zoom - s * wheelSensitivity * Zoom;
             }
         }
     }
