@@ -37,6 +37,8 @@ namespace MindGarden
 
         /// <summary>지금 집 안에 있는지</summary>
         public bool Inside { get; private set; }
+        /// <summary>낮에 방 바깥에 보이는 색</summary>
+        public Color RoomBackground { get { return roomBackground; } }
         public bool IsMoving { get { return moving; } }
         /// <summary>방을 꾸미는 중인지</summary>
         public bool Decorating { get { return decor != null && decor.IsActive; } }

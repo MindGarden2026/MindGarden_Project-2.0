@@ -72,7 +72,9 @@ namespace MindGarden.EditorTools
             Shader dayShader = Shader.Find("MindGarden/Daylight/Meadow");
             Shader cellShader = Shader.Find("MindGarden/CellOverlay");
             Shader plantShader = Shader.Find("MindGarden/Plant");
-            if (grassShader == null || litShader == null || dayShader == null || cellShader == null || plantShader == null)
+            Shader skyShader = Shader.Find("MindGarden/DaySky");
+            Shader glowShader = Shader.Find("MindGarden/Glow");
+            if (grassShader == null || litShader == null || dayShader == null || cellShader == null || plantShader == null || skyShader == null || glowShader == null)
             {
                 EditorUtility.DisplayDialog("마음 정원", "셰이더를 찾지 못했어요.\nConsole에 빨간 오류가 없는지 먼저 확인해 주세요.", "확인");
                 return;
@@ -95,6 +97,7 @@ namespace MindGarden.EditorTools
                 HomeArt + "MG_Room_Dresser.fbx", HomeArt + "MG_Room_Sofa.fbx", HomeArt + "MG_Room_Bookcase.fbx", HomeArt + "MG_Room_More.png",
                 HomeArt + "MG_Room_PetBed.fbx", HomeArt + "MG_Room_PetCushion.fbx", HomeArt + "MG_Room_PetBall.fbx",
                 PetArt + "MG_Pet_Cat.fbx", PetArt + "MG_Pet_Dog.fbx", PetArt + "MG_Pet_Rabbit.fbx", PetArt + "MG_Pet_Duck.fbx", PetArt + "Icons/MG_Pet_Heart.png", PetArt + "Icons/MG_Pet_Bowl.png",
+                GardenArt + "Butterflies/MG_Butterfly.png", GardenArt + "Butterflies/MG_Butterfly_1.fbx",
                 GardenArt + "Furniture/MG_Garden_Furniture.png", GardenArt + "Furniture/MG_Garden_StreetLamp.fbx", GardenArt + "Furniture/MG_Garden_Pond.fbx",
             };
             List<string> missing = needed.Where(n => AssetDatabase.LoadMainAssetAtPath(n) == null).ToList();
@@ -192,8 +195,11 @@ namespace MindGarden.EditorTools
             // ---------- 장면 ----------
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            // Astra 장면의 하늘·주변광 (안개 없음)
-            RenderSettings.skybox = AssetDatabase.LoadAssetAtPath<Material>(Day + "Sky.mat");
+            // Astra 장면의 하늘·주변광 (안개 없음). 하늘은 같은 그림을 시간대에 맞춰 다시 칠해요
+            Material daySky = LoadOrCreate("MG_DaySky", skyShader, out _);
+            daySky.SetTexture("_Clouds", AssetDatabase.LoadAssetAtPath<Material>(Day + "Sky.mat").GetTexture("_Clouds"));
+            EditorUtility.SetDirty(daySky);
+            RenderSettings.skybox = daySky;
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.71f, 0.84f, 0.84f);
             RenderSettings.fog = false;
@@ -467,6 +473,7 @@ namespace MindGarden.EditorTools
             houseView.transform.SetParent(houseGo.transform, false);
             Material houseMat = PlantMat("MG_House", plantShader, BakedTexture(HomeArt + "MG_House.png"), groundLight, 0f);
             houseMat.SetFloat("_Warm", 0.8f);
+            houseMat.SetFloat("_GlowKind", 1f);     // 밤에 창문과 문 앞 등이 켜져요
             houseMat.SetFloat("_Receive", 0f);      // 부드러운 그늘은 그림에 이미 구워져 있어요
             Place(HomeArt + "MG_House.fbx", houseView.transform, "MG_House", Vector3.zero, HomeYaw, houseMat);
             GardenHouse house = houseGo.AddComponent<GardenHouse>();
@@ -485,7 +492,9 @@ namespace MindGarden.EditorTools
             roomMat.SetFloat("_Warm", 1f);
             GameObject shell = Place(HomeArt + "MG_Room.fbx", roomGo.transform, "MG_Room", Vector3.zero, HomeYaw, roomMat);
             foreach (Renderer wall in shell.GetComponentsInChildren<Renderer>()) wall.shadowCastingMode = ShadowCastingMode.Off;   // 벽이 바닥을 어둡게 덮지 않게
+            roomMat.SetFloat("_GlowKind", 2f);      // 창밖으로 지금 하늘색이 보여요
             Material basicsMat = PlantMat("MG_Room_Basics", plantShader, BakedTexture(HomeArt + "MG_Room_Basics.png"), groundLight, 0f);
+            basicsMat.SetFloat("_GlowKind", 1f);    // 스탠드 조명
             basicsMat.SetFloat("_Warm", 1f);
             basicsMat.SetFloat("_Receive", 0f);
             Material moreMat = PlantMat("MG_Room_More", plantShader, BakedTexture(HomeArt + "MG_Room_More.png"), groundLight, 0f);
@@ -493,6 +502,7 @@ namespace MindGarden.EditorTools
             moreMat.SetFloat("_Receive", 0f);
 
             Material outdoorMat = PlantMat("MG_Garden_Furniture", plantShader, BakedTexture(GardenArt + "Furniture/MG_Garden_Furniture.png"), groundLight, 0.6f);
+            outdoorMat.SetFloat("_GlowKind", 1f);   // 가로등과 석등
             outdoorMat.SetFloat("_Warm", 0.45f);
             outdoorMat.SetFloat("_Receive", 0f);
 
@@ -703,6 +713,50 @@ namespace MindGarden.EditorTools
             Set(codex, "pets", petKeeper);
             Set(codex, "keeper", keeper);
             Set(ui, "codex", codex);
+
+            // ---------- 시간대 하늘과 빛 ----------
+            DayLight daylight = world.AddComponent<DayLight>();
+            Set(daylight, "home", home);
+            Set(daylight, "outdoor", outdoor);
+            Set(daylight, "indoor", furniture);
+            Set(daylight, "player", player.transform);
+            Set(daylight, "room", roomGo.transform);
+            Set(daylight, "avatar", avatarUi);
+            Set(daylight, "cam", cam);
+
+            // 반딧불·꽃가루·불빛 번짐과 화면 분위기
+            Material moteMat = LoadOrCreate("MG_Mote", glowShader, out _);
+            moteMat.SetFloat("_Core", 0.8f);
+            EditorUtility.SetDirty(moteMat);
+            Material haloMat = LoadOrCreate("MG_Halo", glowShader, out _);
+            haloMat.SetFloat("_Core", 0f);
+            EditorUtility.SetDirty(haloMat);
+            GardenAmbientFx ambient = new GameObject("GardenAmbientFx").AddComponent<GardenAmbientFx>();
+            Set(ambient, "home", home);
+            Set(ambient, "avatar", avatarUi);
+            Set(ambient, "player", player.transform);
+            Set(ambient, "cam", cam);
+            Set(ambient, "moteMaterial", moteMat);
+            Set(ambient, "haloMaterial", haloMat);
+            UseLeafImport(GardenArt + "Butterflies/MG_Butterfly.png");
+            Material flyMat = PlantMat("MG_Butterfly", plantShader, AssetDatabase.LoadAssetAtPath<Texture2D>(GardenArt + "Butterflies/MG_Butterfly.png"), groundLight, 0f);
+            flyMat.SetFloat("_Cutoff", 0.45f);
+            flyMat.SetFloat("_Soft", 1f);
+            GardenButterflies butterflies = new GameObject("Butterflies").AddComponent<GardenButterflies>();
+            Set(butterflies, "plots", plots);
+            Set(butterflies, "plants", plants_);
+            Set(butterflies, "home", home);
+            Set(butterflies, "avatar", avatarUi);
+            SetObjects(butterflies, "models", Enumerable.Range(1, 4).Select(n =>
+            {
+                string path = GardenArt + "Butterflies/MG_Butterfly_" + n;
+                GameObject fly = Place(path + ".fbx", null, "MG_Butterfly_" + n, Vector3.zero, 0f, flyMat);
+                Object saved = PrefabUtility.SaveAsPrefabAsset(fly, path + ".prefab");
+                Object.DestroyImmediate(fly);
+                return saved;
+            }).ToArray());
+            GardenPostFx post = new GameObject("GardenPostFx").AddComponent<GardenPostFx>();
+            Set(post, "cam", cam);
 
             // ---------- 저장·설정 ----------
             EditorSceneManager.SaveScene(scene, ScenePath);

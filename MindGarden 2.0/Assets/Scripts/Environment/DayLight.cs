@@ -1,0 +1,222 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace MindGarden
+{
+    // 현실 시간을 따라 바뀌는 하늘과 빛
+    //  - 새벽 → 낮 → 노을 → 밤. 시각은 TimeOfDay(기기 시계, 계절별 해 뜨고 지는 시각)를 따라가요.
+    //  - 등불의 색(#FFCA5A)과 켜지는 때, 창문의 일렁임은 1.0과 같아요.
+    //  - 어두워지면 집 창문, 문 앞 등, 가로등, 석등, 방 조명이 켜지고 둘레가 따뜻하게 밝아져요.
+    //  - 집 안은 밖보다 덜 어두워요. 캐릭터를 꾸미는 옷방은 색을 고르기 쉽게 늘 낮이에요.
+    // 색을 고치려면 인스펙터의 새벽·노을·밤 값을 바꾸세요. (Light: 낮의 색에 곱해요)
+    public class DayLight : MonoBehaviour
+    {
+        [System.Serializable]
+        public struct Look
+        {
+            [Tooltip("낮의 색에 곱하는 빛 (linear)")] public Vector3 light;
+            [Tooltip("색을 차분하게 (0 = 그대로)")] [Range(0f, 1f)] public float mute;
+            [Tooltip("집 안의 빛 (linear)")] public Vector3 roomLight;
+            public Color skyTop, skyMid, skyLow, cloud;
+            [Tooltip("집 안에 있을 때 방 바깥 / 방 창문 밖의 색")] public Color roomBack, window;
+            [Range(0f, 1f)] public float stars, moon;
+        }
+
+        [SerializeField] private HomeController home;
+        [SerializeField] private GardenFurniture outdoor;
+        [SerializeField] private RoomFurniture indoor;
+        [SerializeField] private Transform player;
+        [SerializeField] private Transform room;
+        [SerializeField] private AvatarUI avatar;
+        [SerializeField] private Camera cam;
+
+        [Header("시간대")]
+        [SerializeField] private Look dawn = new Look
+        {
+            light = new Vector3(0.86f, 0.74f, 0.84f), mute = 0.10f, roomLight = new Vector3(0.90f, 0.85f, 0.88f),
+            skyTop = Hex(0x7F97D6), skyMid = Hex(0xF0B9C4), skyLow = Hex(0xFFE3C6), cloud = Hex(0xFFF1EC),
+            roomBack = Hex(0xCFD2D8), window = Hex(0xF0C4C8), stars = 0.15f, moon = 0f,
+        };
+        [SerializeField] private Look dusk = new Look
+        {
+            light = new Vector3(1.12f, 0.66f, 0.60f), mute = 0.12f, roomLight = new Vector3(0.92f, 0.74f, 0.66f),
+            skyTop = Hex(0x6A66B0), skyMid = Hex(0xEE957F), skyLow = Hex(0xFFCF90), cloud = Hex(0xFFC9AC),
+            roomBack = Hex(0xD9B9A0), window = Hex(0xF0A07C), stars = 0.10f, moon = 0f,
+        };
+        [SerializeField] private Look night = new Look
+        {
+            light = new Vector3(0.140f, 0.215f, 0.470f), mute = 0.34f, roomLight = new Vector3(0.40f, 0.40f, 0.52f),
+            skyTop = Hex(0x0B1536), skyMid = Hex(0x1B2F63), skyLow = Hex(0x33508C), cloud = Hex(0x7088BD),
+            roomBack = Hex(0x1D2745), window = Hex(0x1C2F66), stars = 1f, moon = 1f,
+        };
+
+        [Header("등불")]
+        [SerializeField] private Color lampTint = Hex(0xFFCA5A);
+        [Tooltip("정원 / 방의 등불 세기")]
+        [SerializeField] private float gardenLamp = 0.8f;
+        [SerializeField] private float roomLamp = 1.1f;
+
+        private const int MaxLamps = 6;     // MG_Day.hlsl의 MG_MAX_LAMPS와 같게
+        private static readonly int DimId = Shader.PropertyToID("_MG_Dim");
+        private static readonly int LampColorId = Shader.PropertyToID("_MG_LampColor");
+        private static readonly int LampsId = Shader.PropertyToID("_MG_Lamps");
+        private static readonly int LampCountId = Shader.PropertyToID("_MG_LampCount");
+        private static readonly int GlowId = Shader.PropertyToID("_MG_Glow");
+        private static readonly int WindowId = Shader.PropertyToID("_MG_Window");
+        private static readonly int SkyTopId = Shader.PropertyToID("_MG_SkyTop");
+        private static readonly int SkyMidId = Shader.PropertyToID("_MG_SkyMid");
+        private static readonly int SkyLowId = Shader.PropertyToID("_MG_SkyLow");
+        private static readonly int CloudId = Shader.PropertyToID("_MG_CloudColor");
+        private static readonly int StarsId = Shader.PropertyToID("_MG_Stars");
+        private static readonly int MoonId = Shader.PropertyToID("_MG_MoonLight");
+
+        private readonly Vector4[] slots = new Vector4[MaxLamps];
+        private readonly List<Vector4> lamps = new List<Vector4>();
+        private float lampTimer;
+        private bool wasInside;
+        private Vector3 near;
+
+        /// <summary>지금 얼마나 밤인지 (0 = 낮, 1 = 한밤)</summary>
+        public static float Night { get; private set; }
+        /// <summary>등불이 켜진 정도 (0 = 꺼짐)</summary>
+        public static float LampPower { get; private set; }
+        /// <summary>둘레가 번져 보일 등과 창문 (xyz: 자리, w: 크기)</summary>
+        public static readonly List<Vector4> Halos = new List<Vector4>();
+
+        private static Color Hex(int rgb) { return new Color(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f, 1f); }
+
+        private void OnDisable()
+        {
+            // 편집 화면이 밤 색으로 남지 않게 낮으로 되돌려요
+            Night = LampPower = 0f;
+            Halos.Clear();
+            TimeOfDay.DebugHour = -1f;
+            Shader.SetGlobalVector(DimId, Vector4.zero);
+            Shader.SetGlobalVector(LampColorId, Vector4.zero);
+            Shader.SetGlobalFloat(LampCountId, 0);
+            Shader.SetGlobalFloat(GlowId, 0f);
+            Shader.SetGlobalVector(WindowId, Vector4.zero);
+            Shader.SetGlobalVector(SkyTopId, Vector4.zero);
+        }
+
+        // 카메라와 다른 화면이 모두 정해진 다음에 색을 보내요
+        private void LateUpdate()
+        {
+            float n = 0f, du = 0f, da = 0f;
+            bool dressing = avatar != null && avatar.IsOpen;
+            if (TimeOfDay.Enabled && !dressing) TimeOfDay.Get(out n, out du, out da);
+            Night = n;
+
+            bool inside = home != null && home.Inside;
+            bool evening = du >= da;
+            Look w = evening ? dusk : dawn;
+            float warm = Mathf.Max(du, da);
+
+            // 낮 → 노을(새벽) → 밤 순서로 덧칠해요
+            Vector3 light = Vector3.Lerp(Vector3.one, inside ? w.roomLight : w.light, warm);
+            light = Vector3.Lerp(light, inside ? night.roomLight : night.light, n);
+            float mute = Mathf.Lerp(Mathf.Lerp(0f, w.mute, warm), night.mute, n);
+            if (inside) mute *= 0.3f;
+            Shader.SetGlobalVector(DimId, new Vector4(1f - light.x, 1f - light.y, 1f - light.z, mute));
+
+            // 하늘. 새 하늘색을 섞는 정도(a)가 0이면 낮 그림 그대로예요
+            float blend = 1f - (1f - warm) * (1f - n);
+            Shader.SetGlobalVector(SkyTopId, Linear(Mix(w.skyTop, night.skyTop, warm, n), blend));
+            Shader.SetGlobalVector(SkyMidId, Linear(Mix(w.skyMid, night.skyMid, warm, n), 1f));
+            Shader.SetGlobalVector(SkyLowId, Linear(Mix(w.skyLow, night.skyLow, warm, n), 1f));
+            Shader.SetGlobalVector(CloudId, Linear(Mix(w.cloud, night.cloud, warm, n), 1f));
+            Shader.SetGlobalFloat(StarsId, Mathf.Lerp(w.stars * warm, night.stars, n));
+            Shader.SetGlobalFloat(MoonId, night.moon * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((n - 0.4f) / 0.6f)));
+
+            // 창문과 등: 노을이 지고 어두워지기 시작하면 천천히 켜져요
+            float power = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((n - 0.25f) / 0.45f));
+            LampPower = power;
+            Shader.SetGlobalVector(LampColorId, Linear(lampTint, 1f) * (power * (inside ? roomLamp : gardenLamp)));
+            float flicker = Accessibility.ReduceMotion ? 1f : 0.93f + 0.07f * Mathf.Sin(Time.time * 3f);
+            Shader.SetGlobalFloat(GlowId, power * flicker);
+            Shader.SetGlobalVector(WindowId, Linear(Mix(w.window, night.window, warm, n), blend * 0.9f));
+
+            lampTimer -= Time.unscaledDeltaTime;
+            if (power <= 0.001f) Shader.SetGlobalFloat(LampCountId, 0);
+            else if (lampTimer <= 0f || inside != wasInside)
+            {
+                lampTimer = 0.2f;
+                wasInside = inside;
+                SendLamps(inside);
+            }
+
+            if (inside && !dressing && cam != null)
+                cam.backgroundColor = Color.Lerp(home.RoomBackground, Mix(w.roomBack, night.roomBack, warm, n), blend);
+        }
+
+        // 노을(새벽)과 밤 사이의 색. 낮과 섞는 정도는 따로 정해요
+        private static Color Mix(Color warmColor, Color nightColor, float warm, float n)
+        {
+            float sum = warm * (1f - n) + n;
+            return sum <= 0.0001f ? warmColor : Color.Lerp(warmColor, nightColor, n / sum);
+        }
+
+        private static Vector4 Linear(Color c, float a)
+        {
+            Color l = c.linear;
+            return new Vector4(l.r, l.g, l.b, a);
+        }
+
+        // ---------- 등불 자리 ----------
+
+        private void SendLamps(bool inside)
+        {
+            lamps.Clear();
+            Halos.Clear();
+            if (inside)
+            {
+                lamps.Add(At(room.position + new Vector3(0f, 1.9f, 0f), 2.6f));     // 방 전체를 은은하게
+                foreach (FurnitureField.Piece p in indoor.All) 
+                {
+                    if (!p.item.glowsAtNight) continue;
+                    lamps.Add(At(p.view.position + Vector3.up * 1.05f, 2.9f));
+                    Halos.Add(At(p.view.position + Vector3.up * 1.0f, 1.3f));
+                }
+            }
+            else
+            {
+                if (home != null && home.House.Placed)
+                {
+                    Vector3 c = home.House.Center;
+                    lamps.Add(At(c + new Vector3(-0.30f, 0.95f, -1.75f), 3.0f));    // 문 앞 등
+                    lamps.Add(At(c + new Vector3(0.75f, 0.70f, -2.00f), 2.3f));     // 창문에서 새어 나오는 빛
+                    Halos.Add(At(c + new Vector3(-0.12f, 0.86f, -1.40f), 0.9f));    // 문 앞 등
+                    Halos.Add(At(c + new Vector3(0.58f, 0.90f, -1.25f), 1.3f));     // 큰 창문
+                    Halos.Add(At(c + new Vector3(0f, 1.72f, -1.25f), 0.9f));        // 둥근 창문
+                }
+                foreach (FurnitureField.Piece p in outdoor.All)
+                {
+                    if (!p.item.glowsAtNight) continue;
+                    float top = 0f;
+                    foreach (Renderer r in p.parts) top = Mathf.Max(top, r.bounds.max.y);
+                    bool tall = top > 1.2f;         // 가로등은 높이 달려서 멀리, 석등은 발밑만 비춰요
+                    lamps.Add(At(p.view.position + Vector3.up * (tall ? 1.55f : 0.5f), tall ? 4.6f : 2.4f));
+                    Halos.Add(At(p.view.position + Vector3.up * (tall ? 1.55f : 0.47f), tall ? 1.5f : 0.7f));
+                }
+            }
+
+            // 많으면 내 캐릭터와 가까운 것부터
+            if (lamps.Count > MaxLamps)
+            {
+                near = player.position;
+                lamps.Sort(ByDistance);
+            }
+            int count = Mathf.Min(lamps.Count, MaxLamps);
+            for (int i = 0; i < count; i++) slots[i] = lamps[i];
+            Shader.SetGlobalVectorArray(LampsId, slots);
+            Shader.SetGlobalFloat(LampCountId, count);
+        }
+
+        private int ByDistance(Vector4 a, Vector4 b)
+        {
+            return ((Vector3)a - near).sqrMagnitude.CompareTo(((Vector3)b - near).sqrMagnitude);
+        }
+
+        private static Vector4 At(Vector3 p, float range) { return new Vector4(p.x, p.y, p.z, range); }
+    }
+}

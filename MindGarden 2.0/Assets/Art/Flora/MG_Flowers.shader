@@ -39,6 +39,7 @@ Shader "MindGarden/Flowers"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Assets/Shaders/MG_Day.hlsl"
 
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             CBUFFER_START(UnityPerMaterial)
@@ -84,6 +85,7 @@ Shader "MindGarden/Flowers"
                 float2 uv : TEXCOORD2;
                 half   sheen      : TEXCOORD3;
                 half   fogFactor  : TEXCOORD4;
+                half3  lamps      : TEXCOORD6;   // 밤의 등불
                 half2  patchVar   : TEXCOORD5;   // x: 햇빛 얼룩, y: 포기 밝기 차이
             };
 
@@ -152,6 +154,7 @@ Shader "MindGarden/Flowers"
                 o.positionCS = TransformWorldToHClip(posWS);
                 o.uv = v.uv;
                 o.sheen      = wave * _MG_WindStrength * bendT;
+                o.lamps      = MGLamps(posWS, half3(0, 1, 0));
                 o.fogFactor  = ComputeFogFactor(o.positionCS.z);
                 o.patchVar   = half2(SoftPatch(pivotWS.xz * _PatchScale), Hash21(pivotWS.xz) * 2.0 - 1.0);
                 return o;
@@ -183,6 +186,7 @@ Shader "MindGarden/Flowers"
 
                 half3 col = albedo * (direct * 0.75 + ambient * 0.5);
                 col *= 1.0 - 0.35 * gl.b * 0.5;
+                col = MGDay(col, albedo, i.lamps);
                 col = MixFog(col, i.fogFactor);
                 return half4(col, 1);
             }

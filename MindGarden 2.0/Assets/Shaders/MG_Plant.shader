@@ -18,6 +18,7 @@ Shader "MindGarden/Plant"
         _Cutoff ("투명 자르기", Range(0, 1)) = 0
         _WindAmount ("바람 영향", Range(0, 2)) = 0
         _Warm ("따뜻한 반사광 (집과 방)", Range(0, 1)) = 0
+        [Enum(None, 0, Lamp, 1, Window, 2)] _GlowKind ("그림의 투명한 자리 (1 밤에 켜지는 등과 창문, 2 하늘이 보이는 방 창문)", Float) = 0
         _Fade ("비쳐 보이기 (1 = 그대로)", Range(0, 1)) = 1
     }
     SubShader
@@ -27,6 +28,7 @@ Shader "MindGarden/Plant"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+        #include "Assets/Shaders/MG_Day.hlsl"
 
         TEXTURE2D(_BaseMap);  SAMPLER(sampler_BaseMap);
         TEXTURE2D(_LightMap); SAMPLER(sampler_LightMap);
@@ -44,6 +46,7 @@ Shader "MindGarden/Plant"
             float _WindAmount;
             half _Warm;
             half _Fade;
+            half _GlowKind;
         CBUFFER_END
 
         float4 _MG_WindDir;
@@ -139,6 +142,13 @@ Shader "MindGarden/Plant"
                 c += _Surface * shade * half3(0.012, 0.026, 0.078);
                 half edge = 1.0h - saturate(dot(n, (half3)GetWorldSpaceNormalizeViewDir(i.positionWS)));
                 c += half3(0.056, 0.058, 0.023) * edge * edge * nl * (1.0h - _Soft);
+
+                // 시간대 빛과 등불
+                c = MGDay(c, base, MGLamps(i.positionWS, n));
+                half mark = 1.0h - tex.a;
+                half3 lampFace = half3(1.25, 0.80, 0.27) * (0.8h + 0.5h * dot(base, half3(0.3, 0.59, 0.11)));
+                c = lerp(c, lampFace, mark * _MG_Glow * (_GlowKind > 0.5h && _GlowKind < 1.5h ? 1.0h : 0.0h));
+                c = lerp(c, _MG_Window.rgb, mark * _MG_Window.a * (_GlowKind > 1.5h ? 1.0h : 0.0h));
                 return half4(c, 1);
             }
             ENDHLSL

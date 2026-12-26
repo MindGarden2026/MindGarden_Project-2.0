@@ -6,7 +6,7 @@ namespace MindGarden
     public enum GraphicsTierLevel { Low = 0, Medium = 1, High = 2 }
 
     // 그래픽 품질(낮음/보통/높음)을 기억하고, 바뀌면 알려 줘요.
-    //  - 지금은 풀 개수만 바꿔요. 나중에 그림자·후처리도 여기에 붙여요.
+    //  - 풀 개수, 화면 분위기(GardenPostFx), 반딧불·꽃가루(GardenAmbientFx)가 따라가요.
     //  - (1.0의 GraphicsQuality를 옮길 때 이 파일과 합칠 예정)
     public static class GraphicsTier
     {

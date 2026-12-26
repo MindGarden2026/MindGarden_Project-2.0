@@ -36,6 +36,7 @@ Material:
     - _Contact: 1
     - _Cutoff: 0
     - _Fade: 1
+    - _GlowKind: 0
     - _Grass: 0
     - _Receive: 1
     - _Soft: 0

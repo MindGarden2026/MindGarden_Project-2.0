@@ -5,7 +5,7 @@ namespace MindGarden
     // 시험용 화면 표시 (에디터와 개발용 빌드에서만 보여요. 출시 빌드에서는 아무것도 안 나와요)
     //  - FPS(초당 화면 수), 풀 개수
     //  - 그래픽 품질 Low / Mid / High 바꾸기
-    //  - 바람 세기 조절
+    //  - 바람 세기 조절, 시각 바꿔 보기
     // 실기기에서 풀밭이 끊기지 않는지 확인할 때 써요.
     public class DevOverlay : MonoBehaviour
     {
@@ -73,7 +73,7 @@ namespace MindGarden
                 return;
             }
 
-            Rect r = new Rect(10, top, 360, 320);
+            Rect r = new Rect(10, top, 360, 392);
             screenRect = new Rect(r.x * scale, r.y * scale, r.width * scale, r.height * scale);
             GUI.Box(r, GUIContent.none);
             GUILayout.BeginArea(new Rect(r.x + 10, r.y + 8, r.width - 20, r.height - 16));
@@ -96,6 +96,14 @@ namespace MindGarden
                 float s = GUILayout.HorizontalSlider(wind.Strength, 0f, 1f, GUILayout.Height(30));
                 if (Mathf.Abs(s - wind.Strength) > 0.001f) wind.SetWind(s, wind.Gust, 0f);
             }
+
+            // 시각 바꿔 보기 (시험용. Now를 누르면 진짜 시각으로)
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(string.Format("Time {0:0.0}{1}", TimeOfDay.Hour, TimeOfDay.DebugHour < 0f ? " (now)" : ""), GUILayout.Width(130));
+            float hour = GUILayout.HorizontalSlider(TimeOfDay.Hour, 0f, 23.9f, GUILayout.Height(30));
+            if (Mathf.Abs(hour - TimeOfDay.Hour) > 0.02f) TimeOfDay.DebugHour = hour;
+            if (GUILayout.Button("Now", GUILayout.Width(60), GUILayout.Height(34))) TimeOfDay.DebugHour = -1f;
+            GUILayout.EndHorizontal();
 
             // 식물 빨리 감기 (시험용)
             GardenPlants plants = GardenPlants.Instance;

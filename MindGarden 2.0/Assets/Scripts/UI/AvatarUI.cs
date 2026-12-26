@@ -67,6 +67,9 @@ namespace MindGarden
 
         // ---------- 열고 닫기 ----------
 
+        /// <summary>옷방이 열려 있는지</summary>
+        public bool IsOpen { get { return open; } }
+
         public void Open()
         {
             if (!open && !moving) StartCoroutine(Enter());

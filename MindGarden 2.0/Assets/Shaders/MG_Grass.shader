@@ -44,6 +44,7 @@ Shader "MindGarden/Grass"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Assets/Shaders/MG_Day.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _GroundColor;
@@ -88,6 +89,7 @@ Shader "MindGarden/Grass"
                 half   colorT     : TEXCOORD2;
                 half   sheen      : TEXCOORD3;
                 half   fogFactor  : TEXCOORD4;
+                half3  lamps      : TEXCOORD6;   // 밤의 등불
                 half2  patchVar   : TEXCOORD5;   // x: 햇빛 얼룩, y: 포기 밝기 차이
             };
 
@@ -156,6 +158,7 @@ Shader "MindGarden/Grass"
                 o.positionCS = TransformWorldToHClip(posWS);
                 o.colorT     = v.color.r;
                 o.sheen      = wave * _MG_WindStrength * bendT;
+                o.lamps      = MGLamps(posWS, half3(0, 1, 0));
                 o.fogFactor  = ComputeFogFactor(o.positionCS.z);
                 o.patchVar   = half2(SoftPatch(pivotWS.xz * _PatchScale), Hash21(pivotWS.xz) * 2.0 - 1.0);
                 return o;
@@ -192,6 +195,7 @@ Shader "MindGarden/Grass"
 
                 half3 col = albedo * (direct * 0.75 + ambient * 0.5);
                 col *= 1.0 - 0.35 * gl.b * (1.0 - t);
+                col = MGDay(col, albedo, i.lamps);
                 col = MixFog(col, i.fogFactor);
                 return half4(col, 1);
             }

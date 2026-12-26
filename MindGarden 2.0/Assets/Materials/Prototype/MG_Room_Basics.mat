@@ -36,6 +36,7 @@ Material:
     - _Contact: 0
     - _Cutoff: 0
     - _Fade: 1
+    - _GlowKind: 1
     - _Receive: 0
     - _Soft: 0
     - _Strength: 0.9

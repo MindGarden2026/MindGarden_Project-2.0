@@ -19,6 +19,7 @@ Shader "MindGarden/Daylight/Meadow"
    #pragma fragment frag
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+   #include "Assets/Shaders/MG_Day.hlsl"
    TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
    TEXTURE2D(_LightMap); SAMPLER(sampler_LightMap);
    CBUFFER_START(UnityPerMaterial)
@@ -50,6 +51,7 @@ Shader "MindGarden/Daylight/Meadow"
     half3 v=GetWorldSpaceNormalizeViewDir(i.world);
     half edge=1-saturate(dot(n,v));
     c+=half3(.056,.058,.023)*edge*edge*nl*(1-_Grass);
+    c=MGDay(c,base,MGLamps(i.world,n));
     return half4(c,1);
    }
    ENDHLSL
