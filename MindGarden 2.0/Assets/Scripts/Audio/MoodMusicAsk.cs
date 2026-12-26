@@ -35,7 +35,7 @@ namespace MindGarden
             while (note.IsOpen) yield return null;
             yield return new WaitForSecondsRealtime(afterJournal);
             // 그사이 다른 일을 시작했으면 묻지 않아요
-            if (note.IsOpen || confirm.IsOpen || AudioManager.Breathing || editor.IsBusy || home.IsMoving || home.Decorating) yield break;
+            if (note.IsOpen || confirm.IsOpen || AudioManager.Breathing || editor.IsBusy || home.IsMoving || home.Decorating || MeadowController.Active) yield break;
 
             bool on = AudioManager.Mood.HasValue;
             confirm.Open("음악을 들어 볼까요?",

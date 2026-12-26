@@ -17,8 +17,9 @@ namespace MindGarden
         [SerializeField] private AvatarUI avatar;
         [SerializeField] private PetUI pets;
         [SerializeField] private CodexUI codex;
+        [SerializeField] private MeadowController walk;
 
-        private GameObject openButton, shopButton, journalButton, cardButton, breatheButton, avatarButton, petButton, codexButton, editPanel, decorButton;
+        private GameObject openButton, shopButton, journalButton, cardButton, breatheButton, avatarButton, petButton, codexButton, walkButton, editPanel, decorButton;
         private Text title, hint, doneText, removeText;
         private Button removeButton;
         private string notice;      // 밭 늘리기 결과. 다음에 무언가를 누르면 원래 안내로 돌아가요
@@ -26,6 +27,7 @@ namespace MindGarden
         private void OnEnable()
         {
             if (editor != null) editor.StateChanged += Refresh;
+            MeadowController.Changed += Refresh;
             if (home != null) home.InsideChanged += Refresh;
             if (home != null && home.Decor != null) home.Decor.StateChanged += Refresh;
         }
@@ -33,6 +35,7 @@ namespace MindGarden
         private void OnDisable()
         {
             if (editor != null) editor.StateChanged -= Refresh;
+            MeadowController.Changed -= Refresh;
             if (home != null) home.InsideChanged -= Refresh;
             if (home != null && home.Decor != null) home.Decor.StateChanged -= Refresh;
         }
@@ -46,9 +49,11 @@ namespace MindGarden
         {
             if (editor == null || openButton == null) return;
             bool inside = home != null && home.Inside;      // 집 안에서는 정원 일 버튼을 치워요
-            openButton.SetActive(!editor.IsBusy && !inside);
-            shopButton.SetActive(!editor.IsBusy && !inside);
-            bool busy = editor.IsBusy || (home != null && home.Decorating);
+            bool away = MeadowController.Active;            // 산책 중에는 화면을 비워요
+            openButton.SetActive(!editor.IsBusy && !inside && !away);
+            shopButton.SetActive(!editor.IsBusy && !inside && !away);
+            walkButton.SetActive(!editor.IsBusy && !inside && !away);
+            bool busy = away || editor.IsBusy || (home != null && home.Decorating);
             journalButton.SetActive(!busy);
             cardButton.SetActive(!busy);
             breatheButton.SetActive(!busy);
@@ -143,6 +148,12 @@ namespace MindGarden
             Anchor(open.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 60f));
             open.onClick.AddListener(() => editor.Enter());
             openButton = open.gameObject;
+
+            // 평소: 정원 가꾸기 위
+            Button stroll = MakeButton("Walk", Safe, "산책 가기", pillSprite, null, new Vector2(340f, 132f));
+            Anchor(stroll.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 208f));
+            stroll.onClick.AddListener(() => walk.AskGo());
+            walkButton = stroll.gameObject;
 
             // 평소: 왼쪽 아래 버튼
             Button store = MakeButton("Shop", Safe, "씨앗 가게", pillSprite, null, new Vector2(300f, 132f));

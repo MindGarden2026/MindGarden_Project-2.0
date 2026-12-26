@@ -61,6 +61,8 @@ namespace MindGarden
         public void Toast(string message)
         {
             toastText.text = message;
+            // 산책 중에는 조이스틱을 가리지 않게 더 위에 띄워요
+            ((RectTransform)toastFade.transform).anchoredPosition = new Vector2(0f, MeadowController.Active ? 500f : 230f);
             toastTime = Mathf.Max(2.2f, message.Length * 0.09f);    // 긴 문구는 더 오래 보여요
         }
 

@@ -107,6 +107,9 @@ namespace MindGarden
         /// <summary>숨을 따라 움직이는 바람 소리의 크기 (0~1)</summary>
         public static float BreathLevel { get; set; }
 
+        /// <summary>따로 트는 환경음(파도 소리)에 곱할 크기. 설정한 소리 크기와 숨 고르기를 따라가요.</summary>
+        public static float AmbientLevel { get { return instance != null ? instance.calm * MusicVolume : 0f; } }
+
         /// <summary>기분 음악이 흐르는 중이면 그 기분</summary>
         public static EmotionType? Mood { get { return instance != null ? instance.mood : null; } }
 
@@ -190,7 +193,7 @@ namespace MindGarden
             if (e == null || e.clips == null || e.clips.Length == 0) return;
             AudioClip clip = e.clips[UnityEngine.Random.Range(0, e.clips.Length)];
             if (clip == null) return;
-            bool step = id == SfxId.StepGrass || id == SfxId.StepFloor || id == SfxId.StepSnow;
+            bool step = id == SfxId.StepGrass || id == SfxId.StepFloor || id == SfxId.StepSnow || id == SfxId.StepSand;
             if (!step) played = true;
 
             // 쉬고 있는 자리를 찾고, 없으면 가장 오래된 것을 써요

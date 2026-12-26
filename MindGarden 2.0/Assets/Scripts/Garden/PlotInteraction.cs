@@ -27,6 +27,7 @@ namespace MindGarden
         [SerializeField] private HomeController home;
         [SerializeField] private PetKeeper pets;
         [SerializeField] private PetUI petUi;
+        [SerializeField] private MeadowController walk;
         [Tooltip("밭 가운데에서 이만큼 떨어져 서요 (미터)")]
         [SerializeField] private float standDistance = 0.78f;
 
@@ -78,6 +79,12 @@ namespace MindGarden
         private bool OnHold(Ray ray)
         {
             float far;
+            if (MeadowController.Active)
+            {
+                if (!OnMongi(ray, float.MaxValue)) return false;
+                mongi.AskName();
+                return true;
+            }
             GardenPlots.Plot plot = FindPlot(ray, out far);
             if (OnMongi(ray, far)) { mongi.AskName(); return true; }
             if (home != null && home.Inside) return false;
@@ -101,12 +108,20 @@ namespace MindGarden
         private bool OnTap(Ray ray)
         {
             float far;
-            GardenPlots.Plot hit = FindPlot(ray, out far);
             float petFar;
+            if (MeadowController.Active)        // 산책 중: 친구들과 돌아가는 문만 눌러요
+            {
+                Pet buddy = pets.Hit(ray, out petFar);
+                if (OnMongi(ray, petFar)) { mongi.Poke(); return true; }
+                if (buddy != null) { petUi.OpenProfile(buddy); return true; }
+                return walk.OnTap(ray, float.MaxValue);
+            }
+            GardenPlots.Plot hit = FindPlot(ray, out far);
             Pet pet = pets.Hit(ray, out petFar);
             if (pet != null && petFar < far && !OnMongi(ray, petFar)) { petUi.OpenProfile(pet); return true; }
             if (OnMongi(ray, far)) { mongi.Poke(); return true; }
             if (home != null && home.OnTap(ray, far)) return true;
+            if (walk != null && walk.OnTap(ray, far)) return true;
             if (hit == null) return false;
 
             Vector3 center = GardenPlots.CellCenter(hit.cell);

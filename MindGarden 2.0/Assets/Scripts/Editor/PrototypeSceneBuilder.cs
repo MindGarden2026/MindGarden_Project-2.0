@@ -51,6 +51,7 @@ namespace MindGarden.EditorTools
         private const string HomeArt = "Assets/Art/Home/";
         private const string PetArt = "Assets/Art/Pets/";
         private const string AudioArt = "Assets/Audio/";
+        private const string WalkArt = "Assets/Art/Walk/";
         private const float HomeYaw = 180f;     // Unity가 이 모델들을 읽을 때 반 바퀴 돌려 놓아서, 문이 앞을 보게 다시 돌려요
         private const float GrassRadius = 7.7f;
         private const float WalkRadius = 7.2f;
@@ -100,6 +101,7 @@ namespace MindGarden.EditorTools
                 HomeArt + "MG_Room_PetBed.fbx", HomeArt + "MG_Room_PetCushion.fbx", HomeArt + "MG_Room_PetBall.fbx",
                 PetArt + "MG_Pet_Cat.fbx", PetArt + "MG_Pet_Dog.fbx", PetArt + "MG_Pet_Rabbit.fbx", PetArt + "MG_Pet_Duck.fbx", PetArt + "Icons/MG_Pet_Heart.png", PetArt + "Icons/MG_Pet_Bowl.png",
                 GardenArt + "Butterflies/MG_Butterfly.png", GardenArt + "Butterflies/MG_Butterfly_1.fbx",
+                WalkArt + "MG_Walk_Ground.fbx", WalkArt + "MG_Walk_Trees.fbx", WalkArt + "MG_Walk_Gate.fbx", WalkArt + "MG_Walk_Map.bytes", WalkArt + "MG_Walk_Sea.fbx", WalkArt + "MG_Walk_Beach.fbx", WalkArt + "MG_Walk_Beach.png", WalkArt + "MG_Walk_Lighthouse.fbx", AudioArt + "Ambient/amb_waves.ogg", WalkArt + "MG_Walk_Clouds.png", WalkArt + "MG_Icon_Mongi.png", WalkArt + "MG_Walk_Stick_Base.png", WalkArt + "MG_Walk_Stick_Knob.png", WalkArt + "MG_Walk_Card.png", WalkArt + "MG_Walk_Minimap.png", WalkArt + "MG_Walk_Marker.png", WalkArt + "MG_Walk_Props.png",
                 AudioArt + "Main/bgm_main_1.ogg", AudioArt + "Ambient/amb_night.ogg", AudioArt + "Sfx/sfx_tap.wav",
                 GardenArt + "Furniture/MG_Garden_Furniture.png", GardenArt + "Furniture/MG_Garden_StreetLamp.fbx", GardenArt + "Furniture/MG_Garden_Pond.fbx",
             };
@@ -776,6 +778,37 @@ namespace MindGarden.EditorTools
                 Object.DestroyImmediate(fly);
                 return saved;
             }).ToArray());
+            // ---------- 산책 초원 ----------
+            MeadowController walk = new GameObject("Walk").AddComponent<MeadowController>();
+            WalkUI walkUi = new GameObject("WalkUI").AddComponent<WalkUI>();
+            SetKit(walkUi);
+            Set(walkUi, "walk", walk);
+            Set(walkUi, "pets", petKeeper);
+            Set(walkUi, "messages", picker);
+            Set(walkUi, "player", mover.transform);
+            Set(walkUi, "cam", cam);
+            Set(walkUi, "mapSprite", IconSprite(WalkArt + "MG_Walk_Minimap.png"));
+            Set(walkUi, "markerSprite", IconSprite(WalkArt + "MG_Walk_Marker.png"));
+            Set(walkUi, "mongiIcon", IconSprite(WalkArt + "MG_Icon_Mongi.png"));
+            Set(walkUi, "stickBase", IconSprite(WalkArt + "MG_Walk_Stick_Base.png"));
+            Set(walkUi, "stickKnob", IconSprite(WalkArt + "MG_Walk_Stick_Knob.png"));
+            Set(walkUi, "cardSprite", BorderSprite(WalkArt + "MG_Walk_Card.png", 34f));
+            MakeMeadow(walk, plantShader, groundLight, outdoorMat, flowers, mask, mover.transform);
+            Set(walk, "gardenMap", nav);
+            Set(walk, "home", home);
+            Set(walk, "curtain", homeUi);
+            Set(walk, "editor", plotEditor);
+            Set(walk, "mover", mover);
+            Set(walk, "mongi", follower);
+            Set(walk, "pets", petKeeper);
+            Set(walk, "rig", rig);
+            Set(walk, "cam", cam);
+            Set(walk, "sun", sun);
+            Set(walk, "ui", walkUi);
+            Set(walk, "confirm", confirm);
+            Set(touch, "walk", walk);
+            Set(ui, "walk", walk);
+
             GardenPostFx post = new GameObject("GardenPostFx").AddComponent<GardenPostFx>();
             Set(post, "cam", cam);
 
@@ -808,7 +841,164 @@ namespace MindGarden.EditorTools
             EditorUtility.DisplayDialog("마음 정원",
                 "Astra 16m 정원과 합친 시험판 장면을 만들었어요.\n\n" +
                 "Game 창 위쪽 해상도를 세로(예: 1080x1920)로 바꾼 뒤 ▶(Play)를 눌러 보세요.\n" +
-                "· [정원 가꾸기]: 밭 놓기\n· 밭 클릭: 심기·물주기·수확\n· 밭 꾹 누르기: 식물 정보\n· 몽이 클릭: 말 걸기 / 꾹 누르기: 이름 정하기\n· 집 클릭: 들어가기\n· 땅 클릭: 걷기\n· 길게 누르기: 뛰기\n· 마우스 휠: 확대·축소", "확인");
+                "· [정원 가꾸기]: 밭 놓기\n· 밭 클릭: 심기·물주기·수확\n· 밭 꾹 누르기: 식물 정보\n· 몽이 클릭: 말 걸기 / 꾹 누르기: 이름 정하기\n· 집 클릭: 들어가기\n· 가장자리 문이나 [산책 가기]: 초원 산책\n· 땅 클릭: 걷기\n· 길게 누르기: 뛰기\n· 마우스 휠: 확대·축소", "확인");
+        }
+
+        // ---------- 산책 초원 ----------
+
+        // 초원은 정원에서 멀리 떨어진 곳에 두고, 산책할 때만 켜요. 땅·나무·물건의 자리는 모델 안에 들어 있어요
+        private static void MakeMeadow(MeadowController walk, Shader plantShader, Texture2D groundLight, Material lampMat, Material gardenFlowers, byte[] mask, Transform player)
+        {
+            GameObject root = new GameObject("Meadow");
+            root.transform.position = new Vector3(0f, 0f, 400f);
+            Texture2D clouds = CloudTexture(WalkArt + "MG_Walk_Clouds.png");
+            Material skyMat = WalkMat("MG_WalkSky", "MindGarden/WalkSky"), waterMat = WalkMat("MG_WalkWater", "MindGarden/WalkWater");
+            Material seaMat = WalkMat("MG_WalkSea", "MindGarden/WalkSea"), beamMat = WalkMat("MG_WalkBeam", "MindGarden/WalkBeam");
+            seaMat.SetTexture("_Clouds", clouds);
+            skyMat.SetTexture("_Clouds", clouds);
+            waterMat.SetTexture("_Clouds", clouds);
+            Material groundMat = WalkMat("MG_WalkGround", "MindGarden/WalkGround"), hillMat = WalkMat("MG_WalkHills", "MindGarden/WalkGround");
+            groundMat.SetTexture("_Path", BakedTexture(WalkArt + "MG_Walk_Path.png"));
+            hillMat.SetFloat("_PathAmount", 0f);
+            hillMat.SetFloat("_Shore", 1f);
+            Material grassMat = WalkMat("MG_WalkGrass", "MindGarden/WalkGrass");
+            grassMat.enableInstancing = true;
+
+            // 나무: 큰 나무와 가까운 나무는 바람에 흔들리고, 먼 숲은 가만히 있어요
+            string leaves = WalkArt + "MG_Walk_Tree.png";
+            UseLeafImport(leaves);
+            Material treeMat = PlantMat("MG_WalkTrees", plantShader, AssetDatabase.LoadAssetAtPath<Texture2D>(leaves), groundLight, 0f);
+            Material forestMat = PlantMat("MG_WalkForest", plantShader, AssetDatabase.LoadAssetAtPath<Texture2D>(leaves), groundLight, 0f);
+            foreach (Material m in new[] { treeMat, forestMat })
+            {
+                m.SetFloat("_Cutoff", 0.45f);
+                m.SetFloat("_Soft", 1f);
+                m.SetFloat("_SnowTake", 0.8f);
+            }
+            treeMat.SetFloat("_WindAmount", 0.22f);
+            forestMat.SetFloat("_WindAmount", 0f);
+            forestMat.SetFloat("_Receive", 0f);
+            Material propMat = PlantMat("MG_WalkProps", plantShader, BakedTexture(WalkArt + "MG_Walk_Props.png"), groundLight, 0f);
+            propMat.SetFloat("_SnowTake", 0.9f);
+            propMat.SetFloat("_Warm", 0.3f);
+            Material beachMat = PlantMat("MG_WalkBeach", plantShader, BakedTexture(WalkArt + "MG_Walk_Beach.png"), groundLight, 0f);
+            beachMat.SetFloat("_SnowTake", 0.9f);
+            beachMat.SetFloat("_Warm", 0.2f);
+            Material flowerMat = LoadOrCreate("MG_WalkFlowers", gardenFlowers.shader, out _);
+            flowerMat.CopyPropertiesFromMaterial(gardenFlowers);
+            flowerMat.SetFloat("_GroundLightAmount", 0f);     // 정원의 그늘 지도는 여기서 쓰지 않아요
+            flowerMat.enableInstancing = true;
+            foreach (Material m in new[] { skyMat, waterMat, groundMat, hillMat, grassMat, treeMat, forestMat, propMat, flowerMat, seaMat, beamMat, beachMat }) EditorUtility.SetDirty(m);
+
+            Transform t = root.transform;
+            GameObject ground = Place(WalkArt + "MG_Walk_Ground.fbx", t, "Ground", Vector3.zero, HomeYaw, groundMat);
+            foreach (MeshFilter mf in ground.GetComponentsInChildren<MeshFilter>()) mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;      // 땅 누르기용
+            NoShadow(ground);
+            NoShadow(Place(WalkArt + "MG_Walk_Hills.fbx", t, "Hills", Vector3.zero, HomeYaw, hillMat));
+            Place(WalkArt + "MG_Walk_Trees.fbx", t, "Trees", Vector3.zero, HomeYaw, treeMat);
+            NoShadow(Place(WalkArt + "MG_Walk_Forest.fbx", t, "Forest", Vector3.zero, HomeYaw, forestMat));
+            NoShadow(Place(WalkArt + "MG_Walk_Water.fbx", t, "Water", Vector3.zero, HomeYaw, waterMat));
+            Place(WalkArt + "MG_Walk_Fence.fbx", t, "Fence", Vector3.zero, HomeYaw, propMat);
+            Place(WalkArt + "MG_Walk_Rocks.fbx", t, "Rocks", Vector3.zero, HomeYaw, propMat);
+            NoShadow(Place(WalkArt + "MG_Walk_PondPlants.fbx", t, "PondPlants", Vector3.zero, HomeYaw, propMat));
+            Place(WalkArt + "MG_Walk_Gate.fbx", t, "Gate", new Vector3(0f, -0.05f, -19f), HomeYaw, propMat);
+            Place(WalkArt + "MG_Walk_Bench.fbx", t, "Bench", new Vector3(1.55f, 1.855f, 6.6f), HomeYaw + 38f, propMat);
+            GameObject[] posts =
+            {
+                Place(GardenArt + "Furniture/MG_Garden_StreetLamp.fbx", t, "Lamp_Gate", new Vector3(1.75f, -0.16f, -17.9f), HomeYaw, lampMat),
+                Place(GardenArt + "Furniture/MG_Garden_StreetLamp.fbx", t, "Lamp_Bench", new Vector3(0.15f, 1.77f, 7.6f), HomeYaw, lampMat),
+                Place(GardenArt + "Furniture/MG_Garden_StreetLamp.fbx", t, "Lamp_Beach", new Vector3(2.0f, 0.08f, 19.3f), HomeYaw, lampMat),
+            };
+
+            // 언덕 너머의 바다
+            NoShadow(Place(WalkArt + "MG_Walk_Sea.fbx", t, "Sea", Vector3.zero, HomeYaw, seaMat));
+            Place(WalkArt + "MG_Walk_Beach.fbx", t, "Beach", Vector3.zero, HomeYaw, beachMat);
+            NoShadow(Place(WalkArt + "MG_Walk_Lighthouse.fbx", t, "Lighthouse", new Vector3(-47f, -0.75f, 47f), HomeYaw, beachMat));
+            GameObject beacon = new GameObject("Beacon");
+            beacon.transform.SetParent(t, false);
+            beacon.transform.localPosition = new Vector3(-47f, 6.65f, 47f);
+
+            MeadowNav map = root.AddComponent<MeadowNav>();
+            Set(map, "map", AssetDatabase.LoadAssetAtPath<TextAsset>(WalkArt + "MG_Walk_Map.bytes"));
+            MeadowGrass grass = root.AddComponent<MeadowGrass>();
+            Set(grass, "nav", map);
+            Set(grass, "grass", grassMat);
+            Set(grass, "flowerMaterial", flowerMat);
+            SetObjects(grass, "flowers", new[] { "White", "Pink", "Yellow", "Blue", "White" }.Select(n => (Object)LoadMesh(Art + "Flora/MG_Flower_" + n + ".fbx")).ToArray());
+            WalkSeaside seaside = root.AddComponent<WalkSeaside>();
+            Set(seaside, "nav", map);
+            Set(seaside, "player", player);
+            Set(seaside, "waves", Clip("Ambient/amb_waves.ogg"));
+            Set(seaside, "beam", beacon.transform);
+            Set(seaside, "beamMaterial", beamMat);
+            root.SetActive(false);
+
+            // 정원 가장자리의 문: 바위나 나무가 없는 자리를 찾아 바깥을 보게 세워요
+            float angle = GateAngle(mask);
+            Vector3 out_ = new Vector3(Mathf.Cos(angle * Mathf.Deg2Rad), 0f, Mathf.Sin(angle * Mathf.Deg2Rad));
+            GameObject holder = new GameObject("GardenGate");
+            holder.transform.SetPositionAndRotation(out_ * 7.5f, Quaternion.LookRotation(out_));
+            holder.transform.localScale = Vector3.one * 0.8f;
+            Place(WalkArt + "MG_Walk_Gate.fbx", holder.transform, "Gate", Vector3.zero, HomeYaw, propMat);
+
+            Set(walk, "meadow", root);
+            Set(walk, "nav", map);
+            Set(walk, "grass", grass);
+            Set(walk, "sky", skyMat);
+            Set(walk, "beacon", beacon.transform);
+            Set(walk, "gate", holder.transform);
+            SetObjects(walk, "lamps", posts.Select(p => (Object)p.transform).ToArray());
+        }
+
+        // 돌길이 이어지는 오른쪽 아래부터 살펴봐요 (0 = 오른쪽, -90 = 앞쪽)
+        private static float GateAngle(byte[] mask)
+        {
+            const int res = GrassMask.Resolution;
+            foreach (float angle in new[] { -52f, -62f, -44f, -72f, -36f, -82f, -92f, -102f, -28f, -112f })
+            {
+                float cx = Mathf.Cos(angle * Mathf.Deg2Rad) * 7.4f, cz = Mathf.Sin(angle * Mathf.Deg2Rad) * 7.4f;
+                bool clear = true;
+                for (int x = -9; clear && x <= 9; x++)
+                    for (int z = -9; clear && z <= 9; z++)
+                    {
+                        int ix = Mathf.FloorToInt((cx + x * 0.1f + GrassMask.HalfSize) * GrassMask.CellsPerMeter), iz = Mathf.FloorToInt((cz + z * 0.1f + GrassMask.HalfSize) * GrassMask.CellsPerMeter);
+                        if (ix < 0 || iz < 0 || ix >= res || iz >= res) continue;
+                        int k = iz * res + ix;
+                        clear = (mask[k >> 3] & (1 << (k & 7))) == 0;
+                    }
+                if (clear) return angle;
+            }
+            return -52f;
+        }
+
+        private static Material WalkMat(string name, string shader)
+        {
+            Shader s = Shader.Find(shader);
+            Material m = LoadOrCreate(name, s, out _);
+            m.shader = s;
+            return m;
+        }
+
+        private static void NoShadow(GameObject go)
+        {
+            foreach (Renderer r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        // 구름 그림: 빛의 세기를 담은 그림이라 색 보정을 하지 않고, 가로로 이어 붙여요
+        private static Texture2D CloudTexture(string path)
+        {
+            TextureImporter t = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (t != null && (t.sRGBTexture || t.maxTextureSize != 4096 || t.mipmapEnabled || t.wrapMode != TextureWrapMode.Repeat))
+            {
+                t.sRGBTexture = false;
+                t.maxTextureSize = 4096;
+                t.mipmapEnabled = false;
+                t.wrapMode = TextureWrapMode.Repeat;
+                t.alphaIsTransparency = false;
+                t.textureCompression = TextureImporterCompression.CompressedHQ;
+                t.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
         // ---------- 소리 목록 ----------
@@ -884,6 +1074,7 @@ namespace MindGarden.EditorTools
             Sfx(lib, SfxId.VoiceDuck, 0.5f, 0.05f, "duck_1", "duck_2");
             Sfx(lib, SfxId.StepGrass, 0.16f, 0.1f, "step_grass_1", "step_grass_2", "step_grass_3");
             Sfx(lib, SfxId.StepFloor, 0.26f, 0.08f, "step_floor_1", "step_floor_2", "step_floor_3");
+            Sfx(lib, SfxId.StepSand, 0.22f, 0.08f, "step_sand_1", "step_sand_2", "step_sand_3");
             Sfx(lib, SfxId.StepSnow, 0.22f, 0.08f, "step_snow_1", "step_snow_2", "step_snow_3");
             Sfx(lib, SfxId.Card, 0.8f, 0.02f, "card");
             Sfx(lib, SfxId.Write, 0.7f, 0.05f, "write");
@@ -1047,6 +1238,20 @@ namespace MindGarden.EditorTools
                 t.spriteImportMode = SpriteImportMode.Single;
                 t.alphaIsTransparency = true;
                 t.mipmapEnabled = false;
+                t.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+
+        // 크기를 늘려도 모서리가 그대로인 칸 그림
+        private static Sprite BorderSprite(string path, float border)
+        {
+            IconSprite(path);
+            TextureImporter t = AssetImporter.GetAtPath(path) as TextureImporter;
+            Vector4 b = new Vector4(border, border, border, border);
+            if (t != null && t.spriteBorder != b)
+            {
+                t.spriteBorder = b;
                 t.SaveAndReimport();
             }
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);

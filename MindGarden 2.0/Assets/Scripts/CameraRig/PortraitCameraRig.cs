@@ -56,6 +56,20 @@ namespace MindGarden
         [Tooltip("방 꾸미기: 아래 창에 가리지 않게 방을 화면 위로 올리는 정도 (미터)")]
         [SerializeField] private float decorLift = 2.1f;
 
+        [Header("산책 (캐릭터 뒤에서 낮게)")]
+        [SerializeField] private float walkFieldOfView = 62f;
+        [SerializeField] private float walkDistance = 3.7f;
+        [SerializeField] private float walkMinDistance = 2.4f, walkMaxDistance = 6.5f;
+        [Tooltip("발밑에서 카메라까지의 높이 (미터)")]
+        [SerializeField] private float walkHeight = 1.55f;
+        [Tooltip("위아래 각도 (도). 0보다 작으면 하늘 쪽을 봐요.")]
+        [SerializeField] private float walkPitch = -1.5f;
+
+        private bool walking;
+        private float walkYaw, walkTilt, walkZoom, lookedAt = -10f;
+        private Vector3 walkFocus, walkBefore;
+        private PlayerMover3D walker;
+
         private bool portrait;              // 캐릭터 꾸미기: 가까이서 마주 보기
         private Vector3 portraitAt;
         private float faceY, faceView, faceScreen, faceYNow, faceViewNow, faceScreenNow;
@@ -144,6 +158,67 @@ namespace MindGarden
             Apply();
         }
 
+        // ---------- 산책 ----------
+
+        /// <summary>산책 카메라 시작 (내 캐릭터를 초원으로 옮긴 뒤에 불러 주세요). yaw: 처음 바라보는 방향</summary>
+        public void BeginWalk(float yaw)
+        {
+            walking = true;
+            walkYaw = yaw;
+            walkTilt = 0f;
+            walkZoom = walkDistance;
+            lookedAt = -10f;
+            walkFocus = walkBefore = target.position;
+            walker = target.GetComponent<PlayerMover3D>();
+            if (walker != null) walker.DragHandler = LookAround;
+            Apply();
+        }
+
+        /// <summary>정원 카메라로 돌아가기 (내 캐릭터를 정원으로 옮긴 뒤에 불러 주세요)</summary>
+        public void EndWalk()
+        {
+            walking = false;
+            if (walker != null) walker.DragHandler = null;
+            Snap();
+        }
+
+        // 손가락으로 민 만큼 둘러봐요
+        private void LookAround(Vector2 delta)
+        {
+            walkYaw -= delta.x / Mathf.Max(1, Screen.width) * 130f;
+            walkTilt = Mathf.Clamp(walkTilt + delta.y / Mathf.Max(1, Screen.height) * 70f, -14f, 20f);
+            lookedAt = Time.time;
+        }
+
+        private void FollowWalk()
+        {
+            float dt = Time.deltaTime;
+            Vector3 moved = target.position - walkBefore;
+            moved.y = 0f;
+            walkBefore = target.position;
+            // 걷는 쪽으로 천천히 돌아가요. 직접 둘러본 뒤에는 잠깐 그대로 두고, 이쪽으로 걸어올 때는 거의 돌지 않아요
+            if (dt > 0f && moved.magnitude / dt > 0.3f && Time.time - lookedAt > 2.5f)
+            {
+                float turn = Mathf.DeltaAngle(walkYaw, Quaternion.LookRotation(moved).eulerAngles.y);
+                float ease = Mathf.InverseLerp(175f, 90f, Mathf.Abs(turn));
+                // 조이스틱은 화면 방향대로 걷기 때문에, 빨리 돌면 제자리에서 맴돌아요. 그래서 더 천천히 돌아요
+                walkYaw += turn * ease * (1f - Mathf.Exp(-(WalkStick.Held ? 0.45f : 0.9f) * dt));
+                walkTilt = Mathf.Lerp(walkTilt, 0f, 1f - Mathf.Exp(-0.5f * dt));
+            }
+            walkFocus = Vector3.Lerp(walkFocus, target.position, 1f - Mathf.Exp(-7f * dt));
+        }
+
+        private void ApplyWalk()
+        {
+            cam.fieldOfView = walkFieldOfView;
+            float far = walkZoom / Mathf.Max(0.1f, walkDistance), high = walkHeight * Mathf.Lerp(0.75f, 1f, far);
+            Vector3 at = walkFocus - Quaternion.Euler(0f, walkYaw, 0f) * Vector3.forward * walkZoom;
+            float ground = WalkMap.Current != null ? WalkMap.Current.HeightAt(at) : 0f;
+            at.y = Mathf.Max(walkFocus.y + high, ground + 1.0f);      // 언덕 속으로 들어가지 않게
+            float lift = Mathf.Atan2(at.y - walkFocus.y - high, walkZoom) * Mathf.Rad2Deg;
+            cam.transform.SetPositionAndRotation(at, Quaternion.Euler(walkPitch + walkTilt + lift * 0.9f, walkYaw, 0f));
+        }
+
         private void Snap()
         {
             if (target != null) focus = ClampFocus(target.position);
@@ -164,9 +239,10 @@ namespace MindGarden
 
         private float Zoom
         {
-            get { return decorating ? decorZoom : inRoom ? roomZoom : overview ? overviewZoom : distance; }
+            get { return walking ? walkZoom : decorating ? decorZoom : inRoom ? roomZoom : overview ? overviewZoom : distance; }
             set
             {
+                if (walking) { walkZoom = Mathf.Clamp(value, walkMinDistance, walkMaxDistance); return; }
                 float v = Mathf.Clamp(value, inRoom ? roomMinDistance : minDistance, inRoom ? roomMaxDistance : maxDistance);
                 if (decorating) decorZoom = v; else if (inRoom) roomZoom = v; else if (overview) overviewZoom = v; else distance = v;
             }
@@ -193,6 +269,12 @@ namespace MindGarden
                 return;
             }
             HandleZoom();
+            if (walking)
+            {
+                FollowWalk();
+                Apply();
+                return;
+            }
             if (target != null)
             {
                 Vector3 want = ClampFocus(target.position);
@@ -217,6 +299,7 @@ namespace MindGarden
         private void Apply()
         {
             if (cam == null) return;
+            if (walking) { ApplyWalk(); return; }
             cam.fieldOfView = fieldOfView;
             if (portrait)
             {
@@ -251,7 +334,7 @@ namespace MindGarden
                 Vector2 a = Vector2.zero, b = Vector2.zero;
                 foreach (var t in ts.touches)
                 {
-                    if (!t.press.isPressed) continue;
+                    if (!t.press.isPressed || PlayerMover3D.IsStick(t)) continue;
                     if (count == 0) a = t.position.ReadValue();
                     else if (count == 1) b = t.position.ReadValue();
                     count++;

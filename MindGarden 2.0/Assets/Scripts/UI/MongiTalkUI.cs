@@ -73,6 +73,7 @@ namespace MindGarden
             }
             if (editor != null) editor.Transplanted += OnTransplanted;
             if (home != null) home.InsideChanged += OnHome;
+            MeadowController.Changed += OnWalk;
             if (home != null && home.Decor != null) home.Decor.Finished += OnDecorated;
             if (gardenDecor != null) gardenDecor.Finished += OnGardenDecorated;
             if (avatar != null) avatar.Closed += OnDressed;
@@ -91,6 +92,7 @@ namespace MindGarden
             }
             if (editor != null) editor.Transplanted -= OnTransplanted;
             if (home != null) home.InsideChanged -= OnHome;
+            MeadowController.Changed -= OnWalk;
             if (home != null && home.Decor != null) home.Decor.Finished -= OnDecorated;
             if (gardenDecor != null) gardenDecor.Finished -= OnGardenDecorated;
             if (avatar != null) avatar.Closed -= OnDressed;
@@ -218,6 +220,11 @@ namespace MindGarden
             if (!RestMode.On) Chatter(home.Inside ? Pick("home_in", CharacterDialogue.HomeEnter) : Pick("home_out", CharacterDialogue.HomeLeave));
         }
 
+        private void OnWalk()
+        {
+            if (!RestMode.On) Chatter(MeadowController.Active ? Pick("walk_out", CharacterDialogue.WalkEnter) : Pick("walk_back", CharacterDialogue.WalkLeave));
+        }
+
         private void OnDecorated(bool changed)
         {
             if (changed) Say(Pick("decorated", CharacterDialogue.Decorated));
@@ -269,7 +276,12 @@ namespace MindGarden
             if (today != null) Add("today" + (int)today.Emotion, CharacterDialogue.IdleForEmotion(today.Emotion), 3);
             if (pets != null && pets.Pets.Count > 0) Add("pets", CharacterDialogue.IdlePets, 2);
             AddWeather(hour);
-            if (home != null && home.Inside) Add("room", CharacterDialogue.IdleRoom, 5);
+            if (MeadowController.Active)
+            {
+                Add("walk", CharacterDialogue.IdleWalk, 7);
+                if (MeadowController.Instance.Nav.ToSea(player.position) < 13f) Add("sea", CharacterDialogue.IdleSea, 24);
+            }
+            else if (home != null && home.Inside) Add("room", CharacterDialogue.IdleRoom, 5);
             else if (!RestMode.On) AddGarden();      // 쉬어 가는 중이면 할 일 이야기는 하지 않아요
 
             int total = 0;

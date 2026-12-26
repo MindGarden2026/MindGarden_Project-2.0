@@ -9,6 +9,7 @@ namespace MindGarden
     //  - 땅을 톡 누르면 그곳으로 걸어가요.
     //  - 꾹 누르고 있으면 손가락을 따라 뛰어요. 손을 떼면 멈춰요.
     //  - 두 손가락(확대·축소) 중에는 움직이지 않아요.
+    //  - 산책 중에는 옆으로 밀어서 둘러볼 수 있고 (DragHandler), 조이스틱으로도 걸어요 (WalkStick).
     // 모델 바꾸기: Visual Root 아래 임시 도형을 지우고 Astra 모델을 넣은 뒤,
     //             모델의 Animator를 Animator 칸에 끌어다 놓으세요. ('Speed' float 값으로 걷기·뛰기 전환)
     public class PlayerMover3D : MonoBehaviour
@@ -55,6 +56,11 @@ namespace MindGarden
         /// <summary>꾹 누르기 시작할 때 먼저 물어봐요. true를 돌려주면 뛰지 않아요 (식물 정보 보기용).</summary>
         public System.Func<Ray, bool> HoldHandler { get; set; }
         private bool held;
+
+        /// <summary>누른 채로 밀 때 불러요 (화면에서 움직인 만큼). 비어 있으면 미는 동작은 쓰지 않아요. 산책 카메라가 써요.</summary>
+        public System.Action<Vector2> DragHandler { get; set; }
+        private bool looking;
+        private Vector2 pressAt;
 
         private readonly List<Vector3> path = new List<Vector3>();   // 지나갈 지점들 (마지막이 도착점)
         private int pathAt;
@@ -103,7 +109,7 @@ namespace MindGarden
                 Vector2 first = Vector2.zero;
                 foreach (var t in ts.touches)
                 {
-                    if (!t.press.isPressed) continue;
+                    if (!t.press.isPressed || IsStick(t)) continue;
                     if (count == 0) first = t.position.ReadValue();
                     count++;
                 }
@@ -119,6 +125,12 @@ namespace MindGarden
             return true;
         }
 
+        /// <summary>조이스틱을 누르고 있는 손가락인지</summary>
+        public static bool IsStick(UnityEngine.InputSystem.Controls.TouchControl t)
+        {
+            return WalkStick.TouchId != 0 && t.touchId.ReadValue() == WalkStick.TouchId;
+        }
+
         private void ReadInput()
         {
             if (InputLocked || Busy)
@@ -127,6 +139,14 @@ namespace MindGarden
                 runMode = false;
                 Stop();
                 return;
+            }
+
+            if (WalkStick.Held)
+            {
+                // 조이스틱으로 걷는 동안 다른 손가락은 둘러보기만 해요
+                if (hasTarget) Stop();
+                runMode = false;
+                looking = true;
             }
 
             Vector2 pos;
@@ -148,6 +168,18 @@ namespace MindGarden
                     pressTime = Time.time;
                     runMode = false;
                     held = false;
+                    looking = WalkStick.Held;
+                    pressAt = lastPointer = pos;
+                }
+                if (DragHandler != null && !runMode && !held)
+                {
+                    if (!looking && (pos - pressAt).magnitude > Screen.width * 0.03f) looking = true;
+                    if (looking)
+                    {
+                        DragHandler(pos - lastPointer);
+                        lastPointer = pos;
+                        return;
+                    }
                 }
                 lastPointer = pos;
 
@@ -179,6 +211,7 @@ namespace MindGarden
             {
                 pressing = false;
                 if (held) { held = false; return; }
+                if (looking) { looking = false; return; }     // 둘러본 것이라 걷지 않아요
                 Vector3 p;
                 if (runMode)
                 {
@@ -330,6 +363,21 @@ namespace MindGarden
                 }
             }
 
+            Vector2 stick = InputLocked || Busy ? Vector2.zero : WalkStick.Value;
+            if (stick != Vector2.zero && cam != null)
+            {
+                // 살짝 밀면 걷고, 끝까지 밀면 뛰어요. 막힌 곳에서는 옆으로 미끄러져요
+                float push = stick.magnitude;
+                IsRunning = push > (IsRunning ? 0.72f : 0.82f);
+                wantSpeed = IsRunning ? runSpeed : walkSpeed * Mathf.Lerp(0.45f, 1f, push / 0.72f);
+                Vector3 want = Quaternion.Euler(0f, cam.transform.eulerAngles.y, 0f) * new Vector3(stick.x, 0f, stick.y).normalized;
+                dir = Slide(want);
+                if (dir == Vector3.zero) wantSpeed = 0f;
+                else wantSpeed *= Mathf.Max(0.4f, Vector3.Dot(dir, want));
+                dist = float.MaxValue;
+            }
+            else if (!hasTarget) IsRunning = false;
+
             CurrentSpeed = Mathf.MoveTowards(CurrentSpeed, wantSpeed, acceleration * Time.deltaTime);
             if (dir.sqrMagnitude < 0.0001f)
             {
@@ -347,6 +395,25 @@ namespace MindGarden
             float step = Mathf.Min(CurrentSpeed * Time.deltaTime, dist);
             Vector3 next = ClampToBounds(transform.position + dir * step);
             transform.position = next;
+        }
+
+        private static readonly float[] slideAngles = { 0f, 25f, -25f, 50f, -50f, 75f, -75f };
+
+        // 이쪽으로 갈 수 있는지 보고, 막혔으면 비스듬히 갈 수 있는 쪽을 찾아요. 다 막혔으면 0
+        private Vector3 Slide(Vector3 want)
+        {
+            WalkMap nav = WalkMap.Current;
+            Vector3 me = transform.position;
+            if (nav == null || !nav.IsFree(me)) return want;
+            foreach (float a in slideAngles)
+            {
+                Vector3 d = Quaternion.Euler(0f, a, 0f) * want;
+                Vector3 near = nav.Clamp(me + d * 0.12f), far = nav.Clamp(me + d * 0.3f);
+                Vector3 went = far - me;
+                went.y = 0f;
+                if (nav.IsFree(near) && nav.IsFree(far) && went.magnitude > 0.2f) return d;      // 0.2보다 짧으면 초원 끝이에요
+            }
+            return Vector3.zero;
         }
 
         // ---------- 겉모습 ----------
@@ -368,6 +435,7 @@ namespace MindGarden
         private void ShowMarker(Vector3 p)
         {
             if (tapMarker == null) return;
+            if (WalkMap.Current != null) p.y = WalkMap.Current.HeightAt(p);
             tapMarker.position = p + Vector3.up * 0.02f;
             tapMarker.gameObject.SetActive(true);
             markerTime = 0f;

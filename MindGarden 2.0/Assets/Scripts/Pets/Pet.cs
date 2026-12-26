@@ -8,6 +8,7 @@ namespace MindGarden
     //  - 앉아서 쉬다가 → 가끔 걷고 → 졸리면 자요. 친해질수록 내 캐릭터 곁으로 자주 와요.
     //  - 방에 침대나 방석이 있으면 거기서 자고, 털실 공이 있으면 놀아요.
     //  - 정원에 비가 오면 집 문 앞으로 와서 쉬어요.
+    //  - 산책에 데려가면 내 캐릭터 왼쪽에서 나란히 걸어요.
     //  - 길을 막지 않아요. 내 캐릭터가 다가오면 살짝 비켜요.
     // PetKeeper가 데려온 만큼 만들어 주므로 직접 붙일 필요는 없어요.
     public class Pet : MonoBehaviour
@@ -32,6 +33,8 @@ namespace MindGarden
         private FurnitureField.Piece spot;          // 자고 있는 침대나 갖고 노는 공
         private Vector3 spotAt;
         private bool facing;                        // 프로필을 보는 동안 이쪽을 봐요
+        private bool strolling, chasing;            // 산책에 따라나선 동안 / 따라잡는 중
+        private float still, repath;
 
         public PetDefinition Definition { get; private set; }
         public PetEntry Entry { get { return entry; } }
@@ -65,6 +68,23 @@ namespace MindGarden
             speed = 0f;
             transform.SetPositionAndRotation(point, Quaternion.Euler(0f, yaw, 0f));
             Rest(Random.Range(1f, 4f));
+        }
+
+        /// <summary>산책에 따라나서거나(true) 돌아와서 다시 스스로 지내요(false)</summary>
+        public void Stroll(bool on, Vector3 point, float yaw)
+        {
+            Warp(point, yaw);
+            strolling = on;
+            chasing = false;
+            still = 0f;
+            if (on) rig.SetPose(PetRig.Pose.Stand);
+        }
+
+        // 떠오르던 하트가 남지 않게
+        private void OnDisable()
+        {
+            for (int i = transform.childCount - 1; i >= 0; i--)
+                if (transform.GetChild(i).name == "Heart") Destroy(transform.GetChild(i).gameObject);
         }
 
         /// <summary>이 자리를 눌렀을 때 이 친구가 눌리는지</summary>
@@ -110,6 +130,7 @@ namespace MindGarden
         {
             float dt = Time.deltaTime;
             WalkMap map = keeper.Map;
+            if (strolling) { Follow(map, dt); return; }
             bool busy = keeper.Quiet;       // 가구나 밭을 놓는 동안에는 가만히 있어요
             float want = 0f;
 
@@ -141,6 +162,53 @@ namespace MindGarden
             if (facing && state != State.Sleep) TurnTo(Flat(Eye.position - transform.position), 220f * dt);
             if (state == State.Sit || state == State.Walk) MakeWay(map);
             rig.Tick(dt, speed, state == State.Play);
+            ShowBowl();
+        }
+
+        // ---------- 산책 ----------
+
+        // 내 캐릭터의 왼쪽 앞에서 나란히 걸어요. 멀어지면 뛰어오고, 오래 서 있으면 앉아요
+        private void Follow(WalkMap map, float dt)
+        {
+            Vector3 slot = keeper.StrollSpot;
+            if (!map.IsFree(slot)) slot = map.NearestFree(slot);
+            float away = Flat(slot - transform.position).magnitude;
+            chasing = !facing && away > (chasing ? 0.10f : 0.42f);
+            float want = 0f;
+            if (chasing)
+            {
+                Vector3 goal = slot;
+                if (!map.Clear(transform.position, slot))
+                {
+                    if (Time.time >= repath || path.Count == 0)
+                    {
+                        repath = Time.time + 0.3f;
+                        map.FindPath(transform.position, slot, path);
+                    }
+                    while (path.Count > 1 && Flat(path[0] - transform.position).magnitude < 0.10f) path.RemoveAt(0);
+                    if (path.Count > 0) goal = path[0];
+                }
+                else path.Clear();
+                Vector3 to = Flat(goal - transform.position);
+                TurnTo(to, 420f * dt);
+                want = Mathf.Clamp(away * 2.6f, 0.3f, 3.4f);
+                speed = Mathf.MoveTowards(speed, want, dt * 7f);
+                float hop = Definition.gait == PetGait.Hop ? 0.35f + rig.Air * 1.7f : 1f;
+                float move = Mathf.Min(speed * hop * Mathf.Clamp01(Vector3.Dot(transform.forward, to.normalized) * 1.4f - 0.1f) * dt, to.magnitude);
+                Vector3 p = map.Clamp(transform.position + to.normalized * move);
+                transform.position = p;
+                still = 0f;
+                rig.SetPose(PetRig.Pose.Stand);
+            }
+            else
+            {
+                speed = Mathf.MoveTowards(speed, 0f, dt * 7f);
+                still += dt;
+                if (still > 2.5f && rig.Current != PetRig.Pose.Sit) rig.SetPose(PetRig.Pose.Sit);
+                if (facing) TurnTo(Flat(Eye.position - transform.position), 220f * dt);
+            }
+            LookAround(dt);
+            rig.Tick(dt, Mathf.Min(speed / Mathf.Max(0.1f, Definition.walkSpeed) * 0.6f, 2.4f), false);
             ShowBowl();
         }
 

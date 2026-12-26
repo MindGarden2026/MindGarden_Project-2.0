@@ -13,6 +13,7 @@ float  _MG_LampCount;
 half   _MG_Glow;                    // 창문과 등이 빛나는 정도
 half4  _MG_Fog;                     // rgb: 안개 색, a: 짙기
 half   _MG_Snow;                    // 눈이 쌓인 정도
+float4 _MG_Haze;                    // rgb: 먼 곳이 물드는 하늘색, a: 1미터마다 짙어지는 정도 (산책 초원에서만, 정원은 0)
 half4  _MG_Window;                  // rgb: 방 창문 밖의 하늘색, a: 섞는 정도
 
 half3 MGLamps(float3 positionWS, half3 n)
@@ -48,7 +49,7 @@ void MGSnow(inout half3 c, inout half3 base, half up, float3 positionWS, half ta
 }
 
 // 안개: 얼룩덜룩하게 천천히 흘러가요
-half3 MGFog(half3 c, float3 positionWS)
+half3 MGMist(half3 c, float3 positionWS)
 {
     if (_MG_Fog.a < 0.004) return c;
     float2 q = positionWS.xz * 0.42 + float2(_Time.y * 0.05, _Time.y * 0.021);
@@ -56,6 +57,12 @@ half3 MGFog(half3 c, float3 positionWS)
     return lerp(c, _MG_Fog.rgb, saturate(a));
 }
 
+// 먼 곳이 하늘색에 물드는 것과 안개
+half3 MGFog(half3 c, float3 positionWS)
+{
+    if (_MG_Haze.a > 0.00001) c = lerp(c, _MG_Haze.rgb, 1.0 - exp(-distance(positionWS, _WorldSpaceCameraPos) * _MG_Haze.a));
+    return MGMist(c, positionWS);
+}
 // c: 낮의 색, base: 물건 자체의 색, lamps: MGLamps의 결과
 half3 MGDay(half3 c, half3 base, half3 lamps)
 {

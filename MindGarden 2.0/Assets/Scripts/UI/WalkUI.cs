@@ -1,0 +1,248 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace MindGarden
+{
+    // 산책 화면
+    //  - 나가기 전: 같이 갈 반려동물을 한 마리 골라요. 몽이랑만 가도 괜찮아요. 지난번에 같이 간 친구가 골라져 있어요.
+    //  - 산책 중: 화면을 비우고 왼쪽 아래에 조이스틱, 오른쪽 아래에 [정원으로], 오른쪽 위에 작은 지도만 보여요.
+    //  - 지도: 빨간 표시가 나예요. 뾰족한 쪽이 지금 보고 있는 쪽이에요. 누르면 크게 볼 수 있어요.
+    public class WalkUI : GardenUIBase
+    {
+        [SerializeField] private MeadowController walk;
+        [SerializeField] private PetKeeper pets;
+        [SerializeField] private SeedPickerUI messages;     // 안내 문구를 띄워 주는 곳
+
+        [Header("산책 화면 그림")]
+        [SerializeField] private Sprite mongiIcon;
+        [SerializeField] private Sprite cardSprite;         // 고르지 않은 칸
+        [SerializeField] private Sprite stickBase, stickKnob;
+
+        [Header("지도")]
+        [SerializeField] private Transform player;
+        [SerializeField] private Camera cam;
+        [SerializeField] private Sprite mapSprite, markerSprite;
+        [Tooltip("지도 그림이 담은 넓이의 절반 (미터)과 그 가운데 (초원 가운데에서 본 자리). 그림을 바꾸면 같이 바꿔 주세요.")]
+        [SerializeField] private float mapHalf = 31f;
+        [SerializeField] private Vector2 mapCenter = new Vector2(0f, 6.5f);
+
+        private const float SmallMap = 262f, BigMap = 900f;
+
+        private const string BuddyKey = "walk_buddy", HintKey = "walk_hint_map";
+
+        private class Cell
+        {
+            public Button button;
+            public Image back, icon;
+            public Text name;
+        }
+
+        private readonly List<Cell> cells = new List<Cell>();
+        private Window window;
+        private Text note;
+        private GameObject leave, stick, map;
+        private RectTransform smallMarker, bigMarker;
+        private Window mapWindow;
+        private Action<Pet> onGo;
+        private int chosen;         // 0 = 몽이랑만, 1부터는 반려동물 순서
+
+        protected override int SortingOrder { get { return 8; } }
+
+        private void OnEnable() { MeadowController.Changed += Refresh; }
+        private void OnDisable() { MeadowController.Changed -= Refresh; }
+        private void Start() { Refresh(); }
+
+        private void Refresh()
+        {
+            if (leave != null) leave.SetActive(MeadowController.Active);
+            if (stick != null) stick.SetActive(MeadowController.Active);
+            if (map != null) map.SetActive(MeadowController.Active);
+            if (mapWindow != null && !MeadowController.Active) mapWindow.root.SetActive(false);
+        }
+
+        // ---------- 지도 ----------
+
+        private void LateUpdate()
+        {
+            if (!MeadowController.Active) return;
+            Mark(smallMarker, SmallMap);
+            if (mapWindow.root.activeSelf) Mark(bigMarker, BigMap);
+        }
+
+        private void Mark(RectTransform marker, float size)
+        {
+            Vector3 p = player.position - walk.Nav.transform.position;
+            marker.anchoredPosition = OnMap(p.x, p.z, size);
+            marker.localRotation = Quaternion.Euler(0f, 0f, -cam.transform.eulerAngles.y);
+        }
+
+        // 초원의 자리를 지도 위의 자리로 (지도 가운데에서부터)
+        private Vector2 OnMap(float x, float z, float size)
+        {
+            Vector2 at = Vector2.ClampMagnitude(new Vector2(x - mapCenter.x, z - mapCenter.y) / mapHalf, 0.93f);
+            return at * (size * 0.5f);
+        }
+
+        private void MakeMap()
+        {
+            // 작은 지도
+            RectTransform small = PicturePart("Map", Safe, mapSprite, SmallMap);
+            Anchor(small, new Vector2(1f, 1f), new Vector2(-30f, -30f));
+            Image face = small.GetComponent<Image>();
+            face.raycastTarget = true;
+            Button open = small.gameObject.AddComponent<Button>();
+            open.targetGraphic = face;
+            open.onClick.AddListener(AudioManager.Tap);
+            open.onClick.AddListener(() => ShowWindow(mapWindow));
+            smallMarker = PicturePart("Me", small, markerSprite, 86f);
+            map = small.gameObject;
+            map.SetActive(false);
+
+            // 큰 지도
+            RectTransform big = PicturePart("BigMap", mapWindow.panel, mapSprite, BigMap);
+            Anchor(big, new Vector2(0.5f, 0f), new Vector2(0f, 132f));
+            MapLabel(big, "큰 나무 언덕", 8.6f, 12.9f);
+            MapLabel(big, "모래사장", 6.5f, 23.2f);
+            MapLabel(big, "등대 쪽", -13.5f, 20.6f);
+            MapLabel(big, "연못", -8.2f, -8.2f);
+            MapLabel(big, "정원으로 가는 문", 0f, -22.2f);
+            bigMarker = PicturePart("Me", big, markerSprite, 156f);
+            Text tip = MakeText("Tip", mapWindow.panel, 34, TextAnchor.MiddleCenter);
+            tip.text = "빨간 표시가 나예요. 뾰족한 쪽이 지금 보고 있는 쪽이에요.";
+            Row(tip.rectTransform, 62f, 56f, 60f);
+            FitText(tip, 24);
+        }
+
+        private void MapLabel(RectTransform big, string text, float x, float z)
+        {
+            RectTransform r = NewRect("Label_" + text, big);
+            r.sizeDelta = new Vector2(text.Length * 34f + 44f, 58f);
+            r.anchoredPosition = OnMap(x, z, BigMap);
+            Image back = r.gameObject.AddComponent<Image>();
+            SetSliced(back, cardSprite, 1.7f);
+            back.raycastTarget = false;
+            Text t = MakeText("Text", r, 32, TextAnchor.MiddleCenter);
+            t.text = text;
+            Fill(t.rectTransform);
+            FitText(t, 22);
+        }
+
+        public void OpenChoose(Action<Pet> go)
+        {
+            onGo = go;
+            chosen = Mathf.Clamp(PlayerPrefs.GetInt(BuddyKey, 1), 0, pets.Pets.Count);
+            note.text = pets.Pets.Count == 0 ? "몽이가 벌써 문 앞에서 기다려요." : "몽이는 늘 같이 가요. 반려동물도 한 친구 데려갈까요?";
+            int count = Mathf.Min(cells.Count, pets.Pets.Count + 1);
+            for (int i = 0; i < cells.Count; i++)
+            {
+                Cell c = cells[i];
+                c.button.gameObject.SetActive(i < count);
+                if (i >= count) continue;
+                c.button.GetComponent<RectTransform>().anchoredPosition = new Vector2((i - (count - 1) * 0.5f) * 232f, -PanelTop - 160f);
+                Pet p = i == 0 ? null : pets.Pets[i - 1];
+                c.icon.sprite = p != null ? p.Definition.IconOf(p.Entry.color) : mongiIcon;
+                c.name.text = p != null ? pets.NameOf(p.Entry) : "몽이랑만";
+                Row(c.name.rectTransform, 26f, 52f, 12f);
+            }
+            Mark();
+            ShowWindow(window);
+        }
+
+        private void Pick(int i)
+        {
+            chosen = i;
+            Mark();
+        }
+
+        private void Mark()
+        {
+            for (int i = 0; i < cells.Count; i++) SetSliced(cells[i].back, i == chosen ? buttonSprite : cardSprite, i == chosen ? 2.2f : 1f);
+        }
+
+        private void Close() { window.root.SetActive(false); }
+
+        private void Go()
+        {
+            Close();
+            PlayerPrefs.SetInt(BuddyKey, chosen);
+            Pet buddy = chosen > 0 && chosen <= pets.Pets.Count ? pets.Pets[chosen - 1] : null;
+            if (onGo != null) onGo(buddy);
+        }
+
+        /// <summary>초원에 처음 나왔을 때 한 번만 조작을 알려 줘요</summary>
+        public void Welcome()
+        {
+            if (PlayerPrefs.GetInt(HintKey, 0) == 1) return;
+            PlayerPrefs.SetInt(HintKey, 1);
+            messages.Toast("왼쪽 아래 동그라미를 밀면 걷고, 다른 곳을 밀면 둘러봐요.\n길을 모를 때는 오른쪽 위 지도를 눌러 보세요.");
+        }
+
+        // ---------- 화면 만들기 ----------
+
+        protected override void Build(RectTransform canvas)
+        {
+            window = MakeWindow(canvas, "산책 갈까요?", 720f, Close);
+            RectTransform p = window.panel;
+            note = MakeText("Note", p, 34, TextAnchor.MiddleCenter);
+            TopRow(note.rectTransform, PanelTop + 84f, 56f, 60f);
+            FitText(note, 24);
+
+            for (int i = 0; i < 4; i++)
+            {
+                int index = i;
+                Cell c = new Cell();
+                c.button = MakeButton("Buddy_" + i, p, null, disabledSprite, null, new Vector2(220f, 256f));
+                Anchor(c.button.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), Vector2.zero);
+                c.button.transition = Selectable.Transition.None;      // 칸 색은 "고른 친구" 표시로 써요
+                c.button.onClick.AddListener(() => Pick(index));
+                c.back = c.button.GetComponent<Image>();
+                RectTransform r = NewRect("Icon", c.button.transform);
+                Row(r, 82f, 156f, 20f);
+                c.icon = r.gameObject.AddComponent<Image>();
+                c.icon.preserveAspect = true;
+                c.icon.raycastTarget = false;
+                c.name = MakeText("Name", c.button.transform, 32, TextAnchor.MiddleCenter);
+                FitText(c.name, 20);
+                cells.Add(c);
+            }
+
+            Button go = MakeButton("Go", p, "산책 가기", buttonSprite, null, new Vector2(520f, 128f));
+            Anchor(go.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 60f));
+            go.onClick.AddListener(Go);
+
+            Button back = MakeButton("Leave", Safe, "정원으로", pillSprite, null, new Vector2(340f, 132f));
+            Anchor(back.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 60f));
+            back.onClick.AddListener(() => walk.AskLeave());
+            leave = back.gameObject;
+            leave.SetActive(false);
+
+            // 조이스틱: 왼쪽 아래의 넓은 자리 어디를 눌러도 돼요
+            RectTransform area = NewRect("Stick", Safe);
+            Anchor(area, Vector2.zero, Vector2.zero);
+            area.sizeDelta = new Vector2(500f, 520f);
+            area.gameObject.AddComponent<Image>().color = Color.clear;
+            Vector2 at = new Vector2(214f, 232f);
+            RectTransform ring = PicturePart("Ring", area, stickBase, 300f);
+            ring.anchorMin = ring.anchorMax = Vector2.zero;
+            RectTransform knob = PicturePart("Knob", ring, stickKnob, 142f);
+            area.gameObject.AddComponent<WalkStick>().Setup(ring, knob, at);
+            stick = area.gameObject;
+            stick.SetActive(false);
+
+            mapWindow = MakeWindow(canvas, "산책 지도", 1250f, () => mapWindow.root.SetActive(false));
+            MakeMap();
+        }
+
+        private static RectTransform PicturePart(string name, Transform parent, Sprite sprite, float size)
+        {
+            RectTransform r = NewRect(name, parent);
+            r.sizeDelta = new Vector2(size, size);
+            Image img = r.gameObject.AddComponent<Image>();
+            img.sprite = sprite;
+            img.raycastTarget = false;
+            return r;
+        }
+    }
+}

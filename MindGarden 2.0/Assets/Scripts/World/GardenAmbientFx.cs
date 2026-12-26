@@ -70,7 +70,7 @@ namespace MindGarden
         private Vector3 Anywhere()
         {
             Vector2 p = Random.insideUnitCircle * radius;
-            return new Vector3(p.x, Random.Range(0.35f, 1.5f), p.y);
+            return MeadowController.Middle(player) + new Vector3(p.x, Random.Range(0.35f, 1.5f), p.y);
         }
 
         // 스스로 뿌리지 않고, 자리와 색을 우리가 정해 주는 입자
@@ -139,7 +139,7 @@ namespace MindGarden
                 {
                     if (n >= buffer.Length) break;
                     Vector3 p = h;
-                    p += (cam.transform.position - p).normalized * 0.22f;
+                    p += (cam.transform.position - p).normalized * Mathf.Max(0.22f, h.w * 0.2f);
                     Put(n++, p, h.w, HaloColor, 0.38f * power);
                 }
             halos.SetParticles(buffer, n);
@@ -157,13 +157,21 @@ namespace MindGarden
 
         private void Step(Mote m, float dt)
         {
+            // 정원과 초원을 오가거나 산책하며 멀어지면, 둘레에 다시 나타나요
+            Vector3 middle = MeadowController.Middle(player);
+            if (new Vector2(m.at.x - middle.x, m.at.z - middle.z).magnitude > radius * 1.3f)
+            {
+                m.at = Anywhere();
+                m.goal = Anywhere();
+            }
             Vector3 d = m.goal - m.at;
             if (d.magnitude < 0.3f)
             {
                 // 다음 자리는 가까운 곳. 가끔은 내 캐릭터 둘레로 놀러 와요
                 Vector2 c = Random.value < 0.35f && player != null && !home.Inside ? new Vector2(player.position.x, player.position.z) : new Vector2(m.at.x, m.at.z);
-                c = Vector2.ClampMagnitude(c + Random.insideUnitCircle * 2.4f, radius);
-                m.goal = new Vector3(c.x, Random.Range(0.35f, 1.5f), c.y);
+                Vector2 mid = new Vector2(middle.x, middle.z);
+                c = mid + Vector2.ClampMagnitude(c - mid + Random.insideUnitCircle * 2.4f, radius);
+                m.goal = new Vector3(c.x, middle.y + Random.Range(0.35f, 1.5f), c.y);
                 d = m.goal - m.at;
             }
             m.at += d.normalized * (m.speed * dt);

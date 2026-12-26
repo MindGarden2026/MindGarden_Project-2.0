@@ -8,6 +8,7 @@ namespace MindGarden
     //  - 첫 친구는 무료, 그다음부터는 햇살이 들어요. 한 번 데려오면 떠나지 않아요.
     //  - 먹이를 주지 않아도, 오래 안 와도 친해진 만큼은 줄지 않아요.
     //  - 집에 들어가면 같이 들어오고, 나오면 문 앞으로 같이 나와요.
+    //  - 산책에는 고른 한 친구만 같이 가고, 나머지는 정원에서 쉬어요.
     public class PetKeeper : MonoBehaviour
     {
         [Header("연결")]
@@ -26,8 +27,36 @@ namespace MindGarden
 
         public PetCatalog Catalog { get { return catalog; } }
         public IList<Pet> Pets { get { return pets; } }
-        public WalkMap Map { get { return home.Inside ? roomMap : gardenMap; } }
+        public WalkMap Map { get { return strollMap != null ? strollMap : home.Inside ? roomMap : gardenMap; } }
         public Vector3 PlayerAt { get { return new Vector3(player.position.x, 0f, player.position.z); } }
+
+        private WalkMap strollMap;          // 산책하는 동안의 지도
+
+        /// <summary>산책할 때 따라 걷는 자리 (내 캐릭터의 왼쪽 앞)</summary>
+        public Vector3 StrollSpot { get { return player.position - player.right * 0.62f + player.forward * 0.22f; } }
+
+        /// <summary>산책 시작. buddy가 null이면 반려동물은 모두 정원에 남아요.</summary>
+        public void BeginWalk(Pet buddy, WalkMap map, Vector3 at)
+        {
+            strollMap = map;
+            foreach (Pet p in pets)
+            {
+                if (p == buddy) p.Stroll(true, at, 0f);
+                else p.gameObject.SetActive(false);
+            }
+        }
+
+        /// <summary>산책을 마치고 정원으로. 모두 문 둘레에서 맞아 줘요.</summary>
+        public void EndWalk(Vector3 at)
+        {
+            strollMap = null;
+            for (int i = 0; i < pets.Count; i++)
+            {
+                pets[i].gameObject.SetActive(true);
+                float a = (150f + i * 55f) * Mathf.Deg2Rad;
+                pets[i].Stroll(false, gardenMap.NearestFree(gardenMap.Clamp(at + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 0.95f)), UnityEngine.Random.Range(0f, 360f));
+            }
+        }
 
         /// <summary>밭이나 가구를 놓는 중 (반려동물은 가만히 기다려요)</summary>
         public bool Quiet { get { return home.Decorating || editor.IsBusy; } }

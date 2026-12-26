@@ -180,8 +180,8 @@ namespace MindGarden
         private void LateUpdate()
         {
             Vector3 p = player.position;
-            sky.position = new Vector3(p.x, 6f, p.z);
-            ground.position = new Vector3(p.x, 0.05f, p.z);
+            sky.position = new Vector3(p.x, p.y + 6f, p.z);
+            ground.position = new Vector3(p.x, p.y + 0.05f, p.z);
 
             bool hide = (home != null && home.Inside) || (avatar != null && avatar.IsOpen);
             if (hide != hidden)

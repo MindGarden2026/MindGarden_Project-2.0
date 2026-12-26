@@ -58,7 +58,7 @@ namespace MindGarden
 
         private void LateUpdate()
         {
-            bool show = cam != null && !home.Inside && home.House.Placed && !editor.IsBusy;
+            bool show = cam != null && !MeadowController.Active && !home.Inside && home.House.Placed && !editor.IsBusy;
             Vector3 s = show ? cam.WorldToScreenPoint(home.House.SignPoint) : Vector3.zero;
             Vector2 local = Vector2.zero;
             show = show && s.z > 0f && RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, s, null, out local);

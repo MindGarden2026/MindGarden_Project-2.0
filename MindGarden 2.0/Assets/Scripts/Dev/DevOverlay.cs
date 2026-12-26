@@ -51,7 +51,8 @@ namespace MindGarden
             {
                 countTimer = 1f;
                 grassCount = 0;
-                foreach (GrassField g in FindObjectsByType<GrassField>(FindObjectsSortMode.None)) grassCount += g.InstanceCount;
+                if (MeadowController.Active) grassCount = MeadowGrass.Drawn;
+                else foreach (GrassField g in FindObjectsByType<GrassField>(FindObjectsSortMode.None)) grassCount += g.InstanceCount;
             }
         }
 

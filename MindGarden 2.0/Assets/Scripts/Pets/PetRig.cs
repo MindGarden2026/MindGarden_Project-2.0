@@ -205,7 +205,7 @@ namespace MindGarden
             float w = walk;
             if (def.gait == PetGait.Hop)
             {
-                phase += dt * Mathf.Lerp(7.5f, 9.5f, speed);
+                phase += dt * Mathf.LerpUnclamped(7.5f, 9.5f, speed);
                 float s = Mathf.Sin(phase), air = Mathf.Max(0f, s);
                 Air = air;
                 Shift("Body", 0f, air * (calm ? 0.018f : 0.052f) * w, 0f);
@@ -222,7 +222,7 @@ namespace MindGarden
                 return;
             }
 
-            phase += dt * (def.gait == PetGait.Waddle ? 8.5f : 10f) * Mathf.Lerp(0.6f, 1f, speed);
+            phase += dt * (def.gait == PetGait.Waddle ? 8.5f : 10f) * Mathf.LerpUnclamped(0.6f, 1f, speed);
             float a = Mathf.Sin(phase), up = Mathf.Max(0f, Mathf.Cos(phase)), down = Mathf.Max(0f, -Mathf.Cos(phase));
             if (def.gait == PetGait.Waddle)
             {

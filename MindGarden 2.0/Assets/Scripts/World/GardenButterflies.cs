@@ -71,8 +71,9 @@ namespace MindGarden
 
         private Vector3 Wander(Vector3 from, float range)
         {
-            Vector2 p = Vector2.ClampMagnitude(new Vector2(from.x, from.z) + Random.insideUnitCircle * range, radius);
-            return new Vector3(p.x, Random.Range(0.6f, 1.3f), p.y);
+            Vector3 middle = MeadowController.Middle(player);       // 산책 중에는 내 캐릭터 둘레를 날아요
+            Vector2 p = Vector2.ClampMagnitude(new Vector2(from.x - middle.x, from.z - middle.z) + Random.insideUnitCircle * range, radius);
+            return middle + new Vector3(p.x, Random.Range(0.6f, 1.3f), p.y);
         }
 
         private void LateUpdate()
@@ -91,6 +92,14 @@ namespace MindGarden
         private void Move(Fly f, float dt, float t)
         {
             float calm = Accessibility.ReduceMotion ? 0.5f : 1f;
+            Vector3 middle = MeadowController.Middle(player);
+            if (new Vector2(f.at.x - middle.x, f.at.z - middle.z).magnitude > radius * 1.4f)      // 정원과 초원을 오갔어요
+            {
+                f.rest = 0f;
+                f.plot = null;
+                f.at = Wander(player != null ? player.position : middle, 3f);
+                f.goal = Wander(f.at, 2.5f);
+            }
             Vector3 look = f.root.forward;
             bool resting = f.rest > 0f;
             float bob = 0f;
@@ -147,7 +156,7 @@ namespace MindGarden
             Vector3 from = f.at;
             if (player != null && !home.Inside && (new Vector2(f.at.x - player.position.x, f.at.z - player.position.z).magnitude > 3.5f || Random.value < 0.3f)) from = player.position;
             f.goal = Wander(from, 2.6f);
-            if (plots.All.Count == 0 || Random.value > 0.35f) return;
+            if (MeadowController.Active || plots.All.Count == 0 || Random.value > 0.35f) return;
             GardenPlots.Plot p = plots.All[Random.Range(0, plots.All.Count)];
             if (!plots.HasPlant(p)) return;
             foreach (Fly other in flies) if (other != f && other.plot == p) return;      // 이미 다른 나비가 가는 곳

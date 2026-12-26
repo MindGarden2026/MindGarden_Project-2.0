@@ -10,12 +10,24 @@ namespace MindGarden
 
         private Text amount;
         private RectTransform icon;
+        private GameObject box;
         private int shown = -1;
         private float bump;
 
-        private void OnEnable() { Sunshine.Changed += Refresh; }
+        private void OnEnable()
+        {
+            Sunshine.Changed += Refresh;
+            MeadowController.Changed += OnWalk;
+        }
 
-        private void OnDisable() { Sunshine.Changed -= Refresh; }
+        private void OnDisable()
+        {
+            Sunshine.Changed -= Refresh;
+            MeadowController.Changed -= OnWalk;
+        }
+
+        // 산책 중에는 화면을 비워요
+        private void OnWalk() { box.SetActive(!MeadowController.Active); }
 
         private void Start() { Refresh(); }
 
@@ -38,14 +50,15 @@ namespace MindGarden
 
         protected override void Build(RectTransform canvas)
         {
-            RectTransform box = NewRect("Sunshine", Safe);
-            box.sizeDelta = new Vector2(270f, 108f);
-            Anchor(box, new Vector2(1f, 1f), new Vector2(-30f, -30f));
-            Image bg = box.gameObject.AddComponent<Image>();
+            RectTransform back = NewRect("Sunshine", Safe);
+            box = back.gameObject;
+            back.sizeDelta = new Vector2(270f, 108f);
+            Anchor(back, new Vector2(1f, 1f), new Vector2(-30f, -30f));
+            Image bg = back.gameObject.AddComponent<Image>();
             SetSliced(bg, disabledSprite, 1.9f);
             bg.raycastTarget = false;
 
-            icon = NewRect("Icon", box);
+            icon = NewRect("Icon", back);
             icon.anchorMin = icon.anchorMax = new Vector2(0f, 0.5f);
             icon.sizeDelta = new Vector2(72f, 72f);
             icon.anchoredPosition = new Vector2(66f, 4f);
@@ -53,7 +66,7 @@ namespace MindGarden
             img.sprite = sunSprite;
             img.raycastTarget = false;
 
-            amount = MakeText("Amount", box, 42, TextAnchor.MiddleCenter);
+            amount = MakeText("Amount", back, 42, TextAnchor.MiddleCenter);
             Fill(amount.rectTransform);
             amount.rectTransform.offsetMin = new Vector2(104f, 8f);
             amount.rectTransform.offsetMax = new Vector2(-28f, 0f);

@@ -37,6 +37,9 @@ namespace MindGarden
         /// <summary>다닐 수 있는 범위 안으로 옮겨 줘요</summary>
         public abstract Vector3 Clamp(Vector3 p);
 
+        /// <summary>이 자리의 땅 높이. 정원과 방은 평평해서 0이에요.</summary>
+        public virtual float HeightAt(Vector3 p) { return 0f; }
+
         protected Vector3 Center(int i)
         {
             return new Vector3((i % size + 0.5f) * cell + corner.x, 0f, (i / size + 0.5f) * cell + corner.z);

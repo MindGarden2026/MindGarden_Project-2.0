@@ -55,6 +55,7 @@ namespace MindGarden
         BreathIn,   // 숨 고르기: 들이쉴 때 / 내쉴 때 / 마칠 때의 부드러운 종
         BreathOut,
         BreathEnd,
+        StepSand,   // 발소리: 모래사장
     }
 
     [Serializable]

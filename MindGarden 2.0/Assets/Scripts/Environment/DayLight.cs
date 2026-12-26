@@ -57,6 +57,10 @@ namespace MindGarden
         [SerializeField] private float gardenLamp = 0.8f;
         [SerializeField] private float roomLamp = 1.1f;
 
+        [Header("산책 초원")]
+        [Tooltip("맑은 낮에 먼 언덕이 물드는 색")]
+        [SerializeField] private Color farColor = Hex(0xCDEFEA);
+
         private const int MaxLamps = 6;     // MG_Day.hlsl의 MG_MAX_LAMPS와 같게
         private static readonly int DimId = Shader.PropertyToID("_MG_Dim");
         private static readonly int LampColorId = Shader.PropertyToID("_MG_LampColor");
@@ -69,6 +73,7 @@ namespace MindGarden
         private static readonly int SkyLowId = Shader.PropertyToID("_MG_SkyLow");
         private static readonly int CloudId = Shader.PropertyToID("_MG_CloudColor");
         private static readonly int FogId = Shader.PropertyToID("_MG_Fog");
+        private static readonly int HazeId = Shader.PropertyToID("_MG_Haze");
         private static readonly int SnowId = Shader.PropertyToID("_MG_Snow");
         private static readonly int StarsId = Shader.PropertyToID("_MG_Stars");
         private static readonly int MoonId = Shader.PropertyToID("_MG_MoonLight");
@@ -76,7 +81,7 @@ namespace MindGarden
         private readonly Vector4[] slots = new Vector4[MaxLamps];
         private readonly List<Vector4> lamps = new List<Vector4>();
         private float lampTimer;
-        private bool wasInside;
+        private bool wasInside, wasWalking;
         private Vector3 near;
 
         /// <summary>지금 얼마나 밤인지 (0 = 낮, 1 = 한밤)</summary>
@@ -101,6 +106,7 @@ namespace MindGarden
             Shader.SetGlobalVector(WindowId, Vector4.zero);
             Shader.SetGlobalVector(SkyTopId, Vector4.zero);
             Shader.SetGlobalVector(FogId, Vector4.zero);
+            Shader.SetGlobalVector(HazeId, Vector4.zero);
             Shader.SetGlobalFloat(SnowId, 0f);
         }
 
@@ -142,7 +148,16 @@ namespace MindGarden
             float time = 1f - (1f - warm) * (1f - n), blend = 1f - (1f - time) * (1f - sky.sky);
             Shader.SetGlobalVector(SkyTopId, Over(sky.top, Mix(w.skyTop, night.skyTop, warm, n), sky, time, bright, blend));
             Shader.SetGlobalVector(SkyMidId, Over(sky.mid, Mix(w.skyMid, night.skyMid, warm, n), sky, time, bright, 1f));
-            Shader.SetGlobalVector(SkyLowId, Over(sky.low, Mix(w.skyLow, night.skyLow, warm, n), sky, time, bright, sky.overcast));
+            Vector4 low = Over(sky.low, Mix(w.skyLow, night.skyLow, warm, n), sky, time, bright, sky.overcast);
+            Shader.SetGlobalVector(SkyLowId, low);
+            // 산책 초원: 먼 언덕일수록 하늘 아래쪽 색에 물들어요. 안개 낀 날은 더 가까이부터요
+            Vector4 haze = Vector4.zero;
+            if (MeadowController.Active && !dressing)
+            {
+                haze = Vector4.Lerp(Linear(farColor, 1f), low, blend);
+                haze.w = 1f / Mathf.Lerp(130f, 26f, Mathf.Clamp01(sky.fog * 2f) * (1f - 0.6f * n));
+            }
+            Shader.SetGlobalVector(HazeId, haze);
             Shader.SetGlobalVector(CloudId, Over(sky.cloud, Mix(w.cloud, night.cloud, warm, n), sky, time, bright, 1f));
             Shader.SetGlobalFloat(StarsId, Mathf.Max(Mathf.Lerp(w.stars * warm, night.stars, n) * (1f - 0.92f * sky.overcast), sky.stars));
             Shader.SetGlobalFloat(MoonId, night.moon * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((n - 0.4f) / 0.6f)) * (1f - sky.overcast));
@@ -157,10 +172,11 @@ namespace MindGarden
 
             lampTimer -= Time.unscaledDeltaTime;
             if (power <= 0.001f) Shader.SetGlobalFloat(LampCountId, 0);
-            else if (lampTimer <= 0f || inside != wasInside)
+            else if (lampTimer <= 0f || inside != wasInside || MeadowController.Active != wasWalking)
             {
                 lampTimer = 0.2f;
                 wasInside = inside;
+                wasWalking = MeadowController.Active;
                 SendLamps(inside);
             }
 
@@ -198,7 +214,16 @@ namespace MindGarden
         {
             lamps.Clear();
             Halos.Clear();
-            if (inside)
+            if (MeadowController.Active)
+            {
+                foreach (Transform t in MeadowController.Instance.Lamps)
+                {
+                    lamps.Add(At(t.position + Vector3.up * 1.55f, 5.2f));
+                    Halos.Add(At(t.position + Vector3.up * 1.55f, 1.5f));
+                }
+                if (MeadowController.Instance.Beacon != null) Halos.Add(At(MeadowController.Instance.Beacon.position, 8f));     // 멀리 있는 등대
+            }
+            else if (inside)
             {
                 lamps.Add(At(room.position + new Vector3(0f, 1.9f, 0f), 2.6f));     // 방 전체를 은은하게
                 foreach (FurnitureField.Piece p in indoor.All) 
