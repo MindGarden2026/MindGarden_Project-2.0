@@ -8,7 +8,8 @@ namespace MindGarden
     //  - 자라는 밭: 물주기
     //  - 다 자란 밭: 수확
     //  - 다 자란 나무: 정원으로 옮겨 심기 안내
-    // 꾹 누르면 걸어가지 않고 식물 정보만 보여 줘요. 정원에 심은 나무도 볼 수 있어요.
+    // 몽이를 톡 누르면 몽이가 말을 하고, 꾹 누르면 내 이름을 정할 수 있어요.
+    // 밭을 꾹 누르면 걸어가지 않고 식물 정보만 보여 줘요. 정원에 심은 나무도 볼 수 있어요.
     public class PlotInteraction : MonoBehaviour
     {
         [SerializeField] private GardenPlots plots;
@@ -21,6 +22,7 @@ namespace MindGarden
         [SerializeField] private GardenPlotEditor editor;
         [SerializeField] private GardenTrees trees;
         [SerializeField] private PlantInfoUI info;
+        [SerializeField] private MongiTalkUI mongi;
         [Tooltip("밭 가운데에서 이만큼 떨어져 서요 (미터)")]
         [SerializeField] private float standDistance = 0.78f;
 
@@ -42,10 +44,10 @@ namespace MindGarden
         }
 
         // 화면에서 누른 밭 (그 위의 식물을 눌러도 돼요)
-        private GardenPlots.Plot FindPlot(Ray ray)
+        private GardenPlots.Plot FindPlot(Ray ray, out float best)
         {
             GardenPlots.Plot hit = null;
-            float best = float.MaxValue;
+            best = float.MaxValue;
             foreach (GardenPlots.Plot p in plots.All)
             {
                 Vector3 c = GardenPlots.CellCenter(p.cell);
@@ -61,10 +63,19 @@ namespace MindGarden
             return hit;
         }
 
+        // 몽이를 눌렀는지 (앞에 있는 식물에 가려졌으면 식물이 먼저예요)
+        private bool OnMongi(Ray ray, float plantDistance)
+        {
+            float d;
+            return mongi != null && mongi.Hit(ray, out d) && d < plantDistance;
+        }
+
         // 꾹 누르기: 정보 창을 띄웠으면 true
         private bool OnHold(Ray ray)
         {
-            GardenPlots.Plot plot = FindPlot(ray);
+            float far;
+            GardenPlots.Plot plot = FindPlot(ray, out far);
+            if (OnMongi(ray, far)) { mongi.AskName(); return true; }
             if (plot != null)
             {
                 Vector3 above = GardenPlots.CellCenter(plot.cell) + Vector3.up * (Mathf.Max(0.3f, plants.HeightAt(plot)) + 0.12f);
@@ -84,7 +95,9 @@ namespace MindGarden
         // 톡 누르기: 밭을 눌렀으면 true
         private bool OnTap(Ray ray)
         {
-            GardenPlots.Plot hit = FindPlot(ray);
+            float far;
+            GardenPlots.Plot hit = FindPlot(ray, out far);
+            if (OnMongi(ray, far)) { mongi.Poke(); return true; }
             if (hit == null) return false;
 
             Vector3 center = GardenPlots.CellCenter(hit.cell);

@@ -96,6 +96,14 @@ namespace MindGarden
             return name;
         }
 
+        /// <summary>내가 부르는 이름을 지워요. 다시 묻지는 않아요.</summary>
+        public static void ClearMyName()
+        {
+            PlayerPrefs.DeleteKey(MyNameKey);
+            PlayerPrefs.SetInt(NamePromptedKey, 1);
+            PlayerPrefs.Save();
+        }
+
         /// <summary>이름·방문 설정이 바뀌면 알려 줘요. (공개 정보를 다시 내보내는 데 써요)</summary>
         public static event Action Changed;
 

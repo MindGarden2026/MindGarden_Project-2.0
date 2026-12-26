@@ -45,6 +45,10 @@ namespace MindGarden
 
         /// <summary>눈앞에서 식물이 다 자랐을 때</summary>
         public event Action<PlantData> Completed;
+        /// <summary>심었을 때 / 물을 줬을 때(받은 햇살) / 거뒀을 때. 몽이가 한마디 해요</summary>
+        public event Action<PlantData> Planted;
+        public event Action<int> Watered;
+        public event Action<PlantData> Harvested;
 
         public static GardenPlants Instance { get; private set; }
         public Inventory Seeds { get; private set; }
@@ -180,6 +184,7 @@ namespace MindGarden
             if (!d.metPlants.Contains(plant.id)) d.metPlants.Add(plant.id);     // 도감용
             ProgressStore.Save();
             Sync();
+            if (Planted != null) Planted(plant);
             return true;
         }
 
@@ -200,12 +205,17 @@ namespace MindGarden
             View v;
             if (plot == null || !views.TryGetValue(plot.index, out v)) return 0;
             long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            if (now < v.save.nextWaterUnix) return 0;
+            if (now < v.save.nextWaterUnix)
+            {
+                if (Watered != null) Watered(0);
+                return 0;
+            }
 
             v.save.nextWaterUnix = now + (long)(waterCooldownMinutes * 60f);
             v.save.growSeconds += waterBonusSeconds;
             Sunshine.Add(sunshinePerWater);
             ProgressStore.Save();
+            if (Watered != null) Watered(sunshinePerWater);
             return sunshinePerWater;
         }
 
@@ -248,6 +258,7 @@ namespace MindGarden
             ProgressStore.Data.plots.Remove(v.save);
             ProgressStore.Save();
             StartCoroutine(Vanish(v.root));
+            if (Harvested != null) Harvested(p);
             return true;
         }
 

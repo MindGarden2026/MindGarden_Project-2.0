@@ -15,6 +15,7 @@ namespace MindGarden
             public string placeholder = "";
             public string text = "";        // 처음에 들어 있을 글
             public int maxLength = 300;
+            public bool singleLine;         // 이름처럼 한 줄만 적을 때
             public string left;             // 왼쪽 버튼 글자
             public Action onLeft;           // 비워 두면 그냥 닫혀요
             public Action<string> onSave;
@@ -39,6 +40,7 @@ namespace MindGarden
             hint.text = r.placeholder;
             leftText.text = r.left;
             never.SetActive(r.onNever != null);
+            input.lineType = r.singleLine ? InputField.LineType.SingleLine : InputField.LineType.MultiLineNewline;
             input.characterLimit = r.maxLength;
             input.text = r.text ?? "";
             ShowCount(input.text);

@@ -412,6 +412,19 @@ namespace MindGarden.EditorTools
             Set(breathe, "sceneMaterial", sceneMat);
             Set(ui, "breathe", breathe);
 
+            // 몽이의 말풍선
+            MongiTalkUI talk = new GameObject("MongiTalkUI").AddComponent<MongiTalkUI>();
+            SetKit(talk);
+            Set(talk, "mongi", follower);
+            Set(talk, "player", player.transform);
+            Set(talk, "plots", plots);
+            Set(talk, "plants", plants_);
+            Set(talk, "editor", plotEditor);
+            Set(talk, "note", note);
+            Set(talk, "bubbleSprite", SlicedSprite("Assets/Art/UI/Talk/MG_Bubble.png", 160f));
+            Set(talk, "tailSprite", IconSprite("Assets/Art/UI/Talk/MG_Bubble_Tail.png"));
+            Set(touch, "mongi", talk);
+
             // ---------- 저장·설정 ----------
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddSceneFirstInBuild(ScenePath);
@@ -423,7 +436,7 @@ namespace MindGarden.EditorTools
             EditorUtility.DisplayDialog("마음 정원",
                 "Astra 16m 정원과 합친 시험판 장면을 만들었어요.\n\n" +
                 "Game 창 위쪽 해상도를 세로(예: 1080x1920)로 바꾼 뒤 ▶(Play)를 눌러 보세요.\n" +
-                "· [정원 가꾸기]: 밭 놓기\n· 밭 클릭: 심기·물주기·수확\n· 밭 꾹 누르기: 식물 정보\n· 땅 클릭: 걷기\n· 길게 누르기: 뛰기\n· 마우스 휠: 확대·축소", "확인");
+                "· [정원 가꾸기]: 밭 놓기\n· 밭 클릭: 심기·물주기·수확\n· 밭 꾹 누르기: 식물 정보\n· 몽이 클릭: 말 걸기 / 꾹 누르기: 이름 정하기\n· 땅 클릭: 걷기\n· 길게 누르기: 뛰기\n· 마우스 휠: 확대·축소", "확인");
         }
 
         // ---------- 도우미 ----------
@@ -504,6 +517,20 @@ namespace MindGarden.EditorTools
                 t.SaveAndReimport();
             }
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        // 모서리는 그대로 두고 가운데만 늘어나는 그림
+        private static Sprite SlicedSprite(string path, float border)
+        {
+            IconSprite(path);
+            TextureImporter t = AssetImporter.GetAtPath(path) as TextureImporter;
+            Vector4 b = Vector4.one * border;
+            if (t != null && t.spriteBorder != b)
+            {
+                t.spriteBorder = b;
+                t.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
         private static Sprite IconSprite(string path)

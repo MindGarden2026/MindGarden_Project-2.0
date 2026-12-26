@@ -68,6 +68,7 @@ namespace MindGarden
             yesText = yes.GetComponentInChildren<Text>();
 
             window.SetActive(false);
+            TrackWindow(window);
         }
     }
 }

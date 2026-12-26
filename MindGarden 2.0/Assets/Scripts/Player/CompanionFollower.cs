@@ -45,6 +45,34 @@ namespace MindGarden
         private Vector3 visualBase;
         private static readonly int SpeedId = Animator.StringToHash("Speed");
 
+        /// <summary>지금 화면에 보이는 몸의 크기와 자리 (누르기, 말풍선 자리 잡기에 써요)</summary>
+        public Bounds Body
+        {
+            get
+            {
+                if (body == null) body = (visualRoot != null ? visualRoot : transform).GetComponentInChildren<Renderer>();
+                return body != null ? body.bounds : new Bounds(transform.position + Vector3.up * 0.25f, Vector3.one * 0.5f);
+            }
+        }
+        private Renderer body;
+
+        /// <summary>제자리에서 폴짝 한 번</summary>
+        public void Hop()
+        {
+            if (!Accessibility.ReduceMotion) hopTime = 0f;
+        }
+        private const float PokeHopSeconds = 0.38f;
+        private float hopTime = 1f;
+
+        /// <summary>잠깐 이쪽을 바라봐요 (따라 걸어야 할 때는 걷는 게 먼저예요)</summary>
+        public void LookAt(Vector3 point, float seconds)
+        {
+            lookPoint = point;
+            lookUntil = Time.time + seconds;
+        }
+        private Vector3 lookPoint;
+        private float lookUntil;
+
         private void Start()
         {
             if (visualRoot != null) visualBase = visualRoot.localPosition;
@@ -97,7 +125,7 @@ namespace MindGarden
             }
             else
             {
-                Vector3 face = target.position - transform.position;
+                Vector3 face = (Time.time < lookUntil ? lookPoint : target.position) - transform.position;
                 face.y = 0f;
                 if (face.sqrMagnitude > 0.01f) Turn(face.normalized, turnSpeed * 0.35f);
             }
@@ -151,6 +179,12 @@ namespace MindGarden
             if (animator != null)
             {
                 animator.SetFloat(SpeedId, CurrentSpeed);
+                if (visualRoot != null && hopTime < PokeHopSeconds)
+                {
+                    hopTime += Time.deltaTime;
+                    float k = Mathf.Clamp01(hopTime / PokeHopSeconds);
+                    visualRoot.localPosition = visualBase + Vector3.up * (4f * k * (1f - k) * 0.13f);
+                }
                 return;
             }
             if (visualRoot == null) return;

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
@@ -73,6 +74,27 @@ namespace MindGarden
             foreach (GardenUIBase ui in FindObjectsByType<GardenUIBase>(FindObjectsInactive.Exclude))
                 if (ui != this && ui.screen != null) ui.screen.enabled = visible;
         }
+
+        /// <summary>다른 화면이 나를 감춰 둔 동안 (숨 고르기 중)</summary>
+        protected bool Hidden { get { return screen == null || !screen.enabled; } }
+
+        private static readonly List<GameObject> windows = new List<GameObject>();
+
+        /// <summary>어느 화면이든 창이 하나라도 열려 있는지. 창을 직접 만드는 화면은 TrackWindow로 알려 주세요.</summary>
+        public static bool AnyWindowOpen
+        {
+            get
+            {
+                for (int i = windows.Count - 1; i >= 0; i--)
+                {
+                    if (windows[i] == null) windows.RemoveAt(i);
+                    else if (windows[i].activeInHierarchy) return true;
+                }
+                return false;
+            }
+        }
+
+        protected static void TrackWindow(GameObject root) { windows.Add(root); }
 
         // ---------- 도구 ----------
 
@@ -186,6 +208,7 @@ namespace MindGarden
             x.onClick.AddListener(close);
 
             w.root.SetActive(false);
+            TrackWindow(w.root);
             return w;
         }
 
