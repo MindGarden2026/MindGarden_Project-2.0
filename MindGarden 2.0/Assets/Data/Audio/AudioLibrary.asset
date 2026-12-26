@@ -18,6 +18,9 @@ MonoBehaviour:
   roomBgm: {fileID: 8300000, guid: 9f08b2c3ae3fa624a9b553c71f79e711, type: 3}
   roomBgm2: {fileID: 8300000, guid: b85738156ec7b914497c0b695bffe89a, type: 3}
   roomBgmVolume: 0.45
+  walkBgm: {fileID: 8300000, guid: fae957495b0bef64092a407491d830c8, type: 3}
+  walkNightBgm: {fileID: 8300000, guid: 1f00bf4c4121fee42a03aec855bee342, type: 3}
+  walkBgmVolume: 0.5
   moodBgms:
   - emotion: 0
     clip: {fileID: 8300000, guid: eebaa12e5428dd34da25021eaa2b6425, type: 3}
