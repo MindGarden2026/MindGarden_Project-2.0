@@ -5,7 +5,7 @@ namespace MindGarden
     // 시험용 화면 표시 (에디터와 개발용 빌드에서만 보여요. 출시 빌드에서는 아무것도 안 나와요)
     //  - FPS(초당 화면 수), 풀 개수
     //  - 그래픽 품질 Low / Mid / High 바꾸기
-    //  - 바람 세기 조절, 시각과 날씨 바꿔 보기
+    //  - 바람 세기 조절, 시각과 날씨 바꿔 보기, 소리 크기
     // 실기기에서 풀밭이 끊기지 않는지 확인할 때 써요.
     public class DevOverlay : MonoBehaviour
     {
@@ -73,7 +73,7 @@ namespace MindGarden
                 return;
             }
 
-            Rect r = new Rect(10, top, 360, 436);
+            Rect r = new Rect(10, top, 360, 512);
             screenRect = new Rect(r.x * scale, r.y * scale, r.width * scale, r.height * scale);
             GUI.Box(r, GUIContent.none);
             GUILayout.BeginArea(new Rect(r.x + 10, r.y + 8, r.width - 20, r.height - 16));
@@ -117,6 +117,10 @@ namespace MindGarden
                 GUILayout.EndHorizontal();
             }
 
+            // 소리 크기 (설정 화면이 생기기 전까지 여기서 바꿔요)
+            AudioManager.MusicVolume = Volume("Music", AudioManager.MusicVolume);
+            AudioManager.SfxVolume = Volume("Sfx", AudioManager.SfxVolume);
+
             // 식물 빨리 감기 (시험용)
             GardenPlants plants = GardenPlants.Instance;
             if (plants != null)
@@ -132,6 +136,15 @@ namespace MindGarden
 
             if (GUILayout.Button("Hide", GUILayout.Height(34))) visible = false;
             GUILayout.EndArea();
+        }
+
+        private static float Volume(string name, float now)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(string.Format("{0} {1:0.00}", name, now), GUILayout.Width(130));
+            float v = GUILayout.HorizontalSlider(now, 0f, 1f, GUILayout.Height(30));
+            GUILayout.EndHorizontal();
+            return v;
         }
 #endif
     }

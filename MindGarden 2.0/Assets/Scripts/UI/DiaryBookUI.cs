@@ -42,6 +42,7 @@ namespace MindGarden
             turning = pressing = false;
             Fold(1f);
             ShowWindow(window);
+            AudioManager.Play(SfxId.PageTurn);
             Draw();
         }
 
@@ -49,6 +50,7 @@ namespace MindGarden
         {
             StopAllCoroutines();
             window.root.SetActive(false);
+            AudioManager.Play(SfxId.BookClose);
         }
 
         protected override void Update()
@@ -83,6 +85,7 @@ namespace MindGarden
         private IEnumerator TurnTo(int to)
         {
             turning = true;
+            AudioManager.Play(SfxId.PageTurn);
             for (float t = 0f; t < turnSeconds; t += Time.unscaledDeltaTime)
             {
                 float angle = Mathf.SmoothStep(0f, 3.14159f, t / turnSeconds);

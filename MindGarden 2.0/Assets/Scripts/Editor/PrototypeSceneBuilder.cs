@@ -50,6 +50,7 @@ namespace MindGarden.EditorTools
 
         private const string HomeArt = "Assets/Art/Home/";
         private const string PetArt = "Assets/Art/Pets/";
+        private const string AudioArt = "Assets/Audio/";
         private const float HomeYaw = 180f;     // Unity가 이 모델들을 읽을 때 반 바퀴 돌려 놓아서, 문이 앞을 보게 다시 돌려요
         private const float GrassRadius = 7.7f;
         private const float WalkRadius = 7.2f;
@@ -99,6 +100,7 @@ namespace MindGarden.EditorTools
                 HomeArt + "MG_Room_PetBed.fbx", HomeArt + "MG_Room_PetCushion.fbx", HomeArt + "MG_Room_PetBall.fbx",
                 PetArt + "MG_Pet_Cat.fbx", PetArt + "MG_Pet_Dog.fbx", PetArt + "MG_Pet_Rabbit.fbx", PetArt + "MG_Pet_Duck.fbx", PetArt + "Icons/MG_Pet_Heart.png", PetArt + "Icons/MG_Pet_Bowl.png",
                 GardenArt + "Butterflies/MG_Butterfly.png", GardenArt + "Butterflies/MG_Butterfly_1.fbx",
+                AudioArt + "Main/bgm_main_1.ogg", AudioArt + "Ambient/amb_night.ogg", AudioArt + "Sfx/sfx_tap.wav",
                 GardenArt + "Furniture/MG_Garden_Furniture.png", GardenArt + "Furniture/MG_Garden_StreetLamp.fbx", GardenArt + "Furniture/MG_Garden_Pond.fbx",
             };
             List<string> missing = needed.Where(n => AssetDatabase.LoadMainAssetAtPath(n) == null).ToList();
@@ -777,6 +779,24 @@ namespace MindGarden.EditorTools
             GardenPostFx post = new GameObject("GardenPostFx").AddComponent<GardenPostFx>();
             Set(post, "cam", cam);
 
+            // ---------- 소리 ----------
+            AudioManager audio = new GameObject("Audio").AddComponent<AudioManager>();
+            Set(audio, "library", MakeAudioLibrary());
+            Set(audio, "home", home);
+            GardenSounds sounds = audio.gameObject.AddComponent<GardenSounds>();
+            Set(sounds, "plants", plants_);
+            Set(sounds, "editor", plotEditor);
+            Set(sounds, "pets", petKeeper);
+            Set(sounds, "home", home);
+            Set(sounds, "mover", mover);
+            Set(sounds, "walker", new SerializedObject(mover).FindProperty("animator").objectReferenceValue);
+            MoodMusicAsk moodMusic = audio.gameObject.AddComponent<MoodMusicAsk>();
+            Set(moodMusic, "confirm", confirm);
+            Set(moodMusic, "note", note);
+            Set(moodMusic, "messages", picker);
+            Set(moodMusic, "editor", plotEditor);
+            Set(moodMusic, "home", home);
+
             // ---------- 저장·설정 ----------
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddSceneFirstInBuild(ScenePath);
@@ -789,6 +809,126 @@ namespace MindGarden.EditorTools
                 "Astra 16m 정원과 합친 시험판 장면을 만들었어요.\n\n" +
                 "Game 창 위쪽 해상도를 세로(예: 1080x1920)로 바꾼 뒤 ▶(Play)를 눌러 보세요.\n" +
                 "· [정원 가꾸기]: 밭 놓기\n· 밭 클릭: 심기·물주기·수확\n· 밭 꾹 누르기: 식물 정보\n· 몽이 클릭: 말 걸기 / 꾹 누르기: 이름 정하기\n· 집 클릭: 들어가기\n· 땅 클릭: 걷기\n· 길게 누르기: 뛰기\n· 마우스 휠: 확대·축소", "확인");
+        }
+
+        // ---------- 소리 목록 ----------
+
+        // 소리 목록(Assets/Data/Audio/AudioLibrary)을 만들어요. 이미 있는 칸은 건드리지 않아서, 바꿔 둔 파일과 크기는 그대로 남아요.
+        private static AudioLibrary MakeAudioLibrary()
+        {
+            const string path = "Assets/Data/Audio/AudioLibrary.asset";
+            EnsureFolder("Assets/Data", "Audio");
+            AudioLibrary lib = AssetDatabase.LoadAssetAtPath<AudioLibrary>(path);
+            if (lib == null)
+            {
+                lib = ScriptableObject.CreateInstance<AudioLibrary>();
+                AssetDatabase.CreateAsset(lib, path);
+            }
+            foreach (string guid in AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/Audio" })) UseAudioImport(AssetDatabase.GUIDToAssetPath(guid));
+
+            if (lib.bgm == null) { lib.bgm = Clip("Main/bgm_main_1.ogg"); lib.bgm2 = Clip("Main/bgm_main_2.ogg"); lib.bgmVolume = 0.5f; }
+            if (lib.roomBgm == null) { lib.roomBgm = Clip("Room/bgm_room_1.ogg"); lib.roomBgm2 = Clip("Room/bgm_room_2.ogg"); lib.roomBgmVolume = 0.45f; }
+            if (lib.nightAmbient == null) { lib.nightAmbient = Clip("Ambient/amb_night.ogg"); lib.nightAmbientVolume = 0.22f; }
+            if (lib.breatheMusic == null) { lib.breatheMusic = Clip("Breathe/bgm_breathe.ogg"); lib.breatheMusicVolume = 0.8f; }
+            if (lib.breatheWind == null) { lib.breatheWind = Clip("Breathe/amb_breeze.ogg"); lib.breatheWindVolume = 0.6f; }
+
+            string[] moods = { "calm", "joy", "tired", "sad", "anxious", "angry", "lonely", "numb" };      // EmotionType 순서
+            for (int i = 0; i < moods.Length; i++)
+            {
+                EmotionType type = (EmotionType)i;
+                if (lib.moodBgms.Any(m => m.emotion == type)) continue;
+                lib.moodBgms.Add(new MoodBgmEntry { emotion = type, clip = Clip("Mood/bgm_mood_" + moods[i] + ".ogg"), clip2 = Clip("Mood/bgm_mood_" + moods[i] + "_2.ogg"), volume = 0.5f });
+            }
+
+            Ambient(lib, EnvironmentId.ClearMorning, "clearmorning", 0.24f, true);
+            Ambient(lib, EnvironmentId.FlowerDay, "flowerday", 0.24f, true);
+            Ambient(lib, EnvironmentId.LightMist, "lightmist", 0.24f, true);
+            Ambient(lib, EnvironmentId.RainyEvening, "rainyevening", 0.32f, false);
+            Ambient(lib, EnvironmentId.FireflyForest, "fireflyforest", 0.22f, false);
+            Ambient(lib, EnvironmentId.Shower, "shower", 0.36f, false);
+            Ambient(lib, EnvironmentId.SunsetStars, "sunsetstars", 0.22f, false);
+            Ambient(lib, EnvironmentId.QuietMorning, "quietmorning", 0.22f, true);
+            Ambient(lib, EnvironmentId.Snow, "snow", 0.24f, false);
+
+            // 1.0에서 온 소리 (크기도 1.0 그대로)
+            Sfx(lib, SfxId.UiTap, 0.6f, 0.05f, "tap");
+            Sfx(lib, SfxId.Plant, 0.9f, 0.03f, "plant");
+            Sfx(lib, SfxId.Water, 0.8f, 0.03f, "water");
+            Sfx(lib, SfxId.Harvest, 0.9f, 0.03f, "harvest");
+            Sfx(lib, SfxId.Sunshine, 0.7f, 0.03f, "sunshine");
+            Sfx(lib, SfxId.Expand, 0.9f, 0.03f, "expand");
+            Sfx(lib, SfxId.Emotion, 0.8f, 0.03f, "emotion");
+            Sfx(lib, SfxId.Success, 0.8f, 0.03f, "success");
+            Sfx(lib, SfxId.PageTurn, 0.8f, 0.03f, "pageturn");
+            Sfx(lib, SfxId.BookClose, 0.9f, 0.03f, "bookshut");
+            Sfx(lib, SfxId.PetTap, 0.7f, 0.03f, "pettap");
+            Sfx(lib, SfxId.PetFeed, 0.8f, 0.03f, "petfeed");
+            Sfx(lib, SfxId.PetAdopt, 0.8f, 0.03f, "petadopt");
+            Sfx(lib, SfxId.ExpandLand, 0.9f, 0.04f, "expand_land");
+            Sfx(lib, SfxId.FurniturePlace, 0.8f, 0.04f, "furniture_place");
+            Sfx(lib, SfxId.FurniturePick, 0.7f, 0.04f, "furniture_pick");
+            Sfx(lib, SfxId.Buy, 0.8f, 0.04f, "buy");
+            Sfx(lib, SfxId.Equip, 0.7f, 0.04f, "equip");
+            Sfx(lib, SfxId.PlotPlace, 0.8f, 0.04f, "plot_place");
+            Sfx(lib, SfxId.Door, 0.8f, 0.04f, "door");
+            Sfx(lib, SfxId.Discover, 0.8f, 0.04f, "discover");
+            Sfx(lib, SfxId.Send, 0.7f, 0.04f, "send");
+            Sfx(lib, SfxId.Visit, 0.8f, 0.04f, "visit");
+            // 2.0에서 새로 만든 소리
+            Sfx(lib, SfxId.TreePlant, 0.8f, 0.04f, "tree_plant");
+            Sfx(lib, SfxId.Uproot, 0.7f, 0.04f, "uproot");
+            Sfx(lib, SfxId.MongiHop, 0.45f, 0.05f, "mongi_1", "mongi_2");
+            Sfx(lib, SfxId.VoiceCat, 0.45f, 0.05f, "cat_1", "cat_2");
+            Sfx(lib, SfxId.VoiceDog, 0.5f, 0.05f, "dog_1", "dog_2");
+            Sfx(lib, SfxId.VoiceRabbit, 0.7f, 0.05f, "rabbit_1", "rabbit_2");
+            Sfx(lib, SfxId.VoiceDuck, 0.5f, 0.05f, "duck_1", "duck_2");
+            Sfx(lib, SfxId.StepGrass, 0.16f, 0.1f, "step_grass_1", "step_grass_2", "step_grass_3");
+            Sfx(lib, SfxId.StepFloor, 0.26f, 0.08f, "step_floor_1", "step_floor_2", "step_floor_3");
+            Sfx(lib, SfxId.StepSnow, 0.22f, 0.08f, "step_snow_1", "step_snow_2", "step_snow_3");
+            Sfx(lib, SfxId.Card, 0.8f, 0.02f, "card");
+            Sfx(lib, SfxId.Write, 0.7f, 0.05f, "write");
+            Sfx(lib, SfxId.BreathIn, 0.5f, 0f, "breath_in");
+            Sfx(lib, SfxId.BreathOut, 0.5f, 0f, "breath_out");
+            Sfx(lib, SfxId.BreathEnd, 0.6f, 0f, "breath_end");
+            EditorUtility.SetDirty(lib);
+            return lib;
+        }
+
+        private static void Ambient(AudioLibrary lib, EnvironmentId id, string file, float volume, bool nightSwap)
+        {
+            if (lib.FindAmbient(id) == null)
+                lib.ambients.Add(new AmbientEntry { environment = id, clip = Clip("Ambient/amb_" + file + ".ogg"), volume = volume, nightSwap = nightSwap });
+        }
+
+        private static void Sfx(AudioLibrary lib, SfxId id, float volume, float pitch, params string[] files)
+        {
+            if (lib.Find(id) == null)
+                lib.sfx.Add(new SfxEntry { id = id, clips = files.Select(f => Clip("Sfx/sfx_" + f + ".wav")).ToArray(), volume = volume, pitchVariation = pitch });
+        }
+
+        private static AudioClip Clip(string file)
+        {
+            AudioClip c = AssetDatabase.LoadAssetAtPath<AudioClip>(AudioArt + file);
+            if (c == null) Debug.LogWarning("[마음 정원] 소리 파일을 못 찾았어요: " + file);
+            return c;
+        }
+
+        // 긴 음악은 조금씩 읽고, 환경음은 압축한 채로, 효과음은 바로 나게 풀어 둬요 (폰 메모리)
+        private static void UseAudioImport(string path)
+        {
+            AudioImporter a = AssetImporter.GetAtPath(path) as AudioImporter;
+            if (a == null) return;
+            bool sfx = path.Contains("/Sfx/"), song = path.Contains("/bgm_");
+            AudioClipLoadType type = sfx ? AudioClipLoadType.DecompressOnLoad : song ? AudioClipLoadType.Streaming : AudioClipLoadType.CompressedInMemory;
+            float quality = sfx ? 0.7f : 0.45f;
+            AudioImporterSampleSettings s = a.defaultSampleSettings;
+            if (s.loadType == type && Mathf.Approximately(s.quality, quality)) return;
+            s.loadType = type;
+            s.compressionFormat = AudioCompressionFormat.Vorbis;
+            s.quality = quality;
+            s.preloadAudioData = true;
+            a.defaultSampleSettings = s;
+            a.SaveAndReimport();
         }
 
         // ---------- 도우미 ----------

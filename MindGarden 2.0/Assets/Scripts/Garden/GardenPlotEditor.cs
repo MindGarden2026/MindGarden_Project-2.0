@@ -228,7 +228,7 @@ namespace MindGarden
             if (HouseSelected)
             {
                 HouseSelected = false;
-                house.TryMove(cell);             // 옮길 수 없는 칸이면 고르기만 풀려요
+                if (house.TryMove(cell)) AudioManager.Play(SfxId.FurniturePlace);             // 옮길 수 없는 칸이면 고르기만 풀려요
                 Refresh();
                 return;
             }

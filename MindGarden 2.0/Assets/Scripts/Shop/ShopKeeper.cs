@@ -30,6 +30,7 @@ namespace MindGarden
         {
             if (item == null || item.price <= 0 || !Sunshine.TrySpend(item.price)) return false;
             Shop.AddFurniture(item, 1);
+            AudioManager.Play(SfxId.Buy);
             ProgressStore.Save();
             return true;
         }
@@ -39,6 +40,7 @@ namespace MindGarden
         {
             if (item == null || Shop.IsOwned(item.id) || item.price <= 0 || !Sunshine.TrySpend(item.price)) return false;
             Shop.AddOwned(item);
+            AudioManager.Play(SfxId.Buy);
             ProgressStore.Save();
             return true;
         }
@@ -46,13 +48,17 @@ namespace MindGarden
         /// <summary>가진 것을 입어요</summary>
         public void Wear(ShopItem item)
         {
-            if (Shop.Equip(item)) ProgressStore.Save();
+            if (!Shop.Equip(item)) return;
+            ProgressStore.Save();
+            AudioManager.Play(SfxId.Equip);
         }
 
         /// <summary>벗어요 (얼굴·모자·손에 든 것만)</summary>
         public void TakeOff(AvatarSlot slot)
         {
-            if (Shop.Unequip(slot)) ProgressStore.Save();
+            if (!Shop.Unequip(slot)) return;
+            ProgressStore.Save();
+            AudioManager.Play(SfxId.Equip);
         }
     }
 }

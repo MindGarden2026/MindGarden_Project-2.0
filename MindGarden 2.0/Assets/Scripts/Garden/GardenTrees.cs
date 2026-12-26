@@ -97,6 +97,7 @@ namespace MindGarden
                 tree.view.position = GardenPlots.CellCenter(cell);
                 StartCoroutine(Pop(tree.view));
             }
+            AudioManager.Play(SfxId.TreePlant);
             ProgressStore.Save();
             Raise();
             return true;
@@ -109,6 +110,7 @@ namespace MindGarden
             GrassMask.RemoveArea(AreaOf(tree.Cell));
             ProgressStore.Data.trees.Remove(tree.save);
             if (tree.view != null) Destroy(tree.view.gameObject);
+            AudioManager.Play(SfxId.Uproot);
             ProgressStore.Save();
             Raise();
             return true;

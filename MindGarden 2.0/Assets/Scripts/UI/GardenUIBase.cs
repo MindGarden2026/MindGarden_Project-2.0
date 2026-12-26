@@ -331,6 +331,7 @@ namespace MindGarden
             SetSliced(img, sprite, 1.6f);
             Button b = r.gameObject.AddComponent<Button>();
             b.targetGraphic = img;
+            b.onClick.AddListener(AudioManager.Tap);
             if (disabled != null)
             {
                 b.transition = Selectable.Transition.SpriteSwap;

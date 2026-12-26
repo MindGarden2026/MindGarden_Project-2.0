@@ -169,6 +169,7 @@ namespace MindGarden
         {
             who = p;
             p.Face(true);
+            AudioManager.Play(GardenSounds.VoiceOf(p));
             p.Cheer(Catalog.heartSprite);
             RefreshProfile(pets.IsHungry(p.Entry) ? "" : "배가 꺼지면 머리 위에 밥그릇이 떠요.");
             ShowWindow(profile);

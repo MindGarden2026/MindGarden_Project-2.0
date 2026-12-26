@@ -160,6 +160,7 @@ namespace MindGarden
             if (!CanBuy || !HasRoomForMore() || !Sunshine.TrySpend(NextCost)) return false;
             ProgressStore.Data.plotBuys = Buys + 1;
             ProgressStore.Save();
+            AudioManager.Play(SfxId.Expand);
             Raise();
             return true;
         }
@@ -172,6 +173,7 @@ namespace MindGarden
             int index = 0;
             while (ByIndex(index) != null) index++;
             Create(index, cell, true);
+            AudioManager.Play(SfxId.PlotPlace);
             SaveAndRaise();
             return true;
         }
@@ -184,6 +186,7 @@ namespace MindGarden
             plot.view.position = CellCenter(cell);
             GrassMask.AddArea(AreaOf(cell));
             StartCoroutine(Pop(plot.view));
+            AudioManager.Play(SfxId.PlotPlace);
             SaveAndRaise();
             return true;
         }
@@ -193,6 +196,7 @@ namespace MindGarden
             if (plot == null || HasPlant(plot) || !plots.Remove(plot)) return false;
             GrassMask.RemoveArea(AreaOf(plot.cell));
             Destroy(plot.view.gameObject);
+            AudioManager.Play(SfxId.FurniturePick);
             SaveAndRaise();
             return true;
         }

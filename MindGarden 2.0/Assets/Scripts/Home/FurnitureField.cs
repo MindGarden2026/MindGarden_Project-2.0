@@ -137,6 +137,7 @@ namespace MindGarden
             if (e == null) return null;
             Piece p = Create(e);
             Done(p);
+            AudioManager.Play(SfxId.FurniturePlace);
             return p;
         }
 
@@ -148,6 +149,7 @@ namespace MindGarden
             Put(p);
             OnSpot(p, false);
             Done(p);
+            AudioManager.Play(SfxId.FurniturePlace);
             return true;
         }
 
@@ -158,6 +160,7 @@ namespace MindGarden
             Remove(p.entry);
             Destroy(p.view.gameObject);
             Done(null);
+            AudioManager.Play(SfxId.FurniturePick);
         }
 
         private Piece Create(PlacedFurniture entry)

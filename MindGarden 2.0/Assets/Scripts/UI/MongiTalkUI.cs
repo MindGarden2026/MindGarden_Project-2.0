@@ -133,6 +133,7 @@ namespace MindGarden
             // 물어보는 중에 몽이를 누르면 대답하겠다는 뜻이에요
             if (showing != null && showing.onTap != null) { TapBubble(); return; }
             mongi.Hop();
+            AudioManager.Play(SfxId.MongiHop);
             Say(PickIdle());
         }
 

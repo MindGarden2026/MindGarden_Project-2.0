@@ -27,6 +27,7 @@ namespace MindGarden
             Draw();
             StopAllCoroutines();
             StartCoroutine(Fade(0f, 1f));
+            AudioManager.Play(SfxId.Card);
         }
 
         private void Close()
@@ -39,6 +40,7 @@ namespace MindGarden
         {
             StopAllCoroutines();
             StartCoroutine(Swap());
+            AudioManager.Play(SfxId.Card);
         }
 
         private IEnumerator Swap()

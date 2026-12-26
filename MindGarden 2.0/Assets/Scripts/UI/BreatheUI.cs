@@ -8,6 +8,7 @@ namespace MindGarden
     //  - 들이마시면 민들레 홀씨가 차오르고 바람이 잦아들어요.
     //  - 내쉬면 홀씨가 바람을 타고 날아가고, 그 바람이 풀밭을 지나가요.
     //  - 숨이 한 번 지나갈 때마다 풀숲에 작은 빛이 켜지고, 마치면 모두 하늘로 올라가요.
+    //  - 바람 소리도 숨을 따라 커졌다 잦아들고, 숨이 바뀔 때 부드러운 종이 울려요. 눈을 감고 해도 괜찮아요.
     //  - 풍경·박자·몽이의 말은 오늘 고른 기분에 따라 달라요.
     //  - 시간, 횟수, 점수, 기록, 보상은 없어요. 언제든 [마쳤어요]로 끝내요.
     public class BreatheUI : GardenUIBase
@@ -101,6 +102,7 @@ namespace MindGarden
         private bool open, ending, rising;
         private int breaths;
         private float wind, windTo, windRate, flow, now;
+        private float drawing;      // 들이마시는 바람 소리 (0~1)
         private int sleepTimeout, cullingMask;
 
         protected override int SortingOrder { get { return 30; } }
@@ -143,6 +145,8 @@ namespace MindGarden
             open = true;
             ending = rising = false;
             breaths = 0;
+            drawing = 0f;
+            AudioManager.Breathing = true;
             wind = windTo = 0.12f;
             style = StyleOf(EmotionRecords.Today);
             int place = (int)style.place;
@@ -181,6 +185,7 @@ namespace MindGarden
             ending = true;
             done.interactable = false;
             StopAllCoroutines();
+            drawing = 0f;
             StartCoroutine(End());
         }
 
@@ -188,6 +193,7 @@ namespace MindGarden
         {
             if (!open) return;
             open = false;
+            AudioManager.Breathing = false;
             Screen.sleepTimeout = sleepTimeout;
             if (mover != null) mover.InputLocked = false;
             if (cam != null) cam.cullingMask = cullingMask;
@@ -215,12 +221,15 @@ namespace MindGarden
                 guide.text = "코로 천천히 들이마셔요";
                 whisper.text = "";
                 Wind(0.05f, style.inhale);
+                AudioManager.Play(SfxId.BreathIn);
                 for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / style.inhale)
                 {
                     flower.alpha = Mathf.Max(flower.alpha, t * 3f);
                     Draw(t, 0f);
+                    drawing = Mathf.Sin(t * 3.14159f);
                     yield return null;
                 }
+                drawing = 0f;
                 flower.alpha = 1f;
                 Draw(1f, 0f);
                 if (style.hold > 0.7f) guide.text = "잠깐 멈춰요";
@@ -229,6 +238,7 @@ namespace MindGarden
                 guide.text = "입으로 천천히 내쉬어요";
                 whisper.text = Whispers[breaths % Whispers.Length];
                 Wind(1f, style.exhale * 0.3f);
+                AudioManager.Play(SfxId.BreathOut);
                 bool calming = false;
                 for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / style.exhale)
                 {
@@ -253,6 +263,7 @@ namespace MindGarden
                 whisper.text = "";
                 Wind(0.35f, 1.5f);
                 rising = true;
+                AudioManager.Play(SfxId.BreathEnd);
                 float from = flower.alpha;
                 for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 3.8f) { flower.alpha = from * (1f - Mathf.Clamp01(t * 2f)); yield return null; }
             }
@@ -278,6 +289,7 @@ namespace MindGarden
             now += dt;
             bool still = Accessibility.ReduceMotion;
             wind = Mathf.MoveTowards(wind, windTo, windRate * dt);
+            AudioManager.BreathLevel = Mathf.Max(wind, drawing * 0.45f);
             flow = Mathf.Repeat(flow + dt * (0.5f + 0.9f * wind), 1000f);
             if (!still)
             {

@@ -181,7 +181,11 @@ namespace MindGarden
             ProgressData d = ProgressStore.Data;
             d.plots.RemoveAll(s => s == null || s.plotIndex == plot.index);
             d.plots.Add(new PlotSave { plotIndex = plot.index, plantId = plant.id });
-            if (!d.metPlants.Contains(plant.id)) d.metPlants.Add(plant.id);     // 도감용
+            if (!d.metPlants.Contains(plant.id))        // 도감에 처음 올라가요
+            {
+                d.metPlants.Add(plant.id);
+                AudioManager.Play(SfxId.Discover, 0.5f);
+            }
             ProgressStore.Save();
             Sync();
             if (Planted != null) Planted(plant);
@@ -194,6 +198,7 @@ namespace MindGarden
             if (plant == null || plant.seedPrice <= 0 || !Sunshine.TrySpend(plant.seedPrice)) return false;
             Seeds.AddSeeds(plant.id, 1);
             ProgressStore.Save();
+            AudioManager.Play(SfxId.Buy);
             return true;
         }
 
@@ -294,6 +299,7 @@ namespace MindGarden
             if (!IsTreePlot(plot)) return false;
             View v = views[plot.index];
             Seeds.AddSeeds(v.plant.id, 1);
+            AudioManager.Play(SfxId.Uproot);
             views.Remove(plot.index);
             ProgressStore.Data.plots.Remove(v.save);
             ProgressStore.Save();

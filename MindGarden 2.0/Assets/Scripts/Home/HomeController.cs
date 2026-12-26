@@ -93,6 +93,7 @@ namespace MindGarden
             if (moving) yield break;
             moving = true;
             mover.InputLocked = true;
+            AudioManager.Play(SfxId.Door);
             yield return ui.Fade(1f, 0.35f);
 
             if (enter) Enter(); else Leave();

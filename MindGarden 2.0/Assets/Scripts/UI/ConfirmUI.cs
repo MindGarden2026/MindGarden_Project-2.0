@@ -10,28 +10,31 @@ namespace MindGarden
         private GameObject window;
         private RectTransform holder;
         private Text title, body, yesText, noText;
-        private Action onYes;
+        private Action onYes, onNo;
 
         protected override int SortingOrder { get { return 20; } }
 
-        public void Open(string titleText, string bodyText, string yes, string no, Action accepted)
+        public bool IsOpen { get { return window.activeSelf; } }
+
+        /// <summary>refused: 왼쪽 버튼을 눌렀을 때만 불려요 (창 바깥을 누르면 그냥 닫혀요)</summary>
+        public void Open(string titleText, string bodyText, string yes, string no, Action accepted, Action refused = null)
         {
             title.text = titleText;
             body.text = bodyText;
             yesText.text = yes;
             noText.text = no;
             onYes = accepted;
+            onNo = refused;
             holder.anchorMin = Safe.anchorMin;
             holder.anchorMax = Safe.anchorMax;
             window.SetActive(true);
         }
 
-        private void Close(bool yes)
+        private void Close(Action act)
         {
-            Action act = onYes;
-            onYes = null;
+            onYes = onNo = null;
             window.SetActive(false);
-            if (yes && act != null) act();
+            if (act != null) act();
         }
 
         protected override void Build(RectTransform canvas)
@@ -44,7 +47,7 @@ namespace MindGarden
             shade.gameObject.AddComponent<Image>().color = new Color(0.1f, 0.2f, 0.1f, 0.18f);
             Button outside = shade.gameObject.AddComponent<Button>();
             outside.transition = Selectable.Transition.None;
-            outside.onClick.AddListener(() => Close(false));
+            outside.onClick.AddListener(() => Close(null));
 
             holder = NewRect("Safe", root);
             Fill(holder);
@@ -60,11 +63,11 @@ namespace MindGarden
 
             Button no = MakeButton("No", panel, " ", disabledSprite, null, new Vector2(400f, 132f));
             Anchor(no.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(80f, 60f));
-            no.onClick.AddListener(() => Close(false));
+            no.onClick.AddListener(() => Close(onNo));
             noText = no.GetComponentInChildren<Text>();
             Button yes = MakeButton("Yes", panel, " ", buttonSprite, disabledSprite, new Vector2(400f, 132f));
             Anchor(yes.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-80f, 60f));
-            yes.onClick.AddListener(() => Close(true));
+            yes.onClick.AddListener(() => Close(onYes));
             yesText = yes.GetComponentInChildren<Text>();
 
             window.SetActive(false);

@@ -39,6 +39,22 @@ namespace MindGarden
         Discover,   // 도감에 새 식물이 올라갈 때
         Send,       // 방명록 인사를 보냈을 때
         Visit,      // 친구 정원 방문을 시작하거나 끝낼 때
+        // ----- 2.0에서 새로 만든 소리 (순서를 바꾸면 소리 목록이 어긋나요. 맨 아래에 더해 주세요) -----
+        TreePlant,  // 나무를 정원에 옮겨 심을 때
+        Uproot,     // 묘목이나 나무를 뽑을 때
+        MongiHop,   // 몽이를 눌러 폴짝 뛸 때
+        VoiceCat,   // 반려동물을 눌렀을 때, 종류마다 다른 소리
+        VoiceDog,
+        VoiceRabbit,
+        VoiceDuck,
+        StepGrass,  // 발소리: 풀밭 / 마룻바닥 / 쌓인 눈
+        StepFloor,
+        StepSnow,
+        Card,       // 위로 카드를 펼칠 때
+        Write,      // 글을 적어 저장할 때 (연필 소리)
+        BreathIn,   // 숨 고르기: 들이쉴 때 / 내쉴 때 / 마칠 때의 부드러운 종
+        BreathOut,
+        BreathEnd,
     }
 
     [Serializable]
@@ -60,6 +76,8 @@ namespace MindGarden
         [Tooltip("반복 재생되는 환경음 (끊김 없이 이어지는 루프 파일이 좋아요)")]
         public AudioClip clip;
         [Range(0f, 1f)] public float volume = 0.5f;
+        [Tooltip("밤에는 이 소리 대신 밤 풀벌레 소리로 바꿔요 (새소리가 있는 날씨)")]
+        public bool nightSwap;
     }
 
     /// <summary>기분마다 하나씩 있는 "차분해지는 음악" 한 줄</summary>
@@ -97,6 +115,16 @@ namespace MindGarden
 
         [Header("환경음 (환경이 바뀌면 부드럽게 바뀌어요. 크기는 설정의 '배경음' 슬라이더를 따라가요)")]
         public List<AmbientEntry> ambients = new List<AmbientEntry>();
+
+        [Tooltip("맑은 밤의 풀벌레 소리")]
+        public AudioClip nightAmbient;
+        [Range(0f, 1f)] public float nightAmbientVolume = 0.2f;
+
+        [Header("숨 고르기 (바람 소리는 숨을 따라 커졌다 작아져요)")]
+        public AudioClip breatheMusic;
+        [Range(0f, 1f)] public float breatheMusicVolume = 0.7f;
+        public AudioClip breatheWind;
+        [Range(0f, 1f)] public float breatheWindVolume = 0.5f;
 
         [Header("효과음")]
         public List<SfxEntry> sfx = new List<SfxEntry>();

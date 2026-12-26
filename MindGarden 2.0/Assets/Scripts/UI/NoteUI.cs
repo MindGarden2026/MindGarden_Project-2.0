@@ -65,6 +65,7 @@ namespace MindGarden
             Action<string> act = now != null ? now.onSave : null;
             string text = input.text.Trim();
             Close();
+            if (text.Length > 0) AudioManager.Play(SfxId.Write);
             if (act != null) act(text);
         }
 
