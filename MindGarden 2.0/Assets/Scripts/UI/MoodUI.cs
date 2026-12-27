@@ -45,7 +45,8 @@ namespace MindGarden
         private void Start()
         {
             Refresh();
-            if (EmotionRecords.Today == null && !TutorialState.Due) Open();      // 처음에는 튜토리얼부터
+            // 시작 화면이 끝난 뒤에. 처음에는 튜토리얼부터 해요
+            TitleUI.WhenDone(() => { if (EmotionRecords.Today == null && !TutorialState.Due && !TutorialState.Running) Open(); });
         }
 
         // 켜 둔 채로 날이 바뀌었을 수 있어서, 돌아올 때 다시 그려요

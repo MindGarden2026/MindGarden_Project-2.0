@@ -106,7 +106,7 @@ namespace MindGarden.EditorTools
                 AudioArt + "Main/bgm_main_1.ogg", AudioArt + "Ambient/amb_night.ogg", AudioArt + "Sfx/sfx_tap.wav", GardenArt + "Mailbox/MG_Mailbox.fbx", GardenArt + "Mailbox/MG_Mailbox.png", "Assets/Art/UI/Stickers/MG_Sticker_Heart.png",
                 GardenArt + "Furniture/MG_Garden_Furniture.png", GardenArt + "Furniture/MG_Garden_StreetLamp.fbx", GardenArt + "Furniture/MG_Garden_Pond.fbx",
             };
-            List<string> missing = needed.Where(n => AssetDatabase.LoadMainAssetAtPath(n) == null).ToList();
+            List<string> missing = needed.Concat(AppLook.Needed).Where(n => AssetDatabase.LoadMainAssetAtPath(n) == null).ToList();
             if (missing.Count > 0)
             {
                 EditorUtility.DisplayDialog("마음 정원", "아래 에셋이 없어요.\n\n" + string.Join("\n", missing), "확인");
@@ -773,6 +773,12 @@ namespace MindGarden.EditorTools
             Set(guide, "pets", petKeeper);
             Set(settingsUi, "guide", guide);
 
+            // ---------- 시작 화면 ----------
+            TitleUI title = new GameObject("TitleUI").AddComponent<TitleUI>();
+            SetKit(title);
+            Set(title, "rig", rig);
+            Set(title, "logo", AppLook.BoardLogo);
+
             // ---------- 시간대 하늘과 빛 ----------
             DayLight daylight = world.AddComponent<DayLight>();
             Set(daylight, "home", home);
@@ -1007,7 +1013,8 @@ namespace MindGarden.EditorTools
 
             // ---------- 저장·설정 ----------
             EditorSceneManager.SaveScene(scene, ScenePath);
-            AddSceneFirstInBuild(ScenePath);
+            AppLook.MakeLoadingScene(AssetDatabase.LoadAssetAtPath<Font>(FontPath), ScenePath);
+            AppLook.Apply();
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             ApplyServerSettings();
             ApplyRenderQuality();
@@ -2070,15 +2077,6 @@ namespace MindGarden.EditorTools
                 AssetDatabase.CreateAsset(m, path);
             }
             return m;
-        }
-
-        private static void AddSceneFirstInBuild(string path)
-        {
-            List<EditorBuildSettingsScene> list = new List<EditorBuildSettingsScene>();
-            list.Add(new EditorBuildSettingsScene(path, true));
-            foreach (EditorBuildSettingsScene s in EditorBuildSettings.scenes)
-                if (s.path != path) list.Add(s);
-            EditorBuildSettings.scenes = list.ToArray();
         }
 
         private static void EnsureFolder(string parent, string name)

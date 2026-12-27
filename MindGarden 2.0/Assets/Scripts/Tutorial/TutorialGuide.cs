@@ -98,7 +98,7 @@ namespace MindGarden
 
         private void Start()
         {
-            if (TutorialState.Due) Begin(true, false);
+            TitleUI.WhenDone(() => { if (TutorialState.Due) Begin(true, false); });
         }
 
         /// <summary>설정에서 다시 보기. onlyStory면 이야기만</summary>

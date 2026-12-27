@@ -208,7 +208,7 @@ namespace MindGarden
 
             Header("만든 사람들");
             Note("기획·제작  MindGarden\n\n"
-                + "글꼴  Noto Sans KR (SIL Open Font License 1.1)\n"
+                + "글꼴  Noto Sans KR, 로고 주아 (SIL Open Font License 1.1)\n"
                 + "산책 음악의 악기 소리  FluidR3 GM (MIT License)\nCopyright (c) 2000-2002, 2008 Frank Wen\n"
                 + "날씨 자료  기상청\n서버  Firebase, Cloudflare", 400f);
             Note("버전 " + Application.version, 60f);
@@ -216,7 +216,7 @@ namespace MindGarden
 
         private void Contact()
         {
-            string subject = Uri.EscapeDataString("[마음 정원] 문의"), body = Uri.EscapeDataString("\n\n---\n버전 " + Application.version + "\n기기 " + SystemInfo.deviceModel + "\n" + SystemInfo.operatingSystem);
+            string subject = Uri.EscapeDataString("[몽이네 정원] 문의"), body = Uri.EscapeDataString("\n\n---\n버전 " + Application.version + "\n기기 " + SystemInfo.deviceModel + "\n" + SystemInfo.operatingSystem);
             Application.OpenURL("mailto:" + contactMail + "?subject=" + subject + "&body=" + body);
         }
 

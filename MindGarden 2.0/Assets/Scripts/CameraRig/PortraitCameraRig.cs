@@ -160,17 +160,18 @@ namespace MindGarden
 
         // ---------- 이야기 장면 (튜토리얼) ----------
 
-        private struct Shot { public Vector3 look; public float yaw, pitch, distance; }
+        private struct Shot { public Vector3 look; public float yaw, pitch, distance, lift; }
         private Shot shot, shotNow;
         private bool filming;
         private float filmBlend;        // 1 = 이야기 장면, 0 = 평소 카메라
 
         public Vector3 CameraPosition { get { return cam.transform.position; } }
 
-        /// <summary>look을 yaw·pitch 방향에서 distance만큼 떨어져 비춰요. 매 프레임 불러 주세요. 장면이 바뀌면 부드럽게 옮겨 가요.</summary>
-        public void Film(Vector3 look, float yaw, float pitch, float distance)
+        /// <summary>look을 yaw·pitch 방향에서 distance만큼 떨어져 비춰요. 매 프레임 불러 주세요. 장면이 바뀌면 부드럽게 옮겨 가요.
+        /// lift: 비추는 것을 화면 위로 올리는 정도 (0보다 작으면 아래로)</summary>
+        public void Film(Vector3 look, float yaw, float pitch, float distance, float lift = 0.1f)
         {
-            shot = new Shot { look = look, yaw = yaw, pitch = pitch, distance = distance };
+            shot = new Shot { look = look, yaw = yaw, pitch = pitch, distance = distance, lift = lift };
             if (filming) return;
             filming = true;
             filmBlend = 1f;
@@ -187,13 +188,14 @@ namespace MindGarden
             shotNow.yaw = Mathf.Lerp(shotNow.yaw, shot.yaw, s);
             shotNow.pitch = Mathf.Lerp(shotNow.pitch, shot.pitch, s);
             shotNow.distance = Mathf.Lerp(shotNow.distance, shot.distance, s);
+            shotNow.lift = Mathf.Lerp(shotNow.lift, shot.lift, s);
         }
 
         // 글이 화면 아래를 가려서, 비추는 것이 조금 위에 오게 해요
         private void FilmPose(out Vector3 at, out Quaternion rot)
         {
             rot = Quaternion.Euler(shotNow.pitch, shotNow.yaw, 0f);
-            at = shotNow.look - rot * Vector3.up * (shotNow.distance * 0.1f) - rot * Vector3.forward * shotNow.distance;
+            at = shotNow.look - rot * Vector3.up * (shotNow.distance * shotNow.lift) - rot * Vector3.forward * shotNow.distance;
             at.y = Mathf.Max(at.y, 0.45f);
         }
 
