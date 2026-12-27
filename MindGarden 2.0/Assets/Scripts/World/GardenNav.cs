@@ -6,9 +6,9 @@ namespace MindGarden
     //  - 고정 장애물은 장면을 만들 때 구워 두고, 밭·나무·집은 놓고 옮길 때마다 다시 반영해요.
     public class GardenNav : WalkMap
     {
-        private const int N = 80;               // 16m를 20cm 칸으로
-        private const float Cell = 0.2f;
-        private const float Half = 8f;
+        public const int N = 80;               // 16m를 20cm 칸으로
+        public const float Cell = 0.2f;
+        public const float Half = 8f;
 
         [SerializeField, HideInInspector] private byte[] baked = new byte[0];   // GrassMask와 같은 10cm 칸 지도
         [Tooltip("몸 크기만큼 장애물에서 떨어져 걸어요 (미터)")]
@@ -21,6 +21,10 @@ namespace MindGarden
         [SerializeField] private GardenFurniture furniture;
 
         private readonly bool[] solid = new bool[N * N];    // 고정 장애물
+
+        /// <summary>섬의 고정 장애물 (친구 정원도 같은 섬이라 VisitNav가 가져다 써요)</summary>
+        public bool[] Solid { get { return solid; } }
+        public float BodyRadius { get { return bodyRadius; } }
 
         private void OnEnable()
         {

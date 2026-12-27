@@ -235,16 +235,17 @@ namespace MindGarden
             }
             else
             {
-                if (home != null && home.House.Placed)
+                VisitController visit = VisitController.Active ? VisitController.Instance : null;      // 친구 정원에서는 친구의 집과 등
+                if (visit != null ? visit.HasHouse : home != null && home.House.Placed)
                 {
-                    Vector3 c = home.House.Center;
+                    Vector3 c = visit != null ? visit.HouseCenter : home.House.Center;
                     lamps.Add(At(c + new Vector3(-0.30f, 0.95f, -1.75f), 3.0f));    // 문 앞 등
                     lamps.Add(At(c + new Vector3(0.75f, 0.70f, -2.00f), 2.3f));     // 창문에서 새어 나오는 빛
                     Halos.Add(At(c + new Vector3(-0.12f, 0.86f, -1.40f), 0.9f));    // 문 앞 등
                     Halos.Add(At(c + new Vector3(0.58f, 0.90f, -1.25f), 1.3f));     // 큰 창문
                     Halos.Add(At(c + new Vector3(0f, 1.72f, -1.25f), 0.9f));        // 둥근 창문
                 }
-                foreach (FurnitureField.Piece p in outdoor.All)
+                foreach (FurnitureField.Piece p in visit != null ? visit.Pieces : outdoor.All)
                 {
                     if (!p.item.glowsAtNight) continue;
                     float top = 0f;

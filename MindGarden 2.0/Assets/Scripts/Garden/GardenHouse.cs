@@ -40,7 +40,10 @@ namespace MindGarden
 
         public Vector3 Center { get { return GardenPlots.CellCenter(Cell); } }
         /// <summary>문 앞에 서는 자리 / 문이 있는 자리</summary>
-        public Vector3 DoorStand { get { return Center + new Vector3(DoorX, 0f, -1.85f); } }
+        public Vector3 DoorStand { get { return DoorStandAt(Center); } }
+        public static Vector3 DoorStandAt(Vector3 center) { return center + new Vector3(DoorX, 0f, -1.85f); }
+        /// <summary>집 모습 (친구 정원의 집도 같은 모델로 세워요)</summary>
+        public GameObject View { get { return view.gameObject; } }
         public Vector3 DoorPoint { get { return Center + new Vector3(DoorX, 0f, -1.2f); } }
         public Vector3 MongiStand { get { return Center + new Vector3(MongiDoorX, 0f, -1.7f); } }
         /// <summary>이름표가 뜨는 자리</summary>
@@ -151,14 +154,18 @@ namespace MindGarden
 
         private void SetGrass(bool cut)
         {
-            Vector3 c = Center;
-            Rect[] areas =
+            foreach (Rect r in GrassAreas(Center)) if (cut) GrassMask.AddArea(r); else GrassMask.RemoveArea(r);
+        }
+
+        /// <summary>집 가운데가 c일 때 풀을 비우는 자리</summary>
+        public static Rect[] GrassAreas(Vector3 c)
+        {
+            return new[]
             {
                 new Rect(c.x - 1.40f, c.z - 1.30f, 2.80f, 2.60f),
                 new Rect(c.x + DoorX - 0.40f, c.z - 2.00f, 0.80f, 0.75f),
                 new Rect(c.x + MongiDoorX - 0.20f, c.z - 1.55f, 0.40f, 0.30f),
             };
-            foreach (Rect r in areas) if (cut) GrassMask.AddArea(r); else GrassMask.RemoveArea(r);
         }
 
         private IEnumerator Pop()
@@ -183,8 +190,11 @@ namespace MindGarden
         /// <summary>이 자리가 벽 안쪽인지 (margin: 몸 반지름)</summary>
         public bool Blocks(Vector3 p, float margin)
         {
-            if (!Placed) return false;
-            Vector3 c = Center;
+            return Placed && BlocksAt(Center, p, margin);
+        }
+
+        public static bool BlocksAt(Vector3 c, Vector3 p, float margin)
+        {
             return Mathf.Abs(p.x - c.x) < BodyX + margin && Mathf.Abs(p.z - c.z) < BodyZ + margin;
         }
 
@@ -192,8 +202,12 @@ namespace MindGarden
         public bool Hit(Ray ray, out float distance)
         {
             distance = float.MaxValue;
-            if (!Placed) return false;
-            Vector3 c = Center;
+            return Placed && HitAt(Center, ray, out distance);
+        }
+
+        public static bool HitAt(Vector3 c, Ray ray, out float distance)
+        {
+            distance = float.MaxValue;
             float d;
             if (Layer(c, 0.00f, 1.05f, 1.35f, 1.25f).IntersectRay(ray, out d)) distance = d;
             if (Layer(c, 1.05f, 1.60f, 1.40f, 1.50f).IntersectRay(ray, out d) && d < distance) distance = d;

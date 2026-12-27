@@ -91,11 +91,17 @@ namespace MindGarden
                 cut.Remove(p);
             }
             if (cleared) return;
-            Vector3 c = p.view.position;
-            Vector2 h = p.item.walkable ? Vector2.one * 0.5f : SolidHalf(p);
-            r = new Rect(c.x - h.x, c.z - h.y, h.x * 2f, h.y * 2f);
+            r = AreaOf(p);
             cut[p] = r;
             GrassMask.AddArea(r);
+        }
+
+        /// <summary>이 가구 자리에서 풀을 비우는 곳</summary>
+        public Rect AreaOf(Piece p)
+        {
+            Vector3 c = p.view.position;
+            Vector2 h = p.item.walkable ? Vector2.one * 0.5f : SolidHalf(p);
+            return new Rect(c.x - h.x, c.z - h.y, h.x * 2f, h.y * 2f);
         }
     }
 }

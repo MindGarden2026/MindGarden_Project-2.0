@@ -858,6 +858,47 @@ namespace MindGarden.EditorTools
             Set(walk, "finds", finds);
             Set(walkUi, "finds", finds);
             Set(codex, "finds", finds);
+
+            // ---------- 친구 정원 놀러 가기 ----------
+            GameObject visitGo = new GameObject("Visit");
+            VisitController visit = visitGo.AddComponent<VisitController>();
+            VisitNav visitNav = visitGo.AddComponent<VisitNav>();
+            GameObject palGo = new GameObject("VisitFriend");
+            GameObject palModel = Place(Kid + ".fbx", palGo.transform, "Visual", Vector3.zero, 0f, playerMat);
+            DressKid(palModel, skinMats[0], hairMats[0]);
+            Animator palAnim = SetupAnimator(palModel, playerAnim);
+            AvatarLook palLook = palGo.AddComponent<AvatarLook>();
+            Set(palLook, "keeper", keeper);
+            SetBool(palLook, "followShop", false);
+            VisitFriend pal = palGo.AddComponent<VisitFriend>();
+            Set(pal, "look", palLook);
+            Set(pal, "animator", palAnim);
+            Set(pal, "player", mover.transform);
+            VisitUI visitUi = new GameObject("VisitUI").AddComponent<VisitUI>();
+            SetKit(visitUi);
+            Set(visitUi, "visit", visit);
+            Set(visit, "plots", plots);
+            Set(visit, "plants", plants_);
+            Set(visit, "trees", trees);
+            Set(visit, "house", house);
+            Set(visit, "furniture", outdoor);
+            Set(visit, "gardenMap", nav);
+            Set(visit, "nav", visitNav);
+            Set(visit, "gate", new SerializedObject(walk).FindProperty("gate").objectReferenceValue);
+            Set(visit, "home", home);
+            Set(visit, "curtain", homeUi);
+            Set(visit, "editor", plotEditor);
+            Set(visit, "keeper", keeper);
+            Set(visit, "mover", mover);
+            Set(visit, "mongi", follower);
+            Set(visit, "pets", petKeeper);
+            Set(visit, "rig", rig);
+            Set(visit, "cam", cam);
+            Set(visit, "friend", pal);
+            Set(visit, "ui", visitUi);
+            Set(visit, "confirm", confirm);
+            Set(friendsUi, "visit", visit);
+            Set(touch, "visit", visit);
             Set(touch, "walk", walk);
             Set(ui, "walk", walk);
 

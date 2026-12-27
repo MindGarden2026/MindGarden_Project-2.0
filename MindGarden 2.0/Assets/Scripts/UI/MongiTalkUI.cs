@@ -74,6 +74,7 @@ namespace MindGarden
             if (editor != null) editor.Transplanted += OnTransplanted;
             if (home != null) home.InsideChanged += OnHome;
             MeadowController.Changed += OnWalk;
+            VisitController.Changed += OnVisit;
             WalkRest.Sat += OnSat;
             WalkFinds.Picked += OnPicked;
             if (home != null && home.Decor != null) home.Decor.Finished += OnDecorated;
@@ -95,6 +96,7 @@ namespace MindGarden
             if (editor != null) editor.Transplanted -= OnTransplanted;
             if (home != null) home.InsideChanged -= OnHome;
             MeadowController.Changed -= OnWalk;
+            VisitController.Changed -= OnVisit;
             WalkRest.Sat -= OnSat;
             WalkFinds.Picked -= OnPicked;
             if (home != null && home.Decor != null) home.Decor.Finished -= OnDecorated;
@@ -229,6 +231,11 @@ namespace MindGarden
             if (!RestMode.On) Chatter(MeadowController.Active ? Pick("walk_out", CharacterDialogue.WalkEnter) : Pick("walk_back", CharacterDialogue.WalkLeave));
         }
 
+        private void OnVisit()
+        {
+            if (!RestMode.On) Chatter(VisitController.Active ? Pick("visit_in", CharacterDialogue.VisitEnter) : Pick("visit_out", CharacterDialogue.VisitLeave));
+        }
+
         private void OnSat(WalkRest.Place place) { Chatter(Pick("sat" + (int)place, CharacterDialogue.SatAt(place))); }
 
         private void OnPicked(FindInfo info, bool first) { Chatter(first ? Pick("find_new", CharacterDialogue.FindNew) : Pick("find_again", CharacterDialogue.FindAgain)); }
@@ -282,7 +289,7 @@ namespace MindGarden
             else Add("no_name", CharacterDialogue.IdleNoName, 1);
             EmotionEntry today = EmotionRecords.Today;
             if (today != null) Add("today" + (int)today.Emotion, CharacterDialogue.IdleForEmotion(today.Emotion), 3);
-            if (pets != null && pets.Pets.Count > 0) Add("pets", CharacterDialogue.IdlePets, 2);
+            if (!VisitController.Active && pets != null && pets.Pets.Count > 0) Add("pets", CharacterDialogue.IdlePets, 2);
             AddWeather(hour);
             if (MeadowController.Active)
             {
@@ -290,6 +297,7 @@ namespace MindGarden
                 else Add("walk", CharacterDialogue.IdleWalk, 7);
                 if (MeadowController.Instance.Nav.ToSea(player.position) < 13f) Add("sea", CharacterDialogue.IdleSea, 24);
             }
+            else if (VisitController.Active) Add("visit", CharacterDialogue.IdleVisit, 14);
             else if (home != null && home.Inside) Add("room", CharacterDialogue.IdleRoom, 5);
             else if (!RestMode.On) AddGarden();      // 쉬어 가는 중이면 할 일 이야기는 하지 않아요
 

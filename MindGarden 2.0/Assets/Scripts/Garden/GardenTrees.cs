@@ -120,19 +120,26 @@ namespace MindGarden
 
         private void CreateView(Tree t, bool pop)
         {
-            PlantData plant = plants.TypeOf(t.save.plantId);
-            GameObject model = plant != null ? plant.GetModel(PlantData.StageCount - 1) : null;
-            t.view = new GameObject("Tree_" + t.save.plantId).transform;
-            t.view.SetParent(transform, false);
-            t.view.position = GardenPlots.CellCenter(t.Cell);
-            t.view.rotation = Quaternion.Euler(0f, (t.save.gx * 73 + t.save.gy * 151) % 360, 0f);     // 나무마다 다른 방향
-            if (model != null) Instantiate(model, t.view, false).transform.localScale *= gardenScale;
+            t.view = Show(t.save.plantId, t.Cell, transform);
             GrassMask.AddArea(AreaOf(t.Cell));
             if (pop) StartCoroutine(Pop(t.view));
         }
 
-        // 밑동 둘레에만 풀을 비워요
-        private static Rect AreaOf(Vector2Int c) { return new Rect(c.x + 0.34f, c.y + 0.34f, 0.32f, 0.32f); }
+        /// <summary>다 자란 나무의 모습만 세워요 (저장하지 않아요. 친구 정원의 나무도 이걸로 보여 줘요)</summary>
+        public Transform Show(string plantId, Vector2Int cell, Transform parent)
+        {
+            PlantData plant = plants.TypeOf(plantId);
+            GameObject model = plant != null ? plant.GetModel(PlantData.StageCount - 1) : null;
+            Transform v = new GameObject("Tree_" + plantId).transform;
+            v.SetParent(parent, false);
+            v.position = GardenPlots.CellCenter(cell);
+            v.rotation = Quaternion.Euler(0f, (cell.x * 73 + cell.y * 151) % 360, 0f);     // 나무마다 다른 방향
+            if (model != null) Instantiate(model, v, false).transform.localScale *= gardenScale;
+            return v;
+        }
+
+        /// <summary>밑동 둘레에만 풀을 비워요</summary>
+        public static Rect AreaOf(Vector2Int c) { return new Rect(c.x + 0.34f, c.y + 0.34f, 0.32f, 0.32f); }
 
         private static IEnumerator Pop(Transform t)
         {

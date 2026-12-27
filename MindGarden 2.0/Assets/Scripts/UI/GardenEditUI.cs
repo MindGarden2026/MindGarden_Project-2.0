@@ -29,6 +29,7 @@ namespace MindGarden
         {
             if (editor != null) editor.StateChanged += Refresh;
             MeadowController.Changed += Refresh;
+            VisitController.Changed += Refresh;
             FriendServer.Instance.Changed += Refresh;
             ServerConfig.Changed += Refresh;
             if (home != null) home.InsideChanged += Refresh;
@@ -39,6 +40,7 @@ namespace MindGarden
         {
             if (editor != null) editor.StateChanged -= Refresh;
             MeadowController.Changed -= Refresh;
+            VisitController.Changed -= Refresh;
             FriendServer.Instance.Changed -= Refresh;
             ServerConfig.Changed -= Refresh;
             if (home != null) home.InsideChanged -= Refresh;
@@ -54,7 +56,7 @@ namespace MindGarden
         {
             if (editor == null || openButton == null) return;
             bool inside = home != null && home.Inside;      // 집 안에서는 정원 일 버튼을 치워요
-            bool away = MeadowController.Active;            // 산책 중에는 화면을 비워요
+            bool away = MeadowController.Active || VisitController.Active;      // 산책 중이거나 친구 정원에서는 화면을 비워요
             openButton.SetActive(!editor.IsBusy && !inside && !away);
             shopButton.SetActive(!editor.IsBusy && !inside && !away);
             walkButton.SetActive(!editor.IsBusy && !inside && !away);

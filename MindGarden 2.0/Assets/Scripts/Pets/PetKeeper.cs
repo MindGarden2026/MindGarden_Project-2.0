@@ -61,6 +61,47 @@ namespace MindGarden
             }
         }
 
+        // ---------- 친구 정원 ----------
+
+        private readonly List<Pet> guests = new List<Pet>();    // 친구의 반려동물 (저장하지 않아요)
+        private bool visiting;
+        private Vector3? guestDoor;
+
+        /// <summary>친구 정원에 놀러 가요. 내 친구들은 정원을 지키고, 친구의 반려동물이 맞아 줘요. door는 비를 피할 집 문 앞이에요.</summary>
+        public void BeginVisit(List<PublicPetEntry> list, int most, WalkMap map, Vector3 around, Vector3? door)
+        {
+            visiting = true;
+            strollMap = map;
+            guestDoor = door;
+            foreach (Pet p in pets) p.gameObject.SetActive(false);
+            foreach (PublicPetEntry e in list)
+            {
+                if (e == null || guests.Count >= most) continue;
+                Pet g = Make(new PetEntry { defId = e.defId, color = e.color });
+                if (g == null) continue;
+                float a = (200f + guests.Count * 67f) * Mathf.Deg2Rad;
+                g.Warp(map.NearestFree(map.Clamp(around + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 1.15f)), UnityEngine.Random.Range(130f, 230f));
+                guests.Add(g);
+            }
+        }
+
+        /// <summary>내 정원으로. 내 친구들이 문 둘레에서 맞아 줘요.</summary>
+        public void EndVisit(Vector3 at)
+        {
+            foreach (Pet g in guests) if (g != null) { g.gameObject.SetActive(false); Destroy(g.gameObject); }
+            guests.Clear();
+            visiting = false;
+            guestDoor = null;
+            EndWalk(at);
+        }
+
+        /// <summary>친구의 반려동물 쓰다듬기</summary>
+        public void Greet(Pet p)
+        {
+            AudioManager.Play(GardenSounds.VoiceOf(p));
+            p.Cheer(catalog.heartSprite);
+        }
+
         /// <summary>밭이나 가구를 놓는 중 (반려동물은 가만히 기다려요)</summary>
         public bool Quiet { get { return home.Decorating || editor.IsBusy; } }
 
@@ -80,12 +121,18 @@ namespace MindGarden
 
         private Pet Spawn(PetEntry e)
         {
+            Pet p = Make(e);
+            if (p != null) pets.Add(p);
+            return p;
+        }
+
+        private Pet Make(PetEntry e)
+        {
             PetDefinition def = catalog.Find(e.defId);
             if (def == null || def.model == null) return null;      // 목록에서 빠진 종류는 건너뛰어요 (저장은 그대로 남아요)
             Pet p = new GameObject("Pet_" + e.defId).AddComponent<Pet>();
             p.transform.SetParent(transform, false);
             p.Init(this, def, e, catalog.feedIcon);
-            pets.Add(p);
             return p;
         }
 
@@ -112,6 +159,11 @@ namespace MindGarden
         /// <summary>정원에 비가 와서 집 앞으로 피해야 하는지. door는 문 앞자리예요.</summary>
         public bool NeedsShelter(out Vector3 door)
         {
+            if (visiting)
+            {
+                door = guestDoor ?? Vector3.zero;
+                return GardenWeather.Raining && guestDoor.HasValue;
+            }
             door = home.House.DoorStand;
             return GardenWeather.Raining && !home.Inside && home.House.Placed;
         }
@@ -141,7 +193,7 @@ namespace MindGarden
         {
             Pet best = null;
             distance = float.MaxValue;
-            foreach (Pet p in pets)
+            foreach (Pet p in visiting ? guests : pets)
             {
                 float d;
                 if (p.Hit(ray, out d) && d < distance) { distance = d; best = p; }
@@ -193,7 +245,7 @@ namespace MindGarden
         public bool IsHungry(PetEntry e) { return catalog.IsFeedReady(e); }
 
         /// <summary>머리 위에 밥그릇을 띄울지 (쉬어 가는 중이거나 무언가 놓는 중에는 숨겨요)</summary>
-        public bool ShowsHunger(PetEntry e) { return !RestMode.On && !Quiet && IsHungry(e); }
+        public bool ShowsHunger(PetEntry e) { return !RestMode.On && !Quiet && !visiting && IsHungry(e); }
 
         /// <summary>얼마나 친한지 (0~1)</summary>
         public float Closeness(PetEntry e) { return Mathf.Clamp01((float)e.affinity / Mathf.Max(1, catalog.affinityMax)); }

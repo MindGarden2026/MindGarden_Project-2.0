@@ -30,6 +30,7 @@ namespace MindGarden
         {
             if (editor != null) editor.StateChanged += Refresh;
             MeadowController.Changed += Refresh;
+            VisitController.Changed += Refresh;
             EmotionRecords.Changed += Refresh;      // 일기장에서 지웠을 때도 맞춰요
         }
 
@@ -37,6 +38,7 @@ namespace MindGarden
         {
             if (editor != null) editor.StateChanged -= Refresh;
             MeadowController.Changed -= Refresh;
+            VisitController.Changed -= Refresh;
             EmotionRecords.Changed -= Refresh;
         }
 
@@ -61,7 +63,7 @@ namespace MindGarden
         private void Refresh()
         {
             if (pill == null) return;
-            pill.SetActive((editor == null || !editor.IsBusy) && !MeadowController.Active);
+            pill.SetActive((editor == null || !editor.IsBusy) && !MeadowController.Active && !VisitController.Active);
 
             EmotionEntry today = EmotionRecords.Today;
             pillText.text = today == null ? "지금 마음은 어떤가요?" : "오늘의 마음: " + today.Emotion.ToKorean();

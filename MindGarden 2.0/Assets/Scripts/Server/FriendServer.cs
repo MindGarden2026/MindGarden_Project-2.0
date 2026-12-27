@@ -267,6 +267,41 @@ namespace MindGarden
             Tell();
         }
 
+        // ---------- 놀러 가기 ----------
+
+        public enum VisitAnswer { Ok, Closed, Empty, Failed }
+
+        /// <summary>친구 정원의 모습을 가져와요. 친구가 방문을 쉬고 있으면 Closed, 아직 올린 정원이 없으면 Empty.</summary>
+        public async Task<KeyValuePair<VisitAnswer, PublicGardenData>> FetchGardenAsync(string userId)
+        {
+            try
+            {
+                if (await ServerSession.EnsureReadyAsync() == null) return Reply(VisitAnswer.Failed);
+                DocumentSnapshot who = await Answer(User(userId).GetSnapshotAsync());
+                bool closed;
+                if (!who.Exists) return Reply(VisitAnswer.Empty);
+                if (who.TryGetValue("visitClosed", out closed) && closed) return Reply(VisitAnswer.Closed);
+                DocumentSnapshot found = await Answer(Db.Collection("gardens").Document(userId).GetSnapshotAsync());
+                string text;
+                if (!found.Exists || !found.TryGetValue("garden", out text) || string.IsNullOrEmpty(text)) return Reply(VisitAnswer.Empty);
+                PublicGardenData garden = JsonUtility.FromJson<PublicGardenData>(text);
+                return garden != null ? new KeyValuePair<VisitAnswer, PublicGardenData>(VisitAnswer.Ok, garden) : Reply(VisitAnswer.Empty);
+            }
+            catch (FirestoreException e)
+            {
+                if (e.ErrorCode == FirestoreError.PermissionDenied) return Reply(VisitAnswer.Closed);      // 방문을 닫았거나 친구가 아니게 됐어요
+                Debug.LogWarning("[서버] 친구 정원을 불러오지 못했어요: " + e.Message);
+                return Reply(VisitAnswer.Failed);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[서버] 친구 정원을 불러오지 못했어요: " + e.Message);
+                return Reply(VisitAnswer.Failed);
+            }
+        }
+
+        private static KeyValuePair<VisitAnswer, PublicGardenData> Reply(VisitAnswer a) { return new KeyValuePair<VisitAnswer, PublicGardenData>(a, null); }
+
         // ---------- 친구 관리 ----------
 
         public void RemoveFriend(string userId)

@@ -65,6 +65,18 @@ namespace MindGarden
             if (instance.areas.Remove(r)) Notify(r);
         }
 
+        /// <summary>풀 없는 자리를 통째로 바꾸고, 원래 있던 것을 돌려줘요 (친구 정원에 다녀올 때)</summary>
+        public static List<Rect> Swap(List<Rect> with)
+        {
+            List<Rect> old = new List<Rect>();
+            if (instance == null) return old;
+            old.AddRange(instance.areas);
+            instance.areas.Clear();
+            if (with != null) instance.areas.AddRange(with);
+            Notify(new Rect(-HalfSize, -HalfSize, HalfSize * 2f, HalfSize * 2f));
+            return old;
+        }
+
         private static void Notify(Rect r)
         {
             if (Changed != null) Changed(r);

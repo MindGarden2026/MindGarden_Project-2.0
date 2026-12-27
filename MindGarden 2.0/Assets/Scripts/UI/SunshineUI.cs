@@ -18,16 +18,18 @@ namespace MindGarden
         {
             Sunshine.Changed += Refresh;
             MeadowController.Changed += OnWalk;
+            VisitController.Changed += OnWalk;
         }
 
         private void OnDisable()
         {
             Sunshine.Changed -= Refresh;
             MeadowController.Changed -= OnWalk;
+            VisitController.Changed -= OnWalk;
         }
 
-        // 산책 중에는 화면을 비워요
-        private void OnWalk() { box.SetActive(!MeadowController.Active); }
+        // 산책 중이거나 친구 정원에서는 화면을 비워요
+        private void OnWalk() { box.SetActive(!MeadowController.Active && !VisitController.Active); }
 
         private void Start() { Refresh(); }
 

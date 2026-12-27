@@ -7,13 +7,14 @@ namespace MindGarden
 {
     // 친구 창
     //  - 처음에는 무엇이 서버에 올라가는지 알려 주고, 켜겠다고 해야 시작해요.
-    //  - [친구] 내 코드, 코드로 추가, 친구 목록  [받은 요청] 수락과 거절  [내 정보] 닉네임, 방문 받기, 차단 목록, 끄기와 지우기
+    //  - [친구] 내 코드, 코드로 추가, 친구 목록, 놀러 가기  [받은 요청] 수락과 거절  [내 정보] 닉네임, 방문 받기, 차단 목록, 끄기와 지우기
     //  - 거절, 삭제, 차단, 신고는 상대에게 알리지 않아요. 친구 수나 접속 시간은 보여 주지 않아요.
     public class FriendsUI : GardenUIBase
     {
         [SerializeField] private ShopKeeper keeper;
         [SerializeField] private NoteUI note;
         [SerializeField] private ConfirmUI confirm;
+        [SerializeField] private VisitController visit;
 
         private static readonly string[] TabNames = { "친구", "받은 요청", "내 정보" };
         private const float Height = 1560f, Width = 896f, Gap = 14f, ListBottom = 128f;
@@ -142,7 +143,8 @@ namespace MindGarden
                 FriendInfo f = one;
                 bool memo = FriendMemoStore.Has(f.id);
                 string sub = (memo ? f.name : "") + (memo && f.favorite ? " · " : "") + (f.favorite ? "즐겨찾기" : "");
-                RectTransform card = Person(FriendMemoStore.Display(f.id, f.name), sub, f.appearance, 220f);
+                RectTransform card = Person(FriendMemoStore.Display(f.id, f.name), sub, f.appearance, 400f);
+                Small(card, "놀러 가기", new Vector2(176f, 84f), new Vector2(1f, 0.5f), new Vector2(-206f, 3f), buttonSprite).onClick.AddListener(() => Visit(f));
                 Small(card, "메뉴", new Vector2(168f, 84f), new Vector2(1f, 0.5f), new Vector2(-26f, 3f)).onClick.AddListener(() => OpenMenu(f));
             }
             List<FriendRequestInfo> sent = server.GetOutgoing();
@@ -252,6 +254,30 @@ namespace MindGarden
                 case FriendAddResult.AlreadySent: Say("이미 요청을 보냈어요"); break;
                 case FriendAddResult.Failed: Say("지금은 보낼 수 없어요. 인터넷을 확인해 주세요"); break;
                 default: Say("찾을 수 없는 코드예요"); break;
+            }
+        }
+
+        private async void Visit(FriendInfo f)
+        {
+            if (working) return;
+            if (!visit.CanGo) { Say("정원으로 나온 뒤에 놀러 갈 수 있어요"); return; }
+            working = true;
+            Say("친구 정원의 문을 두드리고 있어요");
+            KeyValuePair<FriendServer.VisitAnswer, PublicGardenData> r = await FriendServer.Instance.FetchGardenAsync(f.id);
+            if (this == null) return;
+            working = false;
+            if (!window.root.activeSelf) return;        // 기다리는 동안 창을 닫았으면 가지 않아요
+            switch (r.Key)
+            {
+                case FriendServer.VisitAnswer.Ok:
+                    if (!visit.CanGo) { Say("정원으로 나온 뒤에 놀러 갈 수 있어요"); return; }
+                    menu.root.SetActive(false);
+                    Close();
+                    visit.Go(f.id, FriendMemoStore.Display(f.id, f.name), r.Value);
+                    break;
+                case FriendServer.VisitAnswer.Closed: Say("지금은 정원 문을 닫아 두었어요"); break;
+                case FriendServer.VisitAnswer.Empty: Say("아직 정원을 준비하고 있대요"); break;
+                default: Say("지금은 갈 수 없어요. 인터넷을 확인해 주세요"); break;
             }
         }
 

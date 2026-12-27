@@ -89,14 +89,17 @@ namespace MindGarden
         /// <summary>돌아가야 하는 가구가 이 자리를 막는지 (margin: 몸 반지름)</summary>
         public bool Blocks(Vector3 world, float margin)
         {
-            foreach (Piece k in All)
-            {
-                if (IsFlat(k.item)) continue;
-                Vector3 c = k.view.position;
-                Vector2 h = SolidHalf(k);
-                if (Mathf.Abs(world.x - c.x) < h.x + margin && Mathf.Abs(world.z - c.z) < h.y + margin) return true;
-            }
+            foreach (Piece k in All) if (BlockedBy(k, world, margin)) return true;
             return false;
+        }
+
+        /// <summary>이 가구 하나가 자리를 막는지</summary>
+        public bool BlockedBy(Piece k, Vector3 world, float margin)
+        {
+            if (IsFlat(k.item)) return false;
+            Vector3 c = k.view.position;
+            Vector2 h = SolidHalf(k);
+            return Mathf.Abs(world.x - c.x) < h.x + margin && Mathf.Abs(world.z - c.z) < h.y + margin;
         }
 
         // ---------- 찾기 ----------
@@ -167,14 +170,26 @@ namespace MindGarden
         {
             ShopItem item = Shop.Catalog_Find(entry.id);
             if (item == null || item.model == null) return null;
+            Piece piece = Make(entry, item, Parent);
+            pieces.Add(piece);
+            OnSpot(piece, false);
+            return piece;
+        }
+
+        /// <summary>가구의 모습만 세워요 (저장하지 않아요. 친구 정원의 가구를 보여 줄 때 써요)</summary>
+        public Piece Show(ShopItem item, int gx, int gy, int turn, Transform parent)
+        {
+            return Make(new PlacedFurniture { id = item.id, gx = gx, gy = gy, turn = turn }, item, parent);
+        }
+
+        private Piece Make(PlacedFurniture entry, ShopItem item, Transform parent)
+        {
             Piece piece = new Piece { entry = entry, item = item };
             piece.view = new GameObject("Furniture_" + entry.id).transform;
-            piece.view.SetParent(Parent, false);
+            piece.view.SetParent(parent, false);
             Instantiate(item.model, piece.view, false);
             piece.parts = piece.view.GetComponentsInChildren<Renderer>();
-            pieces.Add(piece);
             Put(piece);
-            OnSpot(piece, false);
             return piece;
         }
 

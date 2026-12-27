@@ -107,7 +107,7 @@ namespace MindGarden
             {
                 // 앉아서 날개를 천천히 폈다 접어요. 앉아 있던 식물을 거두면 바로 날아가요
                 f.rest -= dt;
-                if (f.rest <= 0f || (f.plot != null && !plots.HasPlant(f.plot))) Leave(f);
+                if (f.rest <= 0f || (f.plot != null && (VisitController.Active || !plots.HasPlant(f.plot)))) Leave(f);
             }
             else
             {
@@ -140,7 +140,7 @@ namespace MindGarden
 
         private void Arrive(Fly f)
         {
-            if (f.plot != null && plots.HasPlant(f.plot))
+            if (f.plot != null && !VisitController.Active && plots.HasPlant(f.plot))
             {
                 f.rest = Random.Range(3f, 7f);
                 return;
@@ -156,7 +156,7 @@ namespace MindGarden
             Vector3 from = f.at;
             if (player != null && !home.Inside && (new Vector2(f.at.x - player.position.x, f.at.z - player.position.z).magnitude > 3.5f || Random.value < 0.3f)) from = player.position;
             f.goal = Wander(from, 2.6f);
-            if (MeadowController.Active || plots.All.Count == 0 || Random.value > 0.35f) return;
+            if (MeadowController.Active || VisitController.Active || plots.All.Count == 0 || Random.value > 0.35f) return;
             GardenPlots.Plot p = plots.All[Random.Range(0, plots.All.Count)];
             if (!plots.HasPlant(p)) return;
             foreach (Fly other in flies) if (other != f && other.plot == p) return;      // 이미 다른 나비가 가는 곳

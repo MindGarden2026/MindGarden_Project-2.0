@@ -11,6 +11,7 @@ namespace MindGarden
 {
     // 혼자서 친구 기능을 시험하는 도구 (에디터 전용, 출시 빌드에는 들어가지 않아요)
     //  - 서버에 "시험 상대" 한 명을 만들어요. 나와 다른 번호로 따로 로그인해요.
+    //  - 7번으로 시험 상대의 정원을 꾸미면 [놀러 가기]도 시험할 수 있어요.
     //  - ▶ 상태에서 친구 기능을 켠 뒤, 메뉴 MindGarden → 서버 시험을 쓰세요. 결과는 Console에 나와요.
     public static class ServerTestPartner
     {
@@ -71,6 +72,12 @@ namespace MindGarden
         [MenuItem(Root + "5. 시험 상대가 차단 풀기", false, 5)]
         private static void Unblock() { Run((p, me) => p.User(p.uid).Collection("blocks").Document(me).DeleteAsync(), "차단을 풀었어요"); }
 
+        [MenuItem(Root + "7. 시험 상대 정원 꾸미기 (누를 때마다 달라져요)", false, 7)]
+        private static void Decorate() { Run((p, me) => Upload(p, RandomGarden()), "정원을 꾸몄어요. 친구라면 [놀러 가기]로 볼 수 있어요"); }
+
+        [MenuItem(Root + "8. 시험 상대가 방문 닫기", false, 8)]
+        private static void Shut() { Run((p, me) => p.User(p.uid).UpdateAsync(new Dictionary<string, object> { { "visitClosed", true }, { "updatedAt", FieldValue.ServerTimestamp } }), "정원 문을 닫았어요. 다시 열려면 7번을 누르세요"); }
+
         // 규칙이 제대로 막는지: 남의 자리에 몰래 쓰거나 읽어 봐요. 모두 막혀야 정상이에요
         [MenuItem(Root + "6. 보안 규칙 점검 (모두 막혀야 정상)", false, 20)]
         private static void Guard()
@@ -119,6 +126,8 @@ namespace MindGarden
         [MenuItem(Root + "4. 시험 상대가 나를 차단", true)]
         [MenuItem(Root + "5. 시험 상대가 차단 풀기", true)]
         [MenuItem(Root + "6. 보안 규칙 점검 (모두 막혀야 정상)", true)]
+        [MenuItem(Root + "7. 시험 상대 정원 꾸미기 (누를 때마다 달라져요)", true)]
+        [MenuItem(Root + "8. 시험 상대가 방문 닫기", true)]
         private static bool Ready() { return Application.isPlaying && ServerSession.IsReady; }
 
         private static async void Run(Func<Partner, string, Task> work, string done)
@@ -175,17 +184,78 @@ namespace MindGarden
                 code = PlayerProfile.RandomFriendCode();
                 await Wait(p.db.Collection("friendCodes").Document(code).SetAsync(new Dictionary<string, object> { { "uid", p.uid } }));
             }
-            PublicGardenData g = new PublicGardenData();
+            p.code = code;
+            await Upload(p, new PublicGardenData());
+            return p;
+        }
+
+        // 시험 상대의 프로필과 정원을 올려요
+        private static Task Upload(Partner p, PublicGardenData g)
+        {
             WriteBatch b = p.db.StartBatch();
             b.Set(p.User(p.uid), new Dictionary<string, object>
             {
-                { "version", PublicGardenData.CurrentVersion }, { "adj", 9 }, { "animal", 10 }, { "friendCode", code }, { "look", JsonUtility.ToJson(g.look) },
+                { "version", PublicGardenData.CurrentVersion }, { "adj", 9 }, { "animal", 10 }, { "friendCode", p.code }, { "look", JsonUtility.ToJson(g.look) },
                 { "visitClosed", false }, { "guestbookClosed", false }, { "updatedAt", FieldValue.ServerTimestamp },
             });
             b.Set(p.db.Collection("gardens").Document(p.uid), new Dictionary<string, object> { { "garden", JsonUtility.ToJson(g) }, { "updatedAt", FieldValue.ServerTimestamp } });
-            await Wait(b.CommitAsync());
-            p.code = code;
-            return p;
+            return Wait(b.CommitAsync());
+        }
+
+        // 빈칸에 집, 나무, 가구를 아무렇게나 놓은 정원. 누를 때마다 달라져요
+        private static PublicGardenData RandomGarden()
+        {
+            GardenPlots plots = UnityEngine.Object.FindAnyObjectByType<GardenPlots>();
+            GardenPlants plants = UnityEngine.Object.FindAnyObjectByType<GardenPlants>();
+            ShopCatalog catalog = UnityEngine.Object.FindAnyObjectByType<ShopKeeper>().Catalog;
+            PetCatalog animals = UnityEngine.Object.FindAnyObjectByType<PetKeeper>().Catalog;
+            PublicGardenData g = new PublicGardenData();
+            HashSet<Vector2Int> used = new HashSet<Vector2Int>();
+            Func<int, int, bool> free = (x, z) => plots.IsOpenLand(new Vector2Int(x, z)) && !used.Contains(new Vector2Int(x, z));
+
+            for (int i = 0; i < 400 && !g.hasHouse; i++)
+            {
+                int x = UnityEngine.Random.Range(-6, 6), z = UnityEngine.Random.Range(-3, 6);
+                bool ok = free(x - 1, z - 2) && free(x, z - 2);
+                for (int k = 0; k < 9; k++) ok &= free(x - 1 + k % 3, z - 1 + k / 3);
+                if (!ok) continue;
+                g.hasHouse = true;
+                g.houseGx = x;
+                g.houseGy = z;
+                for (int dx = -1; dx <= 1; dx++) for (int dz = -3; dz <= 1; dz++) used.Add(new Vector2Int(x + dx, z + dz));
+            }
+            string[] kinds = { "maple", "cherry", "apple", "sapling" };
+            for (int i = 0; i < 60 && g.trees.Count < 5; i++)
+            {
+                int x = UnityEngine.Random.Range(-7, 7), z = UnityEngine.Random.Range(-6, 7);
+                string id = kinds[UnityEngine.Random.Range(0, kinds.Length)];
+                if (!free(x, z) || plants.TypeOf(id) == null) continue;
+                used.Add(new Vector2Int(x, z));
+                g.trees.Add(new PublicTreeEntry { id = id, gx = x, gy = z });
+            }
+            foreach (ShopItem item in catalog.GetFurniture())
+                for (int i = 0; i < 40; i++)
+                {
+                    int turn = UnityEngine.Random.Range(0, 4), x = UnityEngine.Random.Range(-6, 6), z = UnityEngine.Random.Range(-6, 6);
+                    Vector2Int f = PlayerShop.FootprintOf(item, turn);
+                    bool ok = true;
+                    for (int k = 0; k < f.x * f.y; k++) ok &= free(x + k % f.x, z + k / f.x);
+                    if (!ok) continue;
+                    for (int k = 0; k < f.x * f.y; k++) used.Add(new Vector2Int(x + k % f.x, z + k / f.x));
+                    g.furniture.Add(new PublicFurnitureEntry { id = item.id, gx = x, gy = z, turn = turn });
+                    break;
+                }
+            foreach (AvatarSlot slot in Enum.GetValues(typeof(AvatarSlot)))
+            {
+                List<ShopItem> list = catalog.GetAvatarItems(slot);
+                if (list.Count > 0) g.look.items.Add(new PublicAppearanceEntry { slot = (int)slot, id = list[UnityEngine.Random.Range(0, list.Count)].id });
+            }
+            for (int i = 0; i < 2; i++)
+            {
+                PetDefinition d = animals.pets[UnityEngine.Random.Range(0, animals.pets.Length)];
+                if (d != null) g.pets.Add(new PublicPetEntry { defId = d.id, color = UnityEngine.Random.Range(0, Mathf.Max(1, d.coats.Length)) });
+            }
+            return g;
         }
     }
 }
