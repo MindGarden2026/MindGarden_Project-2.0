@@ -768,8 +768,18 @@ namespace MindGarden.EditorTools
             const string hud = "Assets/Art/UI/Hud/MG_Hud_";
             Set(ui, "barSprite", BorderSprite(hud + "Bar.png", 115f));
             Set(ui, "badgeSprite", IconSprite(hud + "Badge.png"));
-            SetObjects(ui, "icons", new[] { "Garden", "Shop", "Avatar", "Pets", "Codex", "Journal", "Cards", "Breathe", "Walk", "Friends", "Decor", "Out", "Settings" }
+            SetObjects(ui, "icons", new[] { "Garden", "Shop", "Avatar", "Pets", "Codex", "Journal", "Cards", "Breathe", "Walk", "Friends", "Decor", "Out", "Settings", "Basket" }
                 .Select(n => (Object)IconSprite(hud + n + ".png")).ToArray());      // GardenEditUI의 Pic과 같은 순서
+
+            // ---------- 수확물 바구니 ----------
+            BasketUI basket = new GameObject("BasketUI").AddComponent<BasketUI>();
+            SetKit(basket);
+            Set(basket, "plants", plants_);
+            Set(basket, "pets", petKeeper);
+            Set(basket, "mongi", talk);
+            Set(basket, "messages", picker);
+            Set(basket, "mongiSprite", IconSprite(WalkArt + "MG_Icon_Mongi.png"));
+            Set(ui, "basket", basket);
 
             // ---------- 편의 기능 ----------
             QuickCareUI quick = new GameObject("QuickCareUI").AddComponent<QuickCareUI>();

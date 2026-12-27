@@ -107,7 +107,7 @@ namespace MindGarden
         {
             window.title.text = p.displayName;
             picture.sprite = p.GetSprite(PlantData.StageCount - 1);
-            facts.text = KindNames[(int)p.kind] + " · 다 자라는 데 약 " + Mathf.Max(1, Mathf.RoundToInt(p.hoursToComplete)) + "시간";
+            facts.text = KindNames[(int)p.kind] + " · 자라는 데 약 " + Mathf.Max(1, Mathf.RoundToInt(p.hoursToComplete)) + "시간 · 햇살 " + p.HarvestSunshine;
             about.text = p.description.Replace(". ", ".\n");     // 한 문장씩 줄을 바꿔요
             for (int i = 0; i < stages.Length; i++) stages[i].sprite = p.GetSprite(i);
             seedPicture.sprite = p.seedPicture != null ? p.seedPicture : p.GetSeedSprite();

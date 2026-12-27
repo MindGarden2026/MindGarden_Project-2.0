@@ -47,4 +47,5 @@ MonoBehaviour:
   harvestItemId: sunflower_flower
   harvestItemName: "\uD574\uBC14\uB77C\uAE30 \uAF43"
   harvestIcon: {fileID: 21300000, guid: 59199e5bc926a564c83522f7aee001f3, type: 3}
+  harvestSunshine: 0
   harvestAmount: 1

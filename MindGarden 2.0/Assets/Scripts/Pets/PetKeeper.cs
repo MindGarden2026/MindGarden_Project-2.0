@@ -260,18 +260,56 @@ namespace MindGarden
             PetEntry e = p.Entry;
             if (!IsHungry(e)) return false;
             e.lastFedTicks = DateTime.UtcNow.Ticks;
-            e.affinity = Mathf.Clamp(e.affinity + Mathf.Max(0, catalog.feedGain), 0, Mathf.Max(1, catalog.affinityMax));
-            if (e.affinity >= catalog.affinityMax && !e.rewarded)
-            {
-                e.rewarded = true;
-                reward = catalog.affinityReward;
-                Sunshine.Add(reward);
-            }
+            reward = Closer(e, catalog.feedGain);
+            Enjoy(p);
+            return true;
+        }
+
+        // 조금 더 친해져요. 가장 친해지는 순간에는 햇살 선물을 돌려줘요 (친구마다 한 번)
+        private int Closer(PetEntry e, int gain)
+        {
+            e.affinity = Mathf.Clamp(e.affinity + Mathf.Max(0, gain), 0, Mathf.Max(1, catalog.affinityMax));
+            if (e.affinity < catalog.affinityMax || e.rewarded) return 0;
+            e.rewarded = true;
+            Sunshine.Add(catalog.affinityReward);
+            return catalog.affinityReward;
+        }
+
+        private void Enjoy(Pet p)
+        {
             ProgressStore.Save();
             p.Eat();
             p.Cheer(catalog.heartSprite);
             if (Fed != null) Fed(p);
-            return true;
+        }
+
+        // ---------- 수확물 간식 ----------
+
+        private static string Today { get { return DateTime.Now.ToString("yyyy-MM-dd"); } }
+
+        /// <summary>오늘 수확물 간식을 아직 안 먹었는지</summary>
+        public bool WantsTreat(PetEntry e) { return e.treatDay != Today; }
+
+        /// <summary>이 친구가 아주 좋아하는 간식인지</summary>
+        public static bool Loves(string petId, string itemId)
+        {
+            switch (petId)
+            {
+                case "cat": return itemId == "pumpkin";
+                case "dog": return itemId == "strawberry";
+                case "rabbit": return itemId == "carrot";
+                case "duck": return itemId == "corn";
+                default: return false;
+            }
+        }
+
+        /// <summary>수확물 하나를 간식으로 줘요 (친구마다 하루 한 번). 수확물은 부른 쪽에서 써요. 돌려주는 값은 Feed의 reward와 같아요.</summary>
+        public int Treat(Pet p, string itemId)
+        {
+            p.Entry.treatDay = Today;
+            int reward = Closer(p.Entry, Loves(p.Definition.id, itemId) ? catalog.favoriteGain : catalog.treatGain);
+            Enjoy(p);
+            return reward;
         }
     }
 }

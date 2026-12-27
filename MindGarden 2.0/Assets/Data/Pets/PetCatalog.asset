@@ -29,6 +29,8 @@ MonoBehaviour:
   heartSprite: {fileID: 21300000, guid: 710e22472aae33c4f85ea47b9184dd5f, type: 3}
   affinityMax: 100
   feedGain: 5
+  treatGain: 3
+  favoriteGain: 6
   feedCooldownHours: 5
   feedIcon: {fileID: 21300000, guid: 08002d465ee12be4d81871054592a32e, type: 3}
   affinityReward: 30

@@ -267,6 +267,15 @@ namespace MindGarden
             Say(Pick("pet_new", CharacterDialogue.PetArrived));
         }
 
+        /// <summary>수확물을 선물 받았어요. back은 보답으로 드린 씨앗 (없으면 null)</summary>
+        public void Thank(string item, PlantData back)
+        {
+            mongi.Hop();
+            AudioManager.Play(SfxId.MongiHop);
+            Say(KoreanJosa.Fill(Pick("gift", CharacterDialogue.Gift), item));
+            if (back != null) Later(KoreanJosa.Fill(Pick("gift_back", CharacterDialogue.GiftBack), back.displayName), 0.3f);
+        }
+
         private void OnDressed(bool changed)
         {
             if (changed) Say(Pick("dressed", CharacterDialogue.Dressed));

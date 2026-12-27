@@ -47,4 +47,5 @@ MonoBehaviour:
   harvestItemId: tulip_flower
   harvestItemName: "\uD2A4\uB9BD \uAF43"
   harvestIcon: {fileID: 21300000, guid: dc590ba58bb5fe94c8f5c2bd55957b9a, type: 3}
+  harvestSunshine: 0
   harvestAmount: 1

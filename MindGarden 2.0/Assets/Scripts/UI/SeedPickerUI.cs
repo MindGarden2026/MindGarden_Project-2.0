@@ -166,8 +166,9 @@ namespace MindGarden
                 PlantData p = plant;
                 SeedCard c = AddCard(p, () => Pick(p));
                 Text time = MakeText("Time", c.button.transform, 30, TextAnchor.MiddleCenter);
-                time.text = "약 " + Mathf.RoundToInt(p.hoursToComplete) + "시간";
-                Row(time.rectTransform, 44f, 46f, 20f);
+                time.text = "약 " + Mathf.RoundToInt(p.hoursToComplete) + "시간 · 햇살 " + p.HarvestSunshine;
+                Row(time.rectTransform, 44f, 46f, 14f);
+                FitText(time, 20);
             }
             Arrange(p => false);
             SelectKind(PlantKind.Flower);

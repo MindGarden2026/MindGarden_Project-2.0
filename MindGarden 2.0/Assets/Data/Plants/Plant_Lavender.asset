@@ -47,4 +47,5 @@ MonoBehaviour:
   harvestItemId: lavender_flower
   harvestItemName: "\uB77C\uBCA4\uB354 \uB2E4\uBC1C"
   harvestIcon: {fileID: 21300000, guid: 02881a866878a5a4a9ed950962aee0a4, type: 3}
+  harvestSunshine: 0
   harvestAmount: 1

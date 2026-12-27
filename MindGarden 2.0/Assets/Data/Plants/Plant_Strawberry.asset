@@ -47,4 +47,5 @@ MonoBehaviour:
   harvestItemId: strawberry
   harvestItemName: "\uB538\uAE30"
   harvestIcon: {fileID: 21300000, guid: 3ebea15f664396345a635d2eadd6d676, type: 3}
+  harvestSunshine: 0
   harvestAmount: 1

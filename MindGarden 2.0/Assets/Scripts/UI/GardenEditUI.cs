@@ -6,7 +6,7 @@ namespace MindGarden
     // 정원과 집 안의 큰 메뉴, 밭 놓기 안내 패널
     //  - 아래 나무판: 정원 살림 (정원 가꾸기, 씨앗 가게, 꾸미기, 반려동물, 도감). 집 안에서는 앞의 둘이 [방 꾸미기], [정원으로]로 바뀌어요.
     //  - 왼쪽: 마음 돌보기 (일기장, 위로 카드, 숨 고르기)
-    //  - 오른쪽: 나들이 (친구, 산책), 오른쪽 위: 설정
+    //  - 오른쪽: 나들이 (친구, 산책)와 수확물 바구니, 오른쪽 위: 설정
     // 그림은 Assets/Art/UI/Hud에 있어요. Icons의 순서는 아래 Pic과 같아요.
     public class GardenEditUI : GardenUIBase
     {
@@ -23,6 +23,7 @@ namespace MindGarden
         [SerializeField] private CodexUI codex;
         [SerializeField] private FriendsUI friends;
         [SerializeField] private SettingsUI settings;
+        [SerializeField] private BasketUI basket;
         [SerializeField] private MeadowController walk;
 
         [Header("메뉴 그림")]
@@ -30,7 +31,7 @@ namespace MindGarden
         [SerializeField] private Sprite badgeSprite;
         [SerializeField] private Sprite[] icons = new Sprite[0];
 
-        private enum Pic { Garden, Shop, Avatar, Pets, Codex, Journal, Cards, Breathe, Walk, Friends, Decor, Out, Settings }
+        private enum Pic { Garden, Shop, Avatar, Pets, Codex, Journal, Cards, Breathe, Walk, Friends, Decor, Out, Settings, Basket }
 
         private class Entry
         {
@@ -202,6 +203,8 @@ namespace MindGarden
             Side(m, 0f, 1, Pic.Cards, "위로 카드", () => cards.Open());
             Side(m, 0f, 0, Pic.Breathe, "숨 고르기", () => breathe.Open());
             friendSlot = Side(m, 1f, 1, Pic.Friends, "친구", () => friends.Open());
+            Entry crops = Side(m, 1f, 2, Pic.Basket, "바구니", () => basket.Open());
+            if (Of(Pic.Basket) == null) crops.icon.sprite = basket.SpareIcon;
             walkButton = Side(m, 1f, 0, Pic.Walk, "산책", () => walk.AskGo()).root;
 
             // 오른쪽 위: 설정

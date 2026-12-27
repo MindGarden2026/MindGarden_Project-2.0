@@ -47,4 +47,5 @@ MonoBehaviour:
   harvestItemId: cosmos_flower
   harvestItemName: "\uCF54\uC2A4\uBAA8\uC2A4 \uAF43"
   harvestIcon: {fileID: 21300000, guid: d036be6bbd33f4d43b1651b45ae28130, type: 3}
+  harvestSunshine: 0
   harvestAmount: 1

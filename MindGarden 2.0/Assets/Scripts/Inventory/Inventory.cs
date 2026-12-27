@@ -59,6 +59,15 @@ namespace MindGarden
             if (Add(data.items, itemId, amount)) Changed?.Invoke();
         }
 
+        /// <summary>수확물을 amount개 씁니다. 모자라면 아무것도 줄지 않고 false.</summary>
+        public bool TrySpendItem(string itemId, int amount)
+        {
+            if (amount <= 0 || Get(data.items, itemId) < amount) return false;
+            Add(data.items, itemId, -amount);
+            Changed?.Invoke();
+            return true;
+        }
+
         // ---------- 내부 도우미 ----------
         private static int Get(List<ItemCount> list, string id)
         {

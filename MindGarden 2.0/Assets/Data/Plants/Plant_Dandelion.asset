@@ -47,4 +47,5 @@ MonoBehaviour:
   harvestItemId: dandelion_flower
   harvestItemName: "\uBBFC\uB4E4\uB808 \uAF43"
   harvestIcon: {fileID: 21300000, guid: c731b632f70f7fa419f0043d07257271, type: 3}
+  harvestSunshine: 0
   harvestAmount: 1

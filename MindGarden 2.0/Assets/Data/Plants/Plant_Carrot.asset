@@ -47,4 +47,5 @@ MonoBehaviour:
   harvestItemId: carrot
   harvestItemName: "\uB2F9\uADFC"
   harvestIcon: {fileID: 21300000, guid: 1f38a8814640b544a814df40c663a3b7, type: 3}
+  harvestSunshine: 0
   harvestAmount: 1

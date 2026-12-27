@@ -20,6 +20,7 @@ namespace MindGarden
         public int color;          // 털 색 번호 (PetDefinition의 Coats 순서, 2.0)
         public int affinity;       // 호감도 (줄어들지 않아요)
         public bool rewarded;      // 호감도가 가득 찼을 때의 선물을 이미 받았는지
+        public string treatDay;    // 수확물을 간식으로 준 날 (yyyy-MM-dd). 하루에 한 번이에요
         public long lastFedTicks;  // 마지막으로 먹이를 준 시각 (UTC, 0이면 아직 한 번도 안 줬어요)
     }
 
@@ -44,6 +45,8 @@ namespace MindGarden
         public int affinityMax = 100;
         [Tooltip("먹이를 한 번 줄 때 오르는 호감도")]
         public int feedGain = 5;
+        [Tooltip("수확물 간식을 줄 때 오르는 호감도 / 아주 좋아하는 간식일 때")]
+        public int treatGain = 3, favoriteGain = 6;
         [Tooltip("먹이를 준 뒤, 다시 줄 수 있을 때까지 걸리는 시간(시간 단위). 시험할 때는 0.01처럼 작게 바꿔 보세요. 출시 전에는 5로 되돌려 주세요.")]
         public float feedCooldownHours = 5f;
         [Tooltip("먹이를 줄 수 있을 때 반려동물 머리 위에 뜨는 작은 그림")]

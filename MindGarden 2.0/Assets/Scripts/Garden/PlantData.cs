@@ -64,10 +64,17 @@ namespace MindGarden
         public string harvestItemId = "";        // 저장 파일에 기록되는 이름. 한번 정하면 바꾸지 마세요!
         public string harvestItemName = "";      // 화면에 보이는 이름
         public Sprite harvestIcon;               // 수확물 아이콘 PNG
+        public int harvestSunshine = 0;          // 거둘 때 받는 햇살 (0이면 자라는 시간에 맞춰 저절로: 3시간에 1)
         public int harvestAmount = 1;            // 한 번 수확할 때 얻는 수
 
         /// <summary>수확할 수 있는 식물인지</summary>
         public bool IsHarvestable { get { return !string.IsNullOrEmpty(harvestItemId); } }
+
+        /// <summary>거두거나 옮겨 심을 때 받는 햇살. 오래 기다린 식물일수록 많아요</summary>
+        public int HarvestSunshine { get { return harvestSunshine > 0 ? harvestSunshine : Mathf.Max(2, Mathf.RoundToInt(hoursToComplete / 3f)); } }
+
+        /// <summary>수확물 하나를 이웃에게 나눌 때 받는 햇살</summary>
+        public int ShareSunshine { get { return Mathf.Max(1, Mathf.CeilToInt(hoursToComplete / 12f)); } }
 
         /// <summary>씨앗 아이콘 (없으면 완성 단계 이미지)</summary>
         public Sprite GetSeedSprite() { return seedIcon != null ? seedIcon : GetSprite(StageCount - 1); }
