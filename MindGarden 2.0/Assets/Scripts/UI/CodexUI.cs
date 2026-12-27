@@ -337,7 +337,7 @@ namespace MindGarden
             picture = MakeImage("Picture", p);
             TopRow(picture.rectTransform, 190f, 400f, 62f);
             facts = MakeText("Facts", p, 32, TextAnchor.MiddleCenter);
-            facts.color = new Color(0.45f, 0.40f, 0.22f);
+            facts.color = TextSoft;
             TopRow(facts.rectTransform, 602f, 48f, 62f);
             about = MakeText("About", p, 38, TextAnchor.MiddleCenter);
             TopRow(about.rectTransform, 656f, 130f, 80f);

@@ -298,7 +298,12 @@ namespace MindGarden
                 Apply();
                 return;
             }
-            HandleZoom();
+            if (GardenUIBase.AnyWindowOpen)      // 창의 목록을 넘기다가 화면이 확대되지 않게
+            {
+                IsPinching = false;
+                pinchPrev = -1f;
+            }
+            else HandleZoom();
             if (walking)
             {
                 FollowWalk();

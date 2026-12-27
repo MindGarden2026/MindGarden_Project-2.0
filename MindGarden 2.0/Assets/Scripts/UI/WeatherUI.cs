@@ -192,7 +192,7 @@ namespace MindGarden
             // [오늘의 마음] 아래
             Button b = MakeButton("Weather", Safe, null, disabledSprite, null, new Vector2(430f, 84f));
             SetSliced(b.GetComponent<Image>(), disabledSprite, 2.4f);
-            Anchor(b.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(30f, -148f));
+            Anchor(b.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(26f, -146f));
             b.onClick.AddListener(Open);
             pill = b.gameObject;
             pillIcon = NewRect("Icon", b.transform).gameObject.AddComponent<Image>();

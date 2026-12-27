@@ -319,7 +319,7 @@ namespace MindGarden
             info = Line(p, "Info", 34, 96f, 96f);
             stage = Line(p, "Stage", 34, 272f, 50f);
             say = Line(p, "Say", 30, 330f, 84f);
-            say.color = new Color(0.45f, 0.40f, 0.22f);
+            say.color = TextSoft;
 
             // 친한 정도 막대 (숫자는 보여 주지 않아요)
             RectTransform back = NewRect("Bar", p);

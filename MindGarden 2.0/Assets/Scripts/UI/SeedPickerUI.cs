@@ -62,7 +62,7 @@ namespace MindGarden
         {
             toastText.text = message;
             // 산책 중에는 조이스틱을 가리지 않게 더 위에 띄워요
-            ((RectTransform)toastFade.transform).anchoredPosition = new Vector2(0f, MeadowController.Active ? 500f : 230f);
+            ((RectTransform)toastFade.transform).anchoredPosition = new Vector2(0f, MeadowController.Active ? 500f : 256f);
             toastTime = Mathf.Max(2.2f, message.Length * 0.09f);    // 긴 문구는 더 오래 보여요
         }
 
@@ -92,6 +92,10 @@ namespace MindGarden
             toastFade = toast.gameObject.AddComponent<CanvasGroup>();
             toastFade.blocksRaycasts = false;
             toastFade.alpha = 0f;
+            // 어느 창이 열려 있어도 그 위에 보이게
+            Canvas above = toast.gameObject.AddComponent<Canvas>();
+            above.overrideSorting = true;
+            above.sortingOrder = 40;
             toastText = MakeText("Text", toast, 38, TextAnchor.MiddleCenter);
             Fill(toastText.rectTransform);
             toastText.rectTransform.offsetMin = new Vector2(44f, 14f);

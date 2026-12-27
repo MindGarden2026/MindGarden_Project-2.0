@@ -158,7 +158,7 @@ namespace MindGarden
             Put(words, 26f, 96f, left, 190f);
             Text from = MakeText("From", card, 29, TextAnchor.MiddleLeft);
             from.text = FriendMemoStore.Display(e.fromId, e.fromName) + " · " + DayOf(e.createdUnix);
-            from.color = new Color(0.45f, 0.40f, 0.22f);
+            from.color = TextSoft;
             Put(from, 128f, 44f, left, 190f);
 
             Button more = MakeButton("More", card, "메뉴", pillSprite, null, new Vector2(150f, 84f));

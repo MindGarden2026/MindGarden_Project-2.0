@@ -146,6 +146,18 @@ namespace MindGarden
             return removed;
         }
 
+        public void Clear()
+        {
+            log.entries.Clear();
+            Save();
+            Save();         // 한 번 더 저장해야 예비 파일(.bak)에도 지난 기록이 남지 않아요
+            try
+            {
+                foreach (string old in Directory.GetFiles(Path.GetDirectoryName(dataPath), DataFileName + ".corrupt_*")) File.Delete(old);
+            }
+            catch (Exception e) { Debug.LogWarning("[마음 기록] 열리지 않던 옛 파일을 지우지 못했어요: " + e.Message); }
+        }
+
         public int MergeFrom(IReadOnlyList<EmotionEntry> imported)
         {
             if (imported == null || imported.Count == 0) return 0;

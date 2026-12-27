@@ -60,6 +60,21 @@ namespace MindGarden
             if (Store.Remove(entry) && Changed != null) Changed();
         }
 
+        /// <summary>백업에서 불러온 기록을 더해요. 새로 더한 개수를 돌려줘요</summary>
+        public static int Merge(IReadOnlyList<EmotionEntry> entries)
+        {
+            int added = Store.MergeFrom(entries);
+            if (Changed != null) Changed();
+            return added;
+        }
+
+        /// <summary>모든 기록을 지워요. 되돌릴 수 없으니 먼저 꼭 물어봐 주세요.</summary>
+        public static void Clear()
+        {
+            Store.Clear();
+            if (Changed != null) Changed();
+        }
+
         /// <summary>그날의 기록 (이른 것이 앞)</summary>
         public static List<EmotionEntry> OfDay(DateTime day)
         {

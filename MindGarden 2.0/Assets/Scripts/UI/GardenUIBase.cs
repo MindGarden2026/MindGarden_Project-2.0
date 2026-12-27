@@ -19,7 +19,10 @@ namespace MindGarden
         [SerializeField] protected Sprite pillSprite;
         [SerializeField] protected Sprite closeSprite;
 
-        protected static readonly Color TextDark = new Color(0.2f, 0.32f, 0.12f);
+        /// <summary>글자색 (짙은 나무색). 종이, 나무, 연두 바탕 모두에서 또렷해요</summary>
+        protected static readonly Color TextDark = new Color(0.25f, 0.14f, 0.07f);
+        /// <summary>작은 설명 글자색</summary>
+        protected static readonly Color TextSoft = new Color(0.40f, 0.25f, 0.13f);
 
         protected RectTransform Safe { get; private set; }
         private Rect lastSafe;

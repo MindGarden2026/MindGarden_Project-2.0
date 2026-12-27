@@ -1,0 +1,235 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace MindGarden
+{
+    // 설정 창
+    //  - [화면과 소리] 소리 크기, 그래픽 품질, 낮과 밤, 움직임 줄이기, 쉬어 가기
+    //  - [내 기록] 몽이가 부르는 이름, 마음 기록 백업과 불러오기, 모두 지우기
+    //  - [안내] 무엇이 어디에 저장되는지, 문의, 만든 사람들, 버전
+    //  - 친구, 닉네임, 서버 정보는 [친구] 창에, 동네 날씨는 날씨 표시에 있어요.
+    public class SettingsUI : ListWindowUI
+    {
+        [SerializeField] private MongiTalkUI mongi;
+        [SerializeField] private BackupUI backup;
+        [SerializeField] private ConfirmUI confirm;
+        [SerializeField] private SeedPickerUI messages;
+        [Tooltip("[문의하기]를 누르면 메일을 보낼 주소")]
+        [SerializeField] private string contactMail = "ybs8624@naver.com";
+
+        private static readonly string[] TabNames = { "화면과 소리", "내 기록", "안내" };
+        private static readonly string[] Quality = { "낮음", "보통", "높음" };
+        private const float Height = 1560f;
+
+        private Window window;
+        private readonly Image[] tabs = new Image[TabNames.Length];
+        private int tab;
+
+        protected override int SortingOrder { get { return 13; } }
+
+        private void OnEnable()
+        {
+            PlayerProfile.MyNameChanged += OnChanged;
+            EmotionRecords.Changed += OnChanged;
+        }
+
+        private void OnDisable()
+        {
+            PlayerProfile.MyNameChanged -= OnChanged;
+            EmotionRecords.Changed -= OnChanged;
+        }
+
+        private void OnChanged() { if (window != null && window.root.activeSelf) Redraw(); }
+
+        public void Open()
+        {
+            SelectTab(0);
+            ShowWindow(window);
+        }
+
+        private void Close()
+        {
+            PlayerPrefs.Save();         // 소리 크기는 끄는 동안 계속 바뀌어서 닫을 때 한 번에 저장해요
+            window.root.SetActive(false);
+        }
+
+        private void SelectTab(int i)
+        {
+            tab = i;
+            Redraw();
+            page.anchoredPosition = Vector2.zero;
+        }
+
+        protected override void Redraw()
+        {
+            for (int i = 0; i < tabs.Length; i++) SetSliced(tabs[i], i == tab ? buttonSprite : disabledSprite, 2.4f);
+            BeginPage();
+            if (tab == 0) FillScreen(); else if (tab == 1) FillRecords(); else FillAbout();
+            EndPage();
+        }
+
+        // ---------- 화면과 소리 ----------
+
+        private void FillScreen()
+        {
+            Header("소리 크기");
+            Volume("음악과 자연 소리", AudioManager.MusicVolume, v => AudioManager.MusicVolume = v, false);
+            Volume("효과음", AudioManager.SfxVolume, v => AudioManager.SfxVolume = v, true);
+
+            Header("화면");
+            RectTransform card = Card(238f);
+            Line(card, "그래픽 품질", 36, 18f, 54f, 40f, 40f, TextAnchor.MiddleLeft);
+            int now = (int)GraphicsTier.Current;
+            for (int i = 0; i < Quality.Length; i++)
+            {
+                GraphicsTierLevel level = (GraphicsTierLevel)i;
+                Small(card, Quality[i], new Vector2(262f, 84f), new Vector2(0.5f, 0f), new Vector2((i - 1) * 276f, 72f), i == now ? buttonSprite : disabledSprite)
+                    .onClick.AddListener(() => { GraphicsTier.Set(level); Redraw(); });
+            }
+            Line(card, "휴대폰이 뜨겁거나 끊기면 낮춰 주세요.", 30, 172f, 46f, 40f, 40f, TextAnchor.MiddleLeft).color = TextSoft;
+            Toggle("낮과 밤", TimeOfDay.Enabled, () => TimeOfDay.Enabled = !TimeOfDay.Enabled, "지금 시각에 맞춰 하늘이 바뀌어요.");
+            Toggle("움직임 줄이기", Accessibility.ReduceMotion, () => Accessibility.ReduceMotion = !Accessibility.ReduceMotion, "흔들리고 튀는 움직임을 줄여요.");
+
+            Header("조용히 쉬고 싶을 때");
+            Toggle("쉬어 가기", RestMode.On, () => RestMode.On = !RestMode.On, "몽이가 먼저 말을 걸거나 묻지 않아요.");
+            Toggle("기분을 고른 뒤 일기 묻기", JournalSettings.AskAfterCheckIn, () => JournalSettings.AskAfterCheckIn = !JournalSettings.AskAfterCheckIn);
+        }
+
+        private void Volume(string name, float now, Action<float> set, bool sample)
+        {
+            RectTransform card = Card(168f);
+            Line(card, name, 36, 18f, 54f, 40f, 200f, TextAnchor.MiddleLeft);
+            Text number = Line(card, Percent(now), 34, 18f, 54f, 660f, 40f, TextAnchor.MiddleRight);
+
+            RectTransform r = NewRect("Slider", card);
+            Row(r, 30f, 62f, 46f);
+            Image touch = r.gameObject.AddComponent<Image>();
+            touch.color = Color.clear;          // 가는 줄 둘레를 눌러도 잡히게
+            RectTransform track = NewRect("Track", r);
+            track.anchorMin = new Vector2(0f, 0.5f);
+            track.anchorMax = new Vector2(1f, 0.5f);
+            track.sizeDelta = new Vector2(0f, 26f);
+            Image back = track.gameObject.AddComponent<Image>();
+            back.color = new Color(0.85f, 0.74f, 0.56f, 1f);
+            back.raycastTarget = false;
+            RectTransform area = NewRect("FillArea", r);
+            area.anchorMin = new Vector2(0f, 0.5f);
+            area.anchorMax = new Vector2(1f, 0.5f);
+            area.sizeDelta = new Vector2(0f, 26f);
+            RectTransform fill = NewRect("Fill", area);
+            fill.sizeDelta = Vector2.zero;
+            Image bar = fill.gameObject.AddComponent<Image>();
+            bar.color = new Color(0.56f, 0.74f, 0.33f);
+            bar.raycastTarget = false;
+            RectTransform hold = NewRect("HandleArea", r);
+            Fill(hold);
+            hold.offsetMin = new Vector2(30f, 0f);
+            hold.offsetMax = new Vector2(-30f, 0f);
+            RectTransform handle = NewRect("Handle", hold);
+            handle.sizeDelta = new Vector2(74f, 6f);
+            Image knob = handle.gameObject.AddComponent<Image>();
+            SetSliced(knob, buttonSprite, 3f);
+
+            Slider s = r.gameObject.AddComponent<Slider>();
+            s.transition = Selectable.Transition.None;
+            s.targetGraphic = knob;
+            s.fillRect = fill;
+            s.handleRect = handle;
+            s.minValue = 0f;
+            s.maxValue = 1f;
+            s.value = now;
+            float heard = now;
+            s.onValueChanged.AddListener(v =>
+            {
+                set(v);
+                number.text = Percent(v);
+                if (!sample || Mathf.Abs(v - heard) < 0.1f) return;     // 효과음은 바꾸는 동안 가끔 들려줘요
+                heard = v;
+                AudioManager.Play(SfxId.PlotPlace);
+            });
+        }
+
+        private static string Percent(float v) { return v <= 0.004f ? "끔" : Mathf.RoundToInt(v * 100f) + ""; }
+
+        // ---------- 내 기록 ----------
+
+        private void FillRecords()
+        {
+            Header("몽이가 부르는 내 이름");
+            RectTransform name = Card(112f);
+            Line(name, PlayerProfile.HasMyName ? PlayerProfile.MyName : "아직 정하지 않았어요", 38, 26f, 60f, 40f, 260f, TextAnchor.MiddleLeft);
+            Small(name, PlayerProfile.HasMyName ? "바꾸기" : "정하기", new Vector2(190f, 80f), new Vector2(1f, 0.5f), new Vector2(-24f, 3f)).onClick.AddListener(() => mongi.AskName());
+
+            Header("마음 기록 옮기기");
+            Note("마음 기록과 일기는 이 기기에만 있어서, 앱을 지우거나 휴대폰을 바꾸면 사라져요. 비밀번호로 잠근 백업 코드를 만들어 직접 보관할 수 있어요.\n정원과 햇살은 백업에 들어가지 않아요.", 190f);
+            RectTransform card = Card(130f);
+            Small(card, "백업 만들기", new Vector2(390f, 90f), new Vector2(0.5f, 0.5f), new Vector2(-206f, 3f), buttonSprite).onClick.AddListener(() => backup.OpenMake());
+            Small(card, "백업 불러오기", new Vector2(390f, 90f), new Vector2(0.5f, 0.5f), new Vector2(206f, 3f)).onClick.AddListener(() => backup.OpenRestore());
+
+            Header("지우기");
+            RectTransform erase = Card(130f);
+            Button b = Small(erase, "마음 기록 모두 지우기", new Vector2(560f, 90f), new Vector2(0.5f, 0.5f), new Vector2(0f, 3f));
+            b.interactable = EmotionRecords.Store.Entries.Count > 0;
+            b.onClick.AddListener(AskErase);
+            Note("서버에 올린 친구 정보는 [친구] → [내 정보]에서 지울 수 있어요.", 60f);
+        }
+
+        // 되돌릴 수 없어서 두 번 물어봐요
+        private void AskErase()
+        {
+            confirm.Open("마음 기록을 모두 지울까요?", "고른 기분과 일기가 모두 사라져요.\n정원과 햇살은 그대로예요.", "지우기", "그대로 두기", () =>
+                confirm.Open("정말 모두 지울까요?", "지우면 되돌릴 수 없어요.\n남기고 싶으면 먼저 백업을 만들어 주세요.", "모두 지우기", "그대로 두기", () =>
+                {
+                    EmotionRecords.Clear();
+                    messages.Toast("마음 기록을 모두 지웠어요.");
+                }));
+        }
+
+        // ---------- 안내 ----------
+
+        private void FillAbout()
+        {
+            Header("무엇이 어디에 저장되나요");
+            Note("이 기기에만\n · 마음 기록과 일기 (잠가서 저장해요)\n · 몽이가 부르는 이름, 친구 메모, 고른 날씨 지역\n · 햇살과 밭의 식물\n\n"
+                + "친구 기능을 켰을 때만 서버에\n · 닉네임과 친구 코드, 옷차림\n · 정원의 가구와 집, 나무, 반려동물의 종류와 색\n · 친구 목록과 정해진 문구로 남긴 인사\n\n"
+                + "동네 날씨를 켜면 고른 지역의 칸 번호로 날씨를 물어봐요.\n휴대폰의 위치는 쓰지 않아요.", 640f);
+
+            Header("도움");
+            RectTransform card = Card(130f);
+            Small(card, "문의하기", new Vector2(420f, 90f), new Vector2(0.5f, 0.5f), new Vector2(0f, 3f), buttonSprite).onClick.AddListener(Contact);
+
+            Header("만든 사람들");
+            Note("기획·제작  MindGarden\n\n"
+                + "글꼴  Noto Sans KR (SIL Open Font License 1.1)\n"
+                + "산책 음악의 악기 소리  FluidR3 GM (MIT License)\nCopyright (c) 2000-2002, 2008 Frank Wen\n"
+                + "날씨 자료  기상청\n서버  Firebase, Cloudflare", 400f);
+            Note("버전 " + Application.version, 60f);
+        }
+
+        private void Contact()
+        {
+            string subject = Uri.EscapeDataString("[마음 정원] 문의"), body = Uri.EscapeDataString("\n\n---\n버전 " + Application.version + "\n기기 " + SystemInfo.deviceModel + "\n" + SystemInfo.operatingSystem);
+            Application.OpenURL("mailto:" + contactMail + "?subject=" + subject + "&body=" + body);
+        }
+
+        // ---------- 화면 만들기 ----------
+
+        protected override void Build(RectTransform canvas)
+        {
+            window = MakeWindow(canvas, "설정", Height, Close);
+            const float step = 300f;
+            for (int i = 0; i < TabNames.Length; i++)
+            {
+                int index = i;
+                Button t = MakeButton("Tab_" + i, window.panel, TabNames[i], disabledSprite, null, new Vector2(step - 12f, 90f));
+                Anchor(t.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2((i - 1) * step, -PanelTop - 104f));
+                t.transition = Selectable.Transition.None;
+                t.GetComponentInChildren<Text>().fontSize = 36;
+                t.onClick.AddListener(() => SelectTab(index));
+                tabs[i] = t.GetComponent<Image>();
+            }
+            MakeScroll(window.panel, 74f, Height - PanelTop - 214f - 74f);
+        }
+    }
+}

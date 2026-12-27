@@ -35,5 +35,8 @@ namespace MindGarden
 
         /// <summary>기록 한 건을 지우고 저장해요. 지웠으면 true.</summary>
         bool Remove(EmotionEntry entry);
+
+        /// <summary>모든 기록을 지워요. 예비로 둔 파일까지 비워서 되돌릴 수 없어요.</summary>
+        void Clear();
     }
 }

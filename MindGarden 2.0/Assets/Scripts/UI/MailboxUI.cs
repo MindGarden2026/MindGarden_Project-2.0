@@ -77,7 +77,7 @@ namespace MindGarden
             if (inside) return true;
             if (!edge) return false;
             at.x = Mathf.Clamp(at.x, r.xMin + SideMargin, r.xMax - SideMargin);
-            at.y = Mathf.Clamp(at.y, r.yMin + 400f, r.yMax - 1140f);
+            at.y = Mathf.Clamp(at.y, r.yMin + 840f, r.yMax - 500f);
             return true;
         }
 

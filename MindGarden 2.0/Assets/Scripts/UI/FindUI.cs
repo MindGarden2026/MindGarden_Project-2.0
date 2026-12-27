@@ -35,7 +35,7 @@ namespace MindGarden
             TopRow(about.rectTransform, 510f, 150f, 70f);
             FitText(about, 28);
             note = MakeText("Note", p, 30, TextAnchor.MiddleCenter);
-            note.color = new Color(0.45f, 0.40f, 0.22f);
+            note.color = TextSoft;
             TopRow(note.rectTransform, 668f, 48f, 70f);
             Button ok = MakeButton("Ok", p, "좋아요", buttonSprite, null, new Vector2(420f, 128f));
             Anchor(ok.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 62f));

@@ -3,7 +3,11 @@ using UnityEngine.UI;
 
 namespace MindGarden
 {
-    // [정원 가꾸기]·[씨앗 가게]·[일기장]·[위로 카드]·[숨 고르기]·[꾸미기]·[반려동물]·[도감]·[친구] 버튼과 밭 놓기 안내 패널
+    // 정원과 집 안의 큰 메뉴, 밭 놓기 안내 패널
+    //  - 아래 나무판: 정원 살림 (정원 가꾸기, 씨앗 가게, 꾸미기, 반려동물, 도감). 집 안에서는 앞의 둘이 [방 꾸미기], [정원으로]로 바뀌어요.
+    //  - 왼쪽: 마음 돌보기 (일기장, 위로 카드, 숨 고르기)
+    //  - 오른쪽: 나들이 (친구, 산책), 오른쪽 위: 설정
+    // 그림은 Assets/Art/UI/Hud에 있어요. Icons의 순서는 아래 Pic과 같아요.
     public class GardenEditUI : GardenUIBase
     {
         [SerializeField] private GardenPlotEditor editor;
@@ -18,10 +22,28 @@ namespace MindGarden
         [SerializeField] private PetUI pets;
         [SerializeField] private CodexUI codex;
         [SerializeField] private FriendsUI friends;
+        [SerializeField] private SettingsUI settings;
         [SerializeField] private MeadowController walk;
 
-        private GameObject openButton, shopButton, journalButton, cardButton, breatheButton, avatarButton, petButton, codexButton, friendButton, walkButton, editPanel, decorButton;
-        private Text title, hint, doneText, removeText, friendText;
+        [Header("메뉴 그림")]
+        [SerializeField] private Sprite barSprite;
+        [SerializeField] private Sprite badgeSprite;
+        [SerializeField] private Sprite[] icons = new Sprite[0];
+
+        private enum Pic { Garden, Shop, Avatar, Pets, Codex, Journal, Cards, Breathe, Walk, Friends, Decor, Out, Settings }
+
+        private class Entry
+        {
+            public GameObject root;
+            public Image icon;
+            public Text label;
+        }
+
+        private const float BarHeight = 214f;
+
+        private GameObject menu, walkButton, editPanel, decorButton;
+        private Entry firstSlot, secondSlot, friendSlot;
+        private Text title, hint, doneText, removeText;
         private Button removeButton;
         private string notice;      // 밭 늘리기 결과. 다음에 무언가를 누르면 원래 안내로 돌아가요
 
@@ -56,21 +78,14 @@ namespace MindGarden
 
         private void Refresh()
         {
-            if (editor == null || openButton == null) return;
-            bool inside = home != null && home.Inside;      // 집 안에서는 정원 일 버튼을 치워요
+            if (editor == null || menu == null) return;
+            bool inside = home != null && home.Inside;
             bool away = MeadowController.Active || VisitController.Active;      // 산책 중이거나 친구 정원에서는 화면을 비워요
-            openButton.SetActive(!editor.IsBusy && !inside && !away);
-            shopButton.SetActive(!editor.IsBusy && !inside && !away);
-            walkButton.SetActive(!editor.IsBusy && !inside && !away);
-            bool busy = away || editor.IsBusy || (home != null && home.Decorating);
-            journalButton.SetActive(!busy);
-            cardButton.SetActive(!busy);
-            breatheButton.SetActive(!busy);
-            avatarButton.SetActive(!busy);
-            petButton.SetActive(!busy);
-            codexButton.SetActive(!busy);
-            friendButton.SetActive(!busy);
-            friendText.text = FriendsUI.HasNews ? "친구 •" : "친구";
+            menu.SetActive(!away && !editor.IsBusy && !(home != null && home.Decorating));
+            walkButton.SetActive(!inside);
+            Show(firstSlot, inside ? Pic.Decor : Pic.Garden, inside ? "방 꾸미기" : "정원 가꾸기");
+            Show(secondSlot, inside ? Pic.Out : Pic.Shop, inside ? "정원으로" : "씨앗 가게");
+            friendSlot.label.text = FriendsUI.HasNews ? "친구 •" : "친구";
             editPanel.SetActive(editor.IsActive);
             string say = notice;
             notice = null;
@@ -154,78 +169,36 @@ namespace MindGarden
 
         protected override void Build(RectTransform canvas)
         {
-            // 평소: 오른쪽 아래 버튼
-            Button open = MakeButton("Open", Safe, "정원 가꾸기", pillSprite, null, new Vector2(340f, 132f));
-            Anchor(open.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 60f));
-            open.onClick.AddListener(() => editor.Enter());
-            openButton = open.gameObject;
+            RectTransform m = NewRect("Menu", Safe);
+            Fill(m);
+            menu = m.gameObject;
 
-            // 평소: 정원 가꾸기 위
-            Button stroll = MakeButton("Walk", Safe, "산책 가기", pillSprite, null, new Vector2(340f, 132f));
-            Anchor(stroll.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 208f));
-            stroll.onClick.AddListener(() => walk.AskGo());
-            walkButton = stroll.gameObject;
+            // 아래 나무판
+            RectTransform bar = NewRect("Bar", m);
+            Row(bar, 22f, BarHeight, 18f);
+            Image wood = bar.gameObject.AddComponent<Image>();
+            wood.sprite = barSprite;
+            wood.type = Image.Type.Sliced;
+            wood.pixelsPerUnitMultiplier = 1.15f;
+            firstSlot = Slot(bar, 0, Pic.Garden, "정원 가꾸기", () => { if (home.Inside) home.Decor.Enter(); else editor.Enter(); });
+            secondSlot = Slot(bar, 1, Pic.Shop, "씨앗 가게", () => { if (home.Inside) home.AskLeave(); else shop.Open(); });
+            Slot(bar, 2, Pic.Avatar, "꾸미기", () => avatar.Open());
+            Slot(bar, 3, Pic.Pets, "반려동물", () => pets.OpenAdopt());
+            Slot(bar, 4, Pic.Codex, "도감", () => codex.Open());
 
-            // 평소: 왼쪽 아래 버튼
-            Button store = MakeButton("Shop", Safe, "씨앗 가게", pillSprite, null, new Vector2(300f, 132f));
-            Anchor(store.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(40f, 60f));
-            store.onClick.AddListener(() => shop.Open());
-            shopButton = store.gameObject;
+            // 왼쪽: 마음 돌보기 / 오른쪽: 나들이
+            Side(m, 0f, 2, Pic.Journal, "일기장", () => journal.Open());
+            Side(m, 0f, 1, Pic.Cards, "위로 카드", () => cards.Open());
+            Side(m, 0f, 0, Pic.Breathe, "숨 고르기", () => breathe.Open());
+            friendSlot = Side(m, 1f, 1, Pic.Friends, "친구", () => friends.Open());
+            walkButton = Side(m, 1f, 0, Pic.Walk, "산책", () => walk.AskGo()).root;
 
-            // 평소: 가운데 아래 버튼
-            Button diary = MakeButton("Journal", Safe, "일기장", pillSprite, null, new Vector2(300f, 132f));
-            Anchor(diary.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(-20f, 60f));
-            diary.onClick.AddListener(() => journal.Open());
-            journalButton = diary.gameObject;
-
-            // 평소: 오른쪽 위, 햇살 아래
-            Button card = MakeButton("Cards", Safe, "위로 카드", pillSprite, null, new Vector2(270f, 108f));
-            SetSliced(card.GetComponent<Image>(), pillSprite, 1.9f);
-            card.GetComponentInChildren<Text>().fontSize = 38;
-            Anchor(card.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-30f, -158f));
-            card.onClick.AddListener(() => cards.Open());
-            cardButton = card.gameObject;
-
-            // 평소: 위로 카드 아래
-            Button breath = MakeButton("Breathe", Safe, "숨 고르기", pillSprite, null, new Vector2(270f, 108f));
-            SetSliced(breath.GetComponent<Image>(), pillSprite, 1.9f);
-            breath.GetComponentInChildren<Text>().fontSize = 38;
-            Anchor(breath.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-30f, -286f));
-            breath.onClick.AddListener(() => breathe.Open());
-            breatheButton = breath.gameObject;
-
-            // 평소: 숨 고르기 아래
-            Button dress = MakeButton("Avatar", Safe, "꾸미기", pillSprite, null, new Vector2(270f, 108f));
-            SetSliced(dress.GetComponent<Image>(), pillSprite, 1.9f);
-            dress.GetComponentInChildren<Text>().fontSize = 38;
-            Anchor(dress.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-30f, -414f));
-            dress.onClick.AddListener(() => { if (!home.IsMoving) avatar.Open(); });
-            avatarButton = dress.gameObject;
-
-            // 평소: 꾸미기 아래
-            Button friend = MakeButton("Pets", Safe, "반려동물", pillSprite, null, new Vector2(270f, 108f));
-            SetSliced(friend.GetComponent<Image>(), pillSprite, 1.9f);
-            friend.GetComponentInChildren<Text>().fontSize = 38;
-            Anchor(friend.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-30f, -542f));
-            friend.onClick.AddListener(() => { if (!home.IsMoving) pets.OpenAdopt(); });
-            petButton = friend.gameObject;
-
-            // 평소: 반려동물 아래
-            Button book = MakeButton("Codex", Safe, "도감", pillSprite, null, new Vector2(270f, 108f));
-            SetSliced(book.GetComponent<Image>(), pillSprite, 1.9f);
-            book.GetComponentInChildren<Text>().fontSize = 38;
-            Anchor(book.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-30f, -670f));
-            book.onClick.AddListener(() => { if (!home.IsMoving) codex.Open(); });
-            codexButton = book.gameObject;
-
-            // 평소: 도감 아래. 받은 요청이나 새 인사가 있으면 점이 붙어요
-            Button pal = MakeButton("Friends", Safe, "친구", pillSprite, null, new Vector2(270f, 108f));
-            SetSliced(pal.GetComponent<Image>(), pillSprite, 1.9f);
-            friendText = pal.GetComponentInChildren<Text>();
-            friendText.fontSize = 38;
-            Anchor(pal.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-30f, -798f));
-            pal.onClick.AddListener(() => { if (!home.IsMoving) friends.Open(); });
-            friendButton = pal.gameObject;
+            // 오른쪽 위: 설정
+            Button gear = MakeButton("Settings", m, null, badgeSprite, null, new Vector2(112f, 112f));
+            gear.GetComponent<Image>().type = Image.Type.Simple;
+            Anchor(gear.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-22f, -26f));
+            Picture(gear.transform, Pic.Settings, 74f, new Vector2(0f, 4f));
+            gear.onClick.AddListener(() => { if (!home.IsMoving) settings.Open(); });
 
             // 가꾸는 중: 아래 패널
             RectTransform panel = MakePanel("EditPanel", 500f);
@@ -253,6 +226,77 @@ namespace MindGarden
             Anchor(done.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-80f, 60f));
             done.onClick.AddListener(() => editor.Exit());
             doneText = done.GetComponentInChildren<Text>();
+        }
+
+        // ---------- 메뉴 조각 ----------
+
+        private void Show(Entry e, Pic pic, string label)
+        {
+            e.icon.sprite = Of(pic);
+            e.label.text = label;
+        }
+
+        private Sprite Of(Pic pic) { return (int)pic < icons.Length ? icons[(int)pic] : null; }
+
+        private Image Picture(Transform parent, Pic pic, float size, Vector2 offset)
+        {
+            Image img = NewRect("Icon", parent).gameObject.AddComponent<Image>();
+            img.sprite = Of(pic);
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            img.rectTransform.sizeDelta = new Vector2(size, size);
+            img.rectTransform.anchoredPosition = offset;
+            return img;
+        }
+
+        // 나무판의 한 칸 (다섯 칸으로 똑같이 나눠요). 그림과 글자 어디를 눌러도 돼요
+        private Entry Slot(RectTransform bar, int index, Pic pic, string label, UnityEngine.Events.UnityAction act)
+        {
+            const float side = 34f, count = 5f;
+            Button b = MakeButton("Slot_" + index, bar, null, null, null, Vector2.zero);
+            b.GetComponent<Image>().color = Color.clear;
+            RectTransform r = b.GetComponent<RectTransform>();
+            r.anchorMin = new Vector2(index / count, 0f);
+            r.anchorMax = new Vector2((index + 1) / count, 1f);
+            float shift = side * (1f - 2f * index / count), end = side * (1f - 2f * (index + 1) / count);
+            r.offsetMin = new Vector2(shift + 2f, 20f);
+            r.offsetMax = new Vector2(end - 2f, -8f);
+            Entry e = new Entry { root = b.gameObject, icon = Picture(b.transform, pic, 116f, new Vector2(0f, 24f)) };
+            b.targetGraphic = e.icon;       // 누르는 동안 그림이 살짝 어두워져요
+            e.label = MakeText("Label", b.transform, 34, TextAnchor.MiddleCenter);
+            e.label.text = label;
+            Row(e.label.rectTransform, 6f, 46f, 0f);
+            FitText(e.label, 26);
+            b.onClick.AddListener(() => { if (!home.IsMoving) act(); });
+            return e;
+        }
+
+        // 양옆의 네모 단추와 나무 이름표. side: 0 왼쪽, 1 오른쪽 / row: 아래에서부터
+        private Entry Side(RectTransform parent, float side, int row, Pic pic, string label, UnityEngine.Events.UnityAction act)
+        {
+            Button b = MakeButton("Side_" + pic, parent, null, null, null, new Vector2(168f, 172f));
+            b.GetComponent<Image>().color = Color.clear;
+            Anchor(b.GetComponent<RectTransform>(), new Vector2(side, 0f), new Vector2(side < 0.5f ? 14f : -14f, 258f + row * 184f));
+            Image badge = NewRect("Badge", b.transform).gameObject.AddComponent<Image>();
+            badge.sprite = badgeSprite;
+            badge.raycastTarget = false;
+            badge.rectTransform.sizeDelta = new Vector2(138f, 138f);
+            badge.rectTransform.anchoredPosition = new Vector2(0f, 19f);
+            b.targetGraphic = badge;
+            Entry e = new Entry { root = b.gameObject, icon = Picture(b.transform, pic, 92f, new Vector2(0f, 24f)) };
+            RectTransform plate = NewRect("Plate", b.transform);
+            Row(plate, 0f, 52f, 2f);
+            Image wood = plate.gameObject.AddComponent<Image>();
+            SetSliced(wood, pillSprite, 3.6f);
+            wood.raycastTarget = false;
+            e.label = MakeText("Label", plate, 30, TextAnchor.MiddleCenter);
+            e.label.text = label;
+            Fill(e.label.rectTransform);
+            e.label.rectTransform.offsetMin = new Vector2(8f, 5f);
+            e.label.rectTransform.offsetMax = new Vector2(-8f, 0f);
+            FitText(e.label, 24);
+            b.onClick.AddListener(() => { if (!home.IsMoving) act(); });
+            return e;
         }
     }
 }

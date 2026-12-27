@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace MindGarden
 {
-    // 오른쪽 위에 지금 가진 햇살을 보여 줘요. 늘어나면 살짝 커졌다 돌아와요.
+    // 설정 단추 왼쪽에 지금 가진 햇살을 보여 줘요. 늘어나면 살짝 커졌다 돌아와요.
     public class SunshineUI : GardenUIBase
     {
         [SerializeField] private Sprite sunSprite;
@@ -54,10 +54,10 @@ namespace MindGarden
         {
             RectTransform back = NewRect("Sunshine", Safe);
             box = back.gameObject;
-            back.sizeDelta = new Vector2(270f, 108f);
-            Anchor(back, new Vector2(1f, 1f), new Vector2(-30f, -30f));
+            back.sizeDelta = new Vector2(330f, 108f);
+            Anchor(back, new Vector2(1f, 1f), new Vector2(-146f, -28f));
             Image bg = back.gameObject.AddComponent<Image>();
-            SetSliced(bg, disabledSprite, 1.9f);
+            SetSliced(bg, pillSprite, 1.9f);
             bg.raycastTarget = false;
 
             icon = NewRect("Icon", back);

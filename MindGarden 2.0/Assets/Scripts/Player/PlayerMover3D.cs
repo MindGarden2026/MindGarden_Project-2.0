@@ -146,7 +146,8 @@ namespace MindGarden
 
         private void ReadInput()
         {
-            if (InputLocked || Busy)
+            // 창이 열려 있는 동안에는 걷던 것도 멈추고 가만히 서 있어요
+            if (InputLocked || Busy || GardenUIBase.AnyWindowOpen)
             {
                 pressing = false;
                 runMode = false;
@@ -376,7 +377,7 @@ namespace MindGarden
                 }
             }
 
-            Vector2 stick = InputLocked || Busy || seated ? Vector2.zero : WalkStick.Value;
+            Vector2 stick = InputLocked || Busy || seated || GardenUIBase.AnyWindowOpen ? Vector2.zero : WalkStick.Value;
             if (stick != Vector2.zero && cam != null)
             {
                 // 살짝 밀면 걷고, 끝까지 밀면 뛰어요. 막힌 곳에서는 옆으로 미끄러져요

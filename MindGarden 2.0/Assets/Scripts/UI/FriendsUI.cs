@@ -9,7 +9,7 @@ namespace MindGarden
     //  - 처음에는 무엇이 서버에 올라가는지 알려 주고, 켜겠다고 해야 시작해요.
     //  - [친구] 내 코드, 코드로 추가, 친구 목록, 놀러 가기  [받은 요청] 수락과 거절  [내 정보] 닉네임, 방문 받기, 차단 목록, 끄기와 지우기
     //  - 거절, 삭제, 차단, 신고는 상대에게 알리지 않아요. 친구 수나 접속 시간은 보여 주지 않아요.
-    public class FriendsUI : GardenUIBase
+    public class FriendsUI : ListWindowUI
     {
         [SerializeField] private ShopKeeper keeper;
         [SerializeField] private NoteUI note;
@@ -18,7 +18,7 @@ namespace MindGarden
         [SerializeField] private GuestbookUI book;
 
         private static readonly string[] TabNames = { "친구", "받은 요청", "내 정보" };
-        private const float Height = 1560f, Width = 896f, Gap = 14f, ListBottom = 128f;
+        private const float Height = 1560f, ListBottom = 128f;
         private const int MenuSize = 5;
 
         private Window window, menu;
@@ -26,11 +26,9 @@ namespace MindGarden
         private readonly Image[] tabs = new Image[TabNames.Length];
         private readonly Text[] tabTexts = new Text[TabNames.Length];
         private GameObject asking, main;
-        private ScrollRect scroll;
-        private RectTransform page;
         private Text status, askText;
         private Button askButton;
-        private float y, statusTime, askedAt = -100f;
+        private float statusTime, askedAt = -100f;
         private int tab;
         private bool working;
 
@@ -100,7 +98,7 @@ namespace MindGarden
             Refresh(false);
         }
 
-        private void Redraw()
+        protected override void Redraw()
         {
             bool on = ServerConfig.UseServer;
             asking.SetActive(!on);
@@ -113,21 +111,9 @@ namespace MindGarden
                 SetSliced(tabs[i], i == tab ? buttonSprite : disabledSprite, 2.4f);
                 tabTexts[i].text = TabNames[i] + (i == 1 && dot ? " •" : "");
             }
-            Vector2 at = page != null ? page.anchoredPosition : Vector2.zero;
-            if (page != null)
-            {
-                page.gameObject.SetActive(false);
-                Destroy(page.gameObject);
-            }
-            page = NewRect("Content", scroll.viewport);
-            page.anchorMin = new Vector2(0f, 1f);
-            page.anchorMax = Vector2.one;
-            page.pivot = new Vector2(0.5f, 1f);
-            y = 0f;
+            BeginPage();
             if (tab == 0) FillFriends(); else if (tab == 1) FillRequests(); else FillMine();
-            page.sizeDelta = new Vector2(0f, y);
-            page.anchoredPosition = at;
-            scroll.content = page;
+            EndPage();
         }
 
         private void FillFriends()
@@ -389,15 +375,6 @@ namespace MindGarden
 
         // ---------- 목록 조각 ----------
 
-        private RectTransform Card(float height)
-        {
-            RectTransform card = NewRect("Card", page);
-            TopRow(card, y, height, 0f);
-            y += height + Gap;
-            SetSliced(card.gameObject.AddComponent<Image>(), disabledSprite, 1.8f);
-            return card;
-        }
-
         // 옷차림 그림, 이름, 작은 설명. right: 오른쪽 버튼 자리
         private RectTransform Person(string name, string sub, List<PublicAppearanceEntry> look, float right)
         {
@@ -411,7 +388,7 @@ namespace MindGarden
             Anchor(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(30f, 3f));
             bool two = !string.IsNullOrEmpty(sub);
             Line(card, name, 38, two ? 30f : 46f, 58f, 166f, right, TextAnchor.MiddleLeft);
-            if (two) Line(card, sub, 28, 86f, 44f, 166f, right, TextAnchor.MiddleLeft).color = new Color(0.45f, 0.40f, 0.22f);
+            if (two) Line(card, sub, 30, 86f, 46f, 166f, right, TextAnchor.MiddleLeft).color = TextSoft;
             return card;
         }
 
@@ -431,57 +408,12 @@ namespace MindGarden
             return top;
         }
 
-        private void Header(string text)
-        {
-            Text t = MakeText("Header", page, 34, TextAnchor.MiddleLeft);
-            t.text = text;
-            TopRow(t.rectTransform, y + 6f, 56f, 10f);
-            y += 66f;
-        }
-
-        private void Message(string text)
-        {
-            Text t = MakeText("Message", page, 36, TextAnchor.MiddleCenter);
-            t.text = text;
-            TopRow(t.rectTransform, y + 60f, 200f, 20f);
-            y += 280f;
-        }
-
-        private Text Line(RectTransform card, string text, int size, float top, float height, float left, float right, TextAnchor align)
-        {
-            Text t = MakeText("Line", card, size, align);
-            t.text = text;
-            TopRow(t.rectTransform, top, height, 0f);
-            t.rectTransform.offsetMin = new Vector2(left, t.rectTransform.offsetMin.y);
-            t.rectTransform.offsetMax = new Vector2(-right, t.rectTransform.offsetMax.y);
-            FitText(t, 22);
-            return t;
-        }
-
-        private Button Small(RectTransform card, string label, Vector2 size, Vector2 corner, Vector2 offset, Sprite sprite = null)
-        {
-            Button b = MakeButton("Button", card, label, sprite != null ? sprite : pillSprite, null, size);
-            SetSliced(b.GetComponent<Image>(), sprite != null ? sprite : pillSprite, 2.4f);
-            Text t = b.GetComponentInChildren<Text>();
-            t.fontSize = 34;
-            FitText(t, 24);
-            Anchor(b.GetComponent<RectTransform>(), corner, offset);
-            return b;
-        }
-
         private void Spin(RectTransform card, string text, float top, Action<int> move)
         {
             Button left = Small(card, "<", new Vector2(110f, 82f), new Vector2(0f, 1f), new Vector2(40f, -top)), right = Small(card, ">", new Vector2(110f, 82f), new Vector2(1f, 1f), new Vector2(-40f, -top));
             left.onClick.AddListener(() => { move(-1); Redraw(); });
             right.onClick.AddListener(() => { move(1); Redraw(); });
             Line(card, text, 38, top + 8f, 62f, 170f, 170f, TextAnchor.MiddleCenter);
-        }
-
-        private void Toggle(string text, bool on, Action flip)
-        {
-            RectTransform row = Card(112f);
-            Line(row, text, 36, 26f, 60f, 40f, 240f, TextAnchor.MiddleLeft);
-            Small(row, on ? "켜짐" : "꺼짐", new Vector2(168f, 80f), new Vector2(1f, 0.5f), new Vector2(-24f, 3f), on ? buttonSprite : disabledSprite).onClick.AddListener(() => { flip(); Redraw(); });
         }
 
         // ---------- 화면 만들기 ----------
@@ -520,10 +452,7 @@ namespace MindGarden
                 t.onClick.AddListener(() => SelectTab(index));
                 tabs[i] = t.GetComponent<Image>();
             }
-            scroll = MakeItemList(list, ListBottom, Height - PanelTop - 214f - ListBottom);
-            scroll.horizontal = false;
-            scroll.vertical = true;
-            scroll.scrollSensitivity = 40f;
+            MakeScroll(list, ListBottom, Height - PanelTop - 214f - ListBottom);
             status = MakeText("Status", list, 32, TextAnchor.MiddleCenter);
             Row(status.rectTransform, 56f, 60f, 70f);
             FitText(status, 24);

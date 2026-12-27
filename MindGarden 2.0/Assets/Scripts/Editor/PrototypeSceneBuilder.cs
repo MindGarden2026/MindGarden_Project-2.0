@@ -92,7 +92,7 @@ namespace MindGarden.EditorTools
                 Art + "Flora/MG_Grass_Blade_01.fbx", Art + "Flora/MG_Grass_Blade_02.fbx", Art + "Flora/MG_Grass_Blade_03.fbx",
                 Art + "Flora/MG_Flower_White.fbx", Art + "Flora/MG_Flower_Blue.fbx", Art + "Flora/MG_Flower_Yellow.fbx", Art + "Flora/MG_Flower_Pink.fbx",
                 Art + "Flora/MG_Flowers.mat",
-                GardenArt + PlotModel + ".fbx", GardenArt + "MG_Plot.png", FontPath, UiKit,
+                GardenArt + PlotModel + ".fbx", GardenArt + "MG_Plot.png", FontPath, UiKit, "Assets/Art/UI/Hud/MG_Hud_Bar.png", "Assets/Art/UI/Hud/MG_Hud_Garden.png",
                 PlantArt + "MG_Plants.png", PlantArt + "MG_Plants_Flowers.png", PlantArt + "MG_Plants_Crops.png", PlantArt + "MG_Plants_Trees.png",
                 GardenArt + "MG_WateringCan.fbx", GardenArt + "MG_WateringCan.png", GardenArt + "MG_Icon_Sunshine.png",
                 HomeArt + "MG_House.fbx", HomeArt + "MG_House.png", HomeArt + "MG_Room.fbx", HomeArt + "MG_Room.png",
@@ -735,6 +735,23 @@ namespace MindGarden.EditorTools
             Set(friendsUi, "note", note);
             Set(friendsUi, "confirm", confirm);
             Set(ui, "friends", friendsUi);
+
+            // ---------- 설정 ----------
+            BackupUI backupUi = new GameObject("BackupUI").AddComponent<BackupUI>();
+            SetKit(backupUi);
+            Set(backupUi, "messages", picker);
+            SettingsUI settingsUi = new GameObject("SettingsUI").AddComponent<SettingsUI>();
+            SetKit(settingsUi);
+            Set(settingsUi, "mongi", talk);
+            Set(settingsUi, "backup", backupUi);
+            Set(settingsUi, "confirm", confirm);
+            Set(settingsUi, "messages", picker);
+            Set(ui, "settings", settingsUi);
+            const string hud = "Assets/Art/UI/Hud/MG_Hud_";
+            Set(ui, "barSprite", BorderSprite(hud + "Bar.png", 115f));
+            Set(ui, "badgeSprite", IconSprite(hud + "Badge.png"));
+            SetObjects(ui, "icons", new[] { "Garden", "Shop", "Avatar", "Pets", "Codex", "Journal", "Cards", "Breathe", "Walk", "Friends", "Decor", "Out", "Settings" }
+                .Select(n => (Object)IconSprite(hud + n + ".png")).ToArray());      // GardenEditUI의 Pic과 같은 순서
 
             // ---------- 시간대 하늘과 빛 ----------
             DayLight daylight = world.AddComponent<DayLight>();
