@@ -95,6 +95,9 @@ namespace MindGarden
             EndWalk(at);
         }
 
+        /// <summary>놀러 간 정원에 반려동물이 있는지</summary>
+        public bool HasGuests { get { return guests.Count > 0; } }
+
         /// <summary>친구의 반려동물 쓰다듬기</summary>
         public void Greet(Pet p)
         {

@@ -336,6 +336,7 @@ namespace MindGarden
                 if (plants.IsReady(p)) ready++;
                 if (plants.IsGrownTree(p)) trees++;
             }
+            if (GuestbookServer.Instance.HasNew) Add("mail", CharacterDialogue.IdleMail, 6);
             if (ready > 0) Add("ready", CharacterDialogue.IdleHasReady, 2);
             if (trees > 0) Add("ready_tree", CharacterDialogue.IdleTreeReady, 2);
             if (ready > 0 || trees > 0) return;

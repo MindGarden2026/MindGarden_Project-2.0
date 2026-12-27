@@ -103,7 +103,7 @@ namespace MindGarden.EditorTools
                 PetArt + "MG_Pet_Cat.fbx", PetArt + "MG_Pet_Dog.fbx", PetArt + "MG_Pet_Rabbit.fbx", PetArt + "MG_Pet_Duck.fbx", PetArt + "Icons/MG_Pet_Heart.png", PetArt + "Icons/MG_Pet_Bowl.png",
                 GardenArt + "Butterflies/MG_Butterfly.png", GardenArt + "Butterflies/MG_Butterfly_1.fbx",
                 WalkArt + "MG_Walk_Ground.fbx", WalkArt + "MG_Walk_Trees.fbx", WalkArt + "MG_Walk_Gate.fbx", WalkArt + "MG_Walk_Map.bytes", WalkArt + "MG_Walk_Sea.fbx", WalkArt + "MG_Walk_Beach.fbx", WalkArt + "MG_Walk_Beach.png", WalkArt + "MG_Walk_Lighthouse.fbx", AudioArt + "Ambient/amb_waves.ogg", AudioArt + "Main/bgm_walk_day.ogg", AudioArt + "Main/bgm_walk_night.ogg", WalkArt + "Finds/MG_Walk_Finds.png", WalkArt + "Finds/MG_Find_Sparkle.png", WalkArt + "Finds/MG_Find_Acorn.fbx", WalkArt + "MG_Walk_Clouds.png", WalkArt + "MG_Icon_Mongi.png", WalkArt + "MG_Walk_Stick_Base.png", WalkArt + "MG_Walk_Stick_Knob.png", WalkArt + "MG_Walk_Card.png", WalkArt + "MG_Walk_Minimap.png", WalkArt + "MG_Walk_Marker.png", WalkArt + "MG_Walk_Props.png",
-                AudioArt + "Main/bgm_main_1.ogg", AudioArt + "Ambient/amb_night.ogg", AudioArt + "Sfx/sfx_tap.wav",
+                AudioArt + "Main/bgm_main_1.ogg", AudioArt + "Ambient/amb_night.ogg", AudioArt + "Sfx/sfx_tap.wav", GardenArt + "Mailbox/MG_Mailbox.fbx", GardenArt + "Mailbox/MG_Mailbox.png", "Assets/Art/UI/Stickers/MG_Sticker_Heart.png",
                 GardenArt + "Furniture/MG_Garden_Furniture.png", GardenArt + "Furniture/MG_Garden_StreetLamp.fbx", GardenArt + "Furniture/MG_Garden_Pond.fbx",
             };
             List<string> missing = needed.Where(n => AssetDatabase.LoadMainAssetAtPath(n) == null).ToList();
@@ -898,6 +898,46 @@ namespace MindGarden.EditorTools
             Set(visit, "ui", visitUi);
             Set(visit, "confirm", confirm);
             Set(friendsUi, "visit", visit);
+
+            // ---------- 우편함과 방명록 ----------
+            GuestbookUI greetings = new GameObject("GuestbookUI").AddComponent<GuestbookUI>();
+            SetKit(greetings);
+            Set(greetings, "catalog", MakeGuestbook());
+            Set(greetings, "visit", visit);
+            Set(greetings, "pets", petKeeper);
+            Set(greetings, "confirm", confirm);
+            Set(greetings, "messages", picker);
+            Material mailMat = PlantMat("MG_Mailbox", plantShader, BakedTexture(GardenArt + "Mailbox/MG_Mailbox.png"), groundLight, 0f);
+            mailMat.SetFloat("_Warm", 0.45f);
+            mailMat.SetFloat("_SnowTake", 0.9f);
+            mailMat.SetFloat("_Receive", 0f);
+            GameObject mailGo = new GameObject("Mailbox");
+            mailGo.transform.SetPositionAndRotation(MailboxAt(mask, GateAngle(mask)), Quaternion.identity);
+            // 앞(-Z)이 화면 쪽을 보되, 정원 가운데로 살짝 돌아서요
+            Vector3 front = Vector3.back * 1.4f - mailGo.transform.position.normalized;
+            mailGo.transform.rotation = Quaternion.LookRotation(-new Vector3(front.x, 0f, Mathf.Min(front.z, -0.5f)));
+            Place(GardenArt + "Mailbox/MG_Mailbox.fbx", mailGo.transform, "Box", Vector3.zero, HomeYaw, mailMat);
+            GameObject flagGo = new GameObject("Flag");
+            flagGo.transform.SetParent(mailGo.transform, false);
+            flagGo.transform.localPosition = new Vector3(0.142f, 0.635f, 0.045f);
+            Place(GardenArt + "Mailbox/MG_Mailbox_Flag.fbx", flagGo.transform, "MG_Mailbox_Flag", Vector3.zero, HomeYaw, mailMat);
+            flagGo.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+            Mailbox mailbox = mailGo.AddComponent<Mailbox>();
+            Set(mailbox, "flag", flagGo.transform);
+            Set(mailbox, "mover", mover);
+            Set(mailbox, "book", greetings);
+            Set(touch, "mailbox", mailbox);
+            MailboxUI mailUi = new GameObject("MailboxUI").AddComponent<MailboxUI>();
+            SetKit(mailUi);
+            Set(mailUi, "mailbox", mailbox);
+            Set(mailUi, "book", greetings);
+            Set(mailUi, "home", home);
+            Set(mailUi, "editor", plotEditor);
+            Set(mailUi, "bubbleSprite", IconSprite(GardenArt + "Mailbox/MG_Mail_Bubble.png"));
+            Set(visit, "mailbox", mailbox);
+            Set(visit, "book", greetings);
+            Set(visitUi, "book", greetings);
+            Set(friendsUi, "book", greetings);
             Set(touch, "visit", visit);
             Set(touch, "walk", walk);
             Set(ui, "walk", walk);
@@ -1046,6 +1086,74 @@ namespace MindGarden.EditorTools
         }
 
         // 돌길이 이어지는 오른쪽 아래부터 살펴봐요 (0 = 오른쪽, -90 = 앞쪽)
+        // 우편함 자리: 문의 왼쪽이나 오른쪽 중에서 바위나 나무와 떨어진 곳 (걸어 다니는 범위 바로 바깥이라 길을 막지 않아요)
+        private static Vector3 MailboxAt(byte[] mask, float gate)
+        {
+            const int res = GrassMask.Resolution;
+            Vector3 best = Vector3.zero;
+            int fewest = int.MaxValue;
+            foreach (float turn in new[] { -9.5f, 9.5f, -12f, 12f, -15f, 15f })
+            {
+                float a = (gate + turn) * Mathf.Deg2Rad;
+                Vector3 p = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 7.32f;
+                int hits = 0;
+                for (int x = -3; x <= 3; x++)
+                    for (int z = -3; z <= 3; z++)
+                    {
+                        int ix = Mathf.FloorToInt((p.x + x * 0.1f + GrassMask.HalfSize) * GrassMask.CellsPerMeter), iz = Mathf.FloorToInt((p.z + z * 0.1f + GrassMask.HalfSize) * GrassMask.CellsPerMeter);
+                        if (ix < 0 || iz < 0 || ix >= res || iz >= res) continue;
+                        int k = iz * res + ix;
+                        if ((mask[k >> 3] & (1 << (k & 7))) != 0) hits++;
+                    }
+                if (hits >= fewest) continue;
+                fewest = hits;
+                best = p;
+            }
+            return best;
+        }
+
+        // 방명록 문구와 스티커 목록. 이미 있는 문구는 고친 글을 지키고, 없는 것만 더해요 (id는 바꾸지 마세요)
+        private static GuestbookCatalog MakeGuestbook()
+        {
+            const string path = "Assets/Data/Guestbook/GuestbookCatalog.asset";
+            EnsureFolder("Assets", "Data");
+            EnsureFolder("Assets/Data", "Guestbook");
+            GuestbookCatalog c = AssetDatabase.LoadAssetAtPath<GuestbookCatalog>(path);
+            if (c == null)
+            {
+                c = ScriptableObject.CreateInstance<GuestbookCatalog>();
+                AssetDatabase.CreateAsset(c, path);
+            }
+            string[,] phrases =
+            {
+                { "hello", "안녕하세요, 잠깐 들렀어요" }, { "cozy", "정원이 참 포근해요" }, { "rest", "오늘도 수고했어요. 천천히 쉬어 가요" },
+                { "pretty", "가구 배치가 예뻐요" }, { "calm", "여기 있으니 마음이 편해져요" }, { "cheer", "늘 응원하고 있어요" },
+                { "thanks", "구경시켜 줘서 고마워요" }, { "okay", "쉬어 가도 괜찮아요" }, { "nice", "좋은 하루 보내요" },
+                { "breeze", "바람이 좋은 정원이에요" }, { "shade", "나무 그늘에서 잘 쉬었어요" }, { "pets", "반려동물이 반겨 줬어요" },
+                { "mongi", "몽이랑 같이 놀러 왔어요" }, { "noreply", "답장은 안 해도 괜찮아요" },
+            };
+            List<GuestbookPhrase> list = new List<GuestbookPhrase>(c.phrases ?? new GuestbookPhrase[0]);
+            for (int i = 0; i < phrases.GetLength(0); i++)
+            {
+                string id = phrases[i, 0];
+                if (!list.Exists(p => p != null && p.id == id)) list.Add(new GuestbookPhrase { id = id, text = phrases[i, 1] });
+            }
+            c.phrases = list.ToArray();
+            string[,] stickers =
+            {
+                { "heart", "하트" }, { "sun", "해" }, { "leaf", "잎사귀" }, { "flower", "꽃" }, { "star", "별" }, { "cloud", "구름" },
+                { "moon", "달" }, { "tea", "차 한 잔" }, { "clover", "네잎클로버" }, { "rainbow", "무지개" }, { "letter", "편지" }, { "umbrella", "우산" },
+            };
+            c.stickers = new GuestbookSticker[stickers.GetLength(0)];
+            for (int i = 0; i < c.stickers.Length; i++)
+            {
+                string id = stickers[i, 0];
+                c.stickers[i] = new GuestbookSticker { id = id, displayName = stickers[i, 1], sprite = IconSprite("Assets/Art/UI/Stickers/MG_Sticker_" + char.ToUpper(id[0]) + id.Substring(1) + ".png") };
+            }
+            EditorUtility.SetDirty(c);
+            return c;
+        }
+
         private static float GateAngle(byte[] mask)
         {
             const int res = GrassMask.Resolution;

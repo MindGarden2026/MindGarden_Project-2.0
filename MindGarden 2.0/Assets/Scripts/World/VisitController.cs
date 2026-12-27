@@ -34,6 +34,8 @@ namespace MindGarden
         [SerializeField] private VisitFriend friend;
         [SerializeField] private VisitUI ui;
         [SerializeField] private ConfirmUI confirm;
+        [SerializeField] private Mailbox mailbox;
+        [SerializeField] private GuestbookUI book;
 
         private const int MostFurniture = 120, MostTrees = 60, MostPets = 6;      // 이상한 정보가 와도 느려지지 않게
         private static readonly int FadeId = Shader.PropertyToID("_Fade");
@@ -74,10 +76,12 @@ namespace MindGarden
         {
             Instance = this;
             friend.gameObject.SetActive(false);
+            book.Posted += friend.Wave;
         }
 
         private void OnDestroy()
         {
+            if (book != null) book.Posted -= friend.Wave;
             ClearHouse();
             if (Instance != this) return;
             Instance = null;
@@ -158,7 +162,7 @@ namespace MindGarden
             hidden.Clear();
             foreach (Transform t in plots.transform) Hide(t.gameObject);
             Hide(house.View);
-            List<Rect> grass = new List<Rect>();
+            List<Rect> grass = new List<Rect> { mailbox.GrassArea };
 
             root = new GameObject("FriendGarden").transform;
             nav.Begin(gardenMap);

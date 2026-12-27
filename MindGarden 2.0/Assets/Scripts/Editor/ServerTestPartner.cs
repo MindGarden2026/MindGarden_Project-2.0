@@ -78,6 +78,23 @@ namespace MindGarden
         [MenuItem(Root + "8. 시험 상대가 방문 닫기", false, 8)]
         private static void Shut() { Run((p, me) => p.User(p.uid).UpdateAsync(new Dictionary<string, object> { { "visitClosed", true }, { "updatedAt", FieldValue.ServerTimestamp } }), "정원 문을 닫았어요. 다시 열려면 7번을 누르세요"); }
 
+        [MenuItem(Root + "9. 시험 상대가 나에게 인사 남기기", false, 9)]
+        private static void Greet()
+        {
+            Run(async (p, me) =>
+            {
+                if (!await IsFriend(p, me)) throw new Explain("친구만 인사를 남길 수 있어요. 먼저 친구가 되어 주세요.");
+                if (GuestbookSettings.Closed) throw new Explain("내가 방명록 받기를 꺼 두었어요. [친구] → [내 정보]에서 켜 주세요.");
+                GuestbookCatalog c = AssetDatabase.LoadAssetAtPath<GuestbookCatalog>("Assets/Data/Guestbook/GuestbookCatalog.asset");
+                await p.db.Collection("guestbooks").Document(me).Collection("entries").Document(p.uid).SetAsync(new Dictionary<string, object>
+                {
+                    { "adj", 9 }, { "animal", 10 }, { "phraseId", c.phrases[UnityEngine.Random.Range(0, c.phrases.Length)].id },
+                    { "stickerId", c.stickers[UnityEngine.Random.Range(0, c.stickers.Length)].id }, { "createdAt", FieldValue.ServerTimestamp },
+                });
+                await GuestbookServer.Instance.RefreshAsync();
+            }, "인사를 남겼어요. 우편함 깃발이 올라가야 해요");
+        }
+
         // 규칙이 제대로 막는지: 남의 자리에 몰래 쓰거나 읽어 봐요. 모두 막혀야 정상이에요
         [MenuItem(Root + "6. 보안 규칙 점검 (모두 막혀야 정상)", false, 20)]
         private static void Guard()
@@ -128,6 +145,7 @@ namespace MindGarden
         [MenuItem(Root + "6. 보안 규칙 점검 (모두 막혀야 정상)", true)]
         [MenuItem(Root + "7. 시험 상대 정원 꾸미기 (누를 때마다 달라져요)", true)]
         [MenuItem(Root + "8. 시험 상대가 방문 닫기", true)]
+        [MenuItem(Root + "9. 시험 상대가 나에게 인사 남기기", true)]
         private static bool Ready() { return Application.isPlaying && ServerSession.IsReady; }
 
         private static async void Run(Func<Partner, string, Task> work, string done)

@@ -26,6 +26,14 @@ namespace MindGarden
             "집에 오니까 발이 편해요.",
         };
 
+        // 우편함에 읽지 않은 인사가 있을 때 (정원)
+        public static readonly string[] IdleMail =
+        {
+            "우편함 깃발이 올라갔어요!",
+            "누가 다녀갔나 봐요. 천천히 열어 봐요.",
+            "인사는 도망가지 않아요. 보고 싶을 때 봐요.",
+        };
+
         // 친구 정원에서 하는 혼잣말
         public static readonly string[] IdleVisit =
         {

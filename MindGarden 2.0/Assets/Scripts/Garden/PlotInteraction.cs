@@ -29,6 +29,7 @@ namespace MindGarden
         [SerializeField] private PetUI petUi;
         [SerializeField] private MeadowController walk;
         [SerializeField] private VisitController visit;
+        [SerializeField] private Mailbox mailbox;
         [Tooltip("밭 가운데에서 이만큼 떨어져 서요 (미터)")]
         [SerializeField] private float standDistance = 0.78f;
 
@@ -114,6 +115,7 @@ namespace MindGarden
             {
                 pets.Hit(ray, out petFar);
                 if (OnMongi(ray, petFar)) { mongi.Poke(); return true; }
+                if (!visit.IsMoving && mailbox.OnTap(ray, petFar)) return true;
                 return visit.OnTap(ray);
             }
             if (MeadowController.Active)        // 산책 중: 친구들과 돌아가는 문만 눌러요
@@ -127,6 +129,7 @@ namespace MindGarden
             Pet pet = pets.Hit(ray, out petFar);
             if (pet != null && petFar < far && !OnMongi(ray, petFar)) { petUi.OpenProfile(pet); return true; }
             if (OnMongi(ray, far)) { mongi.Poke(); return true; }
+            if (home != null && !home.Inside && mailbox.OnTap(ray, far)) return true;
             if (home != null && home.OnTap(ray, far)) return true;
             if (walk != null && walk.OnTap(ray, far)) return true;
             if (hit == null) return false;

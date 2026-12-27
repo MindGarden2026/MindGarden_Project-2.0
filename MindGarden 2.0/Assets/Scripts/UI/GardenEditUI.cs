@@ -31,6 +31,7 @@ namespace MindGarden
             MeadowController.Changed += Refresh;
             VisitController.Changed += Refresh;
             FriendServer.Instance.Changed += Refresh;
+            GuestbookServer.Instance.Changed += Refresh;
             ServerConfig.Changed += Refresh;
             if (home != null) home.InsideChanged += Refresh;
             if (home != null && home.Decor != null) home.Decor.StateChanged += Refresh;
@@ -42,6 +43,7 @@ namespace MindGarden
             MeadowController.Changed -= Refresh;
             VisitController.Changed -= Refresh;
             FriendServer.Instance.Changed -= Refresh;
+            GuestbookServer.Instance.Changed -= Refresh;
             ServerConfig.Changed -= Refresh;
             if (home != null) home.InsideChanged -= Refresh;
             if (home != null && home.Decor != null) home.Decor.StateChanged -= Refresh;
@@ -68,7 +70,7 @@ namespace MindGarden
             petButton.SetActive(!busy);
             codexButton.SetActive(!busy);
             friendButton.SetActive(!busy);
-            friendText.text = FriendsUI.HasRequest ? "친구 •" : "친구";
+            friendText.text = FriendsUI.HasNews ? "친구 •" : "친구";
             editPanel.SetActive(editor.IsActive);
             string say = notice;
             notice = null;
@@ -216,7 +218,7 @@ namespace MindGarden
             book.onClick.AddListener(() => { if (!home.IsMoving) codex.Open(); });
             codexButton = book.gameObject;
 
-            // 평소: 도감 아래. 받은 요청이 있으면 점이 붙어요
+            // 평소: 도감 아래. 받은 요청이나 새 인사가 있으면 점이 붙어요
             Button pal = MakeButton("Friends", Safe, "친구", pillSprite, null, new Vector2(270f, 108f));
             SetSliced(pal.GetComponent<Image>(), pillSprite, 1.9f);
             friendText = pal.GetComponentInChildren<Text>();

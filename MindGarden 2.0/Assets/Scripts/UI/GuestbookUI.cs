@@ -1,0 +1,302 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace MindGarden
+{
+    // 방명록 화면 둘
+    //  - 인사 남기기 (친구 정원): 정해진 문구 하나와 스티커 하나. 스티커는 안 붙여도 돼요.
+    //  - 받은 인사 (내 정원): 새것부터. 하나씩 지우거나, 불편하면 차단하고 신고할 수 있어요.
+    //  - 답장을 재촉하거나 몇 장을 받았는지 세어 보여 주지 않아요.
+    public class GuestbookUI : GardenUIBase
+    {
+        [SerializeField] private GuestbookCatalog catalog;
+        [SerializeField] private VisitController visit;
+        [SerializeField] private PetKeeper pets;
+        [SerializeField] private ConfirmUI confirm;
+        [SerializeField] private SeedPickerUI messages;
+
+        private const float RowHeight = 92f, RowGap = 10f, Gap = 14f;
+
+        private Window write, read, menu;
+        private ScrollRect phraseScroll, readScroll;
+        private RectTransform page;
+        private readonly List<Image> phraseBacks = new List<Image>(), stickerBacks = new List<Image>();
+        private readonly List<Button> phraseRows = new List<Button>();
+        private readonly Button[] choices = new Button[3];
+        private Button send;
+        private Text status, readNote;
+        private int phrase = -1, sticker = -1;
+        private bool working;
+
+        /// <summary>인사를 남겼을 때</summary>
+        public event Action Posted;
+
+        protected override int SortingOrder { get { return 13; } }
+
+        private void OnEnable() { GuestbookServer.Instance.Changed += OnChanged; }
+        private void OnDisable() { GuestbookServer.Instance.Changed -= OnChanged; }
+
+        private void OnChanged() { if (read != null && read.root.activeSelf) Redraw(); }
+
+        // ---------- 인사 남기기 ----------
+
+        public void OpenWrite()
+        {
+            if (!VisitController.Active || visit.IsMoving) return;
+            phrase = sticker = -1;
+            status.text = "마음에 드는 인사를 골라 주세요.";
+            // 반려동물 인사는 반려동물이 있는 정원에서만 보여요
+            float y = 0f;
+            for (int i = 0; i < phraseRows.Count; i++)
+            {
+                bool show = catalog.phrases[i].id != "pets" || pets.HasGuests;
+                phraseRows[i].gameObject.SetActive(show);
+                if (!show) continue;
+                TopRow(phraseRows[i].GetComponent<RectTransform>(), y, RowHeight, 0f);
+                y += RowHeight + RowGap;
+            }
+            phraseScroll.content.sizeDelta = new Vector2(0f, y);
+            phraseScroll.content.anchoredPosition = Vector2.zero;
+            Paint();
+            ShowWindow(write);
+        }
+
+        private void Paint()
+        {
+            for (int i = 0; i < phraseBacks.Count; i++) SetSliced(phraseBacks[i], i == phrase ? buttonSprite : disabledSprite, 2.2f);
+            for (int i = 0; i < stickerBacks.Count; i++) stickerBacks[i].color = i == sticker ? Color.white : new Color(1f, 1f, 1f, 0f);
+            send.interactable = phrase >= 0 && !working;
+        }
+
+        private async void Send()
+        {
+            if (working || phrase < 0 || !VisitController.Active) return;
+            working = true;
+            Paint();
+            status.text = "우편함에 넣고 있어요.";
+            GuestbookServer.PostAnswer r = await GuestbookServer.Instance.PostAsync(visit.FriendId, catalog.phrases[phrase].id, sticker >= 0 ? catalog.stickers[sticker].id : "");
+            if (this == null) return;
+            working = false;
+            Paint();
+            switch (r)
+            {
+                case GuestbookServer.PostAnswer.Ok:
+                    write.root.SetActive(false);
+                    if (!VisitController.Active) return;
+                    AudioManager.Play(SfxId.Send);
+                    messages.Toast("인사를 우편함에 넣었어요.\n다시 남기면 새 인사로 바뀌어요.");
+                    if (Posted != null) Posted();
+                    break;
+                case GuestbookServer.PostAnswer.Closed: status.text = "지금은 인사를 받지 않고 있어요."; break;
+                default: status.text = "지금은 넣을 수 없어요. 인터넷을 확인해 주세요."; break;
+            }
+        }
+
+        // ---------- 받은 인사 ----------
+
+        public void OpenRead()
+        {
+            Redraw();
+            page.anchoredPosition = Vector2.zero;
+            ShowWindow(read);
+            if (ServerConfig.UseServer) Load();
+        }
+
+        // 창을 연 채로 새 인사를 불러오고, 보여 준 다음에 읽은 것으로 해요
+        private async void Load()
+        {
+            await GuestbookServer.Instance.RefreshAsync();
+            if (this != null && read.root.activeSelf) GuestbookServer.Instance.MarkSeen();
+        }
+
+        private void Redraw()
+        {
+            GuestbookServer server = GuestbookServer.Instance;
+            Vector2 at = page != null ? page.anchoredPosition : Vector2.zero;
+            if (page != null)
+            {
+                page.gameObject.SetActive(false);
+                Destroy(page.gameObject);
+            }
+            page = Content(readScroll);
+            readScroll.content = page;
+            float y = 0f;
+            bool on = ServerConfig.UseServer;
+            List<GuestbookEntry> list = on ? server.Entries : new List<GuestbookEntry>();
+            foreach (GuestbookEntry e in list)
+            {
+                GuestbookPhrase p = catalog.FindPhrase(e.phraseId);
+                if (p == null) continue;        // 새 버전에서 생긴 문구는 건너뛰어요
+                Card(e, p, y);
+                y += 200f + Gap;
+            }
+            page.sizeDelta = new Vector2(0f, y);
+            page.anchoredPosition = at;
+            readNote.gameObject.SetActive(y <= 0f);
+            readNote.text = !on ? "[친구]에서 친구 기능을 켜면\n친구들이 남긴 인사가 여기로 와요."
+                : server.Failed ? "인터넷에 연결되면 인사가 보여요."
+                : !server.Loaded ? "우편함을 열고 있어요."
+                : GuestbookSettings.Closed ? "지금은 인사를 받지 않고 있어요.\n[친구] 창의 [내 정보]에서 바꿀 수 있어요."
+                : "아직 받은 인사가 없어요.\n친구가 다녀가면 여기에 모여요.";
+        }
+
+        private void Card(GuestbookEntry e, GuestbookPhrase p, float y)
+        {
+            RectTransform card = NewRect("Greeting", page);
+            TopRow(card, y, 200f, 0f);
+            SetSliced(card.gameObject.AddComponent<Image>(), disabledSprite, 1.8f);
+
+            GuestbookSticker s = catalog.FindSticker(e.stickerId);
+            bool pic = s != null && s.sprite != null;
+            if (pic) Picture(card, s.sprite, 148f, new Vector2(0f, 0.5f), new Vector2(26f, 2f));
+            float left = pic ? 194f : 44f;
+
+            Text words = MakeText("Words", card, 38, TextAnchor.MiddleLeft);
+            words.text = p.text;
+            Put(words, 26f, 96f, left, 190f);
+            Text from = MakeText("From", card, 29, TextAnchor.MiddleLeft);
+            from.text = FriendMemoStore.Display(e.fromId, e.fromName) + " · " + DayOf(e.createdUnix);
+            from.color = new Color(0.45f, 0.40f, 0.22f);
+            Put(from, 128f, 44f, left, 190f);
+
+            Button more = MakeButton("More", card, "메뉴", pillSprite, null, new Vector2(150f, 84f));
+            SetSliced(more.GetComponent<Image>(), pillSprite, 2.4f);
+            more.GetComponentInChildren<Text>().fontSize = 34;
+            Anchor(more.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), new Vector2(-26f, 3f));
+            more.onClick.AddListener(() => OpenMenu(e));
+        }
+
+        private static string DayOf(long unix)
+        {
+            DateTime day = DateTimeOffset.FromUnixTimeSeconds(unix).LocalDateTime.Date;
+            int ago = (DateTime.Now.Date - day).Days;
+            return ago <= 0 ? "오늘" : ago == 1 ? "어제" : day.Month + "월 " + day.Day + "일";
+        }
+
+        private void OpenMenu(GuestbookEntry e)
+        {
+            string who = FriendMemoStore.Display(e.fromId, e.fromName);
+            menu.title.text = who;
+            Pick(0, "인사 지우기", () => confirm.Open("이 인사를 지울까요?", "되돌릴 수 없어요. 상대에게는 알리지 않아요.", "지우기", "그대로 두기", () => GuestbookServer.Instance.Delete(e.fromId)));
+            Pick(1, "신고하기", () => confirm.Open("이 인사를 신고할까요?", who + "\n확인할 수 있게 기록을 남겨요. 상대에게는 알리지 않아요.", "신고하기", "그대로 두기", () =>
+            {
+                FriendServer.Instance.Report(e.fromId, "greeting");
+                messages.Toast("신고를 받았어요.");
+            }));
+            Pick(2, "차단하기", () => confirm.Open("차단할까요?", who + "\n서로 방문하거나 인사할 수 없어요. 상대에게는 알리지 않아요.", "차단하기", "그대로 두기", () =>
+            {
+                FriendServer.Instance.Block(e.fromId, e.fromName);
+                GuestbookServer.Instance.Forget(e.fromId);
+            }));
+            ShowWindow(menu);
+        }
+
+        private void Pick(int i, string label, Action act)
+        {
+            choices[i].GetComponentInChildren<Text>().text = label;
+            choices[i].onClick.RemoveAllListeners();
+            choices[i].onClick.AddListener(AudioManager.Tap);
+            choices[i].onClick.AddListener(() => { menu.root.SetActive(false); act(); });
+        }
+
+        // ---------- 화면 만들기 ----------
+
+        private static RectTransform Content(ScrollRect scroll)
+        {
+            RectTransform r = NewRect("Content", scroll.viewport);
+            r.anchorMin = new Vector2(0f, 1f);
+            r.anchorMax = Vector2.one;
+            r.pivot = new Vector2(0.5f, 1f);
+            r.sizeDelta = Vector2.zero;
+            return r;
+        }
+
+        private static ScrollRect Tall(RectTransform panel, float bottom, float height)
+        {
+            ScrollRect s = MakeItemList(panel, bottom, height);
+            s.horizontal = false;
+            s.vertical = true;
+            s.scrollSensitivity = 40f;
+            return s;
+        }
+
+        private static void Put(Text t, float top, float height, float left, float right)
+        {
+            TopRow(t.rectTransform, top, height, 0f);
+            t.rectTransform.offsetMin = new Vector2(left, t.rectTransform.offsetMin.y);
+            t.rectTransform.offsetMax = new Vector2(-right, t.rectTransform.offsetMax.y);
+            FitText(t, 24);
+        }
+
+        private static Image Picture(RectTransform parent, Sprite sprite, float size, Vector2 corner, Vector2 offset)
+        {
+            Image img = NewRect("Sticker", parent).gameObject.AddComponent<Image>();
+            img.sprite = sprite;
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            img.rectTransform.sizeDelta = new Vector2(size, size);
+            Anchor(img.rectTransform, corner, offset);
+            return img;
+        }
+
+        protected override void Build(RectTransform canvas)
+        {
+            // 인사 남기기
+            write = MakeWindow(canvas, "인사 남기기", 1400f, () => write.root.SetActive(false));
+            phraseScroll = Tall(write.panel, 650f, 560f);
+            phraseScroll.content = Content(phraseScroll);
+            for (int i = 0; i < catalog.phrases.Length; i++)
+            {
+                int index = i;
+                Button b = MakeButton("Phrase_" + i, phraseScroll.content, catalog.phrases[i].text, disabledSprite, null, new Vector2(100f, RowHeight));
+                b.transition = Selectable.Transition.None;
+                Text t = b.GetComponentInChildren<Text>();
+                t.fontSize = 38;
+                t.rectTransform.offsetMin = new Vector2(30f, 6f);
+                t.rectTransform.offsetMax = new Vector2(-30f, 0f);
+                FitText(t, 26);
+                b.onClick.AddListener(() => { phrase = index; Paint(); });
+                phraseRows.Add(b);
+                phraseBacks.Add(b.GetComponent<Image>());
+            }
+            Text pick = MakeText("StickerTitle", write.panel, 34, TextAnchor.MiddleCenter);
+            pick.text = "스티커 (안 붙여도 괜찮아요)";
+            Row(pick.rectTransform, 584f, 52f, 80f);
+            for (int i = 0; i < catalog.stickers.Length; i++)
+            {
+                int index = i;
+                Button b = MakeButton("Sticker_" + i, write.panel, null, pillSprite, null, new Vector2(142f, 142f));
+                SetSliced(b.GetComponent<Image>(), pillSprite, 2.2f);
+                b.transition = Selectable.Transition.None;
+                Anchor(b.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2((i % 6 - 2.5f) * 150f, 434f - i / 6 * 150f));
+                Picture(b.GetComponent<RectTransform>(), catalog.stickers[i].sprite, 124f, new Vector2(0.5f, 0.5f), Vector2.zero);
+                b.onClick.AddListener(() => { sticker = sticker == index ? -1 : index; Paint(); });     // 다시 누르면 떼요
+                stickerBacks.Add(b.GetComponent<Image>());
+            }
+            status = MakeText("Status", write.panel, 32, TextAnchor.MiddleCenter);
+            Row(status.rectTransform, 214f, 52f, 70f);
+            FitText(status, 24);
+            send = MakeButton("Send", write.panel, "우편함에 넣기", buttonSprite, disabledSprite, new Vector2(520f, 128f));
+            Anchor(send.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 66f));
+            send.onClick.AddListener(Send);
+
+            // 받은 인사
+            read = MakeWindow(canvas, "받은 인사", 1500f, () => read.root.SetActive(false));
+            readScroll = Tall(read.panel, 70f, 1500f - PanelTop - 90f - 70f);
+            page = Content(readScroll);
+            readScroll.content = page;
+            readNote = MakeText("Note", read.panel, 38, TextAnchor.MiddleCenter);
+            Row(readNote.rectTransform, 600f, 260f, 80f);
+
+            menu = MakeWindow(canvas, "", 58f + 3f * 122f + 200f, () => menu.root.SetActive(false));
+            for (int i = 0; i < choices.Length; i++)
+            {
+                choices[i] = MakeButton("Choice_" + i, menu.panel, " ", disabledSprite, null, new Vector2(760f, 108f));
+                SetSliced(choices[i].GetComponent<Image>(), disabledSprite, 1.9f);
+                Anchor(choices[i].GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 58f + (choices.Length - 1 - i) * 122f));
+            }
+        }
+    }
+}

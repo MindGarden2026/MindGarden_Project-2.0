@@ -3,14 +3,15 @@ using UnityEngine.UI;
 
 namespace MindGarden
 {
-    // 친구 정원 화면: 위에 누구의 정원인지, 친구 머리 위에 이름, 오른쪽 아래에 [내 정원으로]
+    // 친구 정원 화면: 위에 누구의 정원인지, 친구 머리 위에 이름, 오른쪽 아래에 [인사 남기기]와 [내 정원으로]
     public class VisitUI : GardenUIBase
     {
         [SerializeField] private VisitController visit;
+        [SerializeField] private GuestbookUI book;
 
         private RectTransform canvasRect, title, sign;
         private Text titleText, signText;
-        private GameObject leave;
+        private GameObject leave, greet;
         private Camera cam;
 
         protected override int SortingOrder { get { return 3; } }
@@ -29,6 +30,7 @@ namespace MindGarden
             bool on = VisitController.Active;
             title.gameObject.SetActive(on);
             leave.SetActive(on);
+            greet.SetActive(on);
             sign.gameObject.SetActive(false);
             if (!on) return;
             titleText.text = visit.FriendName + "의 정원";
@@ -75,6 +77,11 @@ namespace MindGarden
             Anchor(back.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 60f));
             back.onClick.AddListener(() => visit.AskLeave());
             leave = back.gameObject;
+
+            Button hello = MakeButton("Greet", Safe, "인사 남기기", buttonSprite, null, new Vector2(340f, 132f));
+            Anchor(hello.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 208f));
+            hello.onClick.AddListener(() => book.OpenWrite());
+            greet = hello.gameObject;
         }
     }
 }

@@ -422,6 +422,7 @@ namespace MindGarden
                 blocked.Clear();
                 profiles.Clear();
                 Loaded = false;
+                GuestbookServer.Instance.Clear();
                 ServerConfig.UseServer = false;
                 Tell();
                 return true;

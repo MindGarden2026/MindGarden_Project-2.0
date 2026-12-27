@@ -15,6 +15,7 @@ namespace MindGarden
         [SerializeField] private NoteUI note;
         [SerializeField] private ConfirmUI confirm;
         [SerializeField] private VisitController visit;
+        [SerializeField] private GuestbookUI book;
 
         private static readonly string[] TabNames = { "친구", "받은 요청", "내 정보" };
         private const float Height = 1560f, Width = 896f, Gap = 14f, ListBottom = 128f;
@@ -33,18 +34,26 @@ namespace MindGarden
         private int tab;
         private bool working;
 
-        /// <summary>받은 요청이 있는지 (친구 버튼의 점)</summary>
+        /// <summary>받은 요청이 있는지 ([받은 요청] 탭의 점)</summary>
         public static bool HasRequest { get { return ServerConfig.UseServer && FriendServer.Instance.GetIncoming().Count > 0; } }
+
+        /// <summary>받은 요청이나 읽지 않은 인사가 있는지 (정원의 [친구] 버튼)</summary>
+        public static bool HasNews { get { return HasRequest || GuestbookServer.Instance.HasNew; } }
 
         protected override int SortingOrder { get { return 13; } }
 
         private void Start()
         {
             FriendServer.Instance.Changed += OnChanged;
+            GuestbookServer.Instance.Changed += OnChanged;
             if (ServerConfig.UseServer) FriendServer.Instance.RefreshAsync();     // 받은 요청이 있는지 한 번만 살펴봐요
         }
 
-        private void OnDestroy() { FriendServer.Instance.Changed -= OnChanged; }
+        private void OnDestroy()
+        {
+            FriendServer.Instance.Changed -= OnChanged;
+            GuestbookServer.Instance.Changed -= OnChanged;
+        }
 
         private void OnChanged() { if (window.root.activeSelf) Redraw(); }
 
@@ -135,6 +144,10 @@ namespace MindGarden
                 Say("친구 코드를 복사했어요");
             });
             Small(mine, "코드로 친구 추가", new Vector2(370f, 84f), new Vector2(0.5f, 0f), new Vector2(136f, 22f), buttonSprite).onClick.AddListener(AskCode);
+
+            RectTransform mail = Card(112f);
+            Line(mail, "우편함" + (GuestbookServer.Instance.HasNew ? " •" : ""), 36, 26f, 60f, 40f, 320f, TextAnchor.MiddleLeft);
+            Small(mail, "받은 인사", new Vector2(250f, 80f), new Vector2(1f, 0.5f), new Vector2(-24f, 3f)).onClick.AddListener(() => { Close(); book.OpenRead(); });
 
             List<FriendInfo> friends = server.GetFriends();
             if (friends.Count > 0) Header("친구");
