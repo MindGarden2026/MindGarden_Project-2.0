@@ -176,6 +176,32 @@ namespace MindGarden
 
         public bool TryPlant(GardenPlots.Plot plot, PlantData plant)
         {
+            if (!Put(plot, plant)) return false;
+            FinishPlanting(plant);
+            return true;
+        }
+
+        /// <summary>여러 밭에 한꺼번에 심어요. 같은 순서의 밭과 식물이 짝이에요. 씨앗이 떨어지면 거기까지만 심고, 심은 수를 돌려줘요.</summary>
+        public int PlantMany(IList<GardenPlots.Plot> where, IList<PlantData> what)
+        {
+            int n = 0;
+            PlantData last = null;
+            for (int i = 0; i < where.Count; i++) if (Put(where[i], what[i])) { last = what[i]; n++; }
+            if (n > 0) FinishPlanting(last);
+            return n;
+        }
+
+        /// <summary>비어 있는 밭들</summary>
+        public List<GardenPlots.Plot> EmptyPlots()
+        {
+            List<GardenPlots.Plot> list = new List<GardenPlots.Plot>();
+            foreach (GardenPlots.Plot p in plots.All) if (!plots.HasPlant(p)) list.Add(p);
+            return list;
+        }
+
+        // 저장 데이터에만 적어요. 화면에 심고 저장하는 일은 FinishPlanting이 해요
+        private bool Put(GardenPlots.Plot plot, PlantData plant)
+        {
             if (plot == null || plant == null || plots.HasPlant(plot) || !Seeds.TrySpendSeed(plant.id)) return false;
 
             ProgressData d = ProgressStore.Data;
@@ -186,10 +212,14 @@ namespace MindGarden
                 d.metPlants.Add(plant.id);
                 AudioManager.Play(SfxId.Discover, 0.5f);
             }
+            return true;
+        }
+
+        private void FinishPlanting(PlantData plant)
+        {
             ProgressStore.Save();
             Sync();
             if (Planted != null) Planted(plant);
-            return true;
         }
 
         /// <summary>햇살로 씨앗을 1개 사요. 햇살이 모자라면 아무것도 줄지 않고 false.</summary>
@@ -216,12 +246,44 @@ namespace MindGarden
                 return 0;
             }
 
-            v.save.nextWaterUnix = now + (long)(waterCooldownMinutes * 60f);
-            v.save.growSeconds += waterBonusSeconds;
+            Wet(v, now);
             Sunshine.Add(sunshinePerWater);
             ProgressStore.Save();
             if (Watered != null) Watered(sunshinePerWater);
             return sunshinePerWater;
+        }
+
+        private void Wet(View v, long now)
+        {
+            v.save.nextWaterUnix = now + (long)(waterCooldownMinutes * 60f);
+            v.save.growSeconds += waterBonusSeconds;
+        }
+
+        /// <summary>여러 밭에 한꺼번에 물을 줘요. 목마른 밭만 받아요. 받은 햇살을 돌려줘요.</summary>
+        public int WaterMany(IList<GardenPlots.Plot> where)
+        {
+            long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            int got = 0;
+            foreach (GardenPlots.Plot p in where)
+            {
+                if (!IsThirsty(p)) continue;
+                Wet(views[p.index], now);
+                got += sunshinePerWater;
+            }
+            if (got == 0) return 0;
+            Sunshine.Add(got);
+            ProgressStore.Save();
+            if (Watered != null) Watered(got);
+            return got;
+        }
+
+        /// <summary>물을 주면 햇살을 받고 더 자랄 밭인지 (아직 자라는 중이고, 지난번 물이 마른 밭)</summary>
+        public bool IsThirsty(GardenPlots.Plot plot)
+        {
+            View v;
+            return plot != null && views.TryGetValue(plot.index, out v)
+                && v.plant.GetStage(v.save.growSeconds) < PlantData.StageCount - 1
+                && DateTimeOffset.UtcNow.ToUnixTimeSeconds() >= v.save.nextWaterUnix;
         }
 
         /// <summary>바로 다 자라게 해요 (튜토리얼의 민들레)</summary>
@@ -253,6 +315,38 @@ namespace MindGarden
         /// <summary>거둬요. 수확물·씨앗·햇살을 받고 밭이 비어요.</summary>
         public bool TryHarvest(GardenPlots.Plot plot, out HarvestResult result)
         {
+            if (!Reap(plot, 0f, out result)) return false;
+            PlantData p = lastReaped;
+            Sunshine.Add(result.sunshine);
+            ProgressStore.Save();
+            if (Harvested != null) Harvested(p);
+            return true;
+        }
+
+        private PlantData lastReaped;
+
+        /// <summary>여러 밭을 한꺼번에 거둬요. step초씩 차례로 사라져요. 밭마다 받은 것을 돌려줘요.</summary>
+        public List<HarvestResult> HarvestMany(IList<GardenPlots.Plot> where, float step)
+        {
+            List<HarvestResult> all = new List<HarvestResult>();
+            int sun = 0;
+            for (int i = 0; i < where.Count; i++)
+            {
+                HarvestResult r;
+                if (!Reap(where[i], i * step, out r)) continue;
+                all.Add(r);
+                sun += r.sunshine;
+            }
+            if (all.Count == 0) return all;
+            Sunshine.Add(sun);
+            ProgressStore.Save();
+            if (Harvested != null) Harvested(lastReaped);
+            return all;
+        }
+
+        // 수확물과 씨앗을 받고 밭을 비워요. 햇살과 저장은 부른 쪽에서 한 번에 해요
+        private bool Reap(GardenPlots.Plot plot, float delay, out HarvestResult result)
+        {
             result = new HarvestResult();
             if (!IsReady(plot)) return false;
             View v = views[plot.index];
@@ -266,18 +360,17 @@ namespace MindGarden
 
             Seeds.AddItem(p.harvestItemId, p.harvestAmount);
             Seeds.AddSeeds(p.id, result.seeds);
-            Sunshine.Add(sunshinePerHarvest);
 
             views.Remove(plot.index);
             ProgressStore.Data.plots.Remove(v.save);
-            ProgressStore.Save();
-            StartCoroutine(Vanish(v.root));
-            if (Harvested != null) Harvested(p);
+            StartCoroutine(Vanish(v.root, delay));
+            lastReaped = p;
             return true;
         }
 
-        private static IEnumerator Vanish(Transform t)
+        private static IEnumerator Vanish(Transform t, float delay = 0f)
         {
+            if (delay > 0f) yield return new WaitForSeconds(delay);
             const float time = 0.22f;
             for (float e = 0f; e < time; e += Time.deltaTime)
             {

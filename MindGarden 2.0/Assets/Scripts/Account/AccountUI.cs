@@ -227,6 +227,13 @@ namespace MindGarden
             window.SetActive(true);
         }
 
+        // 뒤로 가기: 왼쪽 버튼과 같아요. 버튼이 하나면 그 버튼, 저장하거나 불러오는 중이면 그대로 기다려요
+        private void OnBack()
+        {
+            if (no.gameObject.activeSelf) { if (onNo != null) onNo(); }
+            else if (yes.gameObject.activeSelf && onYes != null) onYes();
+        }
+
         private void Close()
         {
             working = false;
@@ -240,7 +247,7 @@ namespace MindGarden
             window = root.gameObject;
             root.gameObject.AddComponent<Image>().color = new Color(0.1f, 0.12f, 0.06f, 0.42f);      // 뒤는 누를 수 없어요
             RectTransform holder = NewRect("Holder", root);
-            Fill(holder);
+            KeepSafe(holder);
             RectTransform panel = MakePanel("Panel", 700f);
             panel.SetParent(holder, false);
 
@@ -262,7 +269,7 @@ namespace MindGarden
             FitText(yesText, 28);
 
             window.SetActive(false);
-            TrackWindow(window);
+            TrackWindow(window, OnBack);
         }
     }
 }

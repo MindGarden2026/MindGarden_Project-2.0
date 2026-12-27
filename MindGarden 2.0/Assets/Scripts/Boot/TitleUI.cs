@@ -35,6 +35,8 @@ namespace MindGarden
             waiting.Clear();
         }
 
+        public static bool Showing { get { return showing; } }
+
         /// <summary>시작 화면이 끝나면 불러요. 시작 화면이 없으면 바로 불러요.</summary>
         public static void WhenDone(Action act)
         {

@@ -132,6 +132,9 @@ namespace MindGarden
             if (!moving && !Active) StartCoroutine(Move(true, buddy));
         }
 
+        /// <summary>앉아 쉬던 자리에서 일어나요 (뒤로 가기)</summary>
+        public void StandUp() { rest.Rise(); }
+
         /// <summary>정원으로 돌아갈지 물어봐요</summary>
         public void AskLeave()
         {

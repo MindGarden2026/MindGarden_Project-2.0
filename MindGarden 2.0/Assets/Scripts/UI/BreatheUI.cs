@@ -179,6 +179,11 @@ namespace MindGarden
             StartCoroutine(Breathe());
         }
 
+        public bool Running { get { return open; } }
+
+        /// <summary>뒤로 가기: [그만하기]와 같아요</summary>
+        public void Stop() { if (open) Finish(); }
+
         private void Finish()
         {
             if (ending) return;

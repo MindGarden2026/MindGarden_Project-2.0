@@ -52,7 +52,7 @@ namespace MindGarden
             CanvasScaler scaler = go.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1080f, 1920f);
-            scaler.matchWidthOrHeight = 0f;     // 세로 화면: 너비 기준
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;   // 휴대폰은 너비 기준, 태블릿처럼 넓적하면 높이 기준
 
             Safe = NewRect("SafeArea", go.transform);
             FitSafeArea();
@@ -70,7 +70,30 @@ namespace MindGarden
             if (Screen.width <= 0 || Screen.height <= 0) return;
             Safe.anchorMin = new Vector2(lastSafe.xMin / Screen.width, lastSafe.yMin / Screen.height);
             Safe.anchorMax = new Vector2(lastSafe.xMax / Screen.width, lastSafe.yMax / Screen.height);
-            Safe.offsetMin = Safe.offsetMax = Vector2.zero;
+            // 태블릿이나 펼친 휴대폰에서는 휴대폰 너비만큼만 가운데에 써요 (버튼과 창이 옆으로 퍼지지 않게)
+            float scale = Mathf.Min(Screen.width / 1080f, Screen.height / 1920f);
+            float spare = Mathf.Max(0f, (lastSafe.width / scale - 1080f) * 0.5f);
+            Safe.offsetMin = new Vector2(spare, 0f);
+            Safe.offsetMax = new Vector2(-spare, 0f);
+            foreach (RectTransform h in holders) CopySafe(h);
+        }
+
+        private readonly List<RectTransform> holders = new List<RectTransform>();
+
+        /// <summary>창의 자리를 안전 영역에 맞춰요. 화면 크기가 바뀌면 다시 맞춰 줘요</summary>
+        protected void KeepSafe(RectTransform holder)
+        {
+            holders.Add(holder);
+            CopySafe(holder);
+        }
+
+        private void CopySafe(RectTransform r)
+        {
+            if (r == null) return;
+            r.anchorMin = Safe.anchorMin;
+            r.anchorMax = Safe.anchorMax;
+            r.offsetMin = Safe.offsetMin;
+            r.offsetMax = Safe.offsetMax;
         }
 
         /// <summary>나를 뺀 다른 정원 화면을 모두 감추거나 다시 보여 줘요 (숨 고르기처럼 화면을 비울 때)</summary>
@@ -93,7 +116,14 @@ namespace MindGarden
         /// <summary>다른 화면이 나를 감춰 둔 동안 (숨 고르기 중)</summary>
         protected bool Hidden { get { return screen == null || !screen.enabled; } }
 
-        private static readonly List<GameObject> windows = new List<GameObject>();
+        private class OpenWindow
+        {
+            public GameObject root;
+            public GardenUIBase owner;
+            public System.Action close;
+        }
+
+        private static readonly List<OpenWindow> windows = new List<OpenWindow>();
 
         /// <summary>어느 화면이든 창이 하나라도 열려 있는지. 창을 직접 만드는 화면은 TrackWindow로 알려 주세요.</summary>
         public static bool AnyWindowOpen
@@ -102,14 +132,30 @@ namespace MindGarden
             {
                 for (int i = windows.Count - 1; i >= 0; i--)
                 {
-                    if (windows[i] == null) windows.RemoveAt(i);
-                    else if (windows[i].activeInHierarchy) return true;
+                    if (windows[i].root == null) windows.RemoveAt(i);
+                    else if (windows[i].root.activeInHierarchy) return true;
                 }
                 return false;
             }
         }
 
-        protected static void TrackWindow(GameObject root) { windows.Add(root); }
+        /// <summary>휴대폰의 뒤로 가기: 맨 위에 열린 창을 닫아요. 열린 창이 없으면 false</summary>
+        public static bool CloseTopWindow()
+        {
+            OpenWindow top = null;
+            foreach (OpenWindow w in windows)
+            {
+                if (w.root == null || !w.root.activeInHierarchy || w.owner.Hidden) continue;
+                if (top == null || w.owner.SortingOrder > top.owner.SortingOrder
+                    || (w.owner.SortingOrder == top.owner.SortingOrder && w.root.transform.GetSiblingIndex() > top.root.transform.GetSiblingIndex())) top = w;
+            }
+            if (top == null) return false;
+            if (top.close != null) top.close();
+            return true;
+        }
+
+        /// <summary>close: 뒤로 가기를 눌렀을 때 창을 닫는 방법</summary>
+        protected void TrackWindow(GameObject root, System.Action close) { windows.Add(new OpenWindow { root = root, owner = this, close = close }); }
 
         // ---------- 도구 ----------
 
@@ -207,7 +253,7 @@ namespace MindGarden
 
             w.holder = NewRect("Safe", root);
             w.holder.pivot = new Vector2(0.5f, 0f);
-            Fill(w.holder);
+            KeepSafe(w.holder);
             w.panel = MakePanel("Panel", height);
             w.panel.SetParent(w.holder, false);
 
@@ -223,15 +269,13 @@ namespace MindGarden
             x.onClick.AddListener(close);
 
             w.root.SetActive(false);
-            TrackWindow(w.root);
+            TrackWindow(w.root, () => close());
             return w;
         }
 
         /// <summary>창을 보여 줘요 (화면 아래 홈 바에 가리지 않게 맞춰서)</summary>
         protected void ShowWindow(Window w)
         {
-            w.holder.anchorMin = Safe.anchorMin;
-            w.holder.anchorMax = Safe.anchorMax;
             w.root.SetActive(true);
 
             // 태블릿처럼 낮은 화면에서는 창이 잘리지 않게 줄여요

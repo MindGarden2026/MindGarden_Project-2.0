@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -10,6 +11,7 @@ namespace MindGarden
     //  - 다 자란 나무: 정원으로 옮겨 심기 안내
     // 몽이를 톡 누르면 몽이가 말을 하고, 꾹 누르면 내 이름을 정할 수 있어요.
     // 반려동물을 톡 누르면 프로필이 열려요 (정원과 방 모두).
+    // 화면 아래의 [모두 거두기], [다시 심기], [모두 물 주기]는 QuickCareUI가 여기로 부탁해요.
     // 밭을 꾹 누르면 걸어가지 않고 식물 정보만 보여 줘요. 정원에 심은 나무도 볼 수 있어요.
     public class PlotInteraction : MonoBehaviour
     {
@@ -48,6 +50,188 @@ namespace MindGarden
             if (mover != null) { mover.TapHandler = null; mover.HoldHandler = null; }
             if (plants != null) plants.Completed -= OnCompleted;
             if (editor != null) editor.Transplanted -= OnTransplanted;
+        }
+
+        // ---------- 한꺼번에 돌보기 ----------
+
+        private const float RememberSeconds = 90f;      // 거둔 자리를 기억해 두는 시간
+
+        private readonly Dictionary<int, PlantData> reaped = new Dictionary<int, PlantData>();      // 방금 거둔 밭 → 있던 식물
+        private readonly List<GardenPlots.Plot> ready = new List<GardenPlots.Plot>(), thirsty = new List<GardenPlots.Plot>(), again = new List<GardenPlots.Plot>();
+        private readonly List<PlantData> againWith = new List<PlantData>();
+        private float reapedAt;
+
+        public int ReadyCount { get { return ready.Count; } }
+        public int ThirstyCount { get { return thirsty.Count; } }
+        public int AgainCount { get { return again.Count; } }
+
+        /// <summary>지금 한꺼번에 돌볼 수 있는 때인지 (정원에 서 있고, 다른 일을 하지 않을 때)</summary>
+        public bool CanCare
+        {
+            get
+            {
+                return !TutorialState.Running && !TitleUI.Showing && !MeadowController.Active && !VisitController.Active
+                    && !home.Inside && !home.IsMoving && !editor.IsBusy && !actions.IsPlaying && !mover.InputLocked && !GardenUIBase.AnyWindowOpen;
+            }
+        }
+
+        /// <summary>거둘 밭, 목마른 밭, 다시 심을 밭을 새로 세요</summary>
+        public void CountPlots()
+        {
+            ready.Clear();
+            thirsty.Clear();
+            again.Clear();
+            againWith.Clear();
+            foreach (GardenPlots.Plot p in plots.All)
+            {
+                if (plants.IsReady(p)) ready.Add(p);
+                else if (plants.IsThirsty(p)) thirsty.Add(p);
+            }
+            if (reaped.Count == 0) return;
+            if (Time.unscaledTime - reapedAt > RememberSeconds) { reaped.Clear(); return; }
+            Dictionary<string, int> left = new Dictionary<string, int>();       // 씨앗이 모자라면 있는 만큼만
+            foreach (KeyValuePair<int, PlantData> kv in reaped)
+            {
+                GardenPlots.Plot p = plots.ByIndex(kv.Key);
+                if (p == null || plots.HasPlant(p)) continue;
+                int n;
+                if (!left.TryGetValue(kv.Value.id, out n)) n = plants.Seeds.GetSeeds(kv.Value.id);
+                left[kv.Value.id] = n - 1;
+                if (n <= 0) continue;
+                again.Add(p);
+                againWith.Add(kv.Value);
+            }
+        }
+
+        private void Remember(GardenPlots.Plot plot, PlantData plant)
+        {
+            if (TutorialState.Running || plant == null) return;
+            if (Time.unscaledTime - reapedAt > RememberSeconds) reaped.Clear();
+            reaped[plot.index] = plant;
+            reapedAt = Time.unscaledTime;
+        }
+
+        public void HarvestAll()
+        {
+            CountPlots();
+            GoCare(ready, false, HarvestReady);
+        }
+
+        public void WaterAll()
+        {
+            CountPlots();
+            GoCare(thirsty, true, WaterThirsty);
+        }
+
+        public void PlantAgain()
+        {
+            CountPlots();
+            GoCare(again, false, PlantReaped);
+        }
+
+        // 가장 가까운 밭 옆으로 가서 한 번만 움직이면, 나머지 밭까지 차례로 돌봐요
+        private void GoCare(List<GardenPlots.Plot> list, bool water, System.Action act)
+        {
+            if (!CanCare || list.Count == 0) return;
+            SortByMe(list);
+            int tries = Mathf.Min(list.Count, 6);
+            for (int i = 0; i < tries; i++)
+            {
+                Vector3 center = GardenPlots.CellCenter(list[i].cell), stand;
+                if (!FindStand(center, out stand)) continue;
+                mover.WalkTo(stand, center, () => Care(center, water, act));
+                return;
+            }
+            Care(GardenPlots.CellCenter(list[0].cell), water, act);      // 길이 막혔으면 선 자리에서
+        }
+
+        private void Care(Vector3 center, bool water, System.Action act)
+        {
+            if (water) actions.Water(center, act); else actions.Harvest(center, act);
+        }
+
+        private void SortByMe(List<GardenPlots.Plot> list)
+        {
+            Vector3 me = mover.transform.position;
+            list.Sort((a, b) => (GardenPlots.CellCenter(a.cell) - me).sqrMagnitude.CompareTo((GardenPlots.CellCenter(b.cell) - me).sqrMagnitude));
+        }
+
+        private static float StepOf(int count) { return Mathf.Min(0.08f, 1.2f / Mathf.Max(1, count)); }
+
+        private void HarvestReady()
+        {
+            CountPlots();       // 걸어오는 동안 바뀌었을 수 있어요
+            SortByMe(ready);
+            foreach (GardenPlots.Plot p in ready)
+            {
+                int stage;
+                Remember(p, plants.PlantAt(p, out stage));
+            }
+            float step = StepOf(ready.Count);
+            List<Vector3> at = Centers(ready);
+            List<GardenPlants.HarvestResult> got = plants.HarvestMany(ready, step);
+            if (got.Count == 0) return;
+            StartCoroutine(Wave(at, step, false));
+
+            List<string> names = new List<string>();
+            List<int> amounts = new List<int>();
+            int sun = 0, seeds = 0;
+            foreach (GardenPlants.HarvestResult r in got)
+            {
+                int i = names.IndexOf(r.itemName);
+                if (i < 0) { names.Add(r.itemName); amounts.Add(r.amount); }
+                else amounts[i] += r.amount;
+                sun += r.sunshine;
+                seeds += r.seeds;
+            }
+            string text = names[0] + " " + amounts[0] + "개";
+            if (names.Count == 2) text += ", " + names[1] + " " + amounts[1] + "개";
+            else if (names.Count > 2) text = names[0] + " 등 " + names.Count + "가지를";
+            picker.Toast(text + (names.Count > 2 ? " 거뒀어요!" : " 수확!") + "\n햇살 +" + sun + ", 씨앗 +" + seeds);
+        }
+
+        private void WaterThirsty()
+        {
+            CountPlots();
+            SortByMe(thirsty);
+            List<Vector3> at = Centers(thirsty);
+            int got = plants.WaterMany(thirsty);
+            if (got == 0) return;
+            StartCoroutine(Wave(at, StepOf(at.Count), true));
+            picker.Toast("밭 " + at.Count + "칸에 물을 줬어요. 햇살 +" + got);
+        }
+
+        private void PlantReaped()
+        {
+            CountPlots();
+            int n = plants.PlantMany(again, againWith);
+            reaped.Clear();
+            if (n > 0) picker.Toast("거둔 자리에 같은 씨앗 " + n + "개를 다시 심었어요.");
+        }
+
+        private static List<Vector3> Centers(List<GardenPlots.Plot> list)
+        {
+            List<Vector3> at = new List<Vector3>();
+            foreach (GardenPlots.Plot p in list) at.Add(GardenPlots.CellCenter(p.cell));
+            return at;
+        }
+
+        // 가까운 밭부터 차례로 물방울이나 반짝이가 번져요
+        private IEnumerator Wave(List<Vector3> at, float step, bool water)
+        {
+            foreach (Vector3 c in at)
+            {
+                if (water)
+                {
+                    for (int i = 0; i < 3; i++)
+                    {
+                        Vector2 r = Random.insideUnitCircle * 0.3f;
+                        fx.Water(c + new Vector3(r.x, 1.1f, r.y), c + new Vector3(r.x, 0.1f, r.y), 3);
+                    }
+                }
+                fx.Sparkle(c + Vector3.up * 0.4f, water ? 5 : 10, water ? new Color(1f, 0.9f, 0.45f, 1f) : new Color(1f, 0.86f, 0.36f, 1f));
+                yield return new WaitForSeconds(step);
+            }
         }
 
         // 화면에서 누른 밭 (그 위의 식물을 눌러도 돼요)
@@ -233,7 +417,10 @@ namespace MindGarden
         private void Harvest(GardenPlots.Plot plot, Vector3 center)
         {
             GardenPlants.HarvestResult r;
+            int stage;
+            PlantData plant = plants.PlantAt(plot, out stage);
             if (!plants.TryHarvest(plot, out r)) return;
+            Remember(plot, plant);
             fx.Sparkle(center + Vector3.up * 0.45f, 30, new Color(1f, 0.86f, 0.36f, 1f));
             picker.Toast(r.itemName + " " + r.amount + "개 수확! 햇살 +" + r.sunshine + ", 씨앗 +" + r.seeds + (r.bonusSeed ? " (덤!)" : ""));
         }

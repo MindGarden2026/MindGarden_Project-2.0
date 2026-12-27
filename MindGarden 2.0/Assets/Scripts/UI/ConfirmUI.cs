@@ -25,8 +25,6 @@ namespace MindGarden
             noText.text = no;
             onYes = accepted;
             onNo = refused;
-            holder.anchorMin = Safe.anchorMin;
-            holder.anchorMax = Safe.anchorMax;
             window.SetActive(true);
         }
 
@@ -50,7 +48,7 @@ namespace MindGarden
             outside.onClick.AddListener(() => Close(null));
 
             holder = NewRect("Safe", root);
-            Fill(holder);
+            KeepSafe(holder);
             RectTransform panel = MakePanel("Panel", 560f);
             panel.SetParent(holder, false);
 
@@ -71,7 +69,7 @@ namespace MindGarden
             yesText = yes.GetComponentInChildren<Text>();
 
             window.SetActive(false);
-            TrackWindow(window);
+            TrackWindow(window, () => Close(null));
         }
     }
 }

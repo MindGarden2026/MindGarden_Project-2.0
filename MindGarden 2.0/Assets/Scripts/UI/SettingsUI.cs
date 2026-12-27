@@ -93,6 +93,7 @@ namespace MindGarden
                     .onClick.AddListener(() => { GraphicsTier.Set(level); Redraw(); });
             }
             Line(card, "휴대폰이 뜨겁거나 끊기면 낮춰 주세요.", 30, 172f, 46f, 40f, 40f, TextAnchor.MiddleLeft).color = TextSoft;
+            Toggle("밭 표시", PlotMarksUI.On, () => PlotMarksUI.On = !PlotMarksUI.On, "거두거나 물을 줄 밭 위에 작은 그림이 떠요.");
             Toggle("낮과 밤", TimeOfDay.Enabled, () => TimeOfDay.Enabled = !TimeOfDay.Enabled, "지금 시각에 맞춰 하늘이 바뀌어요.");
             Toggle("움직임 줄이기", Accessibility.ReduceMotion, () => Accessibility.ReduceMotion = !Accessibility.ReduceMotion, "흔들리고 튀는 움직임을 줄여요.");
 

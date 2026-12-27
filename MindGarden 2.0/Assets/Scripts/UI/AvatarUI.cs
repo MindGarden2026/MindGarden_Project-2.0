@@ -331,7 +331,7 @@ namespace MindGarden
             act.onClick.AddListener(OnAct);
 
             root.SetActive(false);
-            TrackWindow(root);
+            TrackWindow(root, Close);
         }
     }
 }

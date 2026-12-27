@@ -771,6 +771,25 @@ namespace MindGarden.EditorTools
             SetObjects(ui, "icons", new[] { "Garden", "Shop", "Avatar", "Pets", "Codex", "Journal", "Cards", "Breathe", "Walk", "Friends", "Decor", "Out", "Settings" }
                 .Select(n => (Object)IconSprite(hud + n + ".png")).ToArray());      // GardenEditUI의 Pic과 같은 순서
 
+            // ---------- 편의 기능 ----------
+            QuickCareUI quick = new GameObject("QuickCareUI").AddComponent<QuickCareUI>();
+            SetKit(quick);
+            Set(quick, "care", touch);
+            PlotMarksUI marks = new GameObject("PlotMarksUI").AddComponent<PlotMarksUI>();
+            SetKit(marks);
+            Set(marks, "plots", plots);
+            Set(marks, "plants", plants_);
+            Set(marks, "home", home);
+            Set(marks, "editor", plotEditor);
+            Set(marks, "treeSprite", IconSprite(hud + "Garden.png"));
+            if (System.IO.File.Exists(hud + "Drop.png")) Set(marks, "dropSprite", IconSprite(hud + "Drop.png"));
+            BackKey back = new GameObject("BackKey").AddComponent<BackKey>();
+            Set(back, "home", home);
+            Set(back, "editor", plotEditor);
+            Set(back, "decor", outdoorEditor);
+            Set(back, "breathe", breathe);
+            Set(back, "confirm", confirm);
+
             // ---------- 튜토리얼 ----------
             TutorialUI tutorialUi = new GameObject("TutorialUI").AddComponent<TutorialUI>();
             SetKit(tutorialUi);
