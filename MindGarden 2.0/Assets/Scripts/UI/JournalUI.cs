@@ -37,6 +37,7 @@ namespace MindGarden
 
         private readonly List<Cell> cells = new List<Cell>();
         private Window window;
+        [SerializeField] private HelpUI help;
         private Text monthText, dayText, emptyText, askText;
         private GameObject prev, next, bookButton;
         private RectTransform list;
@@ -83,7 +84,7 @@ namespace MindGarden
                 text = entry.memo,
                 maxLength = MaxLength,
                 left = "다음에",
-                onSave = text => { if (text.Length > 0) { EmotionRecords.UpdateMemo(entry, text); messages.Toast("일기장에 적어 두었어요."); } },
+                onSave = text => { if (text.Length > 0) { string before = entry.memo; EmotionRecords.UpdateMemo(entry, text); if (!help.AskAfter(text, before)) messages.Toast("일기장에 적어 두었어요."); } },
                 onNever = () => { JournalSettings.AskAfterCheckIn = false; messages.Toast("이제 묻지 않을게요.\n일기장에서 다시 켤 수 있어요."); }
             });
         }
@@ -237,7 +238,7 @@ namespace MindGarden
                 text = entry.memo,
                 maxLength = Mathf.Max(MaxLength, (entry.memo ?? "").Length),
                 left = "그대로 두기",
-                onSave = text => EmotionRecords.UpdateMemo(entry, text)
+                onSave = text => { string before = entry.memo; EmotionRecords.UpdateMemo(entry, text); help.AskAfter(text, before); }
             });
         }
 
@@ -290,11 +291,19 @@ namespace MindGarden
             emptyText.text = "이 날은 기록이 없어요.";
             Fill(emptyText.rectTransform);
 
-            Button ask = MakeButton("Ask", panel, " ", disabledSprite, null, new Vector2(700f, 84f));
+            Button ask = MakeButton("Ask", panel, " ", disabledSprite, null, new Vector2(590f, 84f));
             SetSliced(ask.GetComponent<Image>(), disabledSprite, 2.2f);
-            Anchor(ask.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 60f));
+            Anchor(ask.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(70f, 60f));
             askText = ask.GetComponentInChildren<Text>();
             FontLook.Size(askText, 32);
+            askText.rectTransform.offsetMin = new Vector2(20f, 8f);
+            askText.rectTransform.offsetMax = new Vector2(-20f, 0f);
+            FitText(askText, 22);
+            Button talk = MakeButton("Help", panel, "도움받을 곳", disabledSprite, null, new Vector2(276f, 84f));
+            SetSliced(talk.GetComponent<Image>(), disabledSprite, 2.2f);
+            Anchor(talk.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-70f, 60f));
+            FontLook.Size(talk.GetComponentInChildren<Text>(), 32);
+            talk.onClick.AddListener(() => help.Open());
             ask.onClick.AddListener(() => { JournalSettings.AskAfterCheckIn = !JournalSettings.AskAfterCheckIn; Refresh(); });
         }
 

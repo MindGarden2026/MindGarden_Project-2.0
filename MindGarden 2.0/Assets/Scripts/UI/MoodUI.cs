@@ -9,6 +9,7 @@ namespace MindGarden
     //  - 왼쪽 위 [오늘의 마음]을 누르면 기분 9가지를 고르는 창이 열려요.
     //  - 오늘 아직 고르지 않았으면 켤 때 한 번 물어봐요. 닫아도 아무 일 없어요.
     //  - 하루에 몇 번이든 바꿀 수 있고, 보상이나 연속 기록은 없어요.
+    //  - 맨 아래 [많이 힘들다면, 도움받을 곳]은 상담 전화를 보여 줘요. 어떤 기분을 골라도 먼저 권하지는 않아요.
     //  - [기타]는 한 줄(100자)을 적을 수 있어요. 적은 글은 화면에 보이지 않고 기록에만 남아요.
     public class MoodUI : GardenUIBase
     {
@@ -16,6 +17,7 @@ namespace MindGarden
         [SerializeField] private Sprite[] icons = new Sprite[0];
         [SerializeField] private GardenPlotEditor editor;
         [SerializeField] private NoteUI note;
+        [SerializeField] private HelpUI help;
         [SerializeField] private SeedPickerUI messages;     // 안내 문구를 띄워 주는 곳
 
         private readonly List<Image> cells = new List<Image>();     // EmotionType 순서
@@ -96,7 +98,7 @@ namespace MindGarden
         private void Record(EmotionType type, string memo)
         {
             EmotionRecords.Record(type, memo);
-            messages.Toast("오늘의 마음을 적어 두었어요.");
+            if (!help.AskAfter(memo)) messages.Toast("오늘의 마음을 적어 두었어요.");
         }
 
         private void Skip()
@@ -138,7 +140,7 @@ namespace MindGarden
 
         private void BuildChoose(RectTransform canvas)
         {
-            choose = MakeWindow(canvas, "지금 마음은 어떤가요?", 1150f, () => choose.root.SetActive(false));
+            choose = MakeWindow(canvas, "지금 마음은 어떤가요?", 1246f, () => choose.root.SetActive(false));
             Text sub = MakeText("Note", choose.panel, 32, TextAnchor.MiddleCenter);
             sub.text = "고르지 않아도 괜찮아요. 몇 번이든 바꿀 수 있어요.";
             TopRow(sub.rectTransform, PanelTop + 86f, 50f, 60f);
@@ -169,9 +171,15 @@ namespace MindGarden
             }
 
             Button skip = MakeButton("Skip", choose.panel, "지금은 말하고 싶지 않아요", pillSprite, null, new Vector2(620f, 118f));
-            Anchor(skip.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 62f));
+            Anchor(skip.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 162f));
             FontLook.Size(skip.GetComponentInChildren<Text>(), 38);
             skip.onClick.AddListener(Skip);
+
+            Button talk = MakeButton("Help", choose.panel, "많이 힘들다면, 도움받을 곳", disabledSprite, null, new Vector2(520f, 84f));
+            SetSliced(talk.GetComponent<Image>(), disabledSprite, 2.4f);
+            Anchor(talk.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 64f));
+            FontLook.Size(talk.GetComponentInChildren<Text>(), 32);
+            talk.onClick.AddListener(() => help.Open());
         }
     }
 }

@@ -7,7 +7,7 @@ namespace MindGarden
     // 설정 창
     //  - [화면과 소리] 소리 크기, 그래픽 품질, 낮과 밤, 움직임 줄이기, 쉬어 가기
     //  - [내 기록] 몽이가 부르는 이름, 마음 기록 백업과 불러오기, 모두 지우기
-    //  - [안내] 무엇이 어디에 저장되는지, 문의, 만든 사람들, 버전
+    //  - [안내] 도움받을 곳(상담 전화), 무엇이 어디에 저장되는지, 문의, 만든 사람들, 버전
     //  - 친구, 닉네임, 서버 정보는 [친구] 창에, 동네 날씨는 날씨 표시에 있어요.
     public class SettingsUI : ListWindowUI
     {
@@ -24,6 +24,7 @@ namespace MindGarden
 
         [SerializeField] private TutorialGuide guide;
         [SerializeField] private AccountUI account;
+        [SerializeField] private HelpUI help;
 
         private Window window;
         private readonly Image[] tabs = new Image[TabNames.Length];
@@ -219,6 +220,12 @@ namespace MindGarden
 
         private void FillAbout()
         {
+            Header("마음이 많이 힘들 때");
+            RectTransform talk = Card(130f);
+            Small(talk, "도움받을 곳 보기", new Vector2(560f, 90f), new Vector2(0.5f, 0.5f), new Vector2(0f, 3f), buttonSprite).onClick.AddListener(() => help.Open());
+            Toggle("힘든 글 뒤에 물어보기", HelpUI.Asks, () => HelpUI.Asks = !HelpUI.Asks, "글을 저장한 뒤 이 창을 볼지 물어봐요.");
+            Note("힘든 말이 있는지는 이 휴대폰 안에서만 살펴봐요.\n어디에도 적거나 보내지 않아요.", 112f);
+
             Header("무엇이 어디에 저장되나요");
             Note("이 기기에만\n · 마음 기록과 일기 (잠가서 저장해요)\n · 몽이가 부르는 이름, 친구 메모, 고른 날씨 지역\n\n"
                 + "구글 계정을 연결했을 때만 서버에 (나만 볼 수 있어요)\n · 구글 메일 주소\n · 밭과 식물, 햇살, 씨앗과 수확물, 가구, 옷, 도감\n · 반려동물과 집, 방에 지어 준 이름\n\n"

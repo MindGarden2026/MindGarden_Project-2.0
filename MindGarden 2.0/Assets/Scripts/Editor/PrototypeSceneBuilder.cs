@@ -781,6 +781,15 @@ namespace MindGarden.EditorTools
             Set(basket, "mongiSprite", IconSprite(WalkArt + "MG_Icon_Mongi.png"));
             Set(ui, "basket", basket);
 
+            // ---------- 도움받을 곳 ----------
+            HelpUI help = new GameObject("HelpUI").AddComponent<HelpUI>();
+            SetKit(help);
+            Set(help, "numberFont", AssetDatabase.LoadAssetAtPath<Font>(FontPath));
+            Set(help, "confirm", confirm);
+            Set(mood, "help", help);
+            Set(journal, "help", help);
+            Set(settingsUi, "help", help);
+
             // ---------- 편의 기능 ----------
             QuickCareUI quick = new GameObject("QuickCareUI").AddComponent<QuickCareUI>();
             SetKit(quick);
