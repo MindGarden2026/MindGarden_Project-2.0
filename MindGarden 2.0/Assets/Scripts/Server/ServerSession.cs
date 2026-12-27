@@ -9,7 +9,7 @@ namespace MindGarden
     // 서버 로그인 (익명)
     //  - 가입 없이 기기마다 번호(uid) 하나를 받고, 다음 실행 때도 같은 번호를 써요.
     //  - 인터넷이 안 되면 조용히 실패하고 나중에 다시 시도해요. 게임은 막지 않아요.
-    //  - 친구 기능이 꺼져 있으면(ServerConfig) 로그인도 하지 않아요.
+    //  - 친구 기능(ServerConfig)과 동네 날씨(WeatherSettings)가 모두 꺼져 있으면 로그인도 하지 않아요.
     public static class ServerSession
     {
         private static bool initialized;
@@ -43,10 +43,15 @@ namespace MindGarden
 
         public static bool IsReady { get { return !string.IsNullOrEmpty(Uid); } }
 
-        /// <summary>로그인이 끝나면 번호를, 꺼져 있거나 실패하면 null을 돌려줘요</summary>
+        /// <summary>친구 기능용. 로그인이 끝나면 번호를, 꺼져 있거나 실패하면 null을 돌려줘요</summary>
         public static Task<string> EnsureReadyAsync()
         {
-            if (!ServerConfig.UseServer) return Task.FromResult<string>(null);
+            return ServerConfig.UseServer ? SignInAsync() : Task.FromResult<string>(null);
+        }
+
+        /// <summary>날씨용. 친구 기능이 꺼져 있어도 로그인만 해요 (정원이나 이름은 올리지 않아요)</summary>
+        public static Task<string> SignInAsync()
+        {
             if (IsReady) return Task.FromResult(Uid);
             if (pending == null || pending.IsCompleted) pending = Run();
             return pending;

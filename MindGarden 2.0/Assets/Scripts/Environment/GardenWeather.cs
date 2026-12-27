@@ -4,11 +4,11 @@ using UnityEngine;
 namespace MindGarden
 {
     // 정원의 날씨 (1.0과 같은 규칙)
-    //  - 오늘 고른 마음에 맞춰 풍경이 바뀌어요 (EnvironmentMapper). 아직 고르지 않았으면 맑아요.
+    //  - 오늘 마음을 기록했으면 그 마음에 맞춰 풍경이 바뀌어요 (EnvironmentMapper).
+    //  - 아직 기록하지 않았거나 [기타]면 우리 동네의 실제 날씨가 보여요 (WeatherSettings). 켜지 않았으면 맑아요.
     //  - 켤 때는 바로, 마음을 새로 고르면 몇 초에 걸쳐 부드럽게 바뀌어요.
     //  - 풍경 이름에는 감정 이름을 쓰지 않아요. 밖에서 보이는 것은 날씨뿐이에요.
     //  - 눈은 천천히 쌓이고 천천히 녹아요.
-    //  - 진짜 날씨(기상청)는 서버를 붙일 때 Apply()로 이어요.
     // 색을 고치려면 LookOf()의 값을 바꾸세요. 하늘과 빛은 DayLight가 시간대와 섞어서 그려요.
     [DefaultExecutionOrder(-50)]
     public class GardenWeather : MonoBehaviour
@@ -82,22 +82,58 @@ namespace MindGarden
         private void Awake()
         {
             Instance = this;
-            EmotionEntry today = EmotionRecords.Today;
-            Apply(today != null ? EnvironmentMapper.FromEmotion(today.Emotion) : EnvironmentId.ClearMorning, true);
+            decided = Wanted();
+            Apply(decided, true);
         }
 
-        private void OnEnable() { EmotionRecords.Recorded += OnEmotion; }
+        private EnvironmentId decided;      // 마지막으로 정한 날씨 (시험용으로 바꿔 본 날씨를 덮지 않게 따로 기억해요)
+        private float decideTime;
+
+        /// <summary>오늘 기록한 마음을 따르는 중인지 (아니면 동네 날씨나 맑은 날씨)</summary>
+        public static bool FollowsMood
+        {
+            get
+            {
+                EmotionEntry today = EmotionRecords.Today;
+                return today != null && today.Emotion != EmotionType.Other;
+            }
+        }
+
+        private static EnvironmentId Wanted()
+        {
+            if (FollowsMood) return EnvironmentMapper.FromEmotion(EmotionRecords.Today.Emotion);
+            EnvironmentId real;
+            return WeatherSettings.TryGet(out real) ? real : EnvironmentId.ClearMorning;
+        }
+
+        // 새 날씨를 받았거나, 날이 바뀌었거나, 기록을 지웠을 때
+        private void Decide()
+        {
+            EnvironmentId want = Wanted();
+            if (want == decided) return;
+            decided = want;
+            Apply(want, false);
+        }
+
+        private void OnEnable()
+        {
+            EmotionRecords.Recorded += OnEmotion;
+            WeatherSettings.Changed += Decide;
+        }
 
         private void OnDisable()
         {
             EmotionRecords.Recorded -= OnEmotion;
+            WeatherSettings.Changed -= Decide;
             Now = LookOf(EnvironmentId.ClearMorning);
             Snow = 0f;
         }
 
         private void OnEmotion(EmotionEntry entry)
         {
-            if (entry != null) Apply(EnvironmentMapper.FromEmotion(entry.Emotion), false);
+            if (entry == null) return;
+            decided = Wanted();
+            Apply(decided, false);
         }
 
         /// <summary>이 날씨로 바꿔요. instant면 바로, 아니면 부드럽게.</summary>
@@ -130,6 +166,12 @@ namespace MindGarden
                 progress = Mathf.Min(1f, progress + Time.deltaTime / Mathf.Max(0.01f, changeSeconds));
                 Now = Look.Lerp(from, to, Mathf.SmoothStep(0f, 1f, progress));
             }
+            decideTime -= Time.unscaledDeltaTime;
+            if (decideTime <= 0f)
+            {
+                decideTime = 20f;
+                Decide();
+            }
             bool snowing = Id == EnvironmentId.Snow;
             Snow = Mathf.MoveTowards(Snow, snowing ? 1f : 0f, Time.deltaTime / Mathf.Max(1f, snowing ? snowSeconds : meltSeconds));
         }
@@ -154,6 +196,10 @@ namespace MindGarden
                     return Make(1.0f, 0.64f, 0.66f, 0.10f, 0.94f, 0x3B3068, 0x9C6289, 0xF4A67E, 0xECAEA4, 0f, 0.45f, 0.03f, 0xE9B7A0, 0.26f, 0.18f);
                 case EnvironmentId.QuietMorning:
                     return Make(0.88f, 0.88f, 0.86f, 0.28f, 0.88f, 0xCFD3D0, 0xE3E3DC, 0xF2F0E9, 0xFCFBF6, 0.6f, 0f, 0.46f, 0xE9E8E1, 0.10f, 0.05f);
+                case EnvironmentId.Cloudy:
+                    return Make(0.95f, 0.97f, 0.99f, 0.05f, 0.50f, 0x9FBFD6, 0xC6DAE6, 0xE6EEF1, 0xFFFFFF, 0.4f, 0f, 0f, 0xE3ECF0, 0.30f, 0.20f);
+                case EnvironmentId.Overcast:
+                    return Make(0.82f, 0.86f, 0.91f, 0.18f, 0.90f, 0xA3AFBA, 0xC2CCD4, 0xDBE1E5, 0xE9EDF0, 0.9f, 0f, 0.07f, 0xD3DBE1, 0.26f, 0.18f);
                 case EnvironmentId.Snow:
                     return Make(0.80f, 0.87f, 0.97f, 0.16f, 0.92f, 0xAFC2D7, 0xCFDDEA, 0xEAF1F8, 0xF7FAFD, 0.8f, 0f, 0.14f, 0xDDE8F2, 0.16f, 0.10f);
                 default:

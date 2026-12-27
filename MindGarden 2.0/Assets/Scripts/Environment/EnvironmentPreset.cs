@@ -25,7 +25,9 @@ namespace MindGarden
         Shower = 5,         // 소나기
         SunsetStars = 6,    // 노을과 별
         QuietMorning = 7,   // 고요한 안개 낀 아침
-        Snow = 8            // 눈 내리는 날 (날씨 전용)
+        Snow = 8,           // 눈 내리는 날 (날씨 전용)
+        Cloudy = 9,         // 구름 많은 날 (날씨 전용)
+        Overcast = 10       // 흐린 날 (날씨 전용)
     }
 
     /// <summary>날씨 효과(파티클) 종류</summary>

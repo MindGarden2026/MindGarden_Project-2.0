@@ -748,6 +748,11 @@ namespace MindGarden.EditorTools
 
             // 날씨: 오늘의 마음을 따라 바뀌어요
             world.AddComponent<GardenWeather>();
+            world.AddComponent<WeatherService>();       // 우리 동네 날씨 (지역을 골랐을 때만 물어봐요)
+            WeatherUI weatherUi = new GameObject("WeatherUI").AddComponent<WeatherUI>();
+            SetKit(weatherUi);
+            Set(weatherUi, "editor", plotEditor);
+            SetObjects(weatherUi, "icons", new[] { "Sun", "Cloud", "Umbrella", "Cloud" }.Select(n => (Object)IconSprite("Assets/Art/UI/Stickers/MG_Sticker_" + n + ".png")).ToArray());
             WeatherFx weatherFx = new GameObject("WeatherFx").AddComponent<WeatherFx>();
             Set(weatherFx, "home", home);
             Set(weatherFx, "avatar", avatarUi);
@@ -1272,6 +1277,8 @@ namespace MindGarden.EditorTools
             Ambient(lib, EnvironmentId.SunsetStars, "sunsetstars", 0.22f, false);
             Ambient(lib, EnvironmentId.QuietMorning, "quietmorning", 0.22f, true);
             Ambient(lib, EnvironmentId.Snow, "snow", 0.24f, false);
+            Ambient(lib, EnvironmentId.Cloudy, "clearmorning", 0.24f, true);
+            Ambient(lib, EnvironmentId.Overcast, "quietmorning", 0.22f, true);
 
             // 1.0에서 온 소리 (크기도 1.0 그대로)
             Sfx(lib, SfxId.UiTap, 0.6f, 0.05f, "tap");

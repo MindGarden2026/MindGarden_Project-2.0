@@ -1,8 +1,8 @@
 // =============================================================
 // WeatherSettings.cs
-// "날씨 배경" 스위치와, 마지막으로 받아 둔 날씨(기기 안에만 저장)예요.
-//  - 스위치를 끄면 날씨를 묻지 않고, 위치도 쓰지 않아요.
-//  - 저장하는 것은 하늘 상태·강수 형태 숫자와 받은 시각뿐이에요. (위치는 저장하지 않아요)
+// "우리 동네 날씨" 설정과, 마지막으로 받아 둔 날씨예요. 모두 이 기기에만 저장돼요.
+//  - 처음에는 꺼져 있어요. 지역을 고르면 켜져요. 휴대폰의 위치는 묻지 않아요.
+//  - 끄면 날씨를 묻지 않아요. 고른 지역은 남아 있어서 다시 켜기 쉬워요.
 // =============================================================
 using System;
 using UnityEngine;
@@ -11,40 +11,49 @@ namespace MindGarden
 {
     public static class WeatherSettings
     {
-        private const string EnabledKey = "weather_bg";
-        private const string AskedKey = "weather_asked";
-        private const string SkyKey = "weather_sky";
-        private const string PtyKey = "weather_pty";
-        private const string AtKey = "weather_at";
+        private const string OnKey = "weather_on", RegionKey = "weather_region";
+        private const string SkyKey = "weather_sky", PtyKey = "weather_pty", TempKey = "weather_temp", AtKey = "weather_at";
+        private const double KeepMinutes = 180;     // 이보다 오래된 날씨는 보여 주지 않아요
 
-        /// <summary>스위치가 바뀌면 알려 줘요</summary>
+        /// <summary>켜고 끄거나, 지역이 바뀌거나, 새 날씨를 받았을 때</summary>
         public static event Action Changed;
 
-        public static bool Enabled
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() { Changed = null; }
+
+        public static WeatherRegions.Region Region { get { return WeatherRegions.Find(PlayerPrefs.GetString(RegionKey, "")); } }
+
+        /// <summary>우리 동네 날씨를 보여 주는지 (지역을 골라야 켜져요)</summary>
+        public static bool Enabled { get { return PlayerPrefs.GetInt(OnKey, 0) == 1 && Region != null; } }
+
+        public static void Choose(WeatherRegions.Region region)
         {
-            get { return PlayerPrefs.GetInt(EnabledKey, 1) == 1; }
-            set
-            {
-                if (Enabled == value) return;
-                PlayerPrefs.SetInt(EnabledKey, value ? 1 : 0);
-                PlayerPrefs.Save();
-                if (Changed != null) Changed();
-            }
+            if (region == null) return;
+            if (PlayerPrefs.GetString(RegionKey, "") != region.Key) PlayerPrefs.DeleteKey(AtKey);     // 다른 동네의 날씨는 버려요
+            PlayerPrefs.SetString(RegionKey, region.Key);
+            PlayerPrefs.SetInt(OnKey, 1);
+            Tell();
         }
 
-        /// <summary>위치 안내창을 이미 보여 줬는지 (한 번만 물어요)</summary>
-        public static bool Asked
+        public static void SetEnabled(bool on)
         {
-            get { return PlayerPrefs.GetInt(AskedKey, 0) == 1; }
-            set { PlayerPrefs.SetInt(AskedKey, value ? 1 : 0); PlayerPrefs.Save(); }
+            PlayerPrefs.SetInt(OnKey, on ? 1 : 0);
+            Tell();
         }
 
-        public static void SaveWeather(int sky, int pty)
+        public static void SaveWeather(int sky, int pty, float temperature)
         {
             PlayerPrefs.SetInt(SkyKey, sky);
             PlayerPrefs.SetInt(PtyKey, pty);
+            PlayerPrefs.SetFloat(TempKey, temperature);
             PlayerPrefs.SetString(AtKey, DateTime.UtcNow.Ticks.ToString());
+            Tell();
+        }
+
+        private static void Tell()
+        {
             PlayerPrefs.Save();
+            if (Changed != null) Changed();
         }
 
         /// <summary>마지막으로 받은 지 몇 분 지났는지 (없으면 아주 큰 값)</summary>
@@ -54,19 +63,28 @@ namespace MindGarden
             {
                 long ticks;
                 if (!long.TryParse(PlayerPrefs.GetString(AtKey, ""), out ticks)) return double.MaxValue;
-                return (DateTime.UtcNow - new DateTime(ticks, DateTimeKind.Utc)).TotalMinutes;
+                double age = (DateTime.UtcNow - new DateTime(ticks, DateTimeKind.Utc)).TotalMinutes;
+                return age < 0 ? double.MaxValue : age;      // 휴대폰 시계를 뒤로 돌렸으면 다시 받아요
             }
         }
 
-        /// <summary>받아 둔 날씨가 아직 쓸 만하면(기본 6시간 안) 지금 시간대에 맞는 환경을 돌려줘요.</summary>
-        public static bool TryGetCachedEnvironment(out EnvironmentId env, double maxAgeMinutes = 360)
+        /// <summary>쓸 만한 날씨가 있으면 그 풍경을 돌려줘요</summary>
+        public static bool TryGet(out EnvironmentId env)
         {
             env = EnvironmentId.ClearMorning;
-            if (AgeMinutes > maxAgeMinutes) return false;
-            int sky = PlayerPrefs.GetInt(SkyKey, 0), pty = PlayerPrefs.GetInt(PtyKey, 0);
-            if (sky == 0 && pty == 0) return false;
-            env = WeatherMapper.ToEnvironment(sky, pty, DateTime.Now.Hour);
+            if (!Enabled || AgeMinutes > KeepMinutes) return false;
+            env = WeatherMapper.ToEnvironment(PlayerPrefs.GetInt(SkyKey, 1), PlayerPrefs.GetInt(PtyKey, 0));
             return true;
+        }
+
+        /// <summary>"흐림, 3도" 같은 글. 받은 날씨가 없으면 빈 글</summary>
+        public static string Words
+        {
+            get
+            {
+                if (!Enabled || AgeMinutes > KeepMinutes) return "";
+                return WeatherMapper.NameOf(PlayerPrefs.GetInt(SkyKey, 1), PlayerPrefs.GetInt(PtyKey, 0)) + ", " + Mathf.RoundToInt(PlayerPrefs.GetFloat(TempKey, 0f)) + "도";
+            }
         }
     }
 }

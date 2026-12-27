@@ -63,8 +63,8 @@ namespace MindGarden
             GUI.skin.label.fontSize = 18;
             GUI.skin.button.fontSize = 18;
 
-            // 왼쪽 위 [오늘의 마음] 아래에 보여요
-            float top = (Screen.height - Screen.safeArea.yMax) / scale + 100f;
+            // 왼쪽 위 [오늘의 마음]과 동네 날씨 아래에 보여요
+            float top = (Screen.height - Screen.safeArea.yMax) / scale + 138f;
 
             if (!visible)
             {
@@ -109,7 +109,7 @@ namespace MindGarden
             // 날씨 바꿔 보기 (시험용. 기록에는 남지 않아요)
             if (GardenWeather.Instance != null)
             {
-                const int count = 9;
+                const int count = 11;
                 int id = (int)GardenWeather.Id;
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button("<", GUILayout.Width(50), GUILayout.Height(36))) GardenWeather.Instance.Apply((EnvironmentId)((id + count - 1) % count), false);

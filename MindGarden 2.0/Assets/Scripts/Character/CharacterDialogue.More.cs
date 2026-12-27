@@ -289,6 +289,22 @@ namespace MindGarden
                         "고요함을 같이 즐겨 봐요.",
                         "서두를 이유가 하나도 없는 아침이에요."
                     };
+                case EnvironmentId.Cloudy:
+                    return new[]
+                    {
+                        "구름이 많아요. 하나쯤 이름을 붙여 줄까요?",
+                        "해가 구름 뒤에서 숨바꼭질해요.",
+                        "구름 그림자가 지나가요. 시원해요.",
+                        "저 구름은 찐빵, 저 구름은 이불이에요."
+                    };
+                case EnvironmentId.Overcast:
+                    return new[]
+                    {
+                        "하늘이 이불을 덮었어요.",
+                        "흐린 날엔 색들이 조용조용 말해요.",
+                        "해가 쉬는 날도 있어야죠.",
+                        "이런 날은 천천히 움직여도 티가 안 나요."
+                    };
                 case EnvironmentId.Snow:
                     return new[]
                     {

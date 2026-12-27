@@ -91,6 +91,14 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 57d7e80c393371442ad2a1f91c3a20ed, type: 3}
     volume: 0.24
     nightSwap: 0
+  - environment: 9
+    clip: {fileID: 8300000, guid: 54cc2988f7be379419f57a1070829518, type: 3}
+    volume: 0.24
+    nightSwap: 1
+  - environment: 10
+    clip: {fileID: 8300000, guid: 9c9807d651a68f84aa769a2ea0883d94, type: 3}
+    volume: 0.22
+    nightSwap: 1
   nightAmbient: {fileID: 8300000, guid: 0adb728fe219147478d3cedd90f346b4, type: 3}
   nightAmbientVolume: 0.22
   breatheMusic: {fileID: 8300000, guid: 21e5b5f6fbcfc5a4e88a98525af7e200, type: 3}
