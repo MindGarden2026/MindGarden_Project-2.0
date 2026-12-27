@@ -110,7 +110,7 @@ namespace MindGarden
             SetSliced(b.GetComponent<Image>(), sprite, 1.7f);
             Anchor(b.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2((index - (count - 1) * 0.5f) * step, 58f));
             Text t = b.GetComponentInChildren<Text>();
-            t.fontSize = 38;
+            FontLook.Size(t, 38);
             t.rectTransform.offsetMin = new Vector2(16f, 8f);
             t.rectTransform.offsetMax = new Vector2(-16f, 0f);
             FitText(t, 26);

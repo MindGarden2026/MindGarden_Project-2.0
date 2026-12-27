@@ -64,7 +64,7 @@ namespace MindGarden
                 Button t = MakeButton("Kind_" + kind, panel, KindNames[i], disabledSprite, null, new Vector2(tabStep - 12f, 90f));
                 Anchor(t.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2((i - (KindNames.Length - 1) * 0.5f) * tabStep, -top));
                 t.transition = Selectable.Transition.None;
-                t.GetComponentInChildren<Text>().fontSize = 38;
+                FontLook.Size(t.GetComponentInChildren<Text>(), 38);
                 t.onClick.AddListener(() => SelectKind(kind));
                 tabs[i] = t.GetComponent<Image>();
             }

@@ -39,7 +39,7 @@ namespace MindGarden
             public Text label;
         }
 
-        private const float BarHeight = 214f;
+        private const float BarHeight = 238f;
 
         private GameObject menu, walkButton, editPanel, decorButton;
         private Entry firstSlot, secondSlot, friendSlot;
@@ -218,7 +218,7 @@ namespace MindGarden
             TopRow(title.rectTransform, PanelTop, 72f, 120f);
             Button furnish = MakeButton("Furniture", panel, "가구 놓기", pillSprite, null, new Vector2(236f, 92f));
             SetSliced(furnish.GetComponent<Image>(), pillSprite, 2.2f);
-            furnish.GetComponentInChildren<Text>().fontSize = 34;
+            FontLook.Size(furnish.GetComponentInChildren<Text>(), 34);
             Anchor(furnish.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-62f, -82f));
             furnish.onClick.AddListener(() => { editor.Exit(); decor.Enter(); });
             decorButton = furnish.gameObject;
@@ -271,14 +271,14 @@ namespace MindGarden
             r.anchorMin = new Vector2(index / count, 0f);
             r.anchorMax = new Vector2((index + 1) / count, 1f);
             float shift = side * (1f - 2f * index / count), end = side * (1f - 2f * (index + 1) / count);
-            r.offsetMin = new Vector2(shift + 2f, 20f);
+            r.offsetMin = new Vector2(shift + 2f, 30f);
             r.offsetMax = new Vector2(end - 2f, -8f);
             Spots["slot_" + index] = r;
-            Entry e = new Entry { root = b.gameObject, icon = Picture(b.transform, pic, 116f, new Vector2(0f, 24f)) };
+            Entry e = new Entry { root = b.gameObject, icon = Picture(b.transform, pic, 112f, new Vector2(0f, 25f)) };
             b.targetGraphic = e.icon;       // 누르는 동안 그림이 살짝 어두워져요
-            e.label = MakeText("Label", b.transform, 34, TextAnchor.MiddleCenter);
+            e.label = MakeText("Label", b.transform, 35, TextAnchor.MiddleCenter);
             e.label.text = label;
-            Row(e.label.rectTransform, 6f, 46f, 0f);
+            Row(e.label.rectTransform, 15f, 48f, 0f);      // 나무판에 그려 둔 크림색 띠 위
             FitText(e.label, 26);
             b.onClick.AddListener(() => { if (!home.IsMoving) act(); });
             return e;
@@ -290,7 +290,7 @@ namespace MindGarden
             Button b = MakeButton("Side_" + pic, parent, null, null, null, new Vector2(168f, 172f));
             b.GetComponent<Image>().color = Color.clear;
             Spots["side_" + pic] = b.GetComponent<RectTransform>();
-            Anchor(b.GetComponent<RectTransform>(), new Vector2(side, 0f), new Vector2(side < 0.5f ? 14f : -14f, 258f + row * 184f));
+            Anchor(b.GetComponent<RectTransform>(), new Vector2(side, 0f), new Vector2(side < 0.5f ? 14f : -14f, 282f + row * 184f));
             Image badge = NewRect("Badge", b.transform).gameObject.AddComponent<Image>();
             badge.sprite = badgeSprite;
             badge.raycastTarget = false;

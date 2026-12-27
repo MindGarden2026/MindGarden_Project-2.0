@@ -16,6 +16,7 @@ namespace MindGarden
         {
             repo = null;
             data = null;
+            Saved = null;
             frozen = false;
             testing = -1;
         }
@@ -39,6 +40,20 @@ namespace MindGarden
             ProgressData d = Data;
             d.lastSeenUnixSeconds = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             repo.Save(d);
+            if (Saved != null) Saved();
+        }
+
+        /// <summary>기기에 저장할 때마다 (서버 저장이 알아차리게)</summary>
+        public static event System.Action Saved;
+
+        /// <summary>정원을 통째로 바꿔요. 바꾸기 전 정원은 progress.json.before로 남겨 둬요. 부른 뒤에는 게임을 다시 시작해야 해요.</summary>
+        public static void Replace(ProgressData other)
+        {
+            Save();
+            string file = System.IO.Path.Combine(Application.persistentDataPath, "progress.json");
+            if (System.IO.File.Exists(file)) System.IO.File.Copy(file, file + ".before", true);
+            repo.Save(other);
+            frozen = true;          // 꺼지면서 지금 정원을 다시 저장하지 않게
         }
 
         private static bool frozen;

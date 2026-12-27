@@ -163,7 +163,7 @@ namespace MindGarden
 
             Button more = MakeButton("More", card, "메뉴", pillSprite, null, new Vector2(150f, 84f));
             SetSliced(more.GetComponent<Image>(), pillSprite, 2.4f);
-            more.GetComponentInChildren<Text>().fontSize = 34;
+            FontLook.Size(more.GetComponentInChildren<Text>(), 34);
             Anchor(more.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), new Vector2(-26f, 3f));
             more.onClick.AddListener(() => OpenMenu(e));
         }
@@ -253,7 +253,7 @@ namespace MindGarden
                 Button b = MakeButton("Phrase_" + i, phraseScroll.content, catalog.phrases[i].text, disabledSprite, null, new Vector2(100f, RowHeight));
                 b.transition = Selectable.Transition.None;
                 Text t = b.GetComponentInChildren<Text>();
-                t.fontSize = 38;
+                FontLook.Size(t, 38);
                 t.rectTransform.offsetMin = new Vector2(30f, 6f);
                 t.rectTransform.offsetMax = new Vector2(-30f, 0f);
                 FitText(t, 26);

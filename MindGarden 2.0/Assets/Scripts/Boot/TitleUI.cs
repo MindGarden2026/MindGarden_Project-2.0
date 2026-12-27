@@ -14,6 +14,7 @@ namespace MindGarden
     {
         [SerializeField] private PortraitCameraRig rig;
         [SerializeField] private Sprite logo;
+        [SerializeField] private AccountUI account;
 
         private static bool showing;
         private static readonly List<Action> waiting = new List<Action>();
@@ -21,6 +22,7 @@ namespace MindGarden
         private CanvasGroup fade;
         private RectTransform sign;
         private Graphic[] hint;
+        private GameObject resume;
         private float clock;
         private bool pressed;
 
@@ -51,7 +53,8 @@ namespace MindGarden
 
         private IEnumerator Start()
         {
-            ShowOthersIf(u => false);
+            ShowOthersIf(u => u is AccountUI);
+            resume.SetActive(TutorialState.Due && account != null);      // 처음 켠 휴대폰에서만
             Film();
             while (!pressed)
             {
@@ -134,6 +137,13 @@ namespace MindGarden
             Fill(t.rectTransform);
             t.rectTransform.offsetMin = new Vector2(0f, 8f);
             hint = new Graphic[] { wood, t };
+
+            Button old = MakeButton("Resume", Safe, "구글 계정으로 이어하기", disabledSprite, null, new Vector2(620f, 104f));
+            SetSliced(old.GetComponent<Image>(), disabledSprite, 2f);
+            FontLook.Size(old.GetComponentInChildren<Text>(), 36);
+            Anchor(old.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 104f));
+            old.onClick.AddListener(() => { if (!pressed) account.Continue(() => pressed = true); });
+            resume = old.gameObject;
 
             Text version = MakeText("Version", Safe, 26, TextAnchor.MiddleCenter);
             version.text = "버전 " + Application.version;

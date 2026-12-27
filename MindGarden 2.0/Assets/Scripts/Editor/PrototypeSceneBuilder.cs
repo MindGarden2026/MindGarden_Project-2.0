@@ -35,6 +35,17 @@ namespace MindGarden.EditorTools
         private const string PlantArt = GardenArt + "Plants/";
         private const string PlantDataFolder = "Assets/Data/Plants";
         private const string FontPath = "Assets/Fonts/NotoSansKR-Regular.ttf";
+        // 화면 글꼴. 다시 나눠 줄 수 없는 글꼴이라 GitHub에는 올리지 않아요. 파일이 없으면 위의 Noto Sans로 만들어요
+        private const string HandFontPath = "Assets/Fonts/Ownglyph_ParkDaHyun.ttf";
+        private static Font MainFont
+        {
+            get
+            {
+                Font hand = AssetDatabase.LoadAssetAtPath<Font>(HandFontPath);
+                if (hand == null) Debug.LogWarning("[몽이네 정원] 온글잎 박다현체가 없어서 Noto Sans로 만들어요: " + HandFontPath);
+                return hand != null ? hand : AssetDatabase.LoadAssetAtPath<Font>(FontPath);
+            }
+        }
         private const string UiKit = "Assets/Art/UI/MG_UI_Kit.png";
         private const string AstraScene = Day + "MG16_Daylight.unity";
 
@@ -747,6 +758,13 @@ namespace MindGarden.EditorTools
             Set(settingsUi, "confirm", confirm);
             Set(settingsUi, "messages", picker);
             Set(ui, "settings", settingsUi);
+
+            // 구글 계정 연결과 정원 저장
+            CloudSave cloud = publisher.gameObject.AddComponent<CloudSave>();
+            AccountUI accountUi = new GameObject("AccountUI").AddComponent<AccountUI>();
+            SetKit(accountUi);
+            Set(accountUi, "cloud", cloud);
+            Set(settingsUi, "account", accountUi);
             const string hud = "Assets/Art/UI/Hud/MG_Hud_";
             Set(ui, "barSprite", BorderSprite(hud + "Bar.png", 115f));
             Set(ui, "badgeSprite", IconSprite(hud + "Badge.png"));
@@ -777,6 +795,7 @@ namespace MindGarden.EditorTools
             TitleUI title = new GameObject("TitleUI").AddComponent<TitleUI>();
             SetKit(title);
             Set(title, "rig", rig);
+            Set(title, "account", accountUi);
             Set(title, "logo", AppLook.BoardLogo);
 
             // ---------- 시간대 하늘과 빛 ----------
@@ -1013,7 +1032,7 @@ namespace MindGarden.EditorTools
 
             // ---------- 저장·설정 ----------
             EditorSceneManager.SaveScene(scene, ScenePath);
-            AppLook.MakeLoadingScene(AssetDatabase.LoadAssetAtPath<Font>(FontPath), ScenePath);
+            AppLook.MakeLoadingScene(MainFont, ScenePath);
             AppLook.Apply();
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             ApplyServerSettings();
@@ -1436,7 +1455,7 @@ namespace MindGarden.EditorTools
 
         private static void SetKit(GardenUIBase ui)
         {
-            Set(ui, "font", AssetDatabase.LoadAssetAtPath<Font>(FontPath));
+            Set(ui, "font", MainFont);
             Set(ui, "panelSprite", KitSprite("Panel"));
             Set(ui, "buttonSprite", KitSprite("Button_Normal"));
             Set(ui, "pressedSprite", KitSprite("Button_Pressed"));

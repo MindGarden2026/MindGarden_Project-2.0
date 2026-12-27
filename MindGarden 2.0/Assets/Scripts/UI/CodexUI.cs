@@ -313,7 +313,7 @@ namespace MindGarden
                 Button t = MakeButton("Tab_" + i, p, TabNames[i], disabledSprite, null, new Vector2(tabStep - 12f, 90f));
                 Anchor(t.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2((i - (TabNames.Length - 1) * 0.5f) * tabStep, -PanelTop - 104f));
                 t.transition = Selectable.Transition.None;
-                t.GetComponentInChildren<Text>().fontSize = 36;
+                FontLook.Size(t.GetComponentInChildren<Text>(), 36);
                 t.onClick.AddListener(() => SelectTab(index));
                 tabs[i] = t.GetComponent<Image>();
             }
@@ -330,7 +330,7 @@ namespace MindGarden
         {
             Button back = MakeButton("Back", p, "목록", disabledSprite, null, new Vector2(156f, 92f));
             SetSliced(back.GetComponent<Image>(), disabledSprite, 2.4f);
-            back.GetComponentInChildren<Text>().fontSize = 36;
+            FontLook.Size(back.GetComponentInChildren<Text>(), 36);
             Anchor(back.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(62f, -PanelTop - 2f));
             back.onClick.AddListener(ShowList);
 

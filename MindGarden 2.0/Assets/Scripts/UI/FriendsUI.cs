@@ -299,7 +299,7 @@ namespace MindGarden
             if (working) return;
             working = true;
             Say("지우고 있어요. 잠시만 기다려 주세요");
-            bool done = await FriendServer.Instance.EraseAsync();
+            bool done = await FriendServer.Instance.EraseAsync(true);
             if (this == null) return;
             working = false;
             if (!done) { Say("다 지우지 못했어요. 인터넷을 확인하고 다시 눌러 주세요"); return; }
@@ -433,7 +433,7 @@ namespace MindGarden
 
             askText = MakeText("Text", ask, 38, TextAnchor.MiddleCenter);
             askText.text = "서로의 정원에 놀러 가고 인사를 남길 수 있어요.\n\n" + AskBody;
-            askText.lineSpacing = 1.15f;
+            FontLook.Lines(askText, 1.15f);
             TopRow(askText.rectTransform, PanelTop + 110f, 1020f, 70f);
             FitText(askText, 28);
             askButton = MakeButton("On", ask, "친구 기능 켜기", buttonSprite, null, new Vector2(560f, 132f));
@@ -448,7 +448,7 @@ namespace MindGarden
                 Anchor(t.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2((i - 1) * step, -PanelTop - 104f));
                 t.transition = Selectable.Transition.None;
                 tabTexts[i] = t.GetComponentInChildren<Text>();
-                tabTexts[i].fontSize = 36;
+                FontLook.Size(tabTexts[i], 36);
                 t.onClick.AddListener(() => SelectTab(index));
                 tabs[i] = t.GetComponent<Image>();
             }

@@ -94,7 +94,7 @@ namespace MindGarden
 
             message = MakeText("Message", c, 44, TextAnchor.MiddleCenter);
             TopRow(message.rectTransform, 688f, 250f, 90f);
-            message.lineSpacing = 1.15f;
+            FontLook.Lines(message, 1.15f);
             FitText(message, 30);
 
             Button next = MakeButton("Next", window.panel, "다른 카드 보기", buttonSprite, disabledSprite, new Vector2(460f, 132f));

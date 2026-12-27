@@ -280,7 +280,7 @@ namespace MindGarden
             sunText.rectTransform.offsetMin = new Vector2(104f, 8f);
             sunText.rectTransform.offsetMax = new Vector2(-28f, 0f);
 
-            panel = MakePanel("AvatarPanel", 750f);
+            panel = MakePanel("AvatarPanel", 782f);
 
             const float tabStep = 128f;
             for (int i = 0; i < Slots.Length; i++)
@@ -290,7 +290,7 @@ namespace MindGarden
                 Anchor(t.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2((i - (Slots.Length - 1) * 0.5f) * tabStep, -PanelTop));
                 t.transition = Selectable.Transition.None;
                 Text label = t.GetComponentInChildren<Text>();
-                label.fontSize = 34;
+                FontLook.Size(label, 34);
                 label.rectTransform.offsetMin = new Vector2(10f, 8f);
                 label.rectTransform.offsetMax = new Vector2(-10f, 0f);
                 FitText(label, 22);
@@ -298,7 +298,7 @@ namespace MindGarden
                 tabs[i] = t.GetComponent<Image>();
             }
 
-            scroll = MakeItemList(panel, 212f);
+            scroll = MakeItemList(panel, 244f);
             for (int i = 0; i < Slots.Length; i++)
             {
                 List<ShopItem> items = keeper.Catalog.GetAvatarItems(Slots[i]);
@@ -312,19 +312,19 @@ namespace MindGarden
             }
 
             title = MakeText("Name", panel, 40, TextAnchor.MiddleLeft);
-            Row(title.rectTransform, 138f, 58f, 72f);
+            Row(title.rectTransform, 178f, 58f, 84f);
             title.rectTransform.offsetMax = new Vector2(-460f, title.rectTransform.offsetMax.y);
             FitText(title, 26);
             line = MakeText("Line", panel, 30, TextAnchor.UpperLeft);
-            Row(line.rectTransform, 48f, 90f, 72f);
+            Row(line.rectTransform, 84f, 90f, 84f);
             line.rectTransform.offsetMax = new Vector2(-460f, line.rectTransform.offsetMax.y);
             FitText(line, 22);
 
             act = MakeButton("Act", panel, "입기", buttonSprite, null, new Vector2(376f, 126f));
             SetSliced(act.GetComponent<Image>(), buttonSprite, 1.7f);
-            Anchor(act.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-66f, 60f));
+            Anchor(act.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-72f, 90f));
             actText = act.GetComponentInChildren<Text>();
-            actText.fontSize = 38;
+            FontLook.Size(actText, 38);
             actText.rectTransform.offsetMin = new Vector2(18f, 8f);
             actText.rectTransform.offsetMax = new Vector2(-18f, 0f);
             FitText(actText, 26);

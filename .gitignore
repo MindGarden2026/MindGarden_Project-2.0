@@ -61,3 +61,6 @@ google-services.json.meta
 **/Assets/Plugins/Android/*.aar.meta
 **/Assets/Plugins/Android/*.srcaar
 **/Assets/Plugins/Android/*.srcaar.meta
+
+# 다시 나눠 줄 수 없는 글꼴 (온글잎) - 각자 Assets/Fonts에 넣어요
+**/Assets/Fonts/Ownglyph_*

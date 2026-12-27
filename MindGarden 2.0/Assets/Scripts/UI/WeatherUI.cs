@@ -174,7 +174,7 @@ namespace MindGarden
                 Button b = MakeButton("Region_" + i, page, list[i].Key, disabledSprite, null, new Vector2(w, row));
                 SetSliced(b.GetComponent<Image>(), disabledSprite, 2f);
                 Text t = b.GetComponentInChildren<Text>();
-                t.fontSize = 38;
+                FontLook.Size(t, 38);
                 t.rectTransform.offsetMin = new Vector2(16f, 6f);
                 t.rectTransform.offsetMax = new Vector2(-16f, 0f);
                 FitText(t, 24);
@@ -214,7 +214,7 @@ namespace MindGarden
             picker = p.gameObject;
 
             body = MakeText("Body", m, 38, TextAnchor.MiddleCenter);
-            body.lineSpacing = 1.15f;
+            FontLook.Lines(body, 1.15f);
             body.supportRichText = true;
             TopRow(body.rectTransform, PanelTop + 100f, 800f, 70f);
             chooseButton = MakeButton("Choose", m, "지역 고르기", buttonSprite, null, new Vector2(620f, 132f));

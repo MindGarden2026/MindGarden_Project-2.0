@@ -374,14 +374,16 @@ namespace MindGarden
 
         // ---------- 서버 정보 모두 지우기 ----------
 
-        /// <summary>서버에 있는 내 정보를 모두 지우고 친구 기능을 꺼요. 되돌릴 수 없어요. 끝까지 되면 true</summary>
-        public async Task<bool> EraseAsync()
+        /// <summary>서버에 있는 내 정보를 모두 지우고 친구 기능을 꺼요. 되돌릴 수 없어요. 끝까지 되면 true.
+        /// onlyFriends면 구글 계정을 연결한 사람의 저장된 정원과 로그인은 남겨 둬요.</summary>
+        public async Task<bool> EraseAsync(bool onlyFriends = false)
         {
             try
             {
                 ServerSession.Closing = true;       // 지우는 동안 다시 올리지 않게
-                string me = await ServerSession.EnsureReadyAsync();
+                string me = await ServerSession.SignInAsync();
                 if (me == null) return false;
+                bool keep = onlyFriends && AccountService.Linked;
                 for (int i = 0; i < 100 && GardenPublisher.Busy; i++) await Task.Delay(100);     // 올리던 것이 있으면 끝난 뒤에 지워요
                 List<DocumentReference> all = new List<DocumentReference>();
                 foreach (DocumentSnapshot d in (await Answer(User(me).Collection("friends").GetSnapshotAsync(Source.Server))).Documents)
@@ -397,6 +399,7 @@ namespace MindGarden
                 await Collect(all, Db.Collection("guestbooks").Document(me).Collection("entries"));
                 all.Add(Db.Collection("gardens").Document(me));
                 all.Add(User(me));
+                if (!keep) all.Add(Db.Collection("saves").Document(me));
                 for (int i = 0; i < all.Count; i += 200)
                 {
                     WriteBatch batch = Db.StartBatch();
@@ -408,10 +411,13 @@ namespace MindGarden
                 string owner;
                 if (c.Exists && c.TryGetValue("uid", out owner) && owner == me) await Answer(c.Reference.DeleteAsync());
 
-                FirebaseAuth auth = FirebaseAuth.DefaultInstance;
-                try { if (auth.CurrentUser != null) await Answer(auth.CurrentUser.DeleteAsync()); }
-                catch (Exception e) { Debug.LogWarning("[서버] 로그인 번호는 지우지 못했어요. 연결만 끊을게요: " + e.Message); }
-                auth.SignOut();
+                if (!keep)
+                {
+                    FirebaseAuth auth = FirebaseAuth.DefaultInstance;
+                    try { if (auth.CurrentUser != null) await Answer(auth.CurrentUser.DeleteAsync()); }
+                    catch (Exception e) { Debug.LogWarning("[서버] 로그인 번호는 지우지 못했어요. 연결만 끊을게요: " + e.Message); }
+                    auth.SignOut();
+                }
 
                 FriendCodeService.Forget();
                 PlayerProfile.ForgetFriendCode();

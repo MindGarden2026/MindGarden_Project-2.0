@@ -119,7 +119,7 @@ namespace MindGarden
             Button n = MakeButton("Never", panel, "이제 묻지 않기", disabledSprite, null, new Vector2(300f, 76f));
             SetSliced(n.GetComponent<Image>(), disabledSprite, 2.4f);
             Anchor(n.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(80f, -600f));
-            n.GetComponentInChildren<Text>().fontSize = 30;
+            FontLook.Size(n.GetComponentInChildren<Text>(), 30);
             n.onClick.AddListener(Never);
             never = n.gameObject;
 

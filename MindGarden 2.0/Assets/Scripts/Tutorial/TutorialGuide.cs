@@ -301,9 +301,9 @@ namespace MindGarden
             TutorialState.Set(TutorialStage.Info);
             yield return Info(GrowText, 420f, 300f);
             yield return Info(SunText, 270f, 300f, "sunshine");
-            yield return Info(MenuText, 900f, 270f, "menu");
-            yield return Info(CareText, 560f, 840f, "side_Journal", "side_Cards", "side_Breathe");
-            yield return Info(OutText, 640f, 660f, "side_Friends", "side_Walk");
+            yield return Info(MenuText, 900f, 290f, "menu");
+            yield return Info(CareText, 560f, 860f, "side_Journal", "side_Cards", "side_Breathe");
+            yield return Info(OutText, 640f, 680f, "side_Friends", "side_Walk");
             yield return Info(MoodText, 270f, 300f, "mood");
         }
 

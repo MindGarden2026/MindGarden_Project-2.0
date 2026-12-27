@@ -78,7 +78,7 @@ namespace MindGarden
         {
             Text t = MakeText("Note", page, 32, TextAnchor.UpperLeft);
             t.text = text;
-            t.lineSpacing = 1.15f;
+            FontLook.Lines(t, 1.15f);
             TopRow(t.rectTransform, y + 6f, height, 24f);
             y += height + 20f;
         }
@@ -99,7 +99,7 @@ namespace MindGarden
             Button b = MakeButton("Button", card, label, sprite != null ? sprite : pillSprite, null, size);
             SetSliced(b.GetComponent<Image>(), sprite != null ? sprite : pillSprite, 2.4f);
             Text t = b.GetComponentInChildren<Text>();
-            t.fontSize = 34;
+            FontLook.Size(t, 34);
             FitText(t, 24);
             Anchor(b.GetComponent<RectTransform>(), corner, offset);
             return b;

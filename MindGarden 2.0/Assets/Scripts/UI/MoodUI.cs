@@ -170,7 +170,7 @@ namespace MindGarden
 
             Button skip = MakeButton("Skip", choose.panel, "지금은 말하고 싶지 않아요", pillSprite, null, new Vector2(620f, 118f));
             Anchor(skip.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 62f));
-            skip.GetComponentInChildren<Text>().fontSize = 38;
+            FontLook.Size(skip.GetComponentInChildren<Text>(), 38);
             skip.onClick.AddListener(Skip);
         }
     }

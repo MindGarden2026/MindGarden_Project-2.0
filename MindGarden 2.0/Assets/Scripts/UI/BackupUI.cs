@@ -200,7 +200,7 @@ namespace MindGarden
             window = MakeWindow(canvas, "", 1060f, Close);
             RectTransform p = window.panel;
             body = MakeText("Body", p, 36, TextAnchor.UpperCenter);
-            body.lineSpacing = 1.12f;
+            FontLook.Lines(body, 1.12f);
             TopRow(body.rectTransform, PanelTop + 104f, 330f, 70f);
             first = Password(p, "비밀번호", 338f);
             second = Password(p, "비밀번호 한 번 더", 462f);

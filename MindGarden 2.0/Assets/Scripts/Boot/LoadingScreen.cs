@@ -174,8 +174,8 @@ namespace MindGarden
             line = Make("Line", new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f));
             line.sizeDelta = new Vector2(1000f, 60f);
             label = line.gameObject.AddComponent<Text>();
-            label.font = font;
-            label.fontSize = 38;
+            FontLook.Use(label, font);
+            FontLook.Size(label, 38);
             label.alignment = TextAnchor.MiddleCenter;
             label.color = new Color(0.17f, 0.10f, 0.04f);
             label.raycastTarget = false;

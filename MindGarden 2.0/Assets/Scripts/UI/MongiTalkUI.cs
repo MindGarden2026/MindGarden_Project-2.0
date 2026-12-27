@@ -627,7 +627,7 @@ namespace MindGarden
             label.rectTransform.offsetMin = new Vector2(PadX, PadBottom);
             label.rectTransform.offsetMax = new Vector2(-PadX, -PadTop);
             label.horizontalOverflow = HorizontalWrapMode.Overflow;      // 줄은 Wrap에서 나눠요
-            label.lineSpacing = 1.05f;
+            FontLook.Lines(label, 1.05f);
         }
     }
 }

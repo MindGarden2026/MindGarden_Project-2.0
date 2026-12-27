@@ -222,7 +222,7 @@ namespace MindGarden
         {
             Button b = MakeButton(label, row, label, disabledSprite, null, new Vector2(160f, 76f));
             SetSliced(b.GetComponent<Image>(), disabledSprite, 2.4f);
-            b.GetComponentInChildren<Text>().fontSize = 30;
+            FontLook.Size(b.GetComponentInChildren<Text>(), 30);
             Anchor(b.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(x, -4f));
             b.onClick.AddListener(act);
         }
@@ -267,7 +267,7 @@ namespace MindGarden
             TopRow(dayText.rectTransform, 930f, 84f, 70f);
             Button b = MakeButton("Book", panel, "하루 모아보기", pillSprite, null, new Vector2(330f, 92f));
             SetSliced(b.GetComponent<Image>(), pillSprite, 2f);
-            b.GetComponentInChildren<Text>().fontSize = 34;
+            FontLook.Size(b.GetComponentInChildren<Text>(), 34);
             Anchor(b.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-70f, -926f));
             b.onClick.AddListener(() => book.Open(selected));
             bookButton = b.gameObject;
@@ -294,7 +294,7 @@ namespace MindGarden
             SetSliced(ask.GetComponent<Image>(), disabledSprite, 2.2f);
             Anchor(ask.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 60f));
             askText = ask.GetComponentInChildren<Text>();
-            askText.fontSize = 32;
+            FontLook.Size(askText, 32);
             ask.onClick.AddListener(() => { JournalSettings.AskAfterCheckIn = !JournalSettings.AskAfterCheckIn; Refresh(); });
         }
 
@@ -302,7 +302,7 @@ namespace MindGarden
         {
             Button b = MakeButton("Month" + delta, window.panel, label, disabledSprite, null, new Vector2(130f, 84f));
             SetSliced(b.GetComponent<Image>(), disabledSprite, 2.2f);
-            b.GetComponentInChildren<Text>().fontSize = 34;
+            FontLook.Size(b.GetComponentInChildren<Text>(), 34);
             Anchor(b.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(delta * 260f, -186f));
             b.onClick.AddListener(() => ChangeMonth(delta));
             return b.gameObject;

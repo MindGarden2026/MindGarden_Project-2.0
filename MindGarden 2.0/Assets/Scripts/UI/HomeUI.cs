@@ -117,7 +117,7 @@ namespace MindGarden
             sign.anchorMin = sign.anchorMax = new Vector2(0.5f, 0.5f);
             sign.pivot = new Vector2(0.5f, 0f);
             signText = b.GetComponentInChildren<Text>();
-            signText.fontSize = 32;
+            FontLook.Size(signText, 32);
             signText.horizontalOverflow = HorizontalWrapMode.Overflow;
             b.onClick.AddListener(RenameHouse);
 

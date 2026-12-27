@@ -146,7 +146,7 @@ namespace MindGarden
             else
             {
                 StringBuilder sb = new StringBuilder();
-                for (int i = 0; i < PageCount; i++) sb.Append(i == page ? "●" : "○");
+                for (int i = 0; i < PageCount; i++) sb.Append(i == page ? "•" : "<color=#40241255>•</color>");
                 dots.text = sb.ToString();
             }
         }
@@ -154,7 +154,7 @@ namespace MindGarden
         private void SetBody(TextAnchor align, int size, int smallest, float alpha)
         {
             body.alignment = align;
-            body.fontSize = size;
+            FontLook.Size(body, size);
             body.color = new Color(TextDark.r, TextDark.g, TextDark.b, alpha);
             FitText(body, smallest);
         }

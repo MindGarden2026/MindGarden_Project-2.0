@@ -1,7 +1,7 @@
-// 마음 정원 2.0 서버 보안 규칙 (Firestore)
+// 몽이네 정원 서버 보안 규칙 (Firestore)
 //  - 누가 무엇을 읽고 쓸 수 있는지 여기서 정해요. 앱 코드가 아니라 이 규칙이 마지막 문지기예요.
 //  - 고친 뒤에는 Firebase 콘솔 > Firestore Database > 규칙 에 붙여넣고 [게시]를 눌러야 적용돼요.
-//  - 자유롭게 적은 글은 어디에도 올라오지 않아요. 이름은 닉네임 단어 번호, 인사는 정해진 문구 번호예요.
+//  - 남에게 보이는 자유로운 글은 없어요 (집과 반려동물 이름은 본인만 읽는 saves에만 있어요). 이름은 닉네임 단어 번호, 인사는 정해진 문구 번호예요.
 //  - 여기 적지 않은 것은 모두 막혀요.
 rules_version = '2';
 
@@ -82,6 +82,21 @@ service cloud.firestore {
                             && request.resource.data.garden is string && request.resource.data.garden.size() <= 30000
                             && request.resource.data.updatedAt == request.time;
       allow delete: if isMe(uid);
+    }
+
+    // ---------- 저장한 정원: 구글 계정을 연결한 사람의 정원 한 벌. 본인만 ----------
+    // rev는 저장할 때마다 1씩 커져요. 두 휴대폰이 서로 모르고 덮어쓰는 일을 막아 줘요
+    match /saves/{uid} {
+      allow get, delete: if isMe(uid);
+      allow create, update: if isMe(uid)
+                            && request.resource.data.keys().hasOnly(['version', 'rev', 'device', 'garden', 'updatedAt'])
+                            && request.resource.data.keys().hasAll(['version', 'rev', 'device', 'garden', 'updatedAt'])
+                            && request.resource.data.version is int
+                            && request.resource.data.rev is int
+                            && request.resource.data.rev == (resource == null ? 1 : resource.data.rev + 1)
+                            && goodId(request.resource.data.device)
+                            && request.resource.data.garden is string && request.resource.data.garden.size() <= 200000
+                            && request.resource.data.updatedAt == request.time;
     }
 
     // ---------- 친구 요청: 문서 이름은 "보낸사람_받는사람" ----------

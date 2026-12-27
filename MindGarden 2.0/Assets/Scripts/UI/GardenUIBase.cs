@@ -160,7 +160,7 @@ namespace MindGarden
         protected static void FitText(Text t, int smallest)
         {
             t.resizeTextForBestFit = true;
-            t.resizeTextMinSize = smallest;
+            t.resizeTextMinSize = FontLook.Scaled(t.font, smallest);
             t.resizeTextMaxSize = t.fontSize;
             t.verticalOverflow = VerticalWrapMode.Truncate;
         }
@@ -326,8 +326,8 @@ namespace MindGarden
         protected Text MakeText(string name, Transform parent, int size, TextAnchor align)
         {
             Text t = NewRect(name, parent).gameObject.AddComponent<Text>();
-            t.font = font;
-            t.fontSize = size;
+            FontLook.Use(t, font);
+            FontLook.Size(t, size);
             t.alignment = align;
             t.color = TextDark;
             t.raycastTarget = false;

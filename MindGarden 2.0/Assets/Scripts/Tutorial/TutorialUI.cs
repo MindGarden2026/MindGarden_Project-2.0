@@ -237,7 +237,7 @@ namespace MindGarden
             MakeSkip(bubble, new Vector2(-32f, -32f));
 
             body = MakeText("Body", bubble, 40, TextAnchor.UpperLeft);
-            body.lineSpacing = 1.12f;
+            FontLook.Lines(body, 1.12f);
             Fill(body.rectTransform);
             body.rectTransform.offsetMin = new Vector2(50f, 0f);
             body.rectTransform.offsetMax = new Vector2(-50f, -BodyTop);
@@ -245,14 +245,14 @@ namespace MindGarden
             Button p = MakeButton("Pass", bubble, " ", pillSprite, null, new Vector2(300f, 112f));
             Anchor(p.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(44f, 36f));
             passText = p.GetComponentInChildren<Text>();
-            passText.fontSize = 38;
+            FontLook.Size(passText, 38);
             p.onClick.AddListener(() => { if (Pass != null) Pass(); });
             passButton = p.gameObject;
 
             Button n = MakeButton("Next", bubble, " ", buttonSprite, null, new Vector2(380f, 112f));
             Anchor(n.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-44f, 36f));
             nextText = n.GetComponentInChildren<Text>();
-            nextText.fontSize = 40;
+            FontLook.Size(nextText, 40);
             n.onClick.AddListener(() => { if (Next != null) Next(); });
             nextButton = n.gameObject;
         }
@@ -270,7 +270,7 @@ namespace MindGarden
             RectTransform paper = MakePanel("Paper", 690f);
             paper.SetParent(root, false);
             storyText = MakeText("Text", paper, 42, TextAnchor.MiddleCenter);
-            storyText.lineSpacing = 1.12f;
+            FontLook.Lines(storyText, 1.12f);
             TopRow(storyText.rectTransform, PanelTop, 405f, 70f);
             FitText(storyText, 30);
 
@@ -288,7 +288,7 @@ namespace MindGarden
             Button b = MakeButton("Skip", parent, "건너뛰기", pillSprite, null, new Vector2(214f, 80f));
             SetSliced(b.GetComponent<Image>(), pillSprite, 2.6f);
             Anchor(b.GetComponent<RectTransform>(), new Vector2(1f, 1f), offset);
-            b.GetComponentInChildren<Text>().fontSize = 32;
+            FontLook.Size(b.GetComponentInChildren<Text>(), 32);
             b.onClick.AddListener(() => { if (Skip != null) Skip(); });
         }
 

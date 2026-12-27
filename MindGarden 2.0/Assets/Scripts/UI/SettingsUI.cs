@@ -23,6 +23,7 @@ namespace MindGarden
         private const float Height = 1560f;
 
         [SerializeField] private TutorialGuide guide;
+        [SerializeField] private AccountUI account;
 
         private Window window;
         private readonly Image[] tabs = new Image[TabNames.Length];
@@ -33,12 +34,14 @@ namespace MindGarden
         private void OnEnable()
         {
             PlayerProfile.MyNameChanged += OnChanged;
+            if (account != null) account.Cloud.Changed += OnChanged;
             EmotionRecords.Changed += OnChanged;
         }
 
         private void OnDisable()
         {
             PlayerProfile.MyNameChanged -= OnChanged;
+            if (account != null) account.Cloud.Changed -= OnChanged;
             EmotionRecords.Changed -= OnChanged;
         }
 
@@ -163,8 +166,25 @@ namespace MindGarden
             Line(name, PlayerProfile.HasMyName ? PlayerProfile.MyName : "아직 정하지 않았어요", 38, 26f, 60f, 40f, 260f, TextAnchor.MiddleLeft);
             Small(name, PlayerProfile.HasMyName ? "바꾸기" : "정하기", new Vector2(190f, 80f), new Vector2(1f, 0.5f), new Vector2(-24f, 3f)).onClick.AddListener(() => mongi.AskName());
 
+            Header("정원 지키기");
+            bool linked = CloudSave.On && (account.Cloud.Now != CloudSave.State.Off || AccountService.Linked);
+            if (linked)
+            {
+                RectTransform info = Card(156f);
+                Line(info, "구글 계정에 연결했어요", 36, 22f, 60f, 40f, 260f, TextAnchor.MiddleLeft);
+                Line(info, account.Cloud.Now == CloudSave.State.Conflict ? "어느 정원을 쓸지 골라 주세요" : CloudSave.LastSaved.Length > 0 ? "마지막 저장  " + CloudSave.LastSaved : "아직 저장하지 않았어요", 30, 84f, 48f, 40f, 260f, TextAnchor.MiddleLeft).color = TextSoft;
+                Small(info, account.Cloud.Now == CloudSave.State.Conflict ? "고르기" : "지금 저장", new Vector2(200f, 84f), new Vector2(1f, 0.5f), new Vector2(-24f, 3f), buttonSprite).onClick.AddListener(() => account.SaveNow());
+                if (AccountService.Email.Length > 0) Note(AccountService.Email, 50f);
+            }
+            else
+            {
+                Note(CloudSave.On ? "연결이 풀렸어요. 같은 구글 계정으로 다시 연결해 주세요." : "정원은 이 휴대폰에 자동으로 저장돼요.\n구글 계정을 연결하면 휴대폰을 바꿔도 되찾아요.", 112f);
+                RectTransform link = Card(130f);
+                Small(link, "구글 계정 연결", new Vector2(560f, 90f), new Vector2(0.5f, 0.5f), new Vector2(0f, 3f), buttonSprite).onClick.AddListener(() => account.Connect());
+            }
+
             Header("마음 기록 옮기기");
-            Note("마음 기록과 일기는 이 기기에만 있어서, 앱을 지우거나 휴대폰을 바꾸면 사라져요. 비밀번호로 잠근 백업 코드를 만들어 직접 보관할 수 있어요.\n정원과 햇살은 백업에 들어가지 않아요.", 190f);
+            Note("마음 기록과 일기는 이 휴대폰에만 있어요.\n앱을 지우거나 휴대폰을 바꾸기 전에 백업해 주세요.", 112f);
             RectTransform card = Card(130f);
             Small(card, "백업 만들기", new Vector2(390f, 90f), new Vector2(0.5f, 0.5f), new Vector2(-206f, 3f), buttonSprite).onClick.AddListener(() => backup.OpenMake());
             Small(card, "백업 불러오기", new Vector2(390f, 90f), new Vector2(0.5f, 0.5f), new Vector2(206f, 3f)).onClick.AddListener(() => backup.OpenRestore());
@@ -174,7 +194,13 @@ namespace MindGarden
             Button b = Small(erase, "마음 기록 모두 지우기", new Vector2(560f, 90f), new Vector2(0.5f, 0.5f), new Vector2(0f, 3f));
             b.interactable = EmotionRecords.Store.Entries.Count > 0;
             b.onClick.AddListener(AskErase);
-            Note("서버에 올린 친구 정보는 [친구] → [내 정보]에서 지울 수 있어요.", 60f);
+            if (linked)
+            {
+                RectTransform leave = Card(130f);
+                Small(leave, "연결 끊기", new Vector2(390f, 90f), new Vector2(0.5f, 0.5f), new Vector2(-206f, 3f)).onClick.AddListener(() => account.AskDisconnect());
+                Small(leave, "계정 지우기", new Vector2(390f, 90f), new Vector2(0.5f, 0.5f), new Vector2(206f, 3f)).onClick.AddListener(() => account.AskDelete());
+            }
+            Note("친구 정보만 지우려면 [친구] → [내 정보]에서 지울 수 있어요.", 60f);
         }
 
         // 되돌릴 수 없어서 두 번 물어봐요
@@ -193,9 +219,10 @@ namespace MindGarden
         private void FillAbout()
         {
             Header("무엇이 어디에 저장되나요");
-            Note("이 기기에만\n · 마음 기록과 일기 (잠가서 저장해요)\n · 몽이가 부르는 이름, 친구 메모, 고른 날씨 지역\n · 햇살과 밭의 식물\n\n"
+            Note("이 기기에만\n · 마음 기록과 일기 (잠가서 저장해요)\n · 몽이가 부르는 이름, 친구 메모, 고른 날씨 지역\n\n"
+                + "구글 계정을 연결했을 때만 서버에 (나만 볼 수 있어요)\n · 구글 메일 주소\n · 밭과 식물, 햇살, 씨앗, 가구, 옷, 도감\n · 반려동물과 집, 방에 지어 준 이름\n\n"
                 + "친구 기능을 켰을 때만 서버에\n · 닉네임과 친구 코드, 옷차림\n · 정원의 가구와 집, 나무, 반려동물의 종류와 색\n · 친구 목록과 정해진 문구로 남긴 인사\n\n"
-                + "동네 날씨를 켜면 고른 지역의 칸 번호로 날씨를 물어봐요.\n휴대폰의 위치는 쓰지 않아요.", 640f);
+                + "동네 날씨를 켜면 고른 지역의 칸 번호로 날씨를 물어봐요.\n휴대폰의 위치는 쓰지 않아요.", 850f);
 
             Header("다시 보기");
             RectTransform again = Card(130f);
@@ -208,9 +235,9 @@ namespace MindGarden
 
             Header("만든 사람들");
             Note("기획·제작  MindGarden\n\n"
-                + "글꼴  Noto Sans KR, 로고 주아 (SIL Open Font License 1.1)\n"
+                + "글꼴  온글잎 박다현체 (보이저엑스)\n보조 글꼴  Noto Sans KR, 로고 주아 (SIL Open Font License 1.1)\n"
                 + "산책 음악의 악기 소리  FluidR3 GM (MIT License)\nCopyright (c) 2000-2002, 2008 Frank Wen\n"
-                + "날씨 자료  기상청\n서버  Firebase, Cloudflare", 400f);
+                + "날씨 자료  기상청\n서버  Firebase, Cloudflare", 455f);
             Note("버전 " + Application.version, 60f);
         }
 
@@ -232,7 +259,7 @@ namespace MindGarden
                 Button t = MakeButton("Tab_" + i, window.panel, TabNames[i], disabledSprite, null, new Vector2(step - 12f, 90f));
                 Anchor(t.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2((i - 1) * step, -PanelTop - 104f));
                 t.transition = Selectable.Transition.None;
-                t.GetComponentInChildren<Text>().fontSize = 36;
+                FontLook.Size(t.GetComponentInChildren<Text>(), 36);
                 t.onClick.AddListener(() => SelectTab(index));
                 tabs[i] = t.GetComponent<Image>();
             }
