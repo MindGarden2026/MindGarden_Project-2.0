@@ -62,6 +62,45 @@ namespace MindGarden
         protected virtual void Update()
         {
             if (Screen.safeArea != lastSafe) FitSafeArea();
+            if (writing != null) FollowKeyboard();
+        }
+
+        // ---------- 자판 ----------
+
+        private Window writing;         // 글을 적는 창
+        private float lift, liftHold;
+
+        /// <summary>글을 적는 창으로 정해요. 자판이 올라오면 창 전체가 자판 위로 올라가요.</summary>
+        protected void KeepAboveKeyboard(Window w) { writing = w; }
+
+        private void FollowKeyboard()
+        {
+            if (!writing.root.activeSelf)
+            {
+                if (lift > 0f) { lift = 0f; Lift(writing); }
+                return;
+            }
+            float height = ((RectTransform)writing.root.transform).rect.height;
+            float want = Mathf.Max(0f, (KeyboardArea.Share - Safe.anchorMin.y) * height);
+            if (want < lift)
+            {
+                // 버튼을 누르면 자판이 먼저 내려가요. 누르는 동안 창이 움직이면 버튼이 빗나가서, 손을 뗀 뒤에 내려요
+                if (UnityEngine.InputSystem.Pointer.current != null && UnityEngine.InputSystem.Pointer.current.press.isPressed) liftHold = 0.15f;
+                liftHold -= Time.unscaledDeltaTime;
+                if (liftHold > 0f) return;
+            }
+            else liftHold = 0.15f;
+            if (Mathf.Approximately(want, lift)) return;
+            lift = Mathf.Lerp(lift, want, 1f - Mathf.Exp(-18f * Time.unscaledDeltaTime));
+            if (Mathf.Abs(want - lift) < 1f) lift = want;
+            Lift(writing);
+        }
+
+        private void Lift(Window w)
+        {
+            CopySafe(w.holder);
+            w.holder.offsetMin += new Vector2(0f, lift);
+            FitWindow(w);
         }
 
         private void FitSafeArea()
@@ -76,6 +115,7 @@ namespace MindGarden
             Safe.offsetMin = new Vector2(spare, 0f);
             Safe.offsetMax = new Vector2(-spare, 0f);
             foreach (RectTransform h in holders) CopySafe(h);
+            if (writing != null && lift > 0f) Lift(writing);
         }
 
         private readonly List<RectTransform> holders = new List<RectTransform>();
@@ -249,7 +289,11 @@ namespace MindGarden
             shade.gameObject.AddComponent<Image>().color = new Color(0.1f, 0.2f, 0.1f, 0.18f);
             Button outside = shade.gameObject.AddComponent<Button>();
             outside.transition = Selectable.Transition.None;
-            outside.onClick.AddListener(close);
+            outside.onClick.AddListener(() =>
+            {
+                if (w == writing && lift > 0f) return;      // 자판이 올라와 있으면 바깥을 눌러도 자판만 내려가요 (적던 글을 잃지 않게)
+                close();
+            });
 
             w.holder = NewRect("Safe", root);
             w.holder.pivot = new Vector2(0.5f, 0f);
@@ -277,8 +321,12 @@ namespace MindGarden
         protected void ShowWindow(Window w)
         {
             w.root.SetActive(true);
+            FitWindow(w);
+        }
 
-            // 태블릿처럼 낮은 화면에서는 창이 잘리지 않게 줄여요
+        // 태블릿처럼 낮은 화면이나 자판이 큰 휴대폰에서는 창이 잘리지 않게 줄여요
+        private static void FitWindow(Window w)
+        {
             float need = w.panel.offsetMax.y + 30f, have = w.holder.rect.height;
             float k = have > 1f ? Mathf.Min(1f, have / need) : 1f;
             w.holder.localScale = new Vector3(k, k, 1f);

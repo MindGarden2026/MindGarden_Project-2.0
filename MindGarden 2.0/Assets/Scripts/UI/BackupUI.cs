@@ -198,6 +198,7 @@ namespace MindGarden
         protected override void Build(RectTransform canvas)
         {
             window = MakeWindow(canvas, "", 1060f, Close);
+            KeepAboveKeyboard(window);
             RectTransform p = window.panel;
             body = MakeText("Body", p, 36, TextAnchor.UpperCenter);
             FontLook.Lines(body, 1.12f);

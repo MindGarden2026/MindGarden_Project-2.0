@@ -9,11 +9,12 @@
 //
 // [파일 구조]  emotions.mge = 표식(4바이트) + IV(16) + 암호문 + 서명(32)
 //
-// [알아둘 한계 - 프로토타입 단계]
-//  암호 키는 앱 전용 폴더의 mg.key 파일에 보관합니다.
-//  남의 눈에 안 띄게 하는 수준이고, 기기를 통째로 빼앗긴 상황까지는 못 막아요.
-//  출시 전에 안드로이드 Keystore / iOS Keychain 으로 키 보관을 교체할 예정이며,
-//  그 부분은 아래 LoadOrCreateKeys() 한 곳만 고치면 됩니다.
+// [암호 키]
+//  EmotionKeys가 휴대폰의 금고(Android Keystore)로 잠가 보관해요. 에디터에서는 mg.key 파일을 써요.
+//
+// [금고가 잠깐 열리지 않을 때]
+//  원래 기록 파일은 건드리지 않고, 새 기록만 옆 파일(emotions.side.mge)에 따로 적어요.
+//  다음에 금고가 열리면 옆 파일을 원래 기록에 합치고 지워요. 그동안 Waiting이 true예요.
 // =============================================================
 using System;
 using System.Collections.Generic;
@@ -28,7 +29,7 @@ namespace MindGarden
     {
         // ---------- 설정값 ----------
         private const string DataFileName = "emotions.mge";
-        private const string KeyFileName = "mg.key";
+        private const string SideFileName = "emotions.side.mge", SideKeyName = "mg.side.key";
         private const int EncKeyBytes = 32; // AES-256용 키 길이
         private const int MacKeyBytes = 32; // HMAC용 키 길이
         private const int IvBytes = 16;     // AES 블록 크기
@@ -38,9 +39,9 @@ namespace MindGarden
         private static readonly byte[] Magic = { (byte)'M', (byte)'G', (byte)'E', 1 };
 
         // ---------- 내부 상태 ----------
-        private readonly string dataPath;
-        private readonly string backupPath;
-        private readonly string keyPath;
+        private readonly string mainPath, sidePath, sideKeyPath;
+        private readonly EmotionKeys keys;
+        private string dataPath, backupPath;        // 지금 쓰는 파일 (보통은 mainPath)
         private byte[] encKey;
         private byte[] macKey;
         private EmotionLog log = new EmotionLog();
@@ -48,23 +49,86 @@ namespace MindGarden
         public IReadOnlyList<EmotionEntry> Entries => log.entries;
 
         /// <param name="folder">저장 폴더. 비워 두면 앱 전용 폴더(persistentDataPath)를 씁니다.</param>
-        public EncryptedEmotionStore(string folder = null)
+        /// <param name="vault">암호 키를 잠글 금고. 비워 두면 휴대폰의 금고를 씁니다.</param>
+        public EncryptedEmotionStore(string folder = null, IKeyVault vault = null)
         {
             if (string.IsNullOrEmpty(folder))
                 folder = Application.persistentDataPath;
 
-            dataPath = Path.Combine(folder, DataFileName);
-            backupPath = dataPath + ".bak";
-            keyPath = Path.Combine(folder, KeyFileName);
+            mainPath = Path.Combine(folder, DataFileName);
+            sidePath = Path.Combine(folder, SideFileName);
+            sideKeyPath = Path.Combine(folder, SideKeyName);
+            keys = new EmotionKeys(folder, vault ?? new PhoneKeyVault());
+            UseFile(mainPath);
         }
+
+        private void UseFile(string path)
+        {
+            dataPath = path;
+            backupPath = path + ".bak";
+        }
+
+        /// <summary>금고가 잠깐 열리지 않아서 지난 기록을 보여 줄 수 없는 동안 true. 기록은 그대로 있어요.</summary>
+        public bool Waiting { get; private set; }
 
         // =========================================================
         // 불러오기
         // =========================================================
         public void Load()
         {
-            LoadOrCreateKeys();
             log = new EmotionLog();
+            UseFile(mainPath);
+            byte[] key = keys.Load(Reads);
+            Waiting = key == null;
+            if (Waiting)
+            {
+                Debug.LogWarning("[마음 기록] 암호 키가 지금 열리지 않아요. 새 기록은 따로 적어 두었다가 나중에 합쳐요.");
+                byte[] side = EmotionKeys.ReadPlain(sideKeyPath);
+                if (side == null)
+                {
+                    side = EmotionKeys.NewKey();
+                    EmotionKeys.WritePlain(sideKeyPath, side);
+                }
+                UseKey(side);
+                UseFile(sidePath);
+                LoadFiles();
+                return;
+            }
+            UseKey(key);
+            LoadFiles();
+            TakeSide(key);
+        }
+
+        // 금고가 열리지 않던 동안 따로 적은 기록을 합쳐요
+        private void TakeSide(byte[] key)
+        {
+            byte[] side = EmotionKeys.ReadPlain(sideKeyPath);
+            if (side == null) return;
+            EmotionLog extra;
+            UseKey(side);
+            bool read = TryReadFile(sidePath, out extra) || TryReadFile(sidePath + ".bak", out extra);
+            UseKey(key);
+            if (!read && (File.Exists(sidePath) || File.Exists(sidePath + ".bak"))) return;      // 읽지 못하면 지우지 않고 둬요
+            if (read)
+            {
+                MergeFrom(extra.entries);
+                if (!saved) return;             // 합친 것이 저장된 다음에만 지워요
+            }
+            DropSide();
+        }
+
+        private void DropSide()
+        {
+            try
+            {
+                foreach (string f in new[] { sidePath, sidePath + ".bak", sidePath + ".tmp" }) if (File.Exists(f)) File.Delete(f);
+                EmotionKeys.Wipe(sideKeyPath);
+            }
+            catch (Exception e) { Debug.LogWarning("[마음 기록] 따로 적은 파일을 지우지 못했어요: " + e.Message); }
+        }
+
+        private void LoadFiles()
+        {
 
             // 저장 파일이 아직 없으면 첫 실행이에요. 빈 기록으로 시작합니다.
             if (!File.Exists(dataPath) && !File.Exists(backupPath))
@@ -84,6 +148,7 @@ namespace MindGarden
             {
                 string stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
                 if (File.Exists(dataPath)) File.Move(dataPath, dataPath + ".corrupt_" + stamp);
+                if (File.Exists(backupPath)) File.Move(backupPath, dataPath + ".corrupt_" + stamp + ".bak");
             }
             catch (Exception e)
             {
@@ -153,7 +218,9 @@ namespace MindGarden
             Save();         // 한 번 더 저장해야 예비 파일(.bak)에도 지난 기록이 남지 않아요
             try
             {
-                foreach (string old in Directory.GetFiles(Path.GetDirectoryName(dataPath), DataFileName + ".corrupt_*")) File.Delete(old);
+                foreach (string old in Directory.GetFiles(Path.GetDirectoryName(mainPath), DataFileName + ".corrupt_*")) File.Delete(old);
+                // 지난 기록을 열지 못하는 동안 지웠다면, 나중에 되살아나지 않게 원래 파일도 지워요
+                if (Waiting) foreach (string f in new[] { mainPath, mainPath + ".bak" }) if (File.Exists(f)) File.Delete(f);
             }
             catch (Exception e) { Debug.LogWarning("[마음 기록] 열리지 않던 옛 파일을 지우지 못했어요: " + e.Message); }
         }
@@ -221,8 +288,11 @@ namespace MindGarden
         // =========================================================
         // 저장하기
         // =========================================================
+        private bool saved = true;      // 마지막 저장이 되었는지
+
         private void Save()
         {
+            saved = false;
             try
             {
                 string json = JsonUtility.ToJson(log);
@@ -237,6 +307,7 @@ namespace MindGarden
                     File.Delete(dataPath);
                 }
                 File.Move(tmpPath, dataPath);                     // 3) 임시 파일을 본 파일로 교체
+                saved = true;
             }
             catch (Exception e)
             {
@@ -246,50 +317,23 @@ namespace MindGarden
         }
 
         // =========================================================
-        // 암호 키 준비 (※ 나중에 Keystore/Keychain으로 교체할 곳)
+        // 암호 키
         // =========================================================
-        private void LoadOrCreateKeys()
+        private void UseKey(byte[] all)
         {
-            byte[] all = null;
-
-            try
-            {
-                if (File.Exists(keyPath))
-                {
-                    byte[] saved = File.ReadAllBytes(keyPath);
-                    if (saved.Length == EncKeyBytes + MacKeyBytes) all = saved;
-                }
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning("[EmotionStore] 키 파일 읽기 실패: " + e.Message);
-            }
-
-            if (all == null)
-            {
-                // 키 파일이 없으면 무작위 키를 새로 만들어 저장합니다. (첫 실행)
-                all = new byte[EncKeyBytes + MacKeyBytes];
-                using (RandomNumberGenerator rng = RandomNumberGenerator.Create())
-                {
-                    rng.GetBytes(all);
-                }
-
-                try
-                {
-                    string dir = Path.GetDirectoryName(keyPath);
-                    if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-                    File.WriteAllBytes(keyPath, all);
-                }
-                catch (Exception e)
-                {
-                    Debug.LogError("[EmotionStore] 키 파일 저장 실패: " + e.Message);
-                }
-            }
-
             encKey = new byte[EncKeyBytes];
             macKey = new byte[MacKeyBytes];
             Buffer.BlockCopy(all, 0, encKey, 0, EncKeyBytes);
             Buffer.BlockCopy(all, EncKeyBytes, macKey, 0, MacKeyBytes);
+        }
+
+        // 이 키로 기록이 읽히는지. 기록이 아직 없으면 true
+        private bool Reads(byte[] key)
+        {
+            if (!File.Exists(mainPath) && !File.Exists(mainPath + ".bak")) return true;
+            UseKey(key);
+            EmotionLog ignored;
+            return TryReadFile(mainPath, out ignored) || TryReadFile(mainPath + ".bak", out ignored);
         }
 
         // =========================================================

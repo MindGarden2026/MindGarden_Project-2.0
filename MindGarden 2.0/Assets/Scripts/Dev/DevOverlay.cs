@@ -3,7 +3,7 @@ using UnityEngine;
 namespace MindGarden
 {
     // 시험용 화면 표시 (에디터와 개발용 빌드에서만 보여요. 출시 빌드에서는 아무것도 안 나와요)
-    //  - FPS(초당 화면 수), 풀 개수
+    //  - FPS(초당 화면 수), 풀 개수, 그리기 횟수(Draw / SetPass / 삼각형), CPU·GPU가 걸린 시간
     //  - 그래픽 품질 Low / Mid / High 바꾸기
     //  - 바람 세기 조절, 시각과 날씨 바꿔 보기
     // 실기기에서 풀밭이 끊기지 않는지 확인할 때 써요.
@@ -30,8 +30,40 @@ namespace MindGarden
         }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private Unity.Profiling.ProfilerRecorder draws, setPasses, triangles;
+        private readonly FrameTiming[] timing = new FrameTiming[1];
+        private double cpuSum, gpuSum;
+        private int timingCount;
+        private float cpuMs, gpuMs;
+        private long drawMax, passMax, triMax, drawShown, passShown, triShown;     // 0.5초 동안 가장 큰 값
+
+        private void OnEnable()
+        {
+            draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count");
+            setPasses = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "SetPass Calls Count");
+            triangles = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
+        }
+
+        private void OnDisable()
+        {
+            draws.Dispose();
+            setPasses.Dispose();
+            triangles.Dispose();
+        }
+
         private void Update()
         {
+            if (draws.Valid) drawMax = System.Math.Max(drawMax, draws.LastValue);
+            if (setPasses.Valid) passMax = System.Math.Max(passMax, setPasses.LastValue);
+            if (triangles.Valid) triMax = System.Math.Max(triMax, triangles.LastValue);
+            FrameTimingManager.CaptureFrameTimings();
+            if (FrameTimingManager.GetLatestTimings(1, timing) > 0)
+            {
+                cpuSum += timing[0].cpuMainThreadFrameTime;
+                gpuSum += timing[0].gpuFrameTime;
+                timingCount++;
+            }
+
             float dt = Time.unscaledDeltaTime;
             frames++;
             fpsTimer += dt;
@@ -44,15 +76,21 @@ namespace MindGarden
                 frames = 0;
                 fpsTimer = 0f;
                 worstInWindow = 0f;
+                cpuMs = timingCount > 0 ? (float)(cpuSum / timingCount) : 0f;
+                gpuMs = timingCount > 0 ? (float)(gpuSum / timingCount) : 0f;
+                cpuSum = gpuSum = 0;
+                timingCount = 0;
+                drawShown = drawMax;
+                passShown = passMax;
+                triShown = triMax;
+                drawMax = passMax = triMax = 0;
             }
 
             countTimer -= Time.unscaledDeltaTime;
             if (countTimer <= 0f)
             {
                 countTimer = 1f;
-                grassCount = 0;
-                if (MeadowController.Active) grassCount = MeadowGrass.Drawn;
-                else foreach (GrassField g in FindObjectsByType<GrassField>(FindObjectsSortMode.None)) grassCount += g.InstanceCount;
+                grassCount = MeadowGrass.Drawn + GrassField.Drawn;      // 화면에 보낸 것만
             }
         }
 
@@ -74,7 +112,7 @@ namespace MindGarden
                 return;
             }
 
-            Rect r = new Rect(10, top, 360, 644);
+            Rect r = new Rect(10, top, 360, 700);
             screenRect = new Rect(r.x * scale, r.y * scale, r.width * scale, r.height * scale);
             GUI.Box(r, GUIContent.none);
             GUILayout.BeginArea(new Rect(r.x + 10, r.y + 8, r.width - 20, r.height - 16));
@@ -83,8 +121,11 @@ namespace MindGarden
             string where = Application.isEditor ? "Editor(PC)" : Application.platform.ToString();
             GUILayout.Label(string.Format("{0}   Grass {1}", where, grassCount));
             // 16.6ms 이하 = 60fps, 33.3ms 이하 = 30fps. Worst는 0.5초 동안 가장 느린 한 프레임(끊김 확인용)
-            GUILayout.Label(string.Format("FPS {0:0}   {1:0.0}ms   Worst {2:0.0}ms   (cap {3})",
+            GUILayout.Label(string.Format("FPS {0:0}/{3}  {1:0.0}ms  Worst {2:0.0}ms",
                 fps, frameMs, worstMs, Application.targetFrameRate));
+            // CPU와 GPU 가운데 큰 쪽이 화면을 늦추는 쪽이에요 (0.0이면 이 기기에서는 잴 수 없어요)
+            GUILayout.Label(string.Format("CPU {0:0.0}ms   GPU {1:0.0}ms", cpuMs, gpuMs));
+            GUILayout.Label(string.Format("Draw {0}   Pass {1}   Tri {2}k", drawShown, passShown, triShown / 1000));
 
             int tier = (int)GraphicsTier.Current;
             int picked = GUILayout.Toolbar(tier, new[] { "Low", "Mid", "High" }, GUILayout.Height(40));

@@ -3,7 +3,7 @@
 // "감정 기록을 어딘가에 저장하고 불러오는 창구"의 약속(인터페이스)입니다.
 //
 // 지금은 EncryptedEmotionStore(암호화 파일)가 이 약속을 지켜요.
-// 나중에 저장 방식을 바꾸더라도(예: 암호 키를 Keystore로 교체)
+// 나중에 저장 방식을 바꾸더라도
 // 이 약속만 지키면 다른 스크립트는 고칠 필요가 없습니다.
 // =============================================================
 using System.Collections.Generic;
@@ -14,6 +14,9 @@ namespace MindGarden
     {
         /// <summary>지금까지의 모든 기록 (오래된 것이 앞)</summary>
         IReadOnlyList<EmotionEntry> Entries { get; }
+
+        /// <summary>지난 기록을 잠깐 열 수 없는 동안 true. 기록이 사라진 것은 아니에요.</summary>
+        bool Waiting { get; }
 
         /// <summary>저장된 파일을 읽어 옵니다. 앱 시작 때 한 번 호출하세요.</summary>
         void Load();

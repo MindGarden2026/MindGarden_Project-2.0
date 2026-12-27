@@ -84,6 +84,7 @@ namespace MindGarden
         protected override void Build(RectTransform canvas)
         {
             window = MakeWindow(canvas, "", 900f, Close);
+            KeepAboveKeyboard(window);
             RectTransform panel = window.panel;
             FitText(window.title, 32);
             note = MakeText("Note", panel, 32, TextAnchor.MiddleCenter);

@@ -48,6 +48,34 @@ namespace MindGarden
 
         public int InstanceCount { get; private set; }
 
+        /// <summary>지난 프레임에 화면에 보낸 풀과 꽃의 수 (시험용 표시)</summary>
+        public static int Drawn { get { return Time.frameCount - countFrame > 1 ? 0 : Time.frameCount == countFrame ? lastCount : count; } }
+        private static int countFrame = -1, count, lastCount;
+
+        // 화면에 보이는 범위. 풀밭이 여러 칸이라 카메라마다 한 프레임에 한 번만 계산해요
+        private static readonly Plane[] planes = new Plane[6];
+        private static Camera planesCam;
+        private static int planesFrame = -1;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            countFrame = planesFrame = -1;
+            count = lastCount = 0;
+            planesCam = null;
+        }
+
+        private static bool Seen(Camera cam, Bounds bounds)
+        {
+            if (planesCam != cam || planesFrame != Time.frameCount || !Application.isPlaying)
+            {
+                planesCam = cam;
+                planesFrame = Time.frameCount;
+                GeometryUtility.CalculateFrustumPlanes(cam, planes);
+            }
+            return GeometryUtility.TestPlanesAABB(planes, bounds);
+        }
+
         private const int BatchSize = 1023;
         private readonly List<Matrix4x4[]> batches = new List<Matrix4x4[]>();
         private readonly List<int> batchCounts = new List<int>();
@@ -103,6 +131,9 @@ namespace MindGarden
             if (cam.cameraType == CameraType.Preview || cam.cameraType == CameraType.Reflection) return;
 
             if (transform.hasChanged) { dirty = true; transform.hasChanged = false; }
+            // 화면 밖이면 자료를 보내지 않아요 (방이나 산책길에 있을 때는 정원 풀 전체가 쉬어요)
+            Bounds bounds = WorldBounds();
+            if (!Seen(cam, bounds)) return;
             if (dirty) Rebuild();
 
             Mesh mesh = CurrentMesh();
@@ -117,11 +148,15 @@ namespace MindGarden
             rp.layer = gameObject.layer;
             rp.receiveShadows = receiveShadows;
             rp.shadowCastingMode = ShadowCastingMode.Off;
-            rp.worldBounds = WorldBounds();
+            rp.worldBounds = bounds;
             rp.matProps = props;
 
             for (int i = 0; i < batches.Count; i++)
                 Graphics.RenderMeshInstanced(rp, mesh, 0, batches[i], batchCounts[i]);
+
+            if (cam.cameraType != CameraType.Game) return;
+            if (countFrame != Time.frameCount) { lastCount = count; count = 0; countFrame = Time.frameCount; }
+            count += InstanceCount;
         }
 
         private Mesh CurrentMesh()

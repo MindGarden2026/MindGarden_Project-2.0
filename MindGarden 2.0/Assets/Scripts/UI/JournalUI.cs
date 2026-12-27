@@ -175,6 +175,7 @@ namespace MindGarden
 
             List<EmotionEntry> entries = EmotionRecords.OfDay(selected);
             emptyText.gameObject.SetActive(entries.Count == 0);
+            emptyText.text = EmotionRecords.Store.Waiting ? "지난 기록을 잠시 열 수 없어요. 기록은 그대로 있어요.\n휴대폰을 다시 켠 뒤에 들러 주세요." : "이 날은 기록이 없어요.";
             bookButton.SetActive(entries.Count > 0);
 
             float y = 0f;

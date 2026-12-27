@@ -10,7 +10,8 @@ namespace MindGarden.EditorTools
     public class KeepEmotionsOnDevice : IPostGenerateGradleAndroidProject
     {
         private const string Ns = "http://schemas.android.com/apk/res/android";
-        private static readonly string[] Files = { "emotions.mge", "emotions.mge.bak", "emotions.mge.tmp", "mg.key" };
+        private static readonly string[] Files = { "emotions.mge", "emotions.mge.bak", "emotions.mge.tmp", "mg.key", "mg.key2", "mg.key2.tmp",
+            "emotions.side.mge", "emotions.side.mge.bak", "emotions.side.mge.tmp", "mg.side.key" };
 
         public int callbackOrder { get { return 100; } }
 
