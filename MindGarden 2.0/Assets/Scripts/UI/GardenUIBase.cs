@@ -80,6 +80,16 @@ namespace MindGarden
                 if (ui != this && ui.screen != null) ui.screen.enabled = visible;
         }
 
+        /// <summary>나를 뺀 다른 정원 화면 중에 show가 참인 것만 보여 줘요 (튜토리얼)</summary>
+        protected void ShowOthersIf(System.Func<GardenUIBase, bool> show)
+        {
+            foreach (GardenUIBase ui in FindObjectsByType<GardenUIBase>(FindObjectsInactive.Exclude))
+                if (ui != this && ui.screen != null) ui.screen.enabled = show(ui);
+        }
+
+        /// <summary>튜토리얼이 비춰 줄 화면 조각들 (이름 → 자리)</summary>
+        protected static readonly Dictionary<string, RectTransform> Spots = new Dictionary<string, RectTransform>();
+
         /// <summary>다른 화면이 나를 감춰 둔 동안 (숨 고르기 중)</summary>
         protected bool Hidden { get { return screen == null || !screen.enabled; } }
 

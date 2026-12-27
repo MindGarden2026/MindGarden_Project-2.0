@@ -45,7 +45,7 @@ namespace MindGarden
         private void Start()
         {
             Refresh();
-            if (EmotionRecords.Today == null) Open();
+            if (EmotionRecords.Today == null && !TutorialState.Due) Open();      // 처음에는 튜토리얼부터
         }
 
         // 켜 둔 채로 날이 바뀌었을 수 있어서, 돌아올 때 다시 그려요
@@ -119,6 +119,7 @@ namespace MindGarden
             Anchor(b.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(22f, -28f));
             b.onClick.AddListener(Open);
             pill = b.gameObject;
+            Spots["mood"] = b.GetComponent<RectTransform>();
 
             RectTransform icon = NewRect("Icon", b.transform);
             icon.anchorMin = icon.anchorMax = new Vector2(0f, 0.5f);

@@ -224,6 +224,15 @@ namespace MindGarden
             return sunshinePerWater;
         }
 
+        /// <summary>바로 다 자라게 해요 (튜토리얼의 민들레)</summary>
+        public void Ripen(GardenPlots.Plot plot)
+        {
+            View v;
+            if (plot == null || !views.TryGetValue(plot.index, out v)) return;
+            v.save.growSeconds = Mathf.Max(v.save.growSeconds, v.plant.hoursToComplete * 3600f + 1f);
+            ProgressStore.Save();
+        }
+
         /// <summary>지금 거둘 수 있는지 (다 자랐고, 거두는 식물일 때)</summary>
         public bool IsReady(GardenPlots.Plot plot)
         {
@@ -252,7 +261,7 @@ namespace MindGarden
             result.itemName = string.IsNullOrEmpty(p.harvestItemName) ? p.displayName : p.harvestItemName;
             result.amount = p.harvestAmount;
             result.sunshine = sunshinePerHarvest;
-            result.bonusSeed = UnityEngine.Random.value < bonusSeedChance;
+            result.bonusSeed = TutorialState.BonusSeed || UnityEngine.Random.value < bonusSeedChance;
             result.seeds = p.seedsReturned + (result.bonusSeed ? 1 : 0);
 
             Seeds.AddItem(p.harvestItemId, p.harvestAmount);

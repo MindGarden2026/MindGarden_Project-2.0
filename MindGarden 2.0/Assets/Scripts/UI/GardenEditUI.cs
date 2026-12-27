@@ -44,12 +44,13 @@ namespace MindGarden
         private GameObject menu, walkButton, editPanel, decorButton;
         private Entry firstSlot, secondSlot, friendSlot;
         private Text title, hint, doneText, removeText;
-        private Button removeButton;
+        private Button removeButton, doneButton;
         private string notice;      // 밭 늘리기 결과. 다음에 무언가를 누르면 원래 안내로 돌아가요
 
         private void OnEnable()
         {
             if (editor != null) editor.StateChanged += Refresh;
+            TutorialState.Changed += Refresh;
             MeadowController.Changed += Refresh;
             VisitController.Changed += Refresh;
             FriendServer.Instance.Changed += Refresh;
@@ -62,6 +63,7 @@ namespace MindGarden
         private void OnDisable()
         {
             if (editor != null) editor.StateChanged -= Refresh;
+            TutorialState.Changed -= Refresh;
             MeadowController.Changed -= Refresh;
             VisitController.Changed -= Refresh;
             FriendServer.Instance.Changed -= Refresh;
@@ -91,14 +93,22 @@ namespace MindGarden
             notice = null;
             if (!editor.IsActive) return;
 
-            bool moving = editor.Transplanting != null;
-            removeButton.gameObject.SetActive(!moving);
-            decorButton.SetActive(!moving);
+            bool moving = editor.Transplanting != null, tutorial = TutorialState.Running;
+            removeButton.gameObject.SetActive(!moving && !tutorial);
+            decorButton.SetActive(!moving && !tutorial);
+            doneButton.interactable = TutorialState.Stage != TutorialStage.Plots || editor.Plots.Count >= TutorialState.FirstPlots;
             doneText.text = moving ? "취소" : "완료";
             if (moving)
             {
                 title.text = "나무 옮겨 심기";
                 hint.text = "나무를 심을 밝은 칸을 눌러 주세요.\n밭은 비워져서 다시 쓸 수 있어요.";
+                return;
+            }
+
+            if (TutorialState.Stage == TutorialStage.House)
+            {
+                title.text = "집 자리 정하기";
+                hint.text = editor.HouseSelected ? "집을 골랐어요. 밝은 칸을 누르면\n그 칸을 가운데로 집을 옮겨요." : "지금 자리가 마음에 들면\n[완료]를 눌러 주세요.";
                 return;
             }
 
@@ -176,6 +186,7 @@ namespace MindGarden
             // 아래 나무판
             RectTransform bar = NewRect("Bar", m);
             Row(bar, 22f, BarHeight, 18f);
+            Spots["menu"] = bar;
             Image wood = bar.gameObject.AddComponent<Image>();
             wood.sprite = barSprite;
             wood.type = Image.Type.Sliced;
@@ -224,7 +235,8 @@ namespace MindGarden
 
             Button done = MakeButton("Done", panel, "완료", buttonSprite, disabledSprite, new Vector2(400f, 132f));
             Anchor(done.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-80f, 60f));
-            done.onClick.AddListener(() => editor.Exit());
+            done.onClick.AddListener(() => { if (TutorialState.Running) TutorialState.ClickDone(); else editor.Exit(); });
+            doneButton = done;
             doneText = done.GetComponentInChildren<Text>();
         }
 
@@ -261,6 +273,7 @@ namespace MindGarden
             float shift = side * (1f - 2f * index / count), end = side * (1f - 2f * (index + 1) / count);
             r.offsetMin = new Vector2(shift + 2f, 20f);
             r.offsetMax = new Vector2(end - 2f, -8f);
+            Spots["slot_" + index] = r;
             Entry e = new Entry { root = b.gameObject, icon = Picture(b.transform, pic, 116f, new Vector2(0f, 24f)) };
             b.targetGraphic = e.icon;       // 누르는 동안 그림이 살짝 어두워져요
             e.label = MakeText("Label", b.transform, 34, TextAnchor.MiddleCenter);
@@ -276,6 +289,7 @@ namespace MindGarden
         {
             Button b = MakeButton("Side_" + pic, parent, null, null, null, new Vector2(168f, 172f));
             b.GetComponent<Image>().color = Color.clear;
+            Spots["side_" + pic] = b.GetComponent<RectTransform>();
             Anchor(b.GetComponent<RectTransform>(), new Vector2(side, 0f), new Vector2(side < 0.5f ? 14f : -14f, 258f + row * 184f));
             Image badge = NewRect("Badge", b.transform).gameObject.AddComponent<Image>();
             badge.sprite = badgeSprite;

@@ -80,6 +80,7 @@ namespace MindGarden
         // 꾹 누르기: 정보 창을 띄웠으면 true
         private bool OnHold(Ray ray)
         {
+            if (TutorialState.Running) return true;
             float far;
             if (MeadowController.Active || VisitController.Active)
             {
@@ -111,6 +112,14 @@ namespace MindGarden
         {
             float far;
             float petFar;
+            if (TutorialState.Running)          // 튜토리얼: 지금 돌볼 밭만 누를 수 있어요
+            {
+                GardenPlots.Plot p = FindPlot(ray, out far);
+                if (p == null || !TutorialState.Allows(p, plots.HasPlant(p))) return true;
+                TutorialState.Target = p;
+                WalkTo(p);
+                return true;
+            }
             if (VisitController.Active)         // 친구 정원: 구경만 해요
             {
                 pets.Hit(ray, out petFar);
@@ -133,16 +142,21 @@ namespace MindGarden
             if (home != null && home.OnTap(ray, far)) return true;
             if (walk != null && walk.OnTap(ray, far)) return true;
             if (hit == null) return false;
+            WalkTo(hit);
+            return true;
+        }
 
+        // 밭 옆으로 걸어가서 할 일을 해요
+        private void WalkTo(GardenPlots.Plot hit)
+        {
             Vector3 center = GardenPlots.CellCenter(hit.cell);
             Vector3 stand;
             if (!FindStand(center, out stand))
             {
                 picker.Toast("그 밭 가까이로 갈 길이 없어요.");
-                return true;
+                return;
             }
             mover.WalkTo(stand, center, () => Arrive(hit));
-            return true;
         }
 
         // 밭의 네 옆자리 중 걸어서 가장 가까운 곳

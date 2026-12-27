@@ -28,6 +28,7 @@ namespace MindGarden
         public override void Switch()
         {
             Exit();
+            if (TutorialState.Running) return;      // 튜토리얼에서는 다음 안내로 넘어가요
             plotEditor.Enter();
         }
     }

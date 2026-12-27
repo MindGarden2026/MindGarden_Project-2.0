@@ -12,6 +12,7 @@ namespace MindGarden
 
         private Window window;
         private Text guide;
+        private GameObject buyButton;
         private CanvasGroup toastFade;
         private Text toastText;
         private float toastTime;
@@ -23,7 +24,9 @@ namespace MindGarden
         {
             plot = target;
             foreach (SeedCard c in Cards) c.line.text = "씨앗 " + plants.Seeds.GetSeeds(c.plant.id) + "개";
-            Arrange(p => plants.Seeds.GetSeeds(p.id) > 0);
+            // 튜토리얼에서는 민들레만 보여 줘요
+            Arrange(p => plants.Seeds.GetSeeds(p.id) > 0 && (!TutorialState.Running || p.id == TutorialState.FirstPlant));
+            buyButton.SetActive(!TutorialState.Running);
             toastTime = 0f;
             ShowWindow(window);
 
@@ -111,6 +114,7 @@ namespace MindGarden
             Button buy = MakeButton("Buy", window.panel, "씨앗 사기", pillSprite, null, new Vector2(340f, 118f));
             Anchor(buy.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 62f));
             buy.onClick.AddListener(GoShopping);
+            buyButton = buy.gameObject;
 
             foreach (PlantData plant in plants.Types)
             {

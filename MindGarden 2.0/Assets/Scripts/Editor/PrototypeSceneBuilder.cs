@@ -753,6 +753,26 @@ namespace MindGarden.EditorTools
             SetObjects(ui, "icons", new[] { "Garden", "Shop", "Avatar", "Pets", "Codex", "Journal", "Cards", "Breathe", "Walk", "Friends", "Decor", "Out", "Settings" }
                 .Select(n => (Object)IconSprite(hud + n + ".png")).ToArray());      // GardenEditUI의 Pic과 같은 순서
 
+            // ---------- 튜토리얼 ----------
+            TutorialUI tutorialUi = new GameObject("TutorialUI").AddComponent<TutorialUI>();
+            SetKit(tutorialUi);
+            Set(tutorialUi, "face", IconSprite(WalkArt + "MG_Icon_Mongi.png"));
+            TutorialGuide guide = new GameObject("Tutorial").AddComponent<TutorialGuide>();
+            Set(guide, "ui", tutorialUi);
+            Set(guide, "editor", plotEditor);
+            Set(guide, "plots", plots);
+            Set(guide, "plants", plants_);
+            Set(guide, "decor", outdoorEditor);
+            Set(guide, "picker", picker);
+            Set(guide, "home", home);
+            Set(guide, "mover", mover);
+            Set(guide, "mongi", follower);
+            Set(guide, "rig", rig);
+            Set(guide, "talk", talk);
+            Set(guide, "petUi", petUi);
+            Set(guide, "pets", petKeeper);
+            Set(settingsUi, "guide", guide);
+
             // ---------- 시간대 하늘과 빛 ----------
             DayLight daylight = world.AddComponent<DayLight>();
             Set(daylight, "home", home);

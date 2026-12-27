@@ -16,6 +16,8 @@ namespace MindGarden
         {
             repo = null;
             data = null;
+            frozen = false;
+            testing = -1;
         }
 
         public static ProgressData Data
@@ -33,9 +35,46 @@ namespace MindGarden
 
         public static void Save()
         {
+            if (frozen) return;
             ProgressData d = Data;
             d.lastSeenUnixSeconds = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             repo.Save(d);
         }
+
+        private static bool frozen;
+        private static int testing = -1;
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private static string FilePath { get { return System.IO.Path.Combine(Application.persistentDataPath, "progress.json"); } }
+        private static string KeepPath { get { return FilePath + ".keep"; } }
+
+        /// <summary>시험용: 원래 정원을 치워 두고 새 정원으로 시험하는 중인지</summary>
+        public static bool IsTesting
+        {
+            get
+            {
+                if (testing < 0) testing = System.IO.File.Exists(KeepPath) ? 1 : 0;
+                return testing == 1;
+            }
+        }
+
+        /// <summary>시험용: 원래 정원을 치워 두거나(다음에 켜면 처음부터 시작) 되돌려 놓아요. 끝나면 게임을 꺼 주세요.</summary>
+        public static void SwapTestGarden()
+        {
+            bool back = IsTesting;
+            if (!back)
+            {
+                Save();
+                if (!System.IO.File.Exists(FilePath)) return;
+                System.IO.File.Copy(FilePath, KeepPath, false);
+            }
+            frozen = true;          // 꺼지면서 지금 정원을 다시 저장하지 않게
+            System.IO.File.Delete(FilePath);
+            System.IO.File.Delete(FilePath + ".bak");
+            if (back) System.IO.File.Move(KeepPath, FilePath);
+        }
+#else
+        public static bool IsTesting { get { return false; } }
+#endif
     }
 }

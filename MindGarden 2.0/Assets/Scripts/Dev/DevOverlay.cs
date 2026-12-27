@@ -74,7 +74,7 @@ namespace MindGarden
                 return;
             }
 
-            Rect r = new Rect(10, top, 360, 600);
+            Rect r = new Rect(10, top, 360, 644);
             screenRect = new Rect(r.x * scale, r.y * scale, r.width * scale, r.height * scale);
             GUI.Box(r, GUIContent.none);
             GUILayout.BeginArea(new Rect(r.x + 10, r.y + 8, r.width - 20, r.height - 16));
@@ -139,6 +139,17 @@ namespace MindGarden
 
             // 산책길의 작은 발견 다시 놓기 (시험용)
             if (MeadowController.Active && GUILayout.Button("New finds", GUILayout.Height(34))) MeadowController.Instance.Finds.Renew();
+
+            // 튜토리얼을 처음부터 시험하기: 원래 정원은 따로 두고 게임을 꺼요. 다시 켜면 새 정원, 한 번 더 누르면 원래 정원이에요
+            if (GUILayout.Button(ProgressStore.IsTesting ? "Tutorial test: back to my garden" : "Tutorial test: new garden", GUILayout.Height(36)))
+            {
+                ProgressStore.SwapTestGarden();
+#if UNITY_EDITOR
+                UnityEditor.EditorApplication.isPlaying = false;
+#else
+                Application.Quit();
+#endif
+            }
 
             if (GUILayout.Button("Hide", GUILayout.Height(34))) visible = false;
             GUILayout.EndArea();

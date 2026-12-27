@@ -54,6 +54,7 @@ namespace MindGarden
         {
             RectTransform back = NewRect("Sunshine", Safe);
             box = back.gameObject;
+            Spots["sunshine"] = back;
             back.sizeDelta = new Vector2(330f, 108f);
             Anchor(back, new Vector2(1f, 1f), new Vector2(-146f, -28f));
             Image bg = back.gameObject.AddComponent<Image>();

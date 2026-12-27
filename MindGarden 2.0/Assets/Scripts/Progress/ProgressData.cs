@@ -73,6 +73,8 @@ namespace MindGarden
         public List<string> metPlants = new List<string>();   // 도감: 심어 본 식물 (PlantData.id)
         public List<string> metPets = new List<string>();     // 도감: 함께 지내 본 반려동물 종류 (PetDefinition.id)
         public List<string> metFinds = new List<string>();    // 도감: 산책길에서 주워 본 물건 (WalkFinds.Book의 id)
+        public int tutorialState;                             // 처음 튜토리얼: 0 아직, 1 하는 중, 2 마침 (TutorialState)
+        public bool roomTutorialDone;                         // 집 안 안내를 봤는지
         public string findDay;                                // 아래 물건을 놓은 날 (yyyy-MM-dd)
         public List<FindSave> finds = new List<FindSave>();   // 오늘 산책길에 놓인 물건
     }

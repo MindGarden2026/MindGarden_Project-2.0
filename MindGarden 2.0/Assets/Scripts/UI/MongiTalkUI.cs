@@ -59,7 +59,7 @@ namespace MindGarden
         protected override int SortingOrder { get { return 4; } }
 
         // 창이 열려 있거나 밭을 옮기는 중에는 말하지 않아요
-        private bool Quiet { get { return AnyWindowOpen || Hidden || (editor != null && editor.IsBusy) || (home != null && home.Decorating); } }
+        private bool Quiet { get { return AnyWindowOpen || Hidden || TutorialState.Running || (editor != null && editor.IsBusy) || (home != null && home.Decorating); } }
 
         private void OnEnable()
         {
@@ -111,6 +111,7 @@ namespace MindGarden
             hadName = PlayerProfile.HasMyName;
             firstEver = EmotionRecords.Store.Entries.Count == 0;
             bool back = StampLastOpen();
+            if (TutorialState.Due) return;  // 인사는 튜토리얼에서 해요
             if (RestMode.On) return;        // 쉬어 가는 중이면 먼저 말하지 않아요
 
             int hour = DateTime.Now.Hour;
@@ -120,6 +121,17 @@ namespace MindGarden
             else if (UnityEngine.Random.value < 0.25f) text = Named("season", SeasonLines(), CharacterDialogue.GreetingNamed, 0.4f);
             else text = Named("greet_time" + TimeBucket(hour), GreetingLines(hour), CharacterDialogue.GreetingNamed, 0.4f);
             Later(text, 1f);
+            AskNameOnce();
+        }
+
+        /// <summary>튜토리얼을 마쳤을 때. 그동안 밀린 말은 지우고, 처음이면 이름을 물어봐요</summary>
+        public void AfterTutorial(bool first)
+        {
+            lines.Clear();
+            showing = null;
+            greeted = true;
+            if (!first || RestMode.On) return;
+            Later("이제 천천히 둘러보세요. 저는 옆에 있을게요.", 0.8f);
             AskNameOnce();
         }
 

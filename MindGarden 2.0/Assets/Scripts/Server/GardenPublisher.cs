@@ -85,7 +85,7 @@ namespace MindGarden
 
         private void Update()
         {
-            if (!dirty || busy || !ServerConfig.UseServer || ServerSession.Closing) return;
+            if (!dirty || busy || !ServerConfig.UseServer || ServerSession.Closing || ProgressStore.IsTesting) return;       // 시험용 새 정원은 올리지 않아요
             wait -= Time.unscaledDeltaTime;
             if (wait <= 0f) Send();
         }

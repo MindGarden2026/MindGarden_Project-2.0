@@ -22,6 +22,8 @@ namespace MindGarden
         private static readonly string[] Quality = { "낮음", "보통", "높음" };
         private const float Height = 1560f;
 
+        [SerializeField] private TutorialGuide guide;
+
         private Window window;
         private readonly Image[] tabs = new Image[TabNames.Length];
         private int tab;
@@ -194,6 +196,11 @@ namespace MindGarden
             Note("이 기기에만\n · 마음 기록과 일기 (잠가서 저장해요)\n · 몽이가 부르는 이름, 친구 메모, 고른 날씨 지역\n · 햇살과 밭의 식물\n\n"
                 + "친구 기능을 켰을 때만 서버에\n · 닉네임과 친구 코드, 옷차림\n · 정원의 가구와 집, 나무, 반려동물의 종류와 색\n · 친구 목록과 정해진 문구로 남긴 인사\n\n"
                 + "동네 날씨를 켜면 고른 지역의 칸 번호로 날씨를 물어봐요.\n휴대폰의 위치는 쓰지 않아요.", 640f);
+
+            Header("다시 보기");
+            RectTransform again = Card(130f);
+            Small(again, "튜토리얼", new Vector2(400f, 90f), new Vector2(0.5f, 0.5f), new Vector2(-212f, 3f), disabledSprite).onClick.AddListener(() => { Close(); guide.Replay(false); });
+            Small(again, "이야기", new Vector2(400f, 90f), new Vector2(0.5f, 0.5f), new Vector2(212f, 3f), disabledSprite).onClick.AddListener(() => { Close(); guide.Replay(true); });
 
             Header("도움");
             RectTransform card = Card(130f);

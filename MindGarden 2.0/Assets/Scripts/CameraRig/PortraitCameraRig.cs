@@ -158,6 +158,45 @@ namespace MindGarden
             Apply();
         }
 
+        // ---------- 이야기 장면 (튜토리얼) ----------
+
+        private struct Shot { public Vector3 look; public float yaw, pitch, distance; }
+        private Shot shot, shotNow;
+        private bool filming;
+        private float filmBlend;        // 1 = 이야기 장면, 0 = 평소 카메라
+
+        public Vector3 CameraPosition { get { return cam.transform.position; } }
+
+        /// <summary>look을 yaw·pitch 방향에서 distance만큼 떨어져 비춰요. 매 프레임 불러 주세요. 장면이 바뀌면 부드럽게 옮겨 가요.</summary>
+        public void Film(Vector3 look, float yaw, float pitch, float distance)
+        {
+            shot = new Shot { look = look, yaw = yaw, pitch = pitch, distance = distance };
+            if (filming) return;
+            filming = true;
+            filmBlend = 1f;
+            shotNow = shot;
+        }
+
+        /// <summary>평소 카메라로 부드럽게 돌아가기</summary>
+        public void EndFilm() { filming = false; }
+
+        private void MoveShot()
+        {
+            float s = Accessibility.ReduceMotion ? 1f : 1f - Mathf.Exp(-2f * Time.unscaledDeltaTime);
+            shotNow.look = Vector3.Lerp(shotNow.look, shot.look, s);
+            shotNow.yaw = Mathf.Lerp(shotNow.yaw, shot.yaw, s);
+            shotNow.pitch = Mathf.Lerp(shotNow.pitch, shot.pitch, s);
+            shotNow.distance = Mathf.Lerp(shotNow.distance, shot.distance, s);
+        }
+
+        // 글이 화면 아래를 가려서, 비추는 것이 조금 위에 오게 해요
+        private void FilmPose(out Vector3 at, out Quaternion rot)
+        {
+            rot = Quaternion.Euler(shotNow.pitch, shotNow.yaw, 0f);
+            at = shotNow.look - rot * Vector3.up * (shotNow.distance * 0.1f) - rot * Vector3.forward * shotNow.distance;
+            at.y = Mathf.Max(at.y, 0.45f);
+        }
+
         // ---------- 산책 ----------
 
         /// <summary>산책 카메라 시작 (내 캐릭터를 초원으로 옮긴 뒤에 불러 주세요). yaw: 처음 바라보는 방향</summary>
@@ -298,6 +337,15 @@ namespace MindGarden
                 Apply();
                 return;
             }
+            if (filming)
+            {
+                IsPinching = false;
+                pinchPrev = -1f;
+                MoveShot();
+                Apply();
+                return;
+            }
+            filmBlend = Mathf.MoveTowards(filmBlend, 0f, Time.unscaledDeltaTime * 0.9f);
             if (GardenUIBase.AnyWindowOpen)      // 창의 목록을 넘기다가 화면이 확대되지 않게
             {
                 IsPinching = false;
@@ -355,7 +403,17 @@ namespace MindGarden
                 look = Vector3.Lerp(look, decorFocus + lookOffset - rot * Vector3.up * (decorLift * decorZoom / decorDistance), d);
                 dist = Mathf.Lerp(dist, decorZoom, d);
             }
-            cam.transform.SetPositionAndRotation(look - rot * Vector3.forward * dist, rot);
+            Vector3 at = look - rot * Vector3.forward * dist;
+            if (filmBlend > 0f)
+            {
+                Vector3 filmAt;
+                Quaternion filmRot;
+                FilmPose(out filmAt, out filmRot);
+                float f = Mathf.SmoothStep(0f, 1f, filmBlend);
+                at = Vector3.Lerp(at, filmAt, f);
+                rot = Quaternion.Slerp(rot, filmRot, f);
+            }
+            cam.transform.SetPositionAndRotation(at, rot);
         }
 
         private void HandleZoom()

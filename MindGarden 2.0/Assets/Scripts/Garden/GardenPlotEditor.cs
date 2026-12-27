@@ -27,6 +27,20 @@ namespace MindGarden
         [SerializeField] private Color freeColor = new Color(1f, 0.99f, 0.86f, 0.5f);
         [SerializeField] private Color selectedColor = new Color(1f, 0.83f, 0.36f, 0.85f);
 
+        /// <summary>한 가지만 고칠 수 있게 할 때 (튜토리얼)</summary>
+        public enum Part { All, Plots, House }
+        public Part Only
+        {
+            get { return only; }
+            set
+            {
+                only = value;
+                ClearSelection();
+                if (IsActive) Refresh();
+            }
+        }
+        private Part only;
+
         public bool IsActive { get; private set; }
         /// <summary>정원 가구를 놓는 중인지 (GardenDecorEditor가 알려 줘요)</summary>
         public bool Decorating { get; private set; }
@@ -111,6 +125,7 @@ namespace MindGarden
         {
             if (!IsActive) return;
             IsActive = false;
+            only = Part.All;
             ClearSelection();
             if (mover != null) mover.InputLocked = false;
             if (house != null) house.SeeThrough = false;
@@ -242,15 +257,17 @@ namespace MindGarden
             }
 
             float far;
-            if (Selected == null && house != null && house.Hit(cam.ScreenPointToRay(screenPos), out far))
+            if (Selected == null && only != Part.Plots && house != null && house.Hit(cam.ScreenPointToRay(screenPos), out far))
             {
                 HouseSelected = true;
                 Refresh();
                 return;
             }
 
+            if (only == Part.House) return;
+
             GardenPlots.Plot hit = plots.At(cell);
-            if (hit == null && Selected == null)
+            if (hit == null && Selected == null && only == Part.All)
             {
                 SelectedTree = trees.Hit(cam.ScreenPointToRay(screenPos));
                 if (SelectedTree != null) { Refresh(); return; }
@@ -314,7 +331,7 @@ namespace MindGarden
                 for (int x = -1; x <= 1; x++)
                     for (int z = -1; z <= 1; z++) Quad(v, uv, col, tris, house.Cell + new Vector2Int(x, z), 0.5f, 0.1f, selectedColor);
             }
-            bool showFree = !HouseSelected && (Transplanting != null || SelectedTree != null || (Selected != null ? !locked : plots.Count < plots.MaxPlots));
+            bool showFree = !HouseSelected && only != Part.House && (Transplanting != null || SelectedTree != null || (Selected != null ? !locked : plots.Count < plots.MaxPlots));
             if (showFree)
                 for (int x = -GardenPlots.HalfCells; x < GardenPlots.HalfCells; x++)
                     for (int z = -GardenPlots.HalfCells; z < GardenPlots.HalfCells; z++)
