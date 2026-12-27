@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace MindGarden
 {
-    // [정원 가꾸기]·[씨앗 가게]·[일기장]·[위로 카드]·[숨 고르기]·[꾸미기]·[반려동물]·[도감] 버튼과 밭 놓기 안내 패널
+    // [정원 가꾸기]·[씨앗 가게]·[일기장]·[위로 카드]·[숨 고르기]·[꾸미기]·[반려동물]·[도감]·[친구] 버튼과 밭 놓기 안내 패널
     public class GardenEditUI : GardenUIBase
     {
         [SerializeField] private GardenPlotEditor editor;
@@ -17,10 +17,11 @@ namespace MindGarden
         [SerializeField] private AvatarUI avatar;
         [SerializeField] private PetUI pets;
         [SerializeField] private CodexUI codex;
+        [SerializeField] private FriendsUI friends;
         [SerializeField] private MeadowController walk;
 
-        private GameObject openButton, shopButton, journalButton, cardButton, breatheButton, avatarButton, petButton, codexButton, walkButton, editPanel, decorButton;
-        private Text title, hint, doneText, removeText;
+        private GameObject openButton, shopButton, journalButton, cardButton, breatheButton, avatarButton, petButton, codexButton, friendButton, walkButton, editPanel, decorButton;
+        private Text title, hint, doneText, removeText, friendText;
         private Button removeButton;
         private string notice;      // 밭 늘리기 결과. 다음에 무언가를 누르면 원래 안내로 돌아가요
 
@@ -28,6 +29,8 @@ namespace MindGarden
         {
             if (editor != null) editor.StateChanged += Refresh;
             MeadowController.Changed += Refresh;
+            FriendServer.Instance.Changed += Refresh;
+            ServerConfig.Changed += Refresh;
             if (home != null) home.InsideChanged += Refresh;
             if (home != null && home.Decor != null) home.Decor.StateChanged += Refresh;
         }
@@ -36,6 +39,8 @@ namespace MindGarden
         {
             if (editor != null) editor.StateChanged -= Refresh;
             MeadowController.Changed -= Refresh;
+            FriendServer.Instance.Changed -= Refresh;
+            ServerConfig.Changed -= Refresh;
             if (home != null) home.InsideChanged -= Refresh;
             if (home != null && home.Decor != null) home.Decor.StateChanged -= Refresh;
         }
@@ -60,6 +65,8 @@ namespace MindGarden
             avatarButton.SetActive(!busy);
             petButton.SetActive(!busy);
             codexButton.SetActive(!busy);
+            friendButton.SetActive(!busy);
+            friendText.text = FriendsUI.HasRequest ? "친구 •" : "친구";
             editPanel.SetActive(editor.IsActive);
             string say = notice;
             notice = null;
@@ -206,6 +213,15 @@ namespace MindGarden
             Anchor(book.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-30f, -670f));
             book.onClick.AddListener(() => { if (!home.IsMoving) codex.Open(); });
             codexButton = book.gameObject;
+
+            // 평소: 도감 아래. 받은 요청이 있으면 점이 붙어요
+            Button pal = MakeButton("Friends", Safe, "친구", pillSprite, null, new Vector2(270f, 108f));
+            SetSliced(pal.GetComponent<Image>(), pillSprite, 1.9f);
+            friendText = pal.GetComponentInChildren<Text>();
+            friendText.fontSize = 38;
+            Anchor(pal.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-30f, -798f));
+            pal.onClick.AddListener(() => { if (!home.IsMoving) friends.Open(); });
+            friendButton = pal.gameObject;
 
             // 가꾸는 중: 아래 패널
             RectTransform panel = MakePanel("EditPanel", 500f);

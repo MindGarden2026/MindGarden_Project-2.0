@@ -74,7 +74,7 @@ namespace MindGarden
                 return;
             }
 
-            Rect r = new Rect(10, top, 360, 550);
+            Rect r = new Rect(10, top, 360, 600);
             screenRect = new Rect(r.x * scale, r.y * scale, r.width * scale, r.height * scale);
             GUI.Box(r, GUIContent.none);
             GUILayout.BeginArea(new Rect(r.x + 10, r.y + 8, r.width - 20, r.height - 16));
@@ -134,6 +134,12 @@ namespace MindGarden
                 if (GUILayout.Button("Sun+50", GUILayout.Height(40))) { Sunshine.Add(50); ProgressStore.Save(); }
                 GUILayout.EndHorizontal();
             }
+
+            // 서버 켜고 끄기 (친구 화면이 생기기 전까지 여기서 시험해요)
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button(ServerConfig.UseServer ? "Server ON" : "Server OFF", GUILayout.Width(110), GUILayout.Height(34))) ServerConfig.UseServer = !ServerConfig.UseServer;
+            GUILayout.Label(ServerConfig.UseServer ? ServerSession.Status + " " + GardenPublisher.Last + (FriendCodeService.Claimed != null ? "\n" + PlayerProfile.FormattedCode : "") : "");
+            GUILayout.EndHorizontal();
 
             // 산책길의 작은 발견 다시 놓기 (시험용)
             if (MeadowController.Active && GUILayout.Button("New finds", GUILayout.Height(34))) MeadowController.Instance.Finds.Renew();

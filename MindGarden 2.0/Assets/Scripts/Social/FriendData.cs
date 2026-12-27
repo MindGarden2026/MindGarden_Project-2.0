@@ -61,5 +61,6 @@ namespace MindGarden
         Self,           // 내 코드
         AlreadyFriend,
         AlreadySent,
+        Failed,         // 인터넷이나 서버 문제로 보내지 못했어요
     }
 }

@@ -45,8 +45,6 @@ namespace MindGarden
             {
                 PublicGardenData d = JsonUtility.FromJson<PublicGardenData>(File.ReadAllText(path));
                 if (d == null) return null;
-                if (d.appearance == null) d.appearance = new System.Collections.Generic.List<PublicAppearanceEntry>();
-                if (d.furniture == null) d.furniture = new System.Collections.Generic.List<PublicFurnitureEntry>();
                 return d;
             }
             catch (Exception e)

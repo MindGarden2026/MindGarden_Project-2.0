@@ -1,0 +1,130 @@
+// 마음 정원 2.0 서버 보안 규칙 (Firestore)
+//  - 누가 무엇을 읽고 쓸 수 있는지 여기서 정해요. 앱 코드가 아니라 이 규칙이 마지막 문지기예요.
+//  - 고친 뒤에는 Firebase 콘솔 > Firestore Database > 규칙 에 붙여넣고 [게시]를 눌러야 적용돼요.
+//  - 자유롭게 적은 글은 어디에도 올라오지 않아요. 이름은 닉네임 단어 번호, 인사는 정해진 문구 번호예요.
+//  - 여기 적지 않은 것은 모두 막혀요.
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- 도우미 ----------
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function isFriend(owner, who) { return exists(/databases/$(database)/documents/users/$(owner)/friends/$(who)); }
+    function isBlocked(owner, who) { return exists(/databases/$(database)/documents/users/$(owner)/blocks/$(who)); }
+    function hasRequest(from, to) { return exists(/databases/$(database)/documents/friendRequests/$(from + '_' + to)); }
+    function profileOf(uid) { return get(/databases/$(database)/documents/users/$(uid)).data; }
+    function goodCode(code) { return code is string && code.matches('^[A-HJ-NP-Z2-9]{8}$'); }
+    function goodId(id) { return id is string && id.matches('^[a-zA-Z0-9_-]{1,40}$'); }
+    // 닉네임 단어 번호. 아직 고르지 않았으면 -1
+    function goodNick(d) {
+      return d.adj is int && d.adj >= -1 && d.adj < 100
+          && d.animal is int && d.animal >= -1 && d.animal < 100;
+    }
+
+    function goodProfile(uid, d) {
+      return d.keys().hasOnly(['version', 'adj', 'animal', 'friendCode', 'look', 'visitClosed', 'guestbookClosed', 'updatedAt'])
+          && d.keys().hasAll(['version', 'adj', 'animal', 'friendCode', 'look', 'visitClosed', 'guestbookClosed', 'updatedAt'])
+          && d.version is int
+          && goodNick(d)
+          && goodCode(d.friendCode)
+          && get(/databases/$(database)/documents/friendCodes/$(d.friendCode)).data.uid == uid
+          && d.look is string && d.look.size() <= 3000
+          && d.visitClosed is bool && d.guestbookClosed is bool
+          && d.updatedAt == request.time;
+    }
+
+    // ---------- 공개 프로필: 닉네임, 친구 코드, 옷차림 ----------
+    match /users/{uid} {
+      allow get: if signedIn();                 // 목록으로 훑어보기(list)는 막혀요
+      allow create, update: if isMe(uid) && goodProfile(uid, request.resource.data);
+      allow delete: if isMe(uid);
+
+      // 친구 목록: 요청을 "받은" 사람이 수락할 때만 서로의 목록에 한 줄씩 생겨요
+      match /friends/{other} {
+        allow read: if isMe(uid);
+        allow create: if uid != other
+                      && request.resource.data.keys().hasOnly(['since', 'favorite'])
+                      && request.resource.data.since == request.time
+                      && ((isMe(uid) && hasRequest(other, uid)) || (isMe(other) && hasRequest(uid, other)));
+        allow update: if isMe(uid)
+                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['favorite'])
+                      && request.resource.data.favorite is bool;
+        allow delete: if isMe(uid) || isMe(other);
+      }
+
+      // 내가 차단한 사람 (나만 볼 수 있어요)
+      match /blocks/{other} {
+        allow read, delete: if isMe(uid);
+        allow create, update: if isMe(uid) && uid != other
+                              && request.resource.data.keys().hasOnly(['adj', 'animal', 'at'])
+                              && goodNick(request.resource.data);
+      }
+    }
+
+    // ---------- 친구 코드: 먼저 쓴 사람의 것. 한 사람이 하나만 ----------
+    match /friendCodes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && goodCode(code)
+                    && request.resource.data.keys().hasOnly(['uid'])
+                    && request.resource.data.uid == request.auth.uid
+                    && !exists(/databases/$(database)/documents/users/$(request.auth.uid));
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // ---------- 정원 모습: 주인과 친구만. 방문을 닫으면 친구도 못 봐요 ----------
+    match /gardens/{uid} {
+      allow get: if isMe(uid)
+                 || (signedIn() && isFriend(uid, request.auth.uid) && profileOf(uid).visitClosed == false);
+      allow create, update: if isMe(uid)
+                            && request.resource.data.keys().hasOnly(['garden', 'updatedAt'])
+                            && request.resource.data.garden is string && request.resource.data.garden.size() <= 30000
+                            && request.resource.data.updatedAt == request.time;
+      allow delete: if isMe(uid);
+    }
+
+    // ---------- 친구 요청: 문서 이름은 "보낸사람_받는사람" ----------
+    match /friendRequests/{id} {
+      allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if signedIn()
+                    && request.resource.data.keys().hasOnly(['from', 'to', 'createdAt'])
+                    && request.resource.data.from == request.auth.uid
+                    && request.resource.data.to is string
+                    && request.resource.data.to != request.auth.uid
+                    && id == request.auth.uid + '_' + request.resource.data.to
+                    && request.resource.data.createdAt == request.time
+                    && exists(/databases/$(database)/documents/users/$(request.resource.data.to))
+                    && !isFriend(request.resource.data.to, request.auth.uid)
+                    && !isBlocked(request.resource.data.to, request.auth.uid);
+      // 차단할 때 없는 요청도 한꺼번에 지우려고 해서, 이미 없는 문서는 통과시켜요
+      allow delete: if signedIn()
+                    && (resource == null || resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+    }
+
+    // ---------- 방명록: 읽기는 주인만, 쓰기는 친구만, 한 사람당 한 장 ----------
+    match /guestbooks/{owner}/entries/{from} {
+      allow read: if isMe(owner);
+      allow create, update: if isMe(from) && owner != from
+                            && isFriend(owner, from) && !isBlocked(owner, from)
+                            && profileOf(owner).guestbookClosed == false
+                            && request.resource.data.keys().hasOnly(['adj', 'animal', 'phraseId', 'stickerId', 'createdAt'])
+                            && goodNick(request.resource.data)
+                            && goodId(request.resource.data.phraseId)
+                            && (request.resource.data.stickerId == '' || goodId(request.resource.data.stickerId))
+                            && request.resource.data.createdAt == request.time;
+      allow delete: if isMe(owner) || isMe(from);
+    }
+
+    // ---------- 신고: 남기기만 하고 아무도 읽을 수 없어요 (콘솔에서만 확인) ----------
+    match /reports/{id} {
+      allow create: if signedIn()
+                    && request.resource.data.keys().hasOnly(['reporter', 'target', 'reason', 'createdAt'])
+                    && request.resource.data.reporter == request.auth.uid
+                    && request.resource.data.target is string
+                    && id == request.auth.uid + '_' + request.resource.data.target
+                    && goodId(request.resource.data.reason)
+                    && request.resource.data.createdAt == request.time;
+    }
+  }
+}

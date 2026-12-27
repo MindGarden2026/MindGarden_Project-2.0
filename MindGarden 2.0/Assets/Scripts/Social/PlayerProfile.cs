@@ -110,14 +110,13 @@ namespace MindGarden
         public static int AdjIndex { get { return PlayerPrefs.GetInt(AdjKey, -1); } }
         public static int AnimalIndex { get { return PlayerPrefs.GetInt(AnimalKey, -1); } }
 
-        public static string DisplayName
+        public static string DisplayName { get { return NameOf(AdjIndex, AnimalIndex); } }
+
+        /// <summary>단어 번호로 닉네임을 만들어요. 서버에는 번호만 오가서, 이상한 글이 이름으로 보일 수 없어요</summary>
+        public static string NameOf(int adj, int animal)
         {
-            get
-            {
-                int a = AdjIndex, b = AnimalIndex;
-                if (a < 0 || a >= Adjectives.Length || b < 0 || b >= Animals.Length) return DefaultName;
-                return Adjectives[a] + " " + Animals[b];
-            }
+            if (adj < 0 || adj >= Adjectives.Length || animal < 0 || animal >= Animals.Length) return DefaultName;
+            return Adjectives[adj] + " " + Animals[animal];
         }
 
         public static void SetNickname(int adjIndex, int animalIndex)
@@ -155,6 +154,13 @@ namespace MindGarden
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < 8; i++) sb.Append(CodeChars[rnd.Next(0, CodeChars.Length)]);
             return sb.ToString();
+        }
+
+        /// <summary>서버 정보를 지웠을 때: 다음에는 새 코드로 시작해요</summary>
+        public static void ForgetFriendCode()
+        {
+            PlayerPrefs.DeleteKey(CodeKey);
+            PlayerPrefs.Save();
         }
 
         /// <summary>서버가 정해 준 코드를 기기에도 저장해요. 모양이 맞지 않으면 무시해요.</summary>

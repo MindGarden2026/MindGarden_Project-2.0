@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Animations;
+using UnityEditor.Build;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -722,6 +723,19 @@ namespace MindGarden.EditorTools
             Set(codex, "keeper", keeper);
             Set(ui, "codex", codex);
 
+            // ---------- 서버 (친구 기능을 켰을 때만 움직여요) ----------
+            GardenPublisher publisher = new GameObject("Server").AddComponent<GardenPublisher>();
+            Set(publisher, "keeper", keeper);
+            Set(publisher, "house", house);
+            Set(publisher, "trees", trees);
+            Set(publisher, "pets", petKeeper);
+            FriendsUI friendsUi = new GameObject("FriendsUI").AddComponent<FriendsUI>();
+            SetKit(friendsUi);
+            Set(friendsUi, "keeper", keeper);
+            Set(friendsUi, "note", note);
+            Set(friendsUi, "confirm", confirm);
+            Set(ui, "friends", friendsUi);
+
             // ---------- 시간대 하늘과 빛 ----------
             DayLight daylight = world.AddComponent<DayLight>();
             Set(daylight, "home", home);
@@ -872,6 +886,7 @@ namespace MindGarden.EditorTools
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddSceneFirstInBuild(ScenePath);
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+            ApplyServerSettings();
             ApplyRenderQuality();
             AssetDatabase.SaveAssets();
 
@@ -1046,6 +1061,28 @@ namespace MindGarden.EditorTools
             "Feather_Blue", "Feather_White", "Clover", "Acorn", "Pinecone", "Stone_Heart", "Seedbag",
             "Shell", "Conch", "Seaglass", "Stone_Stripe", "Bottle",
         };
+
+        // ---------- 휴대폰 빌드 설정 (Firebase) ----------
+
+        // 앱의 고유 이름. Firebase 콘솔에 등록한 이름과 똑같아야 해요. 스토어에 올린 뒤에는 바꿀 수 없어요
+        private const string AppId = "com.mindgarden2026.mindgarden";
+
+        private static void ApplyServerSettings()
+        {
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, AppId);
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, AppId);
+            // Assets/Plugins/Android의 Gradle 파일을 쓰게 해요 (Firebase 라이브러리가 여기 적혀 있어요)
+            Object settings = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset").FirstOrDefault();
+            if (settings == null) return;
+            SerializedObject so = new SerializedObject(settings);
+            foreach (string name in new[] { "useCustomMainGradleTemplate", "useCustomGradlePropertiesTemplate", "useCustomGradleSettingsTemplate" })
+            {
+                SerializedProperty p = so.FindProperty(name);
+                if (p != null) p.boolValue = true;
+                else Debug.LogWarning("[마음 정원] 빌드 설정 칸을 찾지 못했어요: " + name);
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
 
         // ---------- 소리 목록 ----------
 
