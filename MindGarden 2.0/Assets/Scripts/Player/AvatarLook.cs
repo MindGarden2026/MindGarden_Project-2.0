@@ -92,7 +92,10 @@ namespace MindGarden
             {
                 case "Top_Coat":
                 case "Top_Rain": return 37f;
+                case "Top_Hanbok":
                 case "Top_Hoodie": return 33f;
+                case "Top_Knit":
+                case "Top_Mongi": return 32f;
                 case "Top_Dress":
                 case "Top_Pajama": return 31f;
                 case "Top_Apron": return 30f;
