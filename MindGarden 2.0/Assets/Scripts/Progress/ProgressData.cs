@@ -75,6 +75,7 @@ namespace MindGarden
         public List<string> metFinds = new List<string>();    // 도감: 산책길에서 주워 본 물건 (WalkFinds.Book의 id)
         public int tutorialState;                             // 처음 튜토리얼: 0 아직, 1 하는 중, 2 마침 (TutorialState)
         public bool roomTutorialDone;                         // 집 안 안내를 봤는지
+        public List<string> takenGifts = new List<string>();  // 받은 정원지기의 선물 번호 (GiftBox). 두 번 받지 않게 남겨 둬요
         public string mongiGiftDay;                           // 몽이가 보답으로 씨앗을 준 날 (yyyy-MM-dd). 하루에 한 번이에요
         public string findDay;                                // 아래 물건을 놓은 날 (yyyy-MM-dd)
         public List<FindSave> finds = new List<FindSave>();   // 오늘 산책길에 놓인 물건

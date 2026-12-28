@@ -7,7 +7,8 @@ namespace MindGarden
 {
     // 방명록 화면 둘 (수확물 선물을 넣는 화면은 GiftUI.cs)
     //  - 인사 남기기 (친구 정원): 정해진 문구 하나와 스티커 하나. 스티커는 안 붙여도 돼요.
-    //  - 우편함 (내 정원): 받은 인사와 수확물 선물을 새것부터. 선물은 [받기]를 누르면 바구니로 가요. 하나씩 지우거나, 불편하면 차단하고 신고할 수 있어요.
+    //  - 우편함 (내 정원): 받은 인사와 수확물 선물을 새것부터. 선물은 [받기]를 누르면 바구니로 가요. 하나씩 또는 읽은 것을 모두 지우거나, 불편하면 차단하고 신고할 수 있어요.
+    //  - 정원지기가 나에게 보낸 선물은 맨 위에 보여요.
     //  - 우편함의 [정원 소식]에서는 업데이트와 점검 소식을 읽어요 (NewsUI.cs). 친구 기능이 꺼져 있어도 볼 수 있어요.
     //  - 답장을 재촉하거나 몇 장을 받았는지 세어 보여 주지 않아요.
     public class GuestbookUI : GardenUIBase
@@ -29,7 +30,7 @@ namespace MindGarden
         private readonly List<Image> phraseBacks = new List<Image>(), stickerBacks = new List<Image>();
         private readonly List<Button> phraseRows = new List<Button>();
         private readonly Button[] choices = new Button[3];
-        private Button send;
+        private Button send, wipe;
         private Text status, readNote;
         private readonly Image[] tabs = new Image[TabNames.Length];
         private int tab;                // 0 받은 인사, 1 정원 소식
@@ -155,6 +156,8 @@ namespace MindGarden
             page = Content(readScroll);
             readScroll.content = page;
             float y = 0f;
+            wipe.GetComponentInChildren<Text>().text = tab == 1 ? "읽은 소식 모두 지우기" : "읽은 인사 모두 지우기";
+            NewsUI.FitList(readScroll, wipe, tab == 1 ? NewsBoard.AnyDone : ServerConfig.UseServer && server.AnyDone, 1500f - PanelTop - 220f);
             for (int i = 0; i < tabs.Length; i++)
             {
                 SetSliced(tabs[i], i == tab ? buttonSprite : disabledSprite, 2.4f);
@@ -177,6 +180,7 @@ namespace MindGarden
             bool on = ServerConfig.UseServer;
             List<GuestbookEntry> list = on ? server.Entries : new List<GuestbookEntry>();
             List<GiftEntry> gifts = on ? server.Gifts : new List<GiftEntry>();
+            if (on) foreach (CareGift c in server.Cares) y = Care(c, y);
             int next = 0;
             foreach (GuestbookEntry e in list)
             {
@@ -221,6 +225,55 @@ namespace MindGarden
             FontLook.Size(more.GetComponentInChildren<Text>(), 34);
             Anchor(more.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), new Vector2(-26f, 3f));
             more.onClick.AddListener(() => OpenMenu(e));
+        }
+
+        // 정원지기가 보낸 선물 한 칸
+        private float Care(CareGift c, float y)
+        {
+            const float Height = 510f;
+            RectTransform card = NewRect("Care", page);
+            TopRow(card, y, Height, 0f);
+            SetSliced(card.gameObject.AddComponent<Image>(), disabledSprite, 1.8f);
+            GuestbookSticker heart = catalog.FindSticker("heart");
+            if (heart != null && heart.sprite != null) Picture(card, heart.sprite, 104f, new Vector2(0f, 1f), new Vector2(32f, -30f));
+            Text title = MakeText("Title", card, 40, TextAnchor.MiddleLeft);
+            title.text = "정원지기가 보낸 선물";
+            Put(title, 30f, 58f, 152f, 48f);
+            Text words = MakeText("Words", card, 30, TextAnchor.MiddleLeft);
+            words.text = GuestbookServer.WordsOf(c) + " · " + DayOf(c.createdUnix);
+            words.color = TextSoft;
+            Put(words, 88f, 46f, 152f, 48f);
+            news.DrawGifts(card, 152f, c.parts);
+
+            bool known = news.Knows(c.parts);
+            string key = GiftBox.CareKey(c.id);
+            Button take = MakeButton("Take", card, taking == key ? "받는 중" : known ? "받기" : "새 버전에서 받을 수 있어요", buttonSprite, disabledSprite, new Vector2(440f, 100f));
+            Text t = take.GetComponentInChildren<Text>();
+            FontLook.Size(t, 38);
+            t.rectTransform.offsetMin = new Vector2(20f, 8f);
+            t.rectTransform.offsetMax = new Vector2(-20f, 0f);
+            FitText(t, 24);
+            Anchor(take.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 26f));
+            take.interactable = known && taking == null;
+            take.onClick.AddListener(() => TakeCare(c, key));
+            return y + Height + Gap;
+        }
+
+        private async void TakeCare(CareGift c, string key)
+        {
+            if (taking != null) return;
+            taking = key;
+            Redraw();
+            bool ok = await GuestbookServer.Instance.TakeCareAsync(c);
+            taking = null;
+            if (this == null) return;       // 정원에 넣지 못했으니 다음에 우편함을 열면 다시 보여요
+            if (ok)
+            {
+                news.Receive(key, c.parts);
+                GuestbookServer.Instance.CareDone(c.id);
+            }
+            else messages.Toast("지금은 받을 수 없어요.\n인터넷을 확인하고 다시 눌러 주세요.");
+            if (read.root.activeSelf) Redraw();
         }
 
         // 받은 선물 한 칸
@@ -281,6 +334,12 @@ namespace MindGarden
             DateTime day = DateTimeOffset.FromUnixTimeSeconds(unix).LocalDateTime.Date;
             int ago = (DateTime.Now.Date - day).Days;
             return ago <= 0 ? "오늘" : ago == 1 ? "어제" : day.Month + "월 " + day.Day + "일";
+        }
+
+        private void AskWipe()
+        {
+            if (tab == 1) confirm.Open(NewsUI.WipeTitle, NewsUI.WipeText, "지우기", "그대로 두기", NewsBoard.DeleteDone);
+            else confirm.Open("읽은 인사를 모두 지울까요?", "되돌릴 수 없어요. 상대에게는 알리지 않아요.\n받지 않은 선물은 남겨 둬요.", "지우기", "그대로 두기", () => GuestbookServer.Instance.DeleteDone());
         }
 
         private void OpenMenu(GuestbookEntry e)
@@ -405,6 +464,11 @@ namespace MindGarden
             readScroll = Tall(read.panel, 70f, 1500f - PanelTop - 220f - 70f);
             page = Content(readScroll);
             readScroll.content = page;
+            wipe = MakeButton("Wipe", read.panel, " ", disabledSprite, null, new Vector2(520f, 92f));
+            SetSliced(wipe.GetComponent<Image>(), disabledSprite, 2.4f);
+            FontLook.Size(wipe.GetComponentInChildren<Text>(), 36);
+            Anchor(wipe.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 66f));
+            wipe.onClick.AddListener(AskWipe);
             readNote = MakeText("Note", read.panel, 38, TextAnchor.MiddleCenter);
             Row(readNote.rectTransform, 600f, 260f, 80f);
 

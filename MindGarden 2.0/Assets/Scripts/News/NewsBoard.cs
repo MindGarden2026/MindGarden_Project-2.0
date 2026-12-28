@@ -14,10 +14,15 @@ namespace MindGarden
         public string id, kind, title, body, version;
         public long from, until;        // 보이는 때 (초). until이 0이면 끝이 없어요
         public bool popup;
+        public GiftPart[] gifts;        // 함께 온 선물 (없으면 비어 있어요)
         public int rev;                 // [다시 알리기]를 할 때마다 1씩 커져요
 
         public string Key { get { return id + "#" + rev; } }
         public bool IsRest { get { return kind == "rest"; } }
+        public bool HasGift { get { return gifts != null && gifts.Length > 0; } }
+        public bool GiftTaken { get { return HasGift && GiftBox.Taken(GiftBox.NewsKey(id)); } }
+        /// <summary>아직 받을 수 있는 기간인지</summary>
+        public bool GiftOpen { get { return HasGift && until > DateTimeOffset.UtcNow.ToUnixTimeSeconds(); } }
         public string FirstLine { get { return body.Split('\n')[0].Trim(); } }
 
         /// <summary>이 소식의 새 버전이 지금 앱보다 높은지</summary>
@@ -27,11 +32,11 @@ namespace MindGarden
     // 정원 소식 (업데이트, 점검, 안내)을 받아 오는 곳
     //  - 서버의 news/board 한 장만 읽어요. 로그인하지 않고, 누구인지도 보내지 않아서 친구 기능이 꺼져 있어도 읽을 수 있어요.
     //  - 켤 때와, 30분 넘게 떠났다가 돌아왔을 때 새로 받아요. 받은 것은 휴대폰에 두어서 인터넷이 없어도 보여요.
-    //  - 읽은 기록은 이 휴대폰에만 있어요.
+    //  - 읽은 기록과 지운 기록은 이 휴대폰에만 있어요. 지운 소식은 관리자가 [다시 알리기]를 했을 때만 다시 보여요.
     public class NewsBoard : MonoBehaviour
     {
         private const string Address = "https://firestore.googleapis.com/v1/projects/mindgarden-b78ca/databases/(default)/documents/news/board";
-        private const string StartedKey = "news_started", SeenKey = "news_seen", ReadKey = "news_read", ToldKey = "news_told";
+        private const string StartedKey = "news_started", SeenKey = "news_seen", ReadKey = "news_read", ToldKey = "news_told", GoneKey = "news_gone";
         private const double AgainMinutes = 30, RetryMinutes = 10;
 
         // JsonUtility가 값을 넣어요
@@ -44,7 +49,7 @@ namespace MindGarden
 
         private static NewsItem[] all = new NewsItem[0];
         private static readonly List<NewsItem> now = new List<NewsItem>();      // 지금 보일 것 (새것부터)
-        private static HashSet<string> seen = new HashSet<string>(), read = new HashSet<string>(), told = new HashSet<string>();
+        private static HashSet<string> seen = new HashSet<string>(), read = new HashSet<string>(), told = new HashSet<string>(), gone = new HashSet<string>();
 
         /// <summary>소식이나 읽은 표시가 바뀌었을 때</summary>
         public static event Action Changed;
@@ -73,6 +78,7 @@ namespace MindGarden
             seen = Load(SeenKey);
             read = Load(ReadKey);
             told = Load(ToldKey);
+            gone = Load(GoneKey);
             try { if (File.Exists(Kept)) all = Parse(File.ReadAllText(Kept)) ?? all; }
             catch (Exception) { }           // 못 읽으면 새로 받으면 돼요
             Sort();
@@ -145,11 +151,12 @@ namespace MindGarden
         {
             HashSet<string> alive = new HashSet<string>();
             foreach (NewsItem n in all) alive.Add(n.Key);
-            int before = seen.Count + read.Count + told.Count;
+            int before = seen.Count + read.Count + told.Count + gone.Count;
             seen.IntersectWith(alive);
             read.IntersectWith(alive);
             told.IntersectWith(alive);
-            if (seen.Count + read.Count + told.Count != before) Save();
+            gone.IntersectWith(alive);
+            if (seen.Count + read.Count + told.Count + gone.Count != before) Save();
         }
 
         private static NewsItem[] Parse(string json)
@@ -170,7 +177,7 @@ namespace MindGarden
         {
             long at = Now;
             List<NewsItem> fresh = new List<NewsItem>();
-            foreach (NewsItem n in all) if (n.from <= at && (n.until <= 0 || n.until > at)) fresh.Add(n);
+            foreach (NewsItem n in all) if (!gone.Contains(n.Key) && n.from <= at && (n.until <= 0 || n.until > at)) fresh.Add(n);
             fresh.Sort((a, b) => b.from.CompareTo(a.from));
             bool same = fresh.Count == now.Count;
             for (int i = 0; same && i < fresh.Count; i++) same = fresh[i] == now[i];
@@ -208,6 +215,29 @@ namespace MindGarden
             Tell();
         }
 
+        // ---------- 지우기 ----------
+
+        /// <summary>이 휴대폰에서 소식을 지워요</summary>
+        public static void Delete(NewsItem n)
+        {
+            gone.Add(n.Key);
+            Save();
+            Sort();
+        }
+
+        // 읽었고, 받을 선물이 남지 않은 소식
+        private static bool Done(NewsItem n) { return IsRead(n) && (!n.GiftOpen || n.GiftTaken); }
+
+        public static bool AnyDone { get { return now.Exists(Done); } }
+
+        /// <summary>읽은 소식을 모두 지워요. 아직 받지 않은 선물이 있는 소식은 남겨 둬요</summary>
+        public static void DeleteDone()
+        {
+            foreach (NewsItem n in now) if (Done(n)) gone.Add(n.Key);
+            Save();
+            Sort();
+        }
+
         /// <summary>창으로 띄울 중요한 소식. 없으면 null. restOnly면 점검 소식만 (쉬어 가기)</summary>
         public static NewsItem Urgent(bool restOnly)
         {
@@ -233,6 +263,7 @@ namespace MindGarden
             PlayerPrefs.SetString(SeenKey, string.Join(",", seen));
             PlayerPrefs.SetString(ReadKey, string.Join(",", read));
             PlayerPrefs.SetString(ToldKey, string.Join(",", told));
+            PlayerPrefs.SetString(GoneKey, string.Join(",", gone));
             PlayerPrefs.Save();
         }
 

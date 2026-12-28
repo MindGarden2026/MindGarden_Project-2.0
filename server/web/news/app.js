@@ -1,14 +1,16 @@
-// 정원 소식 쓰기 (관리자 페이지)
+// 정원지기 (관리자 페이지): 소식 쓰기. 선물 보내기는 gifts.js에 있어요
 //  - 글은 newsPosts에 하나씩 두고(관리자만 읽어요), 올릴 때마다 지금 보일 것만 모아 news/board 한 장으로 만들어요. 게임은 이 한 장만 읽어요.
 //  - 누가 쓸 수 있는지는 이 페이지가 아니라 server/firestore.rules가 정해요 (admins에 등록된 구글 계정).
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import { getFirestore, collection, doc, getDoc, getDocs, serverTimestamp, writeBatch } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+import { nameOf, openCare, picker, picture, unsent } from './gifts.js';
 
 const $ = id => document.getElementById(id);
 const KINDS = { update: '업데이트', rest: '점검', info: '안내' };
 const MOST = 30;                    // 게임에 보내는 가장 많은 소식 수
-let auth, db, posts = [], now = null, dirty = false, busy = false;
+let auth, db, posts = [], now = null, dirty = false, busy = false, was = '';
+const gifts = picker($('newsGifts'), () => { dirty = true; say(''); show(); });
 
 // ---------- 들어오기 ----------
 
@@ -45,6 +47,7 @@ async function start() {
       await load();
       gate('app');
       open(posts[0] || null);
+      openCare(db);
     } catch (e) {
       console.error(e);
       gate('signin', e.code === 'permission-denied' ? '서버 규칙이 아직 바뀌지 않았어요. 규칙을 먼저 올려 주세요.' : '불러오지 못했어요. 인터넷을 확인하고 다시 해 주세요.');
@@ -72,13 +75,13 @@ async function load() {
   posts.sort((a, b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0));
 }
 
-const blank = () => ({ id: null, kind: 'update', title: '', body: '', from: 0, until: 0, popup: false, version: '', rev: 1, state: 'draft' });
+const blank = () => ({ id: null, kind: 'update', title: '', body: '', from: 0, until: 0, popup: false, version: '', gifts: [], rev: 1, state: 'draft' });
 const seconds = () => Math.floor(Date.now() / 1000);
 
 // 게임이 읽는 한 장. 기간이 끝난 것은 빼고, 예약한 것은 시각과 함께 보내서 게임이 때맞춰 보여 줘요
 export function board(list, at) {
   const items = list.filter(p => p.state === 'live' && (!p.until || p.until > at)).sort((a, b) => b.from - a.from).slice(0, MOST)
-    .map(({ id, kind, title, body, from, until, popup, version, rev }) => ({ id, kind, title, body, from, until, popup, version, rev }));
+    .map(({ id, kind, title, body, from, until, popup, version, gifts, rev }) => ({ id, kind, title, body, from, until, popup, version, gifts, rev }));
   return JSON.stringify({ items });
 }
 
@@ -138,7 +141,7 @@ function read() {
     kind: document.querySelector('[name=kind]:checked').value,
     title: $('title').value.trim(), body: $('body').value.replace(/\r/g, '').trim(),
     from: stamp($('from').value), until: stamp($('until').value),
-    popup: $('popup').checked,
+    popup: $('popup').checked, gifts: gifts.get(),
     version: document.querySelector('[name=kind]:checked').value === 'update' ? $('version').value.trim() : '',
   };
 }
@@ -147,6 +150,8 @@ function wrong(p) {
   if (!p.title) return '제목을 적어 주세요.';
   if (!p.body) return '내용을 적어 주세요.';
   if (p.version && !/^\d+(\.\d+){0,3}$/.test(p.version)) return '버전은 1.1.0처럼 숫자와 점으로 적어 주세요.';
+  if (gifts.wrong()) return gifts.wrong();
+  if (p.gifts.length && !p.until) return '선물을 붙이면 끝나는 때를 꼭 적어 주세요.';
   if (p.until && p.until <= Math.max(p.from, seconds())) return '끝나는 때를 시작과 지금보다 뒤로 정해 주세요.';
   return '';
 }
@@ -160,6 +165,8 @@ function open(p) {
   $('until').value = field(now.until);
   $('popup').checked = now.popup;
   $('version').value = now.version;
+  gifts.set(now.gifts);
+  was = JSON.stringify(gifts.get());
   $('again').checked = false;
   dirty = false;
   say('');
@@ -175,7 +182,7 @@ function list() {
     t.textContent = p.title || '(제목 없음)';
     st.textContent = status(p);
     if (st.textContent === '보이는 중') st.className = 'live';
-    s.append(KINDS[p.kind] + ' · ', st);
+    s.append(KINDS[p.kind] + (p.gifts.length ? ' · 선물 ' + p.gifts.length : '') + ' · ', st);
     b.append(t, s);
     b.onclick = () => { if (leave()) open(p); };
     li.append(b);
@@ -210,6 +217,9 @@ function show() {
   $('pKind').className = 'k ' + p.kind;
   $('pTitle').textContent = p.title || '제목';
   $('pBody').textContent = p.body || '내용';
+  $('pGifts').hidden = !p.gifts.length;
+  $('pGifts').replaceChildren(...p.gifts.map(g => { const d = document.createElement('div'); d.append(picture(g), nameOf(g)); return d; }));
+  $('pOk').textContent = p.gifts.length ? '선물 받기' : '알겠어요';
   $('where').textContent = (p.popup ? '게임을 켜면 이 창이 한 번 떠요. ' : '창은 뜨지 않고, 우편함과 [소식]에서 읽을 수 있어요. ')
     + (p.from > seconds() ? when(p.from) + '부터 보여요.' : '올리면 게임을 새로 켠 사람부터 보여요.');
 }
@@ -222,6 +232,8 @@ $('form').onsubmit = e => {
   e.preventDefault();
   const p = read(), why = wrong(p);
   if (why) return say(why, true);
+  if (p.gifts.length && JSON.stringify(p.gifts) !== (now.state === 'live' ? was : '')
+    && !confirm('모든 사람이 한 번씩 받을 수 있어요.\n' + p.gifts.map(nameOf).join(', ') + '\n\n이대로 올릴까요? 이미 받은 사람은 다시 받지 않아요.')) return;
   if (!p.from) p.from = seconds();
   if (now.state === 'live' && $('again').checked) p.rev = (now.rev || 1) + 1;
   p.state = 'live';
@@ -231,6 +243,7 @@ $('form').onsubmit = e => {
 $('save').onclick = () => {
   const p = read();
   if (!p.title) return say('제목을 적어 주세요.', true);
+  if (gifts.wrong()) return say(gifts.wrong(), true);
   delete p.fresh;
   act(() => commit(p), '저장했어요. 아직 아무에게도 보이지 않아요.', p.id);
 };
@@ -243,6 +256,14 @@ $('remove').onclick = () => {
   act(() => commit(null, now.id), '지웠어요.', null);
 };
 $('new').onclick = () => { if (leave()) { open(null); $('title').focus(); } };
-addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
+function tab(care) {
+  $('news').hidden = care;
+  $('care').hidden = !care;
+  $('tabNews').setAttribute('aria-selected', !care);
+  $('tabGift').setAttribute('aria-selected', care);
+}
+$('tabNews').onclick = () => tab(false);
+$('tabGift').onclick = () => tab(true);
+addEventListener('beforeunload', e => { if (dirty || unsent()) e.preventDefault(); });
 
 start();

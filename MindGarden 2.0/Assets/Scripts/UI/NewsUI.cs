@@ -7,14 +7,18 @@ namespace MindGarden
     // 정원 소식 화면 셋 (소식은 NewsBoard가 받아 와요)
     //  - 목록: 시작 화면과 설정에서 열어요. 우편함의 [정원 소식]은 GuestbookUI가 같은 칸(Draw)을 그려요.
     //  - 읽기: 목록에서 고른 소식 하나. 앱보다 높은 버전의 업데이트면 [스토어 열기]가 보여요.
+    //  - 읽기 창의 [지우기]와 목록의 [읽은 소식 모두 지우기]로 이 휴대폰에서 지울 수 있어요. 받을 선물이 남았으면 한꺼번에 지울 때 남겨 둬요.
+    //  - 소식에 선물이 붙어 있으면 읽기 창에서 받아요. 정원에 넣는 것은 GiftBox가 해요. 우편함의 정원지기 선물도 같은 칸(DrawGifts)을 써요.
     //  - 중요한 소식 창: 관리자가 창으로 띄우기로 한 것만, 정원이 조용할 때 한 번 보여 줘요.
     public class NewsUI : ListWindowUI
     {
         [SerializeField] private HomeController home;
         [SerializeField] private GardenPlotEditor editor;
         [SerializeField] private PlayerMover3D mover;
+        [SerializeField] private GiftBox box;
         [SerializeField] private Sprite updateSprite, restSprite, infoSprite;
 
+        public const string WipeTitle = "읽은 소식을 모두 지울까요?", WipeText = "이 휴대폰에서 지워요. 다시 볼 수 없어요.\n받지 않은 선물이 있는 소식은 남겨 둬요.";
         private const string Store = "https://play.google.com/store/apps/details?id=com.mindgarden2026.mindgarden";
         private const float Height = 1500f, CardHeight = 218f, Quiet = 1.2f, NoticeText = 560f, NoticeButton = 226f;
 
@@ -28,7 +32,14 @@ namespace MindGarden
             public ScrollRect scroll;
         }
 
-        private Window window;
+        private Window window, taken, asking;
+        private Button wipe;
+        private Text askText;
+        private Action askYes;
+        private RectTransform giftRow, takenRow;
+        private Text giftUntil, takenText;
+        private Button take;
+        private NewsItem reading;
         private Sheet reader, notice;
         private RectTransform paper;
         private Button store;
@@ -71,10 +82,19 @@ namespace MindGarden
                 });
             }
             EndPage();
+            FitList(scroll, wipe, NewsBoard.AnyDone, Height - PanelTop - 115f);
+        }
+
+        /// <summary>목록 아래의 모두 지우기 버튼. 지울 것이 없으면 감추고 그만큼 목록을 늘려요. room: 창 바닥에서 목록 위까지</summary>
+        public static void FitList(ScrollRect list, Button button, bool show, float room)
+        {
+            button.gameObject.SetActive(show);
+            float bottom = show ? 176f : 70f;
+            Row(list.viewport, bottom, room - bottom, 62f);
         }
 
         /// <summary>소식이 하나도 없을 때의 글</summary>
-        public static string Nothing { get { return NewsBoard.Failed ? "인터넷에 연결되면 소식이 보여요." : "아직 소식이 없어요."; } }
+        public static string Nothing { get { return NewsBoard.Failed ? "인터넷에 연결되면 소식이 보여요." : "지금은 소식이 없어요."; } }
 
         /// <summary>소식 칸들을 to에 그리고, 끝난 자리를 돌려줘요</summary>
         public float Draw(RectTransform to, float top, Action<NewsItem> pick)
@@ -99,7 +119,18 @@ namespace MindGarden
                 Text more = Line(r, first.Length > 30 ? first.Substring(0, 29) + "…" : first, 30, 142f, 46f, 184f, 46f, TextAnchor.MiddleLeft);
                 more.color = TextSoft;
                 more.supportRichText = false;
-                if (!NewsBoard.IsRead(n)) Dot(r, new Vector2(-38f, -38f));
+                bool fresh = !NewsBoard.IsRead(n);
+                if (fresh) Dot(r, new Vector2(-38f, -38f));
+                if (n.GiftTaken) Line(r, "선물 받음", 29, 26f, 49f, 600f, 46f, TextAnchor.MiddleRight).color = TextSoft;
+                else if (n.GiftOpen)
+                {
+                    Text word;
+                    Image gift = MakeTag(r, out word);
+                    gift.rectTransform.sizeDelta = new Vector2(170f, 54f);
+                    Anchor(gift.rectTransform, Vector2.one, new Vector2(fresh ? -80f : -38f, -26f));
+                    SetSliced(gift, buttonSprite, 3.6f);
+                    word.text = "선물 있음";
+                }
                 top += CardHeight + Gap;
             }
             return top;
@@ -111,16 +142,120 @@ namespace MindGarden
         public void Read(NewsItem n, Action toList)
         {
             back = toList;
+            reading = n;
             ShowWindow(reader.w);
-            bool go = n.NeedsUpdate;
+            bool go = n.NeedsUpdate, gift = n.HasGift && (n.GiftTaken || n.GiftOpen);
             store.gameObject.SetActive(go);
-            float bottom = go ? 214f : 70f;
+            take.gameObject.SetActive(gift);
+            // 단추가 둘이면 나란히 놓아요
+            Place(store, go && gift ? -222f : 0f, go && gift ? 420f : 600f);
+            Place(take, go && gift ? 222f : 0f, go && gift ? 420f : 600f);
+            giftRow.gameObject.SetActive(gift);
+            if (gift) PaintGift(n);
+            float bottom = gift ? 550f : go ? 214f : 70f;
             TopRow(paper, 580f, Height - 580f - bottom, 62f);
             TopRow(reader.scroll.viewport, 24f, Height - 580f - bottom - 48f, 46f);
             Write(reader, n);
             reader.day.text = DayOf(n.from);
             reader.body.alignment = TextAnchor.UpperLeft;
             NewsBoard.MarkRead(n);
+        }
+
+        private static void Place(Button b, float x, float width)
+        {
+            RectTransform r = b.GetComponent<RectTransform>();
+            r.sizeDelta = new Vector2(width, 128f);
+            r.anchoredPosition = new Vector2(x, 62f);
+        }
+
+        // ---------- 지우기 ----------
+
+        // 시작 화면에서도 물어봐야 해서 다른 확인 창을 쓰지 않아요
+        private void Ask(string title, string text, Action yes)
+        {
+            asking.title.text = title;
+            askText.text = text;
+            askYes = yes;
+            ShowWindow(asking);
+        }
+
+        private void AskDelete()
+        {
+            NewsItem n = reading;
+            if (n == null) return;
+            bool lose = n.GiftOpen && !n.GiftTaken;
+            Ask("이 소식을 지울까요?", lose ? "아직 받지 않은 선물이 있어요.\n지우면 선물도 받을 수 없어요." : "이 휴대폰에서 지워요.\n지운 소식은 다시 볼 수 없어요.", () =>
+            {
+                reader.w.root.SetActive(false);
+                NewsBoard.Delete(n);
+                if (back != null) back();
+            });
+        }
+
+        // ---------- 선물 ----------
+
+        private void PaintGift(NewsItem n)
+        {
+            bool known = box.Knows(n.gifts), wait = TutorialState.Due || TutorialState.Running;
+            DrawGifts(giftRow, 60f, n.gifts);
+            DateTime end = DateTimeOffset.FromUnixTimeSeconds(n.until).LocalDateTime;
+            giftUntil.text = n.GiftTaken ? "" : end.Month + "월 " + end.Day + "일까지";
+            take.interactable = known && !wait && !n.GiftTaken;
+            take.GetComponentInChildren<Text>().text = n.GiftTaken ? "선물을 받았어요" : !known ? "새 버전에서 받을 수 있어요" : wait ? "튜토리얼 뒤에 받을 수 있어요" : "선물 받기";
+        }
+
+        /// <summary>선물 칸들을 가운데에 나란히 그려요. 앞서 그린 칸은 지워요. 모르는 물건은 편지 그림으로 보여 줘요</summary>
+        public void DrawGifts(RectTransform parent, float top, GiftPart[] parts)
+        {
+            const string RowName = "Gifts";
+            Transform old = parent.Find(RowName);
+            if (old != null)
+            {
+                old.name = "Old";
+                old.gameObject.SetActive(false);
+                Destroy(old.gameObject);
+            }
+            RectTransform row = NewRect(RowName, parent);
+            TopRow(row, top, 214f, 0f);
+            int count = Mathf.Min(parts.Length, GiftBox.MostParts);
+            for (int i = 0; i < count; i++)
+            {
+                GiftPart g = parts[i];
+                Sprite picture = g != null ? box.PictureOf(g) : null;
+                Image cell = NewRect("Gift", row).gameObject.AddComponent<Image>();
+                SetSliced(cell, disabledSprite, 2f);
+                cell.raycastTarget = false;
+                cell.rectTransform.sizeDelta = new Vector2(256f, 214f);
+                Anchor(cell.rectTransform, new Vector2(0.5f, 1f), new Vector2((i - (count - 1) * 0.5f) * 276f, 0f));
+                Part(cell.rectTransform, picture != null ? picture : infoSprite, 118f, new Vector2(0.5f, 1f), new Vector2(0f, -25f));
+                Line(cell.rectTransform, picture != null ? box.NameOf(g) : "새 물건", 31, 146f, 46f, 14f, 14f, TextAnchor.MiddleCenter);
+            }
+        }
+
+        private void TakeGift()
+        {
+            NewsItem n = reading;
+            if (n == null || !n.GiftOpen || n.GiftTaken)
+            {
+                if (n != null) Read(n, back);       // 읽는 사이에 기간이 끝났어요
+                return;
+            }
+            Receive(GiftBox.NewsKey(n.id), n.gifts);
+            Read(n, back);
+        }
+
+        /// <summary>지금 게임이 모두 아는 선물인지</summary>
+        public bool Knows(GiftPart[] parts) { return box != null && box.Knows(parts); }
+
+        /// <summary>선물을 정원에 넣고, 무엇을 받았는지 창으로 보여 줘요. 이미 받았으면 false</summary>
+        public bool Receive(string key, GiftPart[] parts)
+        {
+            string where = box.Give(key, parts);
+            if (where == null) return false;
+            DrawGifts(takenRow, 0f, parts);
+            takenText.text = where;
+            ShowWindow(taken);
+            return true;
         }
 
         private void Write(Sheet s, NewsItem n)
@@ -153,6 +288,13 @@ namespace MindGarden
 
         private void Announce(NewsItem n)
         {
+            if (n.GiftOpen && !n.GiftTaken)
+            {
+                // 선물이 있으면 바로 받을 수 있게 읽기 창으로 열어요
+                Read(n, OpenList);
+                NewsBoard.MarkTold(n);
+                return;
+            }
             ShowWindow(notice.w);
             Write(notice, n);
             float text = notice.scroll.content.sizeDelta.y;
@@ -273,6 +415,11 @@ namespace MindGarden
         {
             window = MakeWindow(canvas, "정원 소식", Height, () => window.root.SetActive(false));
             MakeScroll(window.panel, 70f, Height - PanelTop - 115f - 70f);
+            wipe = MakeButton("Wipe", window.panel, "읽은 소식 모두 지우기", disabledSprite, null, new Vector2(520f, 92f));
+            SetSliced(wipe.GetComponent<Image>(), disabledSprite, 2.4f);
+            FontLook.Size(wipe.GetComponentInChildren<Text>(), 36);
+            Anchor(wipe.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 66f));
+            wipe.onClick.AddListener(() => Ask(WipeTitle, WipeText, NewsBoard.DeleteDone));
 
             reader = MakeSheet(canvas, Height, 205f, 410f, 486f);
             reader.tag.rectTransform.anchoredPosition += new Vector2(-85f, 0f);
@@ -293,9 +440,27 @@ namespace MindGarden
                 reader.w.root.SetActive(false);
                 if (back != null) back();
             });
+            Button remove = MakeButton("Delete", reader.w.panel, "지우기", disabledSprite, null, new Vector2(156f, 84f));
+            SetSliced(remove.GetComponent<Image>(), disabledSprite, 2.6f);
+            FontLook.Size(remove.GetComponentInChildren<Text>(), 34);
+            Anchor(remove.GetComponent<RectTransform>(), Vector2.one, new Vector2(-62f, -394f));
+            remove.onClick.AddListener(AskDelete);
             store = MakeButton("Store", reader.w.panel, "스토어 열기", buttonSprite, null, new Vector2(600f, 128f));
             Anchor(store.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 62f));
             store.onClick.AddListener(() => Application.OpenURL(Store));
+
+            giftRow = NewRect("GiftRow", reader.w.panel);
+            TopRow(giftRow, 966f, 274f, 0f);
+            Line(giftRow, "함께 온 선물", 32, 0f, 50f, 72f, 500f, TextAnchor.MiddleLeft);
+            giftUntil = Line(giftRow, "", 30, 0f, 50f, 500f, 72f, TextAnchor.MiddleRight);
+            giftUntil.color = TextSoft;
+            take = MakeButton("Take", reader.w.panel, "선물 받기", buttonSprite, disabledSprite, new Vector2(600f, 128f));
+            Anchor(take.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 62f));
+            Text word = take.GetComponentInChildren<Text>();
+            word.rectTransform.offsetMin = new Vector2(24f, 8f);
+            word.rectTransform.offsetMax = new Vector2(-24f, 0f);
+            FitText(word, 26);
+            take.onClick.AddListener(TakeGift);
 
             notice = MakeSheet(canvas, 1010f, 190f, 394f, 470f);
             MakeBody(notice, notice.w.panel, 37);
@@ -303,6 +468,33 @@ namespace MindGarden
             Button ok = MakeButton("Ok", notice.w.panel, "알겠어요", buttonSprite, null, new Vector2(520f, 128f));
             Anchor(ok.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 62f));
             ok.onClick.AddListener(() => notice.w.root.SetActive(false));
+
+            taken = MakeWindow(canvas, "선물을 받았어요", 910f, () => taken.root.SetActive(false));
+            takenRow = NewRect("TakenRow", taken.panel);
+            TopRow(takenRow, 224f, 214f, 0f);
+            takenText = MakeText("Where", taken.panel, 34, TextAnchor.MiddleCenter);
+            FontLook.Lines(takenText, 1.2f);
+            TopRow(takenText.rectTransform, 458f, 236f, 70f);
+            FitText(takenText, 24);
+            Button thanks = MakeButton("Thanks", taken.panel, "고마워요", buttonSprite, null, new Vector2(520f, 128f));
+            Anchor(thanks.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 62f));
+            thanks.onClick.AddListener(() => taken.root.SetActive(false));
+
+            asking = MakeWindow(canvas, "", 620f, () => asking.root.SetActive(false));
+            askText = MakeText("Text", asking.panel, 36, TextAnchor.MiddleCenter);
+            FontLook.Lines(askText, 1.2f);
+            TopRow(askText.rectTransform, 214f, 180f, 80f);
+            FitText(askText, 26);
+            Button keep = MakeButton("Keep", asking.panel, "그대로 두기", disabledSprite, null, new Vector2(420f, 128f));
+            Anchor(keep.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(-222f, 66f));
+            keep.onClick.AddListener(() => asking.root.SetActive(false));
+            Button yes = MakeButton("Yes", asking.panel, "지우기", buttonSprite, null, new Vector2(420f, 128f));
+            Anchor(yes.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(222f, 66f));
+            yes.onClick.AddListener(() =>
+            {
+                asking.root.SetActive(false);
+                if (askYes != null) askYes();
+            });
         }
     }
 }

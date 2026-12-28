@@ -919,9 +919,14 @@ namespace MindGarden.EditorTools
 
             // ---------- 시작 화면 ----------
             new GameObject("NewsBoard").AddComponent<NewsBoard>();
+            GiftBox giftBox = new GameObject("GiftBox").AddComponent<GiftBox>();
+            Set(giftBox, "keeper", keeper);
+            Set(giftBox, "plants", plants_);
+            Set(giftBox, "sunSprite", IconSprite(GardenArt + "MG_Icon_Sunshine.png"));
             NewsUI newsUi = new GameObject("NewsUI").AddComponent<NewsUI>();
             SetKit(newsUi);
             Set(newsUi, "home", home);
+            Set(newsUi, "box", giftBox);
             Set(newsUi, "editor", plotEditor);
             Set(newsUi, "mover", mover);
             Set(newsUi, "updateSprite", IconSprite("Assets/Art/UI/Stickers/MG_Sticker_Star.png"));

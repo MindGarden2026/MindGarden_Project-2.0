@@ -11,7 +11,7 @@ namespace MindGarden
     //  - 한 사람당 한 장이에요. 다시 남기면 앞의 인사가 바뀌어요.
     //  - 글은 적을 수 없어요. 정해진 문구 번호와 스티커 번호만 오가요.
     //  - 읽고 지우는 것은 주인만, 쓰는 것은 친구만 할 수 있어요 (server/firestore.rules).
-    //  - 수확물 선물은 GuestbookGifts.cs에 있어요. 우편함 하나에 같이 들어와서 같은 창구를 써요.
+    //  - 수확물 선물은 GuestbookGifts.cs에, 정원지기의 선물은 GuestbookCare.cs에 있어요. 우편함 하나에 같이 들어와서 같은 창구를 써요.
     public partial class GuestbookServer
     {
         public enum PostAnswer { Ok, Closed, Failed }
@@ -88,6 +88,7 @@ namespace MindGarden
                 }
                 entries = list;
                 await LoadGifts(me);
+                await LoadCares(me);
                 Loaded = true;
             }
             catch (Exception e)
@@ -144,6 +145,33 @@ namespace MindGarden
             }
         }
 
+        // 이미 본 인사
+        private static bool Done(GuestbookEntry e) { return e.createdUnix <= Seen; }
+
+        public bool AnyDone { get { return entries.Exists(Done); } }
+
+        /// <summary>이미 본 인사를 모두 지워요. 보는 사이에 새로 온 인사와 받지 않은 선물은 남겨 둬요</summary>
+        public async void DeleteDone()
+        {
+            List<GuestbookEntry> old = entries.FindAll(Done);
+            if (old.Count == 0) return;
+            entries.RemoveAll(Done);
+            Tell();
+            try
+            {
+                string me = await ServerSession.EnsureReadyAsync();
+                if (me == null) throw new Exception("서버에 연결하지 못했어요");
+                WriteBatch batch = FirebaseFirestore.DefaultInstance.StartBatch();
+                foreach (GuestbookEntry e in old) batch.Delete(Of(me).Document(e.fromId));
+                await batch.CommitAsync();
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[서버] 인사를 지우지 못해서 다시 불러와요: " + e.Message);
+                await RefreshAsync();
+            }
+        }
+
         /// <summary>목록에서만 빼요 (차단하면 서버에서는 FriendServer가 지워요)</summary>
         public void Forget(string fromId)
         {
@@ -155,6 +183,7 @@ namespace MindGarden
         {
             entries.Clear();
             ClearGifts();
+            ClearCares();
             Loaded = false;
             PlayerPrefs.DeleteKey(SeenKey);
             Tell();
@@ -167,6 +196,7 @@ namespace MindGarden
             {
                 long at = entries.Count > 0 ? entries[0].createdUnix : 0;
                 foreach (GiftEntry g in gifts) at = Math.Max(at, g.createdUnix);
+                foreach (CareGift c in cares) at = Math.Max(at, c.createdUnix);
                 return at;
             }
         }

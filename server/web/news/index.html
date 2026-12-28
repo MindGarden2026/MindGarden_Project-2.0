@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>정원 소식 쓰기</title>
+<title>정원지기</title>
 <link rel="icon" href="info.png">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -12,7 +12,7 @@
 <section class="gate" id="gate">
   <div id="wait"><p>불러오고 있어요.</p></div>
   <div id="signin" hidden>
-    <h1>정원 소식 쓰기</h1>
+    <h1>정원지기</h1>
     <p>몽이네 정원의 관리자만 쓸 수 있어요.</p>
     <button class="b go" id="google">구글 계정으로 로그인</button>
   </div>
@@ -34,13 +34,13 @@
 </section>
 
 <div id="app" hidden>
-<header><h1>정원 소식 쓰기</h1><span id="who"></span><button data-out>로그아웃</button></header>
-<main>
+<header><h1>정원지기</h1><div class="tabs" role="tablist"><button role="tab" id="tabNews" aria-selected="true">소식 쓰기</button><button role="tab" id="tabGift" aria-selected="false">선물 보내기</button></div><span id="who"></span><button data-out>로그아웃</button></header>
+<main id="news">
 <nav aria-label="소식 목록">
   <button class="b go new" id="new">새 소식 쓰기</button>
   <ul id="list"></ul>
 </nav>
-<form id="form" autocomplete="off">
+<form id="form" novalidate autocomplete="off">
   <fieldset><legend>종류</legend>
     <div class="kinds">
       <label><input type="radio" name="kind" value="update">업데이트</label>
@@ -52,12 +52,15 @@
     <input id="title" type="text" maxlength="24"><p class="hint" id="titleCount"></p></fieldset>
   <fieldset><label class="t" for="body">내용</label>
     <textarea id="body" maxlength="500"></textarea><p class="hint" id="bodyCount"></p></fieldset>
+  <fieldset id="newsGifts"><legend>선물 붙이기 (3가지까지, 없어도 돼요)</legend>
+    <ul class="g"></ul><button type="button" class="b add">선물 넣기</button>
+    <p class="hint">소식을 보는 모든 사람이 한 번씩 받을 수 있어요. 햇살은 500, 씨앗과 수확물은 20개, 가구는 5개까지예요. 이미 가진 옷과 벽지는 그 값만큼 햇살로 바뀌어요.</p></fieldset>
   <fieldset><legend>보일 기간</legend>
     <div class="row">
       <div><label for="from">시작</label><input id="from" type="datetime-local"></div>
       <div><label for="until">끝</label><input id="until" type="datetime-local"></div>
     </div>
-    <p class="hint">시작을 비우면 올리는 즉시, 끝을 비우면 직접 내릴 때까지 보여요.</p></fieldset>
+    <p class="hint">시작을 비우면 올리는 즉시, 끝을 비우면 직접 내릴 때까지 보여요. 선물을 붙이면 끝나는 때를 꼭 적어요.</p></fieldset>
   <fieldset id="versionBox"><label class="t" for="version">새 버전 번호 (없어도 돼요)</label>
     <input id="version" type="text" inputmode="decimal" maxlength="12" placeholder="예: 1.1.0">
     <p class="hint">적으면 이보다 낮은 버전을 쓰는 사람에게만 [스토어 열기] 단추가 보여요.</p></fieldset>
@@ -72,10 +75,28 @@
   <p class="say" id="say" role="status"></p>
 </form>
 <aside><h2>게임에서 이렇게 보여요</h2>
-  <div class="game"><img id="pic" alt=""><br><span class="k" id="pKind"></span><h3 id="pTitle"></h3><p id="pBody"></p><div class="ok">알겠어요</div></div>
+  <div class="game"><img id="pic" alt=""><br><span class="k" id="pKind"></span><h3 id="pTitle"></h3><p id="pBody"></p><div class="gi" id="pGifts"></div><div class="ok" id="pOk">알겠어요</div></div>
   <p class="where" id="where"></p>
 </aside>
 </main>
+<div class="one" id="care" hidden>
+<form id="careForm" novalidate autocomplete="off">
+  <fieldset><label class="t" for="code">받을 사람의 친구 코드</label>
+    <div class="who"><input id="code" type="text" maxlength="9" placeholder="예: ABCD-2345"><button type="button" class="b" id="find">찾기</button></div>
+    <p class="hint">[친구] 창의 [내 정보]에 있는 여덟 글자예요. 친구 기능을 켠 사람에게만 보낼 수 있어요.</p>
+    <p class="found" id="found" role="status" hidden></p></fieldset>
+  <fieldset id="careGifts"><legend>선물 (3가지까지)</legend>
+    <ul class="g"></ul><button type="button" class="b add">선물 넣기</button>
+    <p class="hint">햇살은 500, 씨앗과 수확물은 20개, 가구는 5개까지예요.</p></fieldset>
+  <fieldset><label class="t" for="words">함께 보일 한마디</label><select id="words"></select></fieldset>
+  <fieldset><label class="t" for="reason">보내는 까닭 (관리자만 볼 수 있어요)</label>
+    <input id="reason" type="text" maxlength="60"><p class="hint">이름이나 연락처는 적지 말아 주세요.</p></fieldset>
+  <div class="acts"><button type="submit" class="b go" id="give">선물 보내기</button></div>
+  <p class="hint">30일 안에 받지 않으면 사라져요.</p>
+  <p class="say" id="careSay" role="status"></p>
+</form>
+<section><h2>보낸 기록</h2><ul class="log" id="log"></ul></section>
+</div>
 </div>
 <script type="module" src="app.js"></script>
 </body>

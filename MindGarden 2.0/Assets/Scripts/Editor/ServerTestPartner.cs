@@ -153,6 +153,13 @@ namespace MindGarden
                 open += await Tries("써 둔 소식 보기", p.db.Collection("newsPosts").Limit(5).GetSnapshotAsync(Source.Server));
                 open += await Tries("소식 새로 쓰기", p.db.Collection("newsPosts").Document("test").SetAsync(new Dictionary<string, object> { { "title", "시험" } }));
                 open += await Tries("나를 관리자로 등록하기", p.db.Collection("admins").Document(p.uid).SetAsync(new Dictionary<string, object> { { "note", "owner" } }));
+                open += await Tries("나에게 선물 보내기", p.db.Collection("careGifts").Document("test").SetAsync(new Dictionary<string, object>
+                {
+                    { "to", p.uid }, { "gifts", new List<object> { new Dictionary<string, object> { { "type", "sun" }, { "id", "" }, { "count", 500 } } } },
+                    { "words", "gift" }, { "state", "waiting" }, { "until", 4102444800L }, { "createdAt", FieldValue.ServerTimestamp },
+                }));
+                open += await Tries("남이 받은 운영자 선물 보기", p.db.Collection("careGifts").WhereEqualTo("to", me).GetSnapshotAsync(Source.Server));
+                open += await Tries("선물을 보낸 까닭 보기", p.db.Collection("careNotes").Limit(5).GetSnapshotAsync(Source.Server));
                 DocumentSnapshot friend = await p.User(p.uid).Collection("friends").Document(me).GetSnapshotAsync(Source.Server);
                 if (!friend.Exists)
                 {

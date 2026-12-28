@@ -402,6 +402,7 @@ namespace MindGarden
                 await Collect(all, Db.Collection("friendRequests").WhereEqualTo("to", me));
                 await Collect(all, Db.Collection("guestbooks").Document(me).Collection("entries"));
                 await Collect(all, Db.Collection("gifts").Document(me).Collection("entries"));
+                await Collect(all, Db.Collection("careGifts").WhereEqualTo("to", me));
                 all.Add(Db.Collection("gardens").Document(me));
                 all.Add(Db.Collection("pushTokens").Document(me));
                 all.Add(User(me));

@@ -165,14 +165,29 @@ service cloud.firestore {
           && request.auth.token.firebase.sign_in_provider == 'google.com'
           && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
+    // 정원지기의 선물: 세 가지까지. 개수의 한도는 게임(GiftBox.cs)과 관리자 페이지(gifts.js)에도 같이 있어요
+    function goodGift(g) {
+      return g.keys().hasOnly(['type', 'id', 'count']) && g.keys().hasAll(['type', 'id', 'count'])
+          && g.count is int && g.count >= 1
+          && ((g.type == 'sun' && g.id == '' && g.count <= 500)
+           || (g.type in ['seed', 'item'] && goodId(g.id) && g.count <= 20)
+           || (g.type == 'shop' && goodId(g.id) && g.count <= 5));
+    }
+    function goodGifts(l) {
+      return l is list && l.size() <= 3
+          && (l.size() < 1 || goodGift(l[0]))
+          && (l.size() < 2 || goodGift(l[1]))
+          && (l.size() < 3 || goodGift(l[2]));
+    }
     function goodPost(d) {
-      return d.keys().hasOnly(['kind', 'title', 'body', 'from', 'until', 'popup', 'version', 'rev', 'state', 'updatedAt'])
-          && d.keys().hasAll(['kind', 'title', 'body', 'from', 'until', 'popup', 'version', 'rev', 'state', 'updatedAt'])
+      return d.keys().hasOnly(['kind', 'title', 'body', 'from', 'until', 'popup', 'version', 'gifts', 'rev', 'state', 'updatedAt'])
+          && d.keys().hasAll(['kind', 'title', 'body', 'from', 'until', 'popup', 'version', 'gifts', 'rev', 'state', 'updatedAt'])
           && d.kind in ['update', 'rest', 'info']
           && d.title is string && d.title.size() >= 1 && d.title.size() <= 24
           && d.body is string && d.body.size() <= 500
           && d.from is int && d.until is int && d.popup is bool
           && d.version is string && d.version.size() <= 20
+          && goodGifts(d.gifts) && (d.gifts.size() == 0 || d.state != 'live' || d.until > 0)
           && d.rev is int && d.rev >= 1
           && d.state in ['draft', 'live', 'down']
           && d.updatedAt == request.time;
@@ -192,6 +207,36 @@ service cloud.firestore {
     match /newsPosts/{id} {
       allow read, delete: if isAdmin();
       allow create, update: if isAdmin() && goodId(id) && goodPost(request.resource.data);
+    }
+
+    // ---------- 정원지기가 한 사람에게 보낸 선물: 보내고 거두는 것은 관리자만, 받는 것은 받는 사람만 한 번 ----------
+    match /careGifts/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.to == request.auth.uid);
+      allow create: if isAdmin() && goodId(id)
+                    && request.resource.data.keys().hasOnly(['to', 'gifts', 'words', 'state', 'until', 'createdAt'])
+                    && request.resource.data.to is string
+                    && exists(/databases/$(database)/documents/users/$(request.resource.data.to))
+                    && goodGifts(request.resource.data.gifts) && request.resource.data.gifts.size() >= 1
+                    && goodId(request.resource.data.words)
+                    && request.resource.data.state == 'waiting'
+                    && request.resource.data.until is int
+                    && request.resource.data.createdAt == request.time;
+      allow update: if resource.data.state == 'waiting'
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'takenAt'])
+                    && request.resource.data.takenAt == request.time
+                    && ((isMe(resource.data.to) && request.resource.data.state == 'taken' && request.time.toMillis() < resource.data.until * 1000)
+                     || (isAdmin() && request.resource.data.state == 'back'));
+      // 받는 사람은 서버 정보를 지울 때 함께 지워요
+      allow delete: if isMe(resource.data.to) || isAdmin();
+    }
+    // 누구에게 왜 보냈는지 (받는 사람에게는 보이지 않아요)
+    match /careNotes/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if isAdmin() && goodId(id)
+                    && request.resource.data.keys().hasOnly(['code', 'adj', 'animal', 'reason', 'createdAt'])
+                    && goodCode(request.resource.data.code) && goodNick(request.resource.data)
+                    && request.resource.data.reason is string && request.resource.data.reason.size() <= 100
+                    && request.resource.data.createdAt == request.time;
     }
 
     // ---------- 신고: 남기기만 하고 아무도 읽을 수 없어요 (콘솔에서만 확인) ----------
