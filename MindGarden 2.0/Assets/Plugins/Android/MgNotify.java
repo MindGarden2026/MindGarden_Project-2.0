@@ -25,6 +25,7 @@ public final class MgNotify {
     private MgNotify() {}
 
     static final int TEST = 900;                    // 시험용 번호. 게임에 들어와도 거두지 않아요
+    static final int MAIL = 2;                      // 친구의 인사와 선물 (MgPushService.java)
     static final String ID = "mg_id";
     private static final String STORE = "mg_notify", CHANNEL = "garden";
 
@@ -61,6 +62,7 @@ public final class MgNotify {
             forget(a, id);
         }
         m.cancelAll();
+        MgPush.opened(a);
     }
 
     public static void openSettings() {
@@ -120,7 +122,7 @@ public final class MgNotify {
     static void show(Context c, int id, String title, String text) {
         NotificationManager m = c.getSystemService(NotificationManager.class);
         NotificationChannel channel = new NotificationChannel(CHANNEL, "정원 소식", NotificationManager.IMPORTANCE_DEFAULT);
-        channel.setDescription("식물이 다 자랐을 때와 몽이의 안부");
+        channel.setDescription("식물이 다 자랐을 때, 몽이의 안부, 친구의 인사와 선물");
         channel.setShowBadge(false);        // 앱 아이콘에 빨간 점을 달지 않아요
         m.createNotificationChannel(channel);
 

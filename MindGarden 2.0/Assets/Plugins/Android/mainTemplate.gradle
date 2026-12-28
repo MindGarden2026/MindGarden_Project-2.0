@@ -9,6 +9,8 @@ dependencies {
     implementation 'androidx.credentials:credentials:1.3.0'
     implementation 'androidx.credentials:credentials-play-services-auth:1.3.0'
     implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
+// 친구 소식 알림 (Assets/Plugins/Android/MgPush.java). Firebase를 올리면 같은 BoM의 버전으로 맞춰 주세요
+    implementation 'com.google.firebase:firebase-messaging:26.0.1'
 // Android Resolver Dependencies Start
     implementation 'com.google.android.gms:play-services-base:18.11.1' // Assets/Firebase/Editor/AppDependencies.xml:16
     implementation 'com.google.firebase:firebase-analytics:24.0.0' // Assets/Firebase/Editor/FirestoreDependencies.xml:14

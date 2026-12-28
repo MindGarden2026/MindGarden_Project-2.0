@@ -112,6 +112,7 @@ namespace MindGarden
                 });
                 if (await Task.WhenAny(write, Task.Delay(TimeoutMs)) != write) return PostAnswer.Failed;
                 await write;
+                PushMail.Tell(ownerId, false);
                 return PostAnswer.Ok;
             }
             catch (FirestoreException e)

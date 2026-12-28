@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace MindGarden
 {
-    // 휴대폰 알림: 식물이 다 자랐을 때와 몽이의 안부
+    // 휴대폰 알림: 식물이 다 자랐을 때와 몽이의 안부 (친구의 인사와 선물은 PushMail.cs)
     //  - 게임을 나갈 때 앞으로 보낼 것을 맡기고, 들어오면 모두 거둬요. 게임을 하는 동안에는 뜨지 않아요.
     //  - 식물은 첫 번째가 다 자란 뒤 한 시간 안에 자라는 것까지 모아서 한 번만 알려요.
     //  - 안부는 하루 한 번, 사흘까지만 보내고 다시 들어올 때까지 쉬어요.
@@ -18,7 +18,7 @@ namespace MindGarden
         [SerializeField] private ConfirmUI confirm;
         [SerializeField] private SeedPickerUI messages;     // 안내 문구를 띄워 주는 곳
 
-        private const string PlantKey = "notice_plant", MongiKey = "notice_mongi", HourKey = "notice_hour", AskedKey = "notice_asked";
+        private const string PlantKey = "notice_plant", MongiKey = "notice_mongi", FriendKey = "notice_friend", HourKey = "notice_hour", AskedKey = "notice_asked";
         private const int QuietFrom = 21, QuietTo = 8;      // MgNotifyReceiver.java와 같아야 해요
         private const int PlantId = 1, MongiId = 10, MongiDays = 3;     // 10번부터는 안부예요 (MgNotifyReceiver.java)
         private const float AskDelay = 2.5f;
@@ -30,6 +30,7 @@ namespace MindGarden
 
         public static bool PlantOn { get { return PlayerPrefs.GetInt(PlantKey, 0) == 1; } }
         public static bool MongiOn { get { return PlayerPrefs.GetInt(MongiKey, 0) == 1; } }
+        public static bool FriendOn { get { return PlayerPrefs.GetInt(FriendKey, 0) == 1; } }
         /// <summary>안부를 받을 시간 (HourNames의 순서)</summary>
         public static int HourIndex
         {
@@ -74,6 +75,7 @@ namespace MindGarden
 
         public void SetPlant(bool on) { Set(PlantKey, on); }
         public void SetMongi(bool on) { Set(MongiKey, on); }
+        public void SetFriend(bool on) { Set(FriendKey, on); }
 
         private void Set(string key, bool on)
         {
@@ -81,6 +83,7 @@ namespace MindGarden
             PlayerPrefs.SetInt(AskedKey, 1);        // 직접 골랐으니 다시 묻지 않아요
             PlayerPrefs.Save();
             if (on) StartCoroutine(Permit(null));
+            else if (Changed != null) Changed();
         }
 
         public void OpenPhoneSettings() { PhoneNotice.OpenSettings(); }

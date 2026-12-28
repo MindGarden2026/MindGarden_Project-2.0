@@ -12,6 +12,18 @@ public final class MgNotifyReceiver extends BroadcastReceiver {
     private static final int FIRST_HELLO = 10;                    // 10번부터는 몽이의 안부
     private static final long TOO_LATE = 3L * 60L * 60L * 1000L;
 
+    // 조용한 시간이면 아침 8시의 시각, 아니면 0
+    static long morning() {
+        Calendar now = Calendar.getInstance();
+        int hour = now.get(Calendar.HOUR_OF_DAY);
+        if (hour < QUIET_FROM && hour >= QUIET_TO) return 0L;
+        if (hour >= QUIET_FROM) now.add(Calendar.DAY_OF_MONTH, 1);
+        now.set(Calendar.HOUR_OF_DAY, QUIET_TO);
+        now.set(Calendar.MINUTE, 0);
+        now.set(Calendar.SECOND, 0);
+        return now.getTimeInMillis();
+    }
+
     @Override
     public void onReceive(Context c, Intent intent) {
         try {
@@ -23,19 +35,10 @@ public final class MgNotifyReceiver extends BroadcastReceiver {
             if (p == null) return;
             MgNotify.forget(c, id);
             if (id != MgNotify.TEST) {
-                Calendar now = Calendar.getInstance();
-                int hour = now.get(Calendar.HOUR_OF_DAY);
-                boolean quiet = hour >= QUIET_FROM || hour < QUIET_TO;
-                boolean hello = id >= FIRST_HELLO;
-                if (hello && (quiet || now.getTimeInMillis() - Long.parseLong(p[0]) > TOO_LATE)) return;      // 때를 놓친 안부는 보내지 않아요
-                if (quiet) {
-                    if (hour >= QUIET_FROM) now.add(Calendar.DAY_OF_MONTH, 1);
-                    now.set(Calendar.HOUR_OF_DAY, QUIET_TO);
-                    now.set(Calendar.MINUTE, 0);
-                    now.set(Calendar.SECOND, 0);
-                    MgNotify.put(c, id, now.getTimeInMillis(), p[1], p[2]);
-                    return;
-                }
+                long morning = morning();
+                boolean quiet = morning > 0, hello = id >= FIRST_HELLO;
+                if (hello && (quiet || System.currentTimeMillis() - Long.parseLong(p[0]) > TOO_LATE)) return;      // 때를 놓친 안부는 보내지 않아요
+                if (quiet) { MgNotify.put(c, id, morning, p[1], p[2]); return; }
             }
             MgNotify.show(c, id, p[1], p[2]);
         } catch (RuntimeException e) {

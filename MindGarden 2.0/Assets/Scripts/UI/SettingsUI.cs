@@ -171,7 +171,7 @@ namespace MindGarden
         private void FillNotices()
         {
             Header("휴대폰 알림");
-            bool any = GardenNotices.PlantOn || GardenNotices.MongiOn;
+            bool any = GardenNotices.PlantOn || GardenNotices.MongiOn || GardenNotices.FriendOn;
             if (any && RestMode.On) Note("[쉬어 가기]를 켜 두어서 지금은 알림도 쉬고 있어요.", 60f);
             else if (any && !notices.Allowed)
             {
@@ -193,7 +193,9 @@ namespace MindGarden
                 }
                 Line(card, "며칠 쉬는 동안에는 안부도 같이 쉬어요.", 30, 172f, 46f, 40f, 40f, TextAnchor.MiddleLeft).color = TextSoft;
             }
-            Note("· 밤 9시부터 아침 8시까지는 보내지 않아요.\n· 기분이나 일기 이야기는 알림에 적지 않아요.\n· [쉬어 가기]를 켜면 알림도 모두 쉬어요.\n· 알림은 휴대폰 안에서만 만들어요.\n· 휴대폰이 배터리를 아끼느라 조금 늦을 수 있어요.", 290f);
+            if (ServerConfig.UseServer) Toggle("친구의 인사와 선물", GardenNotices.FriendOn, () => notices.SetFriend(!GardenNotices.FriendOn), "누가 남겼는지는 알림에 적지 않아요.");
+            else Note("[친구]에서 친구 기능을 켜면 친구의 인사와 선물도\n알림으로 받을 수 있어요.", 112f);
+            Note("· 밤 9시부터 아침 8시까지는 보내지 않아요.\n· 기분이나 일기 이야기는 알림에 적지 않아요.\n· [쉬어 가기]를 켜면 알림도 모두 쉬어요.\n· 친구 소식만 서버를 거치고, 나머지는 휴대폰 안에서 만들어요.\n· 휴대폰이 배터리를 아끼느라 조금 늦을 수 있어요.", 290f);
         }
 
         // ---------- 내 기록 ----------
@@ -286,8 +288,8 @@ namespace MindGarden
             Header("무엇이 어디에 저장되나요");
             Note("이 기기에만\n · 마음 기록과 일기 (잠가서 저장해요)\n · 몽이가 부르는 이름, 친구 메모, 고른 날씨 지역\n · 잠금 비밀번호 (알아볼 수 없게 바꿔서 저장해요)\n\n"
                 + "구글 계정을 연결했을 때만 서버에 (나만 볼 수 있어요)\n · 구글 메일 주소\n · 밭과 식물, 햇살, 씨앗과 수확물, 가구, 옷, 도감\n · 반려동물과 집, 방에 지어 준 이름\n\n"
-                + "친구 기능을 켰을 때만 서버에\n · 닉네임과 친구 코드, 옷차림\n · 정원의 가구와 집, 나무, 반려동물의 종류와 색\n · 친구 목록, 정해진 문구로 남긴 인사, 수확물 선물\n\n"
-                + "동네 날씨를 켜면 고른 지역의 칸 번호로 날씨를 물어봐요.\n휴대폰의 위치는 쓰지 않아요.", 895f);
+                + "친구 기능을 켰을 때만 서버에\n · 닉네임과 친구 코드, 옷차림\n · 정원의 가구와 집, 나무, 반려동물의 종류와 색\n · 친구 목록, 정해진 문구로 남긴 인사, 수확물 선물\n · 친구 소식 알림을 켰을 때만, 알림을 받을 주소\n\n"
+                + "동네 날씨를 켜면 고른 지역의 칸 번호로 날씨를 물어봐요.\n휴대폰의 위치는 쓰지 않아요.", 940f);
 
             Header("다시 보기");
             RectTransform again = Card(130f);

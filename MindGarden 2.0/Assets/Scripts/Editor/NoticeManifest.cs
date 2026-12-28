@@ -8,10 +8,12 @@ namespace MindGarden.EditorTools
     // 휴대폰 알림에 필요한 것을 빌드할 때 넣어요.
     //  - 알림 권한 (안드로이드 13부터 물어봐요), 휴대폰을 껐다 켠 뒤 맡겨 둔 알림을 되살리는 권한
     //  - 시간이 되면 알림을 띄우는 곳 (MgNotifyReceiver.java)
+    //  - 친구 소식을 받는 곳 (MgPushService.java). 알림을 켜기 전에는 구글에 알림 주소를 만들지 않아요
     //  - 화면 맨 위에 보이는 작은 발바닥 그림 (한 가지 색이어야 해요)
     public class NoticeManifest : IPostGenerateGradleAndroidProject
     {
         private const string Ns = "http://schemas.android.com/apk/res/android";
+        private const string Push = "com.mindgarden2026.mg.MgPushService", AutoInit = "firebase_messaging_auto_init_enabled";
         private const string Receiver = "com.mindgarden2026.mg.MgNotifyReceiver";
 
         public int callbackOrder { get { return 102; } }
@@ -40,6 +42,20 @@ namespace MindGarden.EditorTools
                 filter.AppendChild(Make(doc, "action", "android.intent.action.MY_PACKAGE_REPLACED"));
                 r.AppendChild(filter);
                 app.AppendChild(r);
+            }
+            if (Find(app, "service", Push) == null)
+            {
+                XmlElement s = Make(doc, "service", Push), filter = doc.CreateElement("intent-filter");
+                Put(doc, s, "exported", "false");
+                filter.AppendChild(Make(doc, "action", "com.google.firebase.MESSAGING_EVENT"));
+                s.AppendChild(filter);
+                app.AppendChild(s);
+            }
+            if (Find(app, "meta-data", AutoInit) == null)
+            {
+                XmlElement m = Make(doc, "meta-data", AutoInit);
+                Put(doc, m, "value", "false");
+                app.AppendChild(m);
             }
             doc.Save(file);
         }

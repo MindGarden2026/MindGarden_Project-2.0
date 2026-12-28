@@ -64,3 +64,7 @@ google-services.json.meta
 
 # 다시 나눠 줄 수 없는 글꼴 (온글잎) - 각자 Assets/Fonts에 넣어요
 **/Assets/Fonts/Ownglyph_*
+
+# 친구 소식 중계의 비밀 열쇠와 임시 파일
+*push-key*.json
+.wrangler/

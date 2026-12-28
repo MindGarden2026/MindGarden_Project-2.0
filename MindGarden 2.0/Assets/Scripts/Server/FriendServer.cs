@@ -401,6 +401,7 @@ namespace MindGarden
                 await Collect(all, Db.Collection("guestbooks").Document(me).Collection("entries"));
                 await Collect(all, Db.Collection("gifts").Document(me).Collection("entries"));
                 all.Add(Db.Collection("gardens").Document(me));
+                all.Add(Db.Collection("pushTokens").Document(me));
                 all.Add(User(me));
                 if (!keep) all.Add(Db.Collection("saves").Document(me));
                 for (int i = 0; i < all.Count; i += 200)

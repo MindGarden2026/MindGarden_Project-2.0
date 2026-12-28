@@ -145,6 +145,8 @@ namespace MindGarden
                 open += await Tries("코드 하나 더 갖기", p.db.Collection("friendCodes").Document(PlayerProfile.RandomFriendCode()).SetAsync(new Dictionary<string, object> { { "uid", p.uid } }));
                 open += await Tries("엉뚱한 곳에 쓰기", p.db.Collection("connectionTest").Document(p.uid).SetAsync(new Dictionary<string, object> { { "a", 1 } }));
                 open += await Tries("남의 선물함 훑어보기", p.db.Collection("gifts").Document(me).Collection("entries").GetSnapshotAsync(Source.Server));
+                open += await Tries("남의 알림 주소 보기", p.db.Collection("pushTokens").Document(me).GetSnapshotAsync(Source.Server));
+                open += await Tries("남의 알림 주소 바꾸기", p.db.Collection("pushTokens").Document(me).SetAsync(new Dictionary<string, object> { { "token", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, { "updatedAt", FieldValue.ServerTimestamp } }));
                 open += await Tries("선물 네 개 넣기", p.db.Collection("gifts").Document(me).Collection("entries").Document(p.uid).SetAsync(new Dictionary<string, object> { { "adj", 9 }, { "animal", 10 }, { "itemId", "carrot" }, { "count", 4 }, { "createdAt", FieldValue.ServerTimestamp } }));
                 open += await Tries("다른 사람 이름으로 선물하기", p.db.Collection("gifts").Document(me).Collection("entries").Document("nobody").SetAsync(new Dictionary<string, object> { { "adj", 9 }, { "animal", 10 }, { "itemId", "carrot" }, { "count", 1 }, { "createdAt", FieldValue.ServerTimestamp } }));
                 DocumentSnapshot friend = await p.User(p.uid).Collection("friends").Document(me).GetSnapshotAsync(Source.Server);

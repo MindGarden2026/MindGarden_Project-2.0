@@ -1,0 +1,7 @@
+name = "mindgarden-push"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+# 비밀이 아니에요. 비밀 열쇠(SERVICE_ACCOUNT)는 여기에 적지 말고 README의 방법으로 넣어 주세요.
+FIREBASE_PROJECT_ID = "mindgarden-b78ca"

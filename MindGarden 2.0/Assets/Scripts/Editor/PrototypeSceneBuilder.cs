@@ -888,6 +888,7 @@ namespace MindGarden.EditorTools
             Set(notices, "confirm", confirm);
             Set(notices, "messages", picker);
             Set(settingsUi, "notices", notices);
+            Set(notices.gameObject.AddComponent<PushMail>(), "notices", notices);
 
             BackKey back = new GameObject("BackKey").AddComponent<BackKey>();
             Set(back, "home", home);

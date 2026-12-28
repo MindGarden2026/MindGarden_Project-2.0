@@ -106,6 +106,7 @@ namespace MindGarden
                 });
                 if (!put) return GiftAnswer.Pending;
                 RememberGift(ownerId);
+                PushMail.Tell(ownerId, true);
                 return GiftAnswer.Ok;
             }
             catch (Exception e)

@@ -148,6 +148,16 @@ service cloud.firestore {
       allow delete: if isMe(owner) || isMe(from);
     }
 
+    // ---------- 친구 소식 알림을 받을 휴대폰 주소: 본인만. 중계 서버(server/push)는 이 규칙을 거치지 않고 읽어요 ----------
+    match /pushTokens/{uid} {
+      allow get, delete: if isMe(uid);
+      allow create, update: if isMe(uid)
+                            && request.resource.data.keys().hasOnly(['token', 'updatedAt'])
+                            && request.resource.data.token is string
+                            && request.resource.data.token.size() >= 20 && request.resource.data.token.size() <= 4096
+                            && request.resource.data.updatedAt == request.time;
+    }
+
     // ---------- 신고: 남기기만 하고 아무도 읽을 수 없어요 (콘솔에서만 확인) ----------
     match /reports/{id} {
       allow create: if signedIn()
