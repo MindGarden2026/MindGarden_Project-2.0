@@ -576,6 +576,19 @@ namespace MindGarden.EditorTools
                 Tall(Clock(RoomItem("room_clock", "괘종시계", "Clock", roomMat3, 60, 20, 1, 1, null), roomMat3)),
                 Tall(RoomItem("room_piano", "피아노", "Piano", roomMat3, 75, 21, 2, 1, null)),
                 Tall(Side(Lit(Fireplace(RoomItem("room_fireplace", "벽난로", "Fireplace", roomMat3, 80, 22, 2, 1, null), hearthMat), 0.36f, 3.2f, 1.2f), 0f, -0.32f)),
+                // 벽지와 바닥. 무늬가 없는 것(처음 벽, 처음 마루)은 원래 모습 그대로예요
+                SurfaceItem("wall_basic", "처음 벽", ShopItemKind.Wallpaper, null, 0, 0, 0xFFFFFF),
+                SurfaceItem("wall_flower", "잔잔한 꽃무늬", ShopItemKind.Wallpaper, "Wall_Flower", 20, 1, 0xB3C69E),
+                SurfaceItem("wall_stripe", "하늘색 줄무늬", ShopItemKind.Wallpaper, "Wall_Stripe", 20, 2, 0xF4F0E2),
+                SurfaceItem("wall_leaf", "숲속 고사리", ShopItemKind.Wallpaper, "Wall_Leaf", 25, 3, 0x86A478),
+                SurfaceItem("wall_brick", "하얀 벽돌", ShopItemKind.Wallpaper, "Wall_Brick", 30, 4, 0xB98659),
+                SurfaceItem("wall_night", "별밤", ShopItemKind.Wallpaper, "Wall_Night", 35, 5, 0xEFE4CC),
+                SurfaceItem("floor_basic", "처음 마루", ShopItemKind.Floor, null, 0, 0, 0xFFFFFF),
+                SurfaceItem("floor_birch", "자작나무 마루", ShopItemKind.Floor, "Floor_Birch", 20, 1, 0xFFFFFF),
+                SurfaceItem("floor_tile", "초록 체크 타일", ShopItemKind.Floor, "Floor_Tile", 25, 2, 0xFFFFFF),
+                SurfaceItem("floor_herring", "호두나무 헤링본", ShopItemKind.Floor, "Floor_Herring", 30, 3, 0xFFFFFF),
+                SurfaceItem("floor_hex", "테라코타 타일", ShopItemKind.Floor, "Floor_Hex", 30, 4, 0xFFFFFF),
+                SurfaceItem("floor_carpet", "장미빛 카펫", ShopItemKind.Floor, "Floor_Carpet", 35, 5, 0xFFFFFF),
                 // 정원 가구 12종 (1.0과 같은 이름표·가격). 뒤의 두 숫자는 걸을 때 부딪히는 크기(미터)
                 GardenItem("furn_pot", "화분", "Pot", outdoorMat, 15, 0, 1, 1, 0.42f, 0.42f, true),
                 GardenItem("furn_chair", "나무 의자", "Chair", outdoorMat, 20, 1, 1, 1, 0.5f, 0.5f, true),
@@ -656,6 +669,10 @@ namespace MindGarden.EditorTools
             Set(decor, "rig", rig);
             Set(decor, "cam", cam);
             Set(decor, "overlayMaterial", cellMat);
+            Material coverMat = LoadOrCreate("MG_RoomCover", Shader.Find("MindGarden/RoomCover"), out _);
+            coverMat.SetTexture("_ShadeMap", BakedTexture(HomeArt + "Covers/MG_Room_CoverShade.png"));
+            EditorUtility.SetDirty(coverMat);
+            Set(decor, "surfaces", MakeSurfaces(roomGo, keeper, coverMat));
             DecorUI decorUi = new GameObject("RoomDecorUI").AddComponent<DecorUI>();
             SetKit(decorUi);
             Set(decorUi, "editor", decor);
@@ -716,6 +733,7 @@ namespace MindGarden.EditorTools
             dressing.transform.position = new Vector3(260f, 0f, 0f);
             GameObject walls = Place(HomeArt + "MG_Room.fbx", dressing.transform, "MG_Room", Vector3.zero, HomeYaw, roomMat);
             foreach (Renderer wall in walls.GetComponentsInChildren<Renderer>()) wall.shadowCastingMode = ShadowCastingMode.Off;
+            MakeSurfaces(dressing, keeper, coverMat);
             Place(HomeArt + "MG_Room_Dresser.fbx", dressing.transform, "Dresser", new Vector3(-0.35f, 0f, 1.62f), HomeYaw, moreMat);
             Place(HomeArt + "MG_Room_Plant.fbx", dressing.transform, "Plant", new Vector3(-1.62f, 0f, 1.62f), HomeYaw, moreMat);
             Place(HomeArt + "MG_Room_Armchair.fbx", dressing.transform, "Armchair", new Vector3(-1.55f, 0f, 0.35f), HomeYaw + 90f, moreMat);
@@ -1723,6 +1741,51 @@ namespace MindGarden.EditorTools
             string art = GardenArt + "Furniture/";
             Dress(item, art + "MG_Garden_" + file, art + "Icons/MG_Icon_Garden_" + file + ".png", mat);
             return item;
+        }
+
+        // 벽지나 바닥 하나. file이 없으면 처음 모습이에요. trim: 벽 아래 나무판 색
+        private static ShopItem SurfaceItem(string id, string displayName, ShopItemKind kind, string file, int price, int order, int trim)
+        {
+            ShopItem item = MakeItem(id, displayName, price, order);
+            string art = HomeArt + "Covers/MG_";
+            item.kind = kind;
+            item.surface = file == null ? null : CoverTexture(art + file + ".png", kind == ShopItemKind.Wallpaper);
+            item.trim = new Color(((trim >> 16) & 255) / 255f, ((trim >> 8) & 255) / 255f, (trim & 255) / 255f);
+            item.icon = IconSprite(HomeArt + "Icons/MG_Icon_" + (file != null ? file : kind == ShopItemKind.Wallpaper ? "Wall_Basic" : "Floor_Basic") + ".png");
+            EditorUtility.SetDirty(item);
+            return item;
+        }
+
+        private static Texture2D CoverTexture(string path, bool repeat)
+        {
+            TextureImporter t = AssetImporter.GetAtPath(path) as TextureImporter;
+            TextureWrapMode wrap = repeat ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            if (t != null && (t.anisoLevel != 4 || t.wrapMode != wrap || t.textureCompression != TextureImporterCompression.CompressedHQ))
+            {
+                t.maxTextureSize = 2048;
+                t.mipmapEnabled = true;
+                t.anisoLevel = 4;
+                t.wrapMode = wrap;
+                t.textureCompression = TextureImporterCompression.CompressedHQ;
+                t.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        // 벽지, 나무판, 바닥을 덮는 면. 무늬는 게임에서 RoomSurfaces가 정해요
+        private static RoomSurfaces MakeSurfaces(GameObject room, ShopKeeper keeper, Material mat)
+        {
+            RoomSurfaces s = room.AddComponent<RoomSurfaces>();
+            Set(s, "keeper", keeper);
+            foreach (string part in new[] { "Paper", "Panel", "Floor" })
+            {
+                GameObject go = Place(HomeArt + "Covers/MG_Room_" + part + ".fbx", room.transform, "Cover_" + part, Vector3.zero, HomeYaw, mat);
+                Renderer r = go.GetComponentInChildren<Renderer>();
+                r.shadowCastingMode = ShadowCastingMode.Off;
+                r.enabled = false;
+                Set(s, part.ToLowerInvariant(), r);
+            }
+            return s;
         }
 
         // 밤에 비추는 빛의 높이, 닿는 거리, 번지는 크기를 직접 정해요

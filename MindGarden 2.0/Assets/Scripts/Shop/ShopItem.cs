@@ -21,6 +21,8 @@ namespace MindGarden
         Avatar = 0,      // 내 캐릭터 꾸미기
         Furniture = 1,   // 정원에 놓는 가구
         RoomFurniture = 2, // 집 안(방)에 놓는 가구
+        Wallpaper = 3,   // 방 벽지
+        Floor = 4,       // 방 바닥
     }
 
     /// <summary>방 가구 중 반려동물이 쓰는 물건의 종류</summary>
@@ -112,6 +114,12 @@ namespace MindGarden
         public PetUse petUse = PetUse.None;
         [Tooltip("침대·방석: 반려동물이 올라가 눕는 높이 (미터)")]
         public float petHeight;
+
+        [Header("벽지·바닥 전용")]
+        [Tooltip("벽지나 바닥의 무늬. 비워 두면 처음 벽(마루) 그대로예요. 벽지는 이어지는 무늬, 바닥은 방 전체 그림이에요.")]
+        public Texture2D surface;
+        [Tooltip("벽지: 벽 아래 나무판의 색")]
+        public Color trim = Color.white;
 
         public Sprite IconOrLayer { get { return icon != null ? icon : layerSprite; } }
     }

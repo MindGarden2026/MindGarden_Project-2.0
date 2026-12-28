@@ -45,6 +45,26 @@ namespace MindGarden
             return true;
         }
 
+        /// <summary>햇살로 벽지나 바닥을 사서 바로 써요. 햇살이 모자라거나 이미 있으면 아무것도 줄지 않고 false.</summary>
+        public bool TryBuySurface(ShopItem item)
+        {
+            if (item == null || Shop.HasSurface(item) || !Sunshine.TrySpend(item.price)) return false;
+            Shop.AddOwned(item);
+            Shop.SetSurface(item);
+            AudioManager.Play(SfxId.Buy);
+            ProgressStore.Save();
+            return true;
+        }
+
+        /// <summary>가진 벽지나 바닥으로 바꿔요</summary>
+        public bool UseSurface(ShopItem item)
+        {
+            if (!Shop.SetSurface(item)) return false;
+            ProgressStore.Save();
+            AudioManager.Play(SfxId.FurniturePlace);
+            return true;
+        }
+
         /// <summary>가진 것을 입어요</summary>
         public void Wear(ShopItem item)
         {

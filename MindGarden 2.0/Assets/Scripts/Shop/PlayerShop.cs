@@ -246,6 +246,35 @@ namespace MindGarden
             return ok;
         }
 
+        // =========================================================
+        // 벽지와 바닥: 한 번 사면 언제든 바꿀 수 있어요. 처음 벽과 처음 마루(가격 0)는 늘 가지고 있어요
+        // =========================================================
+        public bool HasSurface(ShopItem item)
+        {
+            return item != null && (item.price <= 0 || IsOwned(item.id));
+        }
+
+        /// <summary>지금 방에 쓰는 벽지나 바닥. 고른 적이 없으면 처음 것 (목록에 없으면 null)</summary>
+        public ShopItem GetSurface(ShopItemKind kind)
+        {
+            ShopItem item = Catalog_Find(kind == ShopItemKind.Wallpaper ? Data.roomWall : Data.roomFloor);
+            if (item != null && item.kind == kind && HasSurface(item)) return item;
+            if (catalog != null)
+                foreach (ShopItem first in catalog.GetSurfaces(kind))
+                    if (first.price <= 0) return first;
+            return null;
+        }
+
+        public bool SetSurface(ShopItem item)
+        {
+            if (!HasSurface(item) || GetSurface(item.kind) == item) return false;
+            if (item.kind == ShopItemKind.Wallpaper) Data.roomWall = item.id;
+            else if (item.kind == ShopItemKind.Floor) Data.roomFloor = item.id;
+            else return false;
+            Changed?.Invoke();
+            return true;
+        }
+
         // 방 기본 가구: 딱 한 번 받고 정해진 자리에 놓아 줘요. (방 가구 아이템이 아직 없으면 다음 실행 때 해요)
         private void GrantRoomStarters()
         {

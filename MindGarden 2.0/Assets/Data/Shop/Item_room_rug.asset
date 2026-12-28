@@ -42,3 +42,5 @@ MonoBehaviour:
   roomStartCell: {x: 3, y: 3}
   petUse: 0
   petHeight: 0
+  surface: {fileID: 0}
+  trim: {r: 1, g: 1, b: 1, a: 1}

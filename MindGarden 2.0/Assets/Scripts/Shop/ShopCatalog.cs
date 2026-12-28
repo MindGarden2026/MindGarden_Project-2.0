@@ -47,6 +47,19 @@ namespace MindGarden
             return list;
         }
 
+        /// <summary>벽지나 바닥을 순서대로 돌려줍니다.</summary>
+        public List<ShopItem> GetSurfaces(ShopItemKind kind)
+        {
+            List<ShopItem> list = new List<ShopItem>();
+            if (items == null) return list;
+
+            foreach (ShopItem item in items)
+                if (item != null && item.kind == kind) list.Add(item);
+
+            list.Sort((a, b) => a.sortOrder.CompareTo(b.sortOrder));
+            return list;
+        }
+
         /// <summary>가구 아이템들을 순서대로 돌려줍니다.</summary>
         public List<ShopItem> GetFurniture()
         {

@@ -45,6 +45,7 @@ namespace MindGarden
         public List<PlacedFurniture> placed = new List<PlacedFurniture>();    // 정원에 놓은 가구
         public List<PlacedFurniture> roomPlaced = new List<PlacedFurniture>(); // 집 안(방)에 놓은 가구
         public bool roomStarterDone;                                          // 방 기본 가구를 받고 놓았는지
+        public string roomWall, roomFloor;                                    // 고른 벽지와 바닥 id (비어 있으면 처음 모습)
         public List<PetEntry> pets = new List<PetEntry>();                    // 함께 지내는 반려동물
     }
 }

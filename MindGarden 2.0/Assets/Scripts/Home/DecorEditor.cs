@@ -157,6 +157,11 @@ namespace MindGarden
 
         public void Say(string message) { Refresh(message); }
 
+        /// <summary>방이나 정원을 눌러 가구를 고를 수 있는지 (벽지를 고르는 동안에는 쉬어요)</summary>
+        protected virtual bool CanTouch { get { return true; } }
+        protected void MarkTouched() { touched = true; }
+        protected void Deselect() { Picked = null; Selected = null; }
+
         // ---------- 입력 ----------
 
         private void Update()
@@ -215,6 +220,7 @@ namespace MindGarden
 
         private void Tap(Vector2 screenPos)
         {
+            if (!CanTouch) return;
             FurnitureField.Piece hit = furniture.Hit(cam.ScreenPointToRay(screenPos));
             Vector3 p;
             bool floor = Ground(screenPos, out p) && furniture.Contains(p);
