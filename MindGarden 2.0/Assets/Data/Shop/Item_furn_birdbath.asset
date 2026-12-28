@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c592f9727e59e9646ad7340b9f0d8603, type: 3}
+  m_Name: Item_furn_birdbath
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.ShopItem
+  id: furn_birdbath
+  displayName: "\uC0C8 \uBB3C\uADF8\uB987"
+  kind: 1
+  slot: 0
+  price: 30
+  sortOrder: 13
+  icon: {fileID: 21300000, guid: 6330e67e4764ab94b8c5848c47c1b31d, type: 3}
+  layerSprite: {fileID: 0}
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  model: {fileID: 7564101649708935748, guid: 641251b924308074a921ecdd0e3a09b7, type: 3}
+  modelPart: 
+  colorMaterial: {fileID: 0}
+  coversHair: 0
+  freeAtStart: 0
+  equipAtStart: 0
+  footprint: {x: 1, y: 1}
+  solid: {x: 0.46, y: 0.46}
+  glowsAtNight: 0
+  lampHeight: 0
+  lampRange: 0
+  lampSide: {x: 0, y: 0}
+  haloSize: 0
+  passUnder: 0
+  walkable: 0
+  unlimited: 0
+  flat: 0
+  tall: 0
+  roomStartCell: {x: 0, y: 0}
+  petUse: 0
+  petHeight: 0

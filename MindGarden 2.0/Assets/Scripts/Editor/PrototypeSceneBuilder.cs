@@ -526,6 +526,30 @@ namespace MindGarden.EditorTools
             outdoorMat.SetFloat("_Warm", 0.45f);
             outdoorMat.SetFloat("_Receive", 0f);
 
+            // 새 정원 가구 10종의 그림과 모닥불 불꽃
+            Material outdoorMat2 = PlantMat("MG_Garden_Furniture2", plantShader, BakedTexture(GardenArt + "Furniture/MG_Garden_Furniture2.png"), groundLight, 0.6f);
+            outdoorMat2.SetFloat("_SnowTake", 0.9f);
+            outdoorMat2.SetFloat("_GlowKind", 1f);  // 텐트의 꼬마전구와 풍차 창문
+            outdoorMat2.SetFloat("_Warm", 0.45f);
+            outdoorMat2.SetFloat("_Receive", 0f);
+            Material flameMat = LoadOrCreate("MG_Flame", Shader.Find("MindGarden/Flame"), out _);
+
+            // 새 방 가구 10종의 그림, 벽난로 불꽃, 어항 물
+            Material roomMat3 = PlantMat("MG_Room_Furniture3", plantShader, BakedTexture(HomeArt + "MG_Room_Furniture3.png"), groundLight, 0f);
+            roomMat3.SetFloat("_GlowKind", 1f);     // 책상 등과 초
+            roomMat3.SetFloat("_Warm", 1f);
+            roomMat3.SetFloat("_Receive", 0f);
+            Material hearthMat = LoadOrCreate("MG_FlameSmall", Shader.Find("MindGarden/Flame"), out _);
+            hearthMat.SetFloat("_Sway", 0.028f);
+            EditorUtility.SetDirty(hearthMat);
+            // 어항 물은 불꽃 셰이더를 흔들리지 않게 써요. 스스로 빛나서 밤에 은은하게 보여요
+            Material waterMat = LoadOrCreate("MG_AquariumWater", Shader.Find("MindGarden/Flame"), out _);
+            waterMat.SetColor("_Low", new Color(0.18f, 0.49f, 0.62f));
+            waterMat.SetColor("_High", new Color(0.42f, 0.76f, 0.83f));
+            waterMat.SetFloat("_Sway", 0f);
+            waterMat.SetFloat("_Speed", 0f);
+            EditorUtility.SetDirty(waterMat);
+
             // 방 가구 10종 (1.0과 같은 이름·가격). 앞의 4종은 처음부터 있어요
             ShopCatalog catalog = MakeCatalog(
                 RoomItem("room_bed", "침대", "Bed", basicsMat, 0, 0, 2, 2, new Vector2Int(0, 0)),
@@ -541,6 +565,17 @@ namespace MindGarden.EditorTools
                 PetItem("room_pet_ball", "털실 공", "PetBall", plantShader, groundLight, 10, 10, PetUse.Toy, 0.14f, 0f),
                 PetItem("room_pet_cushion", "반려동물 방석", "PetCushion", plantShader, groundLight, 12, 11, PetUse.Bed, 0.4f, 0.075f),
                 PetItem("room_pet_bed", "반려동물 침대", "PetBed", plantShader, groundLight, 20, 12, PetUse.Bed, 0.44f, 0.055f),
+                // 2.0에서 새로 만든 방 가구 10종
+                RoomItem("room_easel", "이젤", "Easel", roomMat3, 30, 13, 1, 1, null),
+                RoomItem("room_mirror", "전신거울", "Mirror", roomMat3, 35, 14, 1, 1, null),
+                RoomItem("room_mongi_doll", "커다란 몽이 인형", "MongiDoll", roomMat3, 40, 15, 1, 1, null),
+                Gramophone(RoomItem("room_gramophone", "축음기", "Gramophone", roomMat3, 45, 16, 1, 1, null), roomMat3),
+                Side(Lit(RoomItem("room_desk", "글 쓰는 책상", "Desk", roomMat3, 50, 17, 2, 1, null), 0.62f, 1.7f, 0.8f), -0.36f, 0.10f),
+                Tall(RoomItem("room_cupboard", "찻장", "Cupboard", roomMat3, 50, 18, 1, 1, null)),
+                Aquarium(RoomItem("room_aquarium", "어항", "Aquarium", roomMat3, 55, 19, 1, 1, null), roomMat3, waterMat),
+                Tall(Clock(RoomItem("room_clock", "괘종시계", "Clock", roomMat3, 60, 20, 1, 1, null), roomMat3)),
+                Tall(RoomItem("room_piano", "피아노", "Piano", roomMat3, 75, 21, 2, 1, null)),
+                Tall(Side(Lit(Fireplace(RoomItem("room_fireplace", "벽난로", "Fireplace", roomMat3, 80, 22, 2, 1, null), hearthMat), 0.36f, 3.2f, 1.2f), 0f, -0.32f)),
                 // 정원 가구 12종 (1.0과 같은 이름표·가격). 뒤의 두 숫자는 걸을 때 부딪히는 크기(미터)
                 GardenItem("furn_pot", "화분", "Pot", outdoorMat, 15, 0, 1, 1, 0.42f, 0.42f, true),
                 GardenItem("furn_chair", "나무 의자", "Chair", outdoorMat, 20, 1, 1, 1, 0.5f, 0.5f, true),
@@ -553,7 +588,18 @@ namespace MindGarden.EditorTools
                 GardenItem("furn_bookshelf", "책 나눔장", "Library", outdoorMat, 55, 8, 2, 1, 1.5f, 0.6f, false),
                 GardenItem("furn_sofa", "흔들 그네", "Swing", outdoorMat, 60, 9, 2, 1, 1.86f, 0.78f, false),
                 GardenItem("furn_pond", "작은 연못", "Pond", outdoorMat, 80, 10, 2, 2, 1.84f, 1.84f, false),
-                GardenItem("furn_streetlamp", "가로등", "StreetLamp", outdoorMat, 45, 11, 1, 1, 0.3f, 0.3f, true));
+                GardenItem("furn_streetlamp", "가로등", "StreetLamp", outdoorMat, 45, 11, 1, 1, 0.3f, 0.3f, true),
+                // 2.0에서 새로 만든 정원 가구 10종
+                GardenItem("furn_fence", "나무 울타리", "Fence", outdoorMat2, 10, 12, 1, 1, 1f, 0.16f, false),
+                GardenItem("furn_birdbath", "새 물그릇", "Birdbath", outdoorMat2, 30, 13, 1, 1, 0.46f, 0.46f, false),
+                GardenItem("furn_barrow", "꽃 손수레", "Barrow", outdoorMat2, 40, 14, 2, 1, 1.1f, 0.5f, false),
+                Lit(Moving(GardenItem("furn_campfire", "모닥불", "Campfire", outdoorMat2, 45, 15, 1, 1, 0.8f, 0.8f, false), "Campfire", "CampfireFlame", flameMat, Vector3.zero, false), 0.42f, 3.8f, 1.7f),
+                Moving(GardenItem("furn_windmill", "작은 풍차", "Windmill", outdoorMat2, 55, 16, 1, 1, 0.62f, 0.62f, false), "Windmill", "WindmillBlades", outdoorMat2, new Vector3(0f, 0.95f, -0.30f), true),
+                GardenItem("furn_topiary", "몽이 토피어리", "Topiary", outdoorMat2, 55, 17, 1, 1, 0.52f, 0.52f, false),
+                Arch(GardenItem("furn_arch", "꽃 아치", "Arch", outdoorMat2, 60, 18, 2, 1, 1.74f, 0.46f, false)),
+                GardenItem("furn_hammock", "해먹", "Hammock", outdoorMat2, 65, 19, 2, 1, 1.9f, 0.8f, false),
+                GardenItem("furn_well", "우물", "Well", outdoorMat2, 70, 20, 1, 1, 0.88f, 0.88f, false),
+                Lit(GardenItem("furn_tent", "작은 텐트", "Tent", outdoorMat2, 85, 21, 2, 2, 1.55f, 1.5f, false), 0.62f, 2.7f, 0f));
 
             // 캐릭터 꾸미기 (앞의 것은 1.0과 같은 이름·가격, 뒤에 새로 만든 것)
             catalog = MakeCatalog(
@@ -1677,6 +1723,117 @@ namespace MindGarden.EditorTools
             string art = GardenArt + "Furniture/";
             Dress(item, art + "MG_Garden_" + file, art + "Icons/MG_Icon_Garden_" + file + ".png", mat);
             return item;
+        }
+
+        // 밤에 비추는 빛의 높이, 닿는 거리, 번지는 크기를 직접 정해요
+        private static ShopItem Lit(ShopItem item, float height, float range, float halo)
+        {
+            item.glowsAtNight = true;
+            item.lampHeight = height;
+            item.lampRange = range;
+            item.haloSize = halo;
+            EditorUtility.SetDirty(item);
+            return item;
+        }
+
+        private static ShopItem Side(ShopItem item, float x, float z)
+        {
+            item.lampSide = new Vector2(x, z);
+            EditorUtility.SetDirty(item);
+            return item;
+        }
+
+        private static ShopItem Arch(ShopItem item)
+        {
+            item.passUnder = true;
+            EditorUtility.SetDirty(item);
+            return item;
+        }
+
+        // 움직이는 조각이 따로 있는 가구: 몸통과 조각을 한 프리팹으로 묶어요 (풍차 날개, 모닥불 불꽃)
+        private static ShopItem Moving(ShopItem item, string file, string part, Material partMat, Vector3 at, bool blades)
+        {
+            string art = GardenArt + "Furniture/MG_Garden_";
+            GameObject root = Bundle(item, "MG_Garden_" + file);
+            GameObject turn = AddPart(root, art + part + ".fbx", part, partMat, at, blades);
+            if (blades) turn.AddComponent<WindmillBlades>();
+            return SaveBundle(item, root, art + file);
+        }
+
+        private static GameObject Bundle(ShopItem item, string name)
+        {
+            GameObject root = new GameObject(name);
+            GameObject body = (GameObject)Object.Instantiate(item.model, root.transform);
+            body.name = "Body";
+            return root;
+        }
+
+        // 조각 하나. at은 조각이 도는 가운데 자리예요
+        private static GameObject AddPart(GameObject root, string model, string name, Material mat, Vector3 at, bool shadow)
+        {
+            GameObject turn = new GameObject(name);
+            turn.transform.SetParent(root.transform, false);
+            turn.transform.localPosition = at;
+            GameObject view = Place(model, turn.transform, "View", Vector3.zero, HomeYaw, mat);
+            if (!shadow) foreach (Renderer r in view.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+            return turn;
+        }
+
+        private static ShopItem SaveBundle(ShopItem item, GameObject root, string path)
+        {
+            item.model = PrefabUtility.SaveAsPrefabAsset(root, path + "_Moving.prefab");
+            Object.DestroyImmediate(root);
+            EditorUtility.SetDirty(item);
+            return item;
+        }
+
+        private static ShopItem Tall(ShopItem item)
+        {
+            item.tall = true;
+            EditorUtility.SetDirty(item);
+            return item;
+        }
+
+        private static ShopItem Fireplace(ShopItem item, Material flame)
+        {
+            GameObject root = Bundle(item, "MG_Room_Fireplace");
+            GameObject fire = AddPart(root, GardenArt + "Furniture/MG_Garden_CampfireFlame.fbx", "Flame", flame, new Vector3(0f, 0.075f, -0.02f), false);
+            fire.transform.localScale = new Vector3(0.713f, 0.62f, 0.589f);
+            return SaveBundle(item, root, HomeArt + "MG_Room_Fireplace");
+        }
+
+        private static ShopItem Clock(ShopItem item, Material mat)
+        {
+            GameObject root = Bundle(item, "MG_Room_Clock");
+            AddPart(root, HomeArt + "MG_Room_ClockPendulum.fbx", "Pendulum", mat, new Vector3(0f, 0.755f, 0f), false)
+                .AddComponent<FurnitureMotion>().Set(FurnitureMotion.Kind.Swing, 2f, 6f, Vector3.zero, 0f);
+            return SaveBundle(item, root, HomeArt + "MG_Room_Clock");
+        }
+
+        private static ShopItem Gramophone(ShopItem item, Material mat)
+        {
+            GameObject root = Bundle(item, "MG_Room_Gramophone");
+            AddPart(root, HomeArt + "MG_Room_GramophoneRecord.fbx", "Record", mat, new Vector3(0f, 0.46f, -0.03f), false)
+                .AddComponent<FurnitureMotion>().Set(FurnitureMotion.Kind.Spin, 100f, 0f, Vector3.zero, 0f);
+            return SaveBundle(item, root, HomeArt + "MG_Room_Gramophone");
+        }
+
+        private static ShopItem Aquarium(ShopItem item, Material mat, Material water)
+        {
+            GameObject root = Bundle(item, "MG_Room_Aquarium");
+            AddPart(root, HomeArt + "MG_Room_AquariumWater.fbx", "Water", water, Vector3.zero, false);
+            string gold = HomeArt + "MG_Room_FishGold.fbx", blue = HomeArt + "MG_Room_FishBlue.fbx";
+            Fish(root, gold, mat, 0.575f, 0.95f, 11f, 0.10f, 0.105f);
+            Fish(root, gold, mat, 0.505f, 0.80f, -14f, 0.55f, 0.095f);
+            Fish(root, blue, mat, 0.645f, 0.75f, 9f, 0.35f, 0.115f);
+            return SaveBundle(item, root, HomeArt + "MG_Room_Aquarium");
+        }
+
+        private static void Fish(GameObject root, string model, Material mat, float height, float size, float pace, float start, float reach)
+        {
+            GameObject fish = AddPart(root, model, "Fish", mat, new Vector3(0f, height, -0.020f), false);
+            fish.transform.localScale = Vector3.one * size;
+            fish.AddComponent<FurnitureMotion>().Set(FurnitureMotion.Kind.Swim, pace, 0f, new Vector3(reach, 0.010f, 0.045f), start);
         }
 
         // 반려동물 침대·방석·장난감. solid: 내 캐릭터가 돌아가는 크기, height: 올라가 눕는 높이 (미터)

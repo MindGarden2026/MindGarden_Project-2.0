@@ -30,9 +30,15 @@ MonoBehaviour:
   footprint: {x: 2, y: 2}
   solid: {x: 0, y: 0}
   glowsAtNight: 0
+  lampHeight: 0
+  lampRange: 0
+  lampSide: {x: 0, y: 0}
+  haloSize: 0
+  passUnder: 0
   walkable: 0
   unlimited: 0
   flat: 1
+  tall: 0
   roomStartCell: {x: 3, y: 3}
   petUse: 0
   petHeight: 0

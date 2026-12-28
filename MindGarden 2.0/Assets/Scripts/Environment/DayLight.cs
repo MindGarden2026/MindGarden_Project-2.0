@@ -66,6 +66,7 @@ namespace MindGarden
         private static readonly int LampColorId = Shader.PropertyToID("_MG_LampColor");
         private static readonly int LampsId = Shader.PropertyToID("_MG_Lamps");
         private static readonly int LampCountId = Shader.PropertyToID("_MG_LampCount");
+        private static readonly int StillId = Shader.PropertyToID("_MG_Still");
         private static readonly int GlowId = Shader.PropertyToID("_MG_Glow");
         private static readonly int WindowId = Shader.PropertyToID("_MG_Window");
         private static readonly int SkyTopId = Shader.PropertyToID("_MG_SkyTop");
@@ -168,6 +169,7 @@ namespace MindGarden
             Shader.SetGlobalVector(LampColorId, Linear(lampTint, 1f) * (power * (inside ? roomLamp : gardenLamp)));
             float flicker = Accessibility.ReduceMotion ? 1f : 0.93f + 0.07f * Mathf.Sin(Time.time * 3f);
             Shader.SetGlobalFloat(GlowId, power * flicker);
+            Shader.SetGlobalFloat(StillId, Accessibility.ReduceMotion ? 1f : 0f);     // 모닥불 불꽃을 멈춰요
             Shader.SetGlobalVector(WindowId, dressing ? Vector4.zero : Over(sky.mid, Mix(w.window, night.window, warm, n), sky, time, bright, blend * 0.9f));
 
             lampTimer -= Time.unscaledDeltaTime;
@@ -229,6 +231,7 @@ namespace MindGarden
                 foreach (FurnitureField.Piece p in indoor.All) 
                 {
                     if (!p.item.glowsAtNight) continue;
+                    if (p.item.lampHeight > 0f) { AddLamp(p); continue; }
                     lamps.Add(At(p.view.position + Vector3.up * 1.05f, 2.9f));
                     Halos.Add(At(p.view.position + Vector3.up * 1.0f, 1.3f));
                 }
@@ -248,6 +251,7 @@ namespace MindGarden
                 foreach (FurnitureField.Piece p in visit != null ? visit.Pieces : outdoor.All)
                 {
                     if (!p.item.glowsAtNight) continue;
+                    if (p.item.lampHeight > 0f) { AddLamp(p); continue; }       // 모닥불, 텐트
                     float top = 0f;
                     foreach (Renderer r in p.parts) top = Mathf.Max(top, r.bounds.max.y);
                     bool tall = top > 1.2f;         // 가로등은 높이 달려서 멀리, 석등은 발밑만 비춰요
@@ -266,6 +270,15 @@ namespace MindGarden
             for (int i = 0; i < count; i++) slots[i] = lamps[i];
             Shader.SetGlobalVectorArray(LampsId, slots);
             Shader.SetGlobalFloat(LampCountId, count);
+        }
+
+        // 불빛의 자리를 직접 정한 가구 (모닥불, 텐트, 벽난로, 책상)
+        private void AddLamp(FurnitureField.Piece p)
+        {
+            ShopItem k = p.item;
+            Vector3 at = p.view.position + p.view.rotation * new Vector3(k.lampSide.x, k.lampHeight, k.lampSide.y);
+            lamps.Add(At(at, k.lampRange));
+            if (k.haloSize > 0f) Halos.Add(At(at, k.haloSize));
         }
 
         private int ByDistance(Vector4 a, Vector4 b)

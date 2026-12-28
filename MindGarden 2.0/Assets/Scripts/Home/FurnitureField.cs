@@ -66,6 +66,8 @@ namespace MindGarden
         /// <summary>가구의 자리가 정해졌을 때 (cleared: 그 자리를 떠날 때)</summary>
         protected virtual void OnSpot(Piece p, bool cleared) { }
 
+        private const float PostWidth = 0.15f;      // 아치 기둥의 굵기
+
         // ---------- 자리 ----------
 
         /// <summary>러그나 돌길처럼 밟고 지나가는 가구인지</summary>
@@ -99,7 +101,13 @@ namespace MindGarden
             if (IsFlat(k.item)) return false;
             Vector3 c = k.view.position;
             Vector2 h = SolidHalf(k);
-            return Mathf.Abs(world.x - c.x) < h.x + margin && Mathf.Abs(world.z - c.z) < h.y + margin;
+            float dx = Mathf.Abs(world.x - c.x), dz = Mathf.Abs(world.z - c.z);
+            if (k.item.passUnder)       // 아치: 기둥 사이로 지나가요
+            {
+                bool along = k.entry.turn % 2 == 0;
+                if ((along ? dx : dz) + margin < (along ? h.x : h.y) - PostWidth) return false;
+            }
+            return dx < h.x + margin && dz < h.y + margin;
         }
 
         // ---------- 찾기 ----------

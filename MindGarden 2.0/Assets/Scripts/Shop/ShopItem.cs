@@ -83,6 +83,18 @@ namespace MindGarden
         [Tooltip("켜면 밤에 이 가구에서 따뜻한 불빛이 나와요. (가로등 같은 물건)")]
         public bool glowsAtNight;
 
+        [Tooltip("불빛의 높이와 닿는 거리 (미터). 0이면 키에 맞춰 저절로 정해요. (가로등, 석등)")]
+        public float lampHeight, lampRange;
+
+        [Tooltip("불빛이 가구 가운데에서 옆(X)과 뒤(Y)로 벗어난 거리 (미터). 책상 위의 등처럼 한쪽에 있을 때 써요.")]
+        public Vector2 lampSide;
+
+        [Tooltip("불빛 둘레가 번져 보이는 크기. 높이를 직접 정했을 때만 쓰고, 0이면 번지지 않아요.")]
+        public float haloSize;
+
+        [Tooltip("켜면 양쪽 기둥만 막고 가운데로 지나갈 수 있어요. (꽃 아치)")]
+        public bool passUnder;
+
         [Tooltip("켜면 캐릭터가 밟고 지나갈 수 있는 바닥 가구예요. (돌길) 길을 막지 않고, 풀·꽃 장식은 그 칸에서 사라져요.")]
         public bool walkable;
 
@@ -92,6 +104,8 @@ namespace MindGarden
         [Header("방 가구 전용 (종류가 '방 가구'일 때만 써요)")]
         [Tooltip("러그처럼 바닥에 깔리는 물건. 켜면 다른 가구를 그 위에 놓을 수 있어요.")]
         public bool flat;
+        [Tooltip("켜면 벽 선반 아래에는 놓을 수 없어요. (키가 큰 가구)")]
+        public bool tall;
         [Tooltip("'처음 지급'이 켜져 있으면, 처음 방에 들어갔을 때 이 칸(가장 뒤쪽 칸)에 놓여 있어요. 방은 8x8칸이에요.")]
         public Vector2Int roomStartCell;
         [Tooltip("반려동물이 쓰는 물건이면 종류를 고르세요. 침대는 잠자러, 장난감은 놀러 와요. 2.0에서는 내 캐릭터는 돌아가고 반려동물만 올라가요.")]

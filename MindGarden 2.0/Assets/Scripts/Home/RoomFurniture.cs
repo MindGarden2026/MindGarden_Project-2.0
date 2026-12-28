@@ -42,7 +42,14 @@ namespace MindGarden
 
         public override bool CanPlace(ShopItem item, int gx, int gy, int turn, PlacedFurniture self)
         {
+            if (item.tall && UnderShelf(gx, gy, PlayerShop.FootprintOf(item, turn))) return false;
             return Shop.CanPlaceInRoom(item, gx, gy, turn, self);
+        }
+
+        // 왼쪽 벽 선반이 걸린 칸 (0, 4)와 (0, 5)
+        private static bool UnderShelf(int gx, int gy, Vector2Int f)
+        {
+            return gx == 0 && gy <= 5 && gy + f.y > 4;
         }
 
         protected override PlacedFurniture Add(ShopItem item, int gx, int gy, int turn) { return Shop.PlaceInRoom(item, gx, gy, turn); }

@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c592f9727e59e9646ad7340b9f0d8603, type: 3}
+  m_Name: Item_room_desk
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.ShopItem
+  id: room_desk
+  displayName: "\uAE00 \uC4F0\uB294 \uCC45\uC0C1"
+  kind: 2
+  slot: 0
+  price: 50
+  sortOrder: 17
+  icon: {fileID: 21300000, guid: bc1c0ed3574cb2049a21a38997151bf2, type: 3}
+  layerSprite: {fileID: 0}
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  model: {fileID: 4207514380558521846, guid: 9f58cd0dccab77c4eabd858dcc1e188a, type: 3}
+  modelPart: 
+  colorMaterial: {fileID: 0}
+  coversHair: 0
+  freeAtStart: 0
+  equipAtStart: 0
+  footprint: {x: 2, y: 1}
+  solid: {x: 0, y: 0}
+  glowsAtNight: 1
+  lampHeight: 0.62
+  lampRange: 1.7
+  lampSide: {x: -0.36, y: 0.1}
+  haloSize: 0.8
+  passUnder: 0
+  walkable: 0
+  unlimited: 0
+  flat: 0
+  tall: 0
+  roomStartCell: {x: 0, y: 0}
+  petUse: 0
+  petHeight: 0
