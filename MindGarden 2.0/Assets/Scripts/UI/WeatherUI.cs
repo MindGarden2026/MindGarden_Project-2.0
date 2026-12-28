@@ -24,6 +24,8 @@ namespace MindGarden
         private ScrollRect scroll;
         private float checkTime;
 
+        [SerializeField] private AgeUI age;
+
         protected override int SortingOrder { get { return 14; } }
 
         private void OnEnable()
@@ -220,7 +222,7 @@ namespace MindGarden
             chooseButton = MakeButton("Choose", m, "지역 고르기", buttonSprite, null, new Vector2(620f, 132f));
             FitText(chooseButton.GetComponentInChildren<Text>(), 28);
             Anchor(chooseButton.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 200f));
-            chooseButton.onClick.AddListener(OnChoose);
+            chooseButton.onClick.AddListener(() => age.Check(OnChoose));
             RectTransform on = NewRect("OnButtons", m);
             Fill(on);
             onButtons = on.gameObject;

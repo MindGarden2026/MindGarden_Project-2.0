@@ -918,6 +918,11 @@ namespace MindGarden.EditorTools
             Set(settingsUi, "guide", guide);
 
             // ---------- 시작 화면 ----------
+            AgeUI ageUi = new GameObject("AgeUI").AddComponent<AgeUI>();
+            SetKit(ageUi);
+            Set(ageUi, "leafSprite", IconSprite("Assets/Art/UI/Stickers/MG_Sticker_Leaf.png"));
+            Set(accountUi, "age", ageUi);
+            Set(friendsUi, "age", ageUi);
             new GameObject("NewsBoard").AddComponent<NewsBoard>();
             GiftBox giftBox = new GameObject("GiftBox").AddComponent<GiftBox>();
             Set(giftBox, "keeper", keeper);
@@ -957,6 +962,7 @@ namespace MindGarden.EditorTools
             WeatherUI weatherUi = new GameObject("WeatherUI").AddComponent<WeatherUI>();
             SetKit(weatherUi);
             Set(weatherUi, "editor", plotEditor);
+            Set(weatherUi, "age", ageUi);
             SetObjects(weatherUi, "icons", new[] { "Sun", "Cloud", "Umbrella", "Cloud" }.Select(n => (Object)IconSprite("Assets/Art/UI/Stickers/MG_Sticker_" + n + ".png")).ToArray());
             WeatherFx weatherFx = new GameObject("WeatherFx").AddComponent<WeatherFx>();
             Set(weatherFx, "home", home);

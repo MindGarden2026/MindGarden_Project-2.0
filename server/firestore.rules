@@ -239,8 +239,9 @@ service cloud.firestore {
                     && request.resource.data.createdAt == request.time;
     }
 
-    // ---------- 신고: 남기기만 하고 아무도 읽을 수 없어요 (콘솔에서만 확인) ----------
+    // ---------- 신고: 남기기만 하고 읽을 수 없어요. 관리자만 확인하고, 1년이 지나면 관리자 페이지가 지워요 ----------
     match /reports/{id} {
+      allow read, delete: if isAdmin();
       allow create: if signedIn()
                     && request.resource.data.keys().hasOnly(['reporter', 'target', 'reason', 'createdAt'])
                     && request.resource.data.reporter == request.auth.uid

@@ -1,7 +1,7 @@
 // 선물 고르기와 [선물 보내기] 탭
 //  - 한 사람에게 보내는 선물은 careGifts/{id}에 두고, 받는 사람이 꺼내면 state가 taken으로 바뀌어요.
 //  - 보내는 까닭은 받는 사람이 볼 수 없게 careNotes/{id}에 따로 둬요 (관리자만 읽어요).
-import { collection, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, updateDoc, writeBatch } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+import { collection, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, Timestamp, updateDoc, where, writeBatch } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 import { ITEMS } from './items.js';
 
 const $ = id => document.getElementById(id);
@@ -9,7 +9,7 @@ const GROUPS = [
   ['햇살', 500, i => i[0] === 'sun'], ['씨앗', 20, i => i[0] === 'seed'], ['수확물', 20, i => i[0] === 'item'],
   ['꾸미기', 1, i => i[3] === 0], ['정원 가구', 5, i => i[3] === 1], ['방 가구', 5, i => i[3] === 2], ['벽지와 바닥', 1, i => i[3] >= 3],
 ];
-const MOST = 3, DAYS = 30;
+const MOST = 3, DAYS = 30, KEEP_DAYS = 365;
 const ROWS = Math.ceil(ITEMS.length / 12);
 
 const itemOf = g => ITEMS.find(i => i[0] === g.type && i[1] === g.id);
@@ -104,7 +104,20 @@ export const unsent = () => !!(person || parts.get().length || $('reason').value
 
 export async function openCare(store) {
   db = store;
+  try { await dropOld(); } catch (e) { console.error(e); }       // 못 지웠으면 다음에 열 때 다시 해요
   try { await load(); } catch (e) { console.error(e); say('기록을 불러오지 못했어요. 인터넷을 확인하고 새로 고쳐 주세요.', true); }
+}
+
+// 개인정보 처리방침에 적은 보관 기간(1년)이 지난 선물 기록과 신고 기록을 지워요. 관리자 페이지를 열 때마다 해요
+async function dropOld() {
+  const old = Timestamp.fromMillis(Date.now() - KEEP_DAYS * 86400000);
+  for (const c of ['careGifts', 'careNotes', 'reports']) {
+    const found = await getDocs(query(collection(db, c), where('createdAt', '<', old), limit(300)));
+    if (!found.docs.length) continue;
+    const b = writeBatch(db);
+    found.docs.forEach(d => b.delete(doc(db, c, d.id)));
+    await b.commit();
+  }
 }
 
 async function load() {

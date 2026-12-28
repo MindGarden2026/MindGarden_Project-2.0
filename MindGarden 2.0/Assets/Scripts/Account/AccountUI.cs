@@ -11,6 +11,7 @@ namespace MindGarden
     public class AccountUI : GardenUIBase
     {
         [SerializeField] private CloudSave cloud;
+        [SerializeField] private AgeUI age;
 
         private GameObject window;
         private Text title, body, yesText, noText;
@@ -40,10 +41,16 @@ namespace MindGarden
 
         // ---------- 설정: 연결하기 ----------
 
-        public async void Connect()
+        public void Connect()
         {
             if (working) return;
             if (ProgressStore.IsTesting) { Tell("시험용 정원이에요", "원래 정원으로 돌아간 뒤에\n연결해 주세요."); return; }
+            age.CheckGoogle(ConnectNow);
+        }
+
+        private async void ConnectNow()
+        {
+            if (working) return;
             Wait("구글 계정에 연결하고 있어요.");
             LinkAnswer a = await AccountService.LinkAsync();
             if (this == null) return;
@@ -59,10 +66,16 @@ namespace MindGarden
         // ---------- 시작 화면: 이어하기 ----------
 
         /// <summary>새 휴대폰에서 원래 정원을 되찾아요. 저장된 정원이 없으면 startNew를 불러요.</summary>
-        public async void Continue(Action startNew)
+        public void Continue(Action startNew)
         {
             if (working) return;
             if (ProgressStore.IsTesting) { Tell("시험용 정원이에요", "원래 정원으로 돌아간 뒤에\n눌러 주세요."); return; }
+            age.CheckGoogle(() => ContinueNow(startNew));
+        }
+
+        private async void ContinueNow(Action startNew)
+        {
+            if (working) return;
             Wait("구글 계정에서 정원을 찾고 있어요.");
             LinkAnswer a = await AccountService.LinkAsync();
             if (this == null) return;

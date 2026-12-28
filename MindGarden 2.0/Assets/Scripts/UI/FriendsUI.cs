@@ -22,6 +22,8 @@ namespace MindGarden
         private const float Height = 1560f, ListBottom = 128f;
         private const int MenuSize = 5;
 
+        [SerializeField] private AgeUI age;
+
         private Window window, menu;
         private readonly Button[] choices = new Button[MenuSize];
         private readonly Image[] tabs = new Image[TabNames.Length];
@@ -444,11 +446,16 @@ namespace MindGarden
             askText = MakeText("Text", ask, 38, TextAnchor.MiddleCenter);
             askText.text = "서로의 정원에 놀러 가고 인사를 남길 수 있어요.\n\n" + AskBody;
             FontLook.Lines(askText, 1.15f);
-            TopRow(askText.rectTransform, PanelTop + 110f, 1020f, 70f);
+            TopRow(askText.rectTransform, PanelTop + 110f, 990f, 70f);
             FitText(askText, 28);
             askButton = MakeButton("On", ask, "친구 기능 켜기", buttonSprite, null, new Vector2(560f, 132f));
             Anchor(askButton.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 90f));
-            askButton.onClick.AddListener(TurnOn);
+            askButton.onClick.AddListener(() => age.Check(TurnOn));
+            Button policy = MakeButton("Policy", ask, "개인정보 처리방침 보기", disabledSprite, null, new Vector2(600f, 92f));
+            SetSliced(policy.GetComponent<Image>(), disabledSprite, 2.4f);
+            FontLook.Size(policy.GetComponentInChildren<Text>(), 35);
+            Anchor(policy.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 250f));
+            policy.onClick.AddListener(AgeUI.OpenPolicy);
 
             const float step = 300f;
             for (int i = 0; i < TabNames.Length; i++)
