@@ -112,7 +112,7 @@ namespace MindGarden
                 return;
             }
 
-            Rect r = new Rect(10, top, 360, 700);
+            Rect r = new Rect(10, top, 360, 742);
             screenRect = new Rect(r.x * scale, r.y * scale, r.width * scale, r.height * scale);
             GUI.Box(r, GUIContent.none);
             GUILayout.BeginArea(new Rect(r.x + 10, r.y + 8, r.width - 20, r.height - 16));
@@ -177,6 +177,9 @@ namespace MindGarden
             if (GUILayout.Button(ServerConfig.UseServer ? "Server ON" : "Server OFF", GUILayout.Width(110), GUILayout.Height(34))) ServerConfig.UseServer = !ServerConfig.UseServer;
             GUILayout.Label(ServerConfig.UseServer ? ServerSession.Status + " " + GardenPublisher.Last + (FriendCodeService.Claimed != null ? "\n" + PlayerProfile.FormattedCode : "") : "");
             GUILayout.EndHorizontal();
+
+            // 휴대폰 알림 시험: 누른 뒤 홈 화면으로 나가 있으면 10~20초 뒤에 떠요. 지금 나가면 보낼 알림은 Console에 적어요
+            if (GardenNotices.Instance != null && GUILayout.Button("Notice test (10s)", GUILayout.Height(36))) GardenNotices.Instance.Test();
 
             // 산책길의 작은 발견 다시 놓기 (시험용)
             if (MeadowController.Active && GUILayout.Button("New finds", GUILayout.Height(34))) MeadowController.Instance.Finds.Renew();

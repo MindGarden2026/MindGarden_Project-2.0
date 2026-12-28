@@ -6,6 +6,7 @@ namespace MindGarden
 {
     // 설정 창
     //  - [화면과 소리] 소리 크기, 그래픽 품질, 낮과 밤, 움직임 줄이기, 쉬어 가기
+    //  - [알림] 식물이 다 자랐을 때, 몽이의 안부와 받을 시간
     //  - [내 기록] 몽이가 부르는 이름, 마음 기록 백업과 불러오기, 모두 지우기
     //  - [안내] 도움받을 곳(상담 전화), 무엇이 어디에 저장되는지, 문의, 만든 사람들, 버전
     //  - 친구, 닉네임, 서버 정보는 [친구] 창에, 동네 날씨는 날씨 표시에 있어요.
@@ -18,13 +19,14 @@ namespace MindGarden
         [Tooltip("[문의하기]를 누르면 메일을 보낼 주소")]
         [SerializeField] private string contactMail = "ybs8624@naver.com";
 
-        private static readonly string[] TabNames = { "화면과 소리", "내 기록", "안내" };
+        private static readonly string[] TabNames = { "화면과 소리", "알림", "내 기록", "안내" };
         private static readonly string[] Quality = { "낮음", "보통", "높음" };
         private const float Height = 1560f;
 
         [SerializeField] private TutorialGuide guide;
         [SerializeField] private AccountUI account;
         [SerializeField] private HelpUI help;
+        [SerializeField] private GardenNotices notices;
 
         private Window window;
         private readonly Image[] tabs = new Image[TabNames.Length];
@@ -37,6 +39,7 @@ namespace MindGarden
             PlayerProfile.MyNameChanged += OnChanged;
             if (account != null) account.Cloud.Changed += OnChanged;
             EmotionRecords.Changed += OnChanged;
+            if (notices != null) notices.Changed += OnChanged;
         }
 
         private void OnDisable()
@@ -44,6 +47,7 @@ namespace MindGarden
             PlayerProfile.MyNameChanged -= OnChanged;
             if (account != null) account.Cloud.Changed -= OnChanged;
             EmotionRecords.Changed -= OnChanged;
+            if (notices != null) notices.Changed -= OnChanged;
         }
 
         private void OnChanged() { if (window != null && window.root.activeSelf) Redraw(); }
@@ -71,7 +75,7 @@ namespace MindGarden
         {
             for (int i = 0; i < tabs.Length; i++) SetSliced(tabs[i], i == tab ? buttonSprite : disabledSprite, 2.4f);
             BeginPage();
-            if (tab == 0) FillScreen(); else if (tab == 1) FillRecords(); else FillAbout();
+            if (tab == 0) FillScreen(); else if (tab == 1) FillNotices(); else if (tab == 2) FillRecords(); else FillAbout();
             EndPage();
         }
 
@@ -158,6 +162,36 @@ namespace MindGarden
         }
 
         private static string Percent(float v) { return v <= 0.004f ? "끔" : Mathf.RoundToInt(v * 100f) + ""; }
+
+        // ---------- 알림 ----------
+
+        private void FillNotices()
+        {
+            Header("휴대폰 알림");
+            bool any = GardenNotices.PlantOn || GardenNotices.MongiOn;
+            if (any && RestMode.On) Note("[쉬어 가기]를 켜 두어서 지금은 알림도 쉬고 있어요.", 60f);
+            else if (any && !notices.Allowed)
+            {
+                Note("휴대폰에서 이 게임의 알림을 막아 두었어요.\n허용으로 바꾸면 받을 수 있어요.", 112f);
+                RectTransform fix = Card(130f);
+                Small(fix, "휴대폰 설정 열기", new Vector2(560f, 90f), new Vector2(0.5f, 0.5f), new Vector2(0f, 3f), buttonSprite).onClick.AddListener(() => notices.OpenPhoneSettings());
+            }
+            Toggle("식물이 다 자랐을 때", GardenNotices.PlantOn, () => notices.SetPlant(!GardenNotices.PlantOn), "한꺼번에 모아서 한 번만 알려 줘요.");
+            Toggle("몽이의 안부", GardenNotices.MongiOn, () => notices.SetMongi(!GardenNotices.MongiOn), "하루에 한 번, 짧은 인사를 보내요.");
+            if (GardenNotices.MongiOn)
+            {
+                RectTransform card = Card(238f);
+                Line(card, "안부를 받을 시간", 36, 18f, 54f, 40f, 40f, TextAnchor.MiddleLeft);
+                for (int i = 0; i < GardenNotices.HourNames.Length; i++)
+                {
+                    int index = i;
+                    Small(card, GardenNotices.HourNames[i], new Vector2(262f, 84f), new Vector2(0.5f, 0f), new Vector2((i - 1) * 276f, 72f), i == GardenNotices.HourIndex ? buttonSprite : disabledSprite)
+                        .onClick.AddListener(() => { GardenNotices.HourIndex = index; Redraw(); });
+                }
+                Line(card, "며칠 쉬는 동안에는 안부도 같이 쉬어요.", 30, 172f, 46f, 40f, 40f, TextAnchor.MiddleLeft).color = TextSoft;
+            }
+            Note("· 밤 9시부터 아침 8시까지는 보내지 않아요.\n· 기분이나 일기 이야기는 알림에 적지 않아요.\n· [쉬어 가기]를 켜면 알림도 모두 쉬어요.\n· 알림은 휴대폰 안에서만 만들어요.\n· 휴대폰이 배터리를 아끼느라 조금 늦을 수 있어요.", 290f);
+        }
 
         // ---------- 내 기록 ----------
 
@@ -260,14 +294,18 @@ namespace MindGarden
         protected override void Build(RectTransform canvas)
         {
             window = MakeWindow(canvas, "설정", Height, Close);
-            const float step = 300f;
+            const float step = 232f;
             for (int i = 0; i < TabNames.Length; i++)
             {
                 int index = i;
                 Button t = MakeButton("Tab_" + i, window.panel, TabNames[i], disabledSprite, null, new Vector2(step - 12f, 90f));
-                Anchor(t.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2((i - 1) * step, -PanelTop - 104f));
+                Anchor(t.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2((i - (TabNames.Length - 1) * 0.5f) * step, -PanelTop - 104f));
                 t.transition = Selectable.Transition.None;
-                FontLook.Size(t.GetComponentInChildren<Text>(), 36);
+                Text name = t.GetComponentInChildren<Text>();
+                FontLook.Size(name, 34);
+                name.rectTransform.offsetMin = new Vector2(10f, 8f);
+                name.rectTransform.offsetMax = new Vector2(-10f, 0f);
+                FitText(name, 24);
                 t.onClick.AddListener(() => SelectTab(index));
                 tabs[i] = t.GetComponent<Image>();
             }

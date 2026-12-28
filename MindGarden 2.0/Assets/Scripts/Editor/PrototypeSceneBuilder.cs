@@ -874,6 +874,14 @@ namespace MindGarden.EditorTools
             Set(marks, "editor", plotEditor);
             Set(marks, "treeSprite", IconSprite(hud + "Garden.png"));
             if (System.IO.File.Exists(hud + "Drop.png")) Set(marks, "dropSprite", IconSprite(hud + "Drop.png"));
+            // ---------- 휴대폰 알림 ----------
+            GardenNotices notices = new GameObject("GardenNotices").AddComponent<GardenNotices>();
+            Set(notices, "plants", plants_);
+            Set(notices, "mover", mover);
+            Set(notices, "confirm", confirm);
+            Set(notices, "messages", picker);
+            Set(settingsUi, "notices", notices);
+
             BackKey back = new GameObject("BackKey").AddComponent<BackKey>();
             Set(back, "home", home);
             Set(back, "editor", plotEditor);

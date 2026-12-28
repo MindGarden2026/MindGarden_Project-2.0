@@ -137,6 +137,17 @@ namespace MindGarden
             foreach (PlotSave s in ProgressStore.Data.plots) if (s != null) s.growSeconds += seconds;
         }
 
+        /// <summary>아직 자라는 식물과 다 자랄 때까지 남은 시간(초)을 담아요 (휴대폰 알림)</summary>
+        public void Growing(List<KeyValuePair<PlantData, float>> into)
+        {
+            into.Clear();
+            foreach (View v in views.Values)
+            {
+                float left = v.plant.hoursToComplete * 3600f - v.save.growSeconds;
+                if (left > 0f) into.Add(new KeyValuePair<PlantData, float>(v.plant, left));
+            }
+        }
+
         /// <summary>시험용: 모든 식물을 이만큼 더 자라게 해요 (DEV 패널)</summary>
         public void FastForward(float hours)
         {
