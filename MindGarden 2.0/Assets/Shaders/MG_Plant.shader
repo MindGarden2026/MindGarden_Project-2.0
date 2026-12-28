@@ -89,6 +89,8 @@ Shader "MindGarden/Plant"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            // _MG_SOLID: 구멍이 없는 재질. 잘라내기를 아예 빼서 휴대폰이 가려진 자리를 건너뛰게 해요
+            #pragma multi_compile_fragment _ _MG_SOLID
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
 
             struct Attributes { float3 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; };
@@ -113,11 +115,13 @@ Shader "MindGarden/Plant"
             half4 frag(Varyings i) : SV_Target
             {
                 half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
+                #ifndef _MG_SOLID
                 clip(tex.a - _Cutoff);
                 // 집 뒤에 누가 있을 때: 촘촘한 점무늬로 솎아 내서 비쳐 보이게 해요
                 uint2 px = uint2(i.positionCS.xy) & 3;
                 const half bayer[16] = { 0.03h, 0.53h, 0.16h, 0.66h, 0.78h, 0.28h, 0.91h, 0.41h, 0.22h, 0.72h, 0.09h, 0.59h, 0.97h, 0.47h, 0.84h, 0.34h };
                 clip(_Fade - bayer[px.y * 4 + px.x]);
+                #endif
                 half3 base = tex.rgb * _BaseColor.rgb;
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
@@ -169,6 +173,7 @@ Shader "MindGarden/Plant"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma multi_compile_fragment _ _MG_SOLID
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
             float3 _LightDirection;
@@ -193,7 +198,9 @@ Shader "MindGarden/Plant"
 
             half4 frag(Varyings i) : SV_Target
             {
+                #ifndef _MG_SOLID
                 clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a - _Cutoff);
+                #endif
                 return 0;
             }
             ENDHLSL

@@ -112,7 +112,21 @@ namespace MindGarden
                 return;
             }
 
-            Rect r = new Rect(10, top, 360, 742);
+            // 꽉 찬 정원 시험: 재는 동안에는 이 창이 결과를 바꾸지 않게 줄여 둬요
+            GardenLoadTest test = GardenLoadTest.Instance;
+            if (test != null && test.Result != null)
+            {
+                Rect wide = new Rect(10, top, Mathf.Min(620f, Screen.width / scale - 20f), 400);
+                screenRect = new Rect(wide.x * scale, wide.y * scale, wide.width * scale, wide.height * scale);
+                GUI.Box(wide, GUIContent.none);
+                GUI.Box(wide, GUIContent.none);
+                GUI.skin.label.fontSize = 15;
+                GUI.Label(new Rect(wide.x + 12, wide.y + 8, wide.width - 24, 340), test.Result);
+                if (!test.Running && GUI.Button(new Rect(wide.x + 12, wide.yMax - 48, 140, 38), "Close")) test.Clear();
+                return;
+            }
+
+            Rect r = new Rect(10, top, 360, 782);
             screenRect = new Rect(r.x * scale, r.y * scale, r.width * scale, r.height * scale);
             GUI.Box(r, GUIContent.none);
             GUILayout.BeginArea(new Rect(r.x + 10, r.y + 8, r.width - 20, r.height - 16));
@@ -180,6 +194,9 @@ namespace MindGarden
 
             // 휴대폰 알림 시험: 누른 뒤 홈 화면으로 나가 있으면 10~20초 뒤에 떠요. 지금 나가면 보낼 알림은 Console에 적어요
             if (GardenNotices.Instance != null && GUILayout.Button("Notice test (10s)", GUILayout.Height(36))) GardenNotices.Instance.Test();
+
+            // 꽉 찬 정원에서 얼마나 무거운지 재기 (40초쯤 걸려요)
+            if (!MeadowController.Active && !VisitController.Active && GUILayout.Button("Full garden test (40s)", GUILayout.Height(36))) GardenLoadTest.Begin(gameObject);
 
             // 산책길의 작은 발견 다시 놓기 (시험용)
             if (MeadowController.Active && GUILayout.Button("New finds", GUILayout.Height(34))) MeadowController.Instance.Finds.Renew();

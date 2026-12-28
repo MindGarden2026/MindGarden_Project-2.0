@@ -294,10 +294,12 @@ namespace MindGarden
             Rect hole = PhotoFrame.Hole(frame);
             raw = new RenderTexture((int)hole.width, (int)hole.height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             raw.antiAliasing = 4;
+            RenderWeight.Sharp(true);
             cam.targetTexture = raw;
             cam.rect = new Rect(0f, 0f, 1f, 1f);
             yield return new WaitForEndOfFrame();
             cam.targetTexture = null;
+            RenderWeight.Sharp(false);
             FitCamera();
 
             // 2. 종이 위에 사진과 틀을 놓고 한 번 더 찍어요

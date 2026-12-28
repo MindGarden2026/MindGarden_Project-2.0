@@ -25,7 +25,6 @@ namespace MindGarden
 
         private const float BodyX = 1.36f, BodyZ = 1.26f;       // 벽까지의 반너비 (미터)
         private const float DoorX = -0.56f, MongiDoorX = 0.6f;  // 문의 자리 (집 가운데 기준)
-        private static readonly int FadeId = Shader.PropertyToID("_Fade");
 
         private Material[] materials = new Material[0];
         private float alpha = 1f;
@@ -229,7 +228,7 @@ namespace MindGarden
             float want = SeeThrough ? 0.55f : IsHiding(player) || IsHiding(companion) ? behindAlpha : 1f;
             if (Mathf.Approximately(alpha, want)) return;
             alpha = Mathf.MoveTowards(alpha, want, Time.deltaTime * 2.5f);
-            foreach (Material m in materials) m.SetFloat(FadeId, alpha);
+            foreach (Material m in materials) RenderWeight.Fade(m, alpha);
         }
 
         private bool IsHiding(Transform who)

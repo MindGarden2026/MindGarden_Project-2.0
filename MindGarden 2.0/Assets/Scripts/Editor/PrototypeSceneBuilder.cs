@@ -970,7 +970,7 @@ namespace MindGarden.EditorTools
             Set(ambient, "haloMaterial", haloMat);
             UseLeafImport(GardenArt + "Butterflies/MG_Butterfly.png");
             Material flyMat = PlantMat("MG_Butterfly", plantShader, AssetDatabase.LoadAssetAtPath<Texture2D>(GardenArt + "Butterflies/MG_Butterfly.png"), groundLight, 0f);
-            flyMat.SetFloat("_Cutoff", 0.45f);
+            Holes(flyMat);
             flyMat.SetFloat("_Soft", 1f);
             GardenButterflies butterflies = new GameObject("Butterflies").AddComponent<GardenButterflies>();
             Set(butterflies, "plots", plots);
@@ -1229,7 +1229,7 @@ namespace MindGarden.EditorTools
             Material forestMat = PlantMat("MG_WalkForest", plantShader, AssetDatabase.LoadAssetAtPath<Texture2D>(leaves), groundLight, 0f);
             foreach (Material m in new[] { treeMat, forestMat })
             {
-                m.SetFloat("_Cutoff", 0.45f);
+                Holes(m);
                 m.SetFloat("_Soft", 1f);
                 m.SetFloat("_SnowTake", 0.8f);
             }
@@ -1628,8 +1628,16 @@ namespace MindGarden.EditorTools
             m.SetTexture("_BaseMap", tex);
             m.SetTexture("_LightMap", groundLight);
             m.SetFloat("_Surface", surface);
+            m.EnableKeyword(RenderWeight.Solid);       // 구멍이 있는 재질은 만든 쪽에서 꺼요 (Holes)
             EditorUtility.SetDirty(m);
             return m;
+        }
+
+        // 그림의 투명한 자리를 잘라내는 재질
+        private static void Holes(Material m)
+        {
+            m.SetFloat("_Cutoff", 0.45f);
+            m.DisableKeyword(RenderWeight.Solid);
         }
 
         // 잎 재질: 투명한 부분을 잘라내고 바람에 흔들려요
@@ -1638,7 +1646,7 @@ namespace MindGarden.EditorTools
             string tex = PlantArt + name + ".png";
             UseLeafImport(tex);
             Material m = PlantMat(name, shader, AssetDatabase.LoadAssetAtPath<Texture2D>(tex), groundLight, 1f);
-            m.SetFloat("_Cutoff", 0.45f);
+            Holes(m);
             m.SetFloat("_WindAmount", 1f);
             m.SetFloat("_Soft", 1f);
             m.SetFloat("_SnowTake", 0.75f);     // 눈이 와도 꽃과 열매 색은 보이게

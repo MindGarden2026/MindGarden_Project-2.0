@@ -38,7 +38,6 @@ namespace MindGarden
         [SerializeField] private GuestbookUI book;
 
         private const int MostFurniture = 120, MostTrees = 60, MostPets = 6;      // 이상한 정보가 와도 느려지지 않게
-        private static readonly int FadeId = Shader.PropertyToID("_Fade");
 
         private readonly List<GameObject> hidden = new List<GameObject>();
         private readonly List<FurnitureField.Piece> pieces = new List<FurnitureField.Piece>();
@@ -232,7 +231,7 @@ namespace MindGarden
             // 내 집과 따로 비쳐 보이게 색을 새로 만들어요
             houseAlpha = 1f;
             foreach (Renderer r in view.GetComponentsInChildren<Renderer>()) houseMaterials.AddRange(r.materials);
-            foreach (Material m in houseMaterials) m.SetFloat(FadeId, 1f);
+            foreach (Material m in houseMaterials) RenderWeight.Fade(m, 1f);
             grass.AddRange(GardenHouse.GrassAreas(c));
             nav.Add(p => GardenHouse.BlocksAt(c, p, nav.Body));
         }
@@ -279,7 +278,7 @@ namespace MindGarden
             float want = Behind(mover.transform) || Behind(mongi.transform) || Behind(friend.transform) ? 0.4f : 1f;
             if (Mathf.Approximately(houseAlpha, want)) return;
             houseAlpha = Mathf.MoveTowards(houseAlpha, want, Time.deltaTime * 2.5f);
-            foreach (Material m in houseMaterials) m.SetFloat(FadeId, houseAlpha);
+            foreach (Material m in houseMaterials) RenderWeight.Fade(m, houseAlpha);
         }
 
         private bool Behind(Transform who)

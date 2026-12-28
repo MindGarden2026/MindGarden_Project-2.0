@@ -59,6 +59,8 @@ namespace MindGarden
         /// <summary>다음 밭 늘리기 비용. 다 늘렸으면 -1.</summary>
         public int NextCost { get { return CanBuy ? plotCosts[Buys] : -1; } }
         public IList<Plot> All { get { return plots; } }
+        /// <summary>밭 모양 (시험용 화면에서 빈 땅을 채워 볼 때 써요)</summary>
+        public GameObject Model { get { return plotPrefab; } }
 
         public static Vector2Int CellOf(Vector3 world)
         {

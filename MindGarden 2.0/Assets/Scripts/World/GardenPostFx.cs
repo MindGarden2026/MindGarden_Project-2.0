@@ -63,6 +63,7 @@ namespace MindGarden
 
         private void LateUpdate()
         {
+            RenderWeight.Check();
             float night = DayLight.Night;
             if (Mathf.Abs(night - shown) < 0.004f) return;
             shown = night;
