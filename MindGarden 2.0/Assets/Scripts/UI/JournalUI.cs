@@ -19,6 +19,7 @@ namespace MindGarden
         [SerializeField] private DiaryBookUI book;
         [SerializeField] private GardenPlotEditor editor;
         [SerializeField] private SeedPickerUI messages;
+        [SerializeField] private LockUI locker;
         [Tooltip("기분을 고른 뒤 이만큼(초) 쉬었다가 물어봐요")]
         [SerializeField] private float askDelay = 1.5f;
 
@@ -91,7 +92,20 @@ namespace MindGarden
 
         // ---------- 열고 닫기 ----------
 
-        public void Open()
+        /// <summary>일기장이 열려 있는지 (펼친 책과 고쳐 쓰는 창도 이 위에 떠요)</summary>
+        public bool IsOpen { get { return window.root.activeSelf; } }
+
+        public void Open() { locker.Guard("일기장을 열까요?", OpenNow); }
+
+        /// <summary>펼친 책과 적던 창까지 모두 닫아요 (잠금)</summary>
+        public void CloseAll()
+        {
+            note.Shut();
+            book.Shut();
+            Close();
+        }
+
+        private void OpenNow()
         {
             StopAllCoroutines();
             selected = DateTime.Now.Date;

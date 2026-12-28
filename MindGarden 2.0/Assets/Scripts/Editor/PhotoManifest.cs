@@ -6,12 +6,14 @@ using UnityEditor.Build;
 
 namespace MindGarden.EditorTools
 {
-    // 사진 찍기에 필요한 두 가지를 빌드할 때 AndroidManifest에 넣어요.
+    // 사진 찍기와 앱 잠금에 필요한 것을 빌드할 때 AndroidManifest에 넣어요.
     //  - 안드로이드 9까지만 쓰는 저장 권한 (10부터는 권한 없이 앨범에 저장돼요)
+    //  - 지문이나 얼굴로 잠금을 여는 권한 (따로 물어보지 않아요)
     //  - [보내기]로 고른 앱에만 그 사진 한 장을 보여 주는 창구 (MgPhotoProvider.java)
     public class PhotoManifest : IPostGenerateGradleAndroidProject
     {
         private const string Ns = "http://schemas.android.com/apk/res/android";
+        private const string Bio = "android.permission.USE_BIOMETRIC";
         private const string Write = "android.permission.WRITE_EXTERNAL_STORAGE", Provider = "com.mindgarden2026.mg.MgPhotoProvider";
 
         public int callbackOrder { get { return 101; } }
@@ -29,6 +31,12 @@ namespace MindGarden.EditorTools
                 XmlElement p = doc.CreateElement("uses-permission");
                 Put(doc, p, "name", Write);
                 Put(doc, p, "maxSdkVersion", "28");
+                root.InsertBefore(p, app);
+            }
+            if (Find(root, "uses-permission", Bio) == null)
+            {
+                XmlElement p = doc.CreateElement("uses-permission");
+                Put(doc, p, "name", Bio);
                 root.InsertBefore(p, app);
             }
             if (Find(app, "provider", Provider) == null)

@@ -7,7 +7,7 @@ namespace MindGarden
     // 설정 창
     //  - [화면과 소리] 소리 크기, 그래픽 품질, 낮과 밤, 움직임 줄이기, 쉬어 가기
     //  - [알림] 식물이 다 자랐을 때, 몽이의 안부와 받을 시간
-    //  - [내 기록] 몽이가 부르는 이름, 마음 기록 백업과 불러오기, 모두 지우기
+    //  - [내 기록] 잠금, 몽이가 부르는 이름, 마음 기록 백업과 불러오기, 모두 지우기
     //  - [안내] 도움받을 곳(상담 전화), 무엇이 어디에 저장되는지, 문의, 만든 사람들, 버전
     //  - 친구, 닉네임, 서버 정보는 [친구] 창에, 동네 날씨는 날씨 표시에 있어요.
     public class SettingsUI : ListWindowUI
@@ -27,6 +27,7 @@ namespace MindGarden
         [SerializeField] private AccountUI account;
         [SerializeField] private HelpUI help;
         [SerializeField] private GardenNotices notices;
+        [SerializeField] private LockUI locker;
 
         private Window window;
         private readonly Image[] tabs = new Image[TabNames.Length];
@@ -40,6 +41,7 @@ namespace MindGarden
             if (account != null) account.Cloud.Changed += OnChanged;
             EmotionRecords.Changed += OnChanged;
             if (notices != null) notices.Changed += OnChanged;
+            AppLock.Changed += OnChanged;
         }
 
         private void OnDisable()
@@ -48,6 +50,7 @@ namespace MindGarden
             if (account != null) account.Cloud.Changed -= OnChanged;
             EmotionRecords.Changed -= OnChanged;
             if (notices != null) notices.Changed -= OnChanged;
+            AppLock.Changed -= OnChanged;
         }
 
         private void OnChanged() { if (window != null && window.root.activeSelf) Redraw(); }
@@ -197,6 +200,26 @@ namespace MindGarden
 
         private void FillRecords()
         {
+            Header("잠금");
+            Toggle("비밀번호 잠금", AppLock.On, () => { if (AppLock.On) locker.TurnOff(); else locker.Create(); }, "숫자 네 자리로 잠가요.");
+            if (AppLock.On)
+            {
+                RectTransform where = Card(238f);
+                Line(where, "어디를 잠글까요?", 36, 18f, 54f, 40f, 40f, TextAnchor.MiddleLeft);
+                for (int i = 0; i < 2; i++)
+                {
+                    bool all = i == 1;
+                    Small(where, all ? "게임 전체" : "일기장만", new Vector2(392f, 84f), new Vector2(0.5f, 0f), new Vector2((i - 0.5f) * 410f, 72f), all == AppLock.WholeGame ? buttonSprite : disabledSprite)
+                        .onClick.AddListener(() => { if (all != AppLock.WholeGame) locker.Guard("잠글 곳을 바꿀까요?", () => AppLock.WholeGame = all); });
+                }
+                Line(where, AppLock.WholeGame ? "게임을 켤 때와, 나갔다가 1분 뒤에 돌아오면 물어봐요." : "일기장만 잠그면 정원은 바로 볼 수 있어요.", 30, 172f, 46f, 40f, 40f, TextAnchor.MiddleLeft).color = TextSoft;
+                if (PhoneLock.HasBio) Toggle("지문이나 얼굴로 열기", AppLock.Bio, () => locker.Guard("여는 방법을 바꿀까요?", () => AppLock.Bio = !AppLock.Bio), "휴대폰에 등록해 둔 것을 써요.");
+                RectTransform change = Card(112f);
+                Line(change, "비밀번호 바꾸기", 36, 26f, 60f, 40f, 260f, TextAnchor.MiddleLeft);
+                Small(change, "바꾸기", new Vector2(190f, 80f), new Vector2(1f, 0.5f), new Vector2(-24f, 3f)).onClick.AddListener(() => locker.Change());
+                Note("비밀번호는 이 휴대폰에만 저장하고 서버에 보내지 않아요.\n" + (PhoneLock.HasKey ? "잊어버려도 휴대폰 잠금으로 확인하고 새로 정할 수 있어요." : "이 휴대폰에서는 비밀번호를 잊으면 마음 기록을 지워야 풀 수 있어요."), 112f);
+            }
+
             Header("몽이가 부르는 내 이름");
             RectTransform name = Card(112f);
             Line(name, PlayerProfile.HasMyName ? PlayerProfile.MyName : "아직 정하지 않았어요", 38, 26f, 60f, 40f, 260f, TextAnchor.MiddleLeft);
@@ -222,7 +245,7 @@ namespace MindGarden
             Header("마음 기록 옮기기");
             Note("마음 기록과 일기는 이 휴대폰에만 있어요.\n앱을 지우거나 휴대폰을 바꾸기 전에 백업해 주세요.", 112f);
             RectTransform card = Card(130f);
-            Small(card, "백업 만들기", new Vector2(390f, 90f), new Vector2(0.5f, 0.5f), new Vector2(-206f, 3f), buttonSprite).onClick.AddListener(() => backup.OpenMake());
+            Small(card, "백업 만들기", new Vector2(390f, 90f), new Vector2(0.5f, 0.5f), new Vector2(-206f, 3f), buttonSprite).onClick.AddListener(() => locker.Guard("백업을 만들까요?", () => backup.OpenMake()));
             Small(card, "백업 불러오기", new Vector2(390f, 90f), new Vector2(0.5f, 0.5f), new Vector2(206f, 3f)).onClick.AddListener(() => backup.OpenRestore());
 
             Header("지우기");
@@ -261,10 +284,10 @@ namespace MindGarden
             Note("힘든 말이 있는지는 이 휴대폰 안에서만 살펴봐요.\n어디에도 적거나 보내지 않아요.", 112f);
 
             Header("무엇이 어디에 저장되나요");
-            Note("이 기기에만\n · 마음 기록과 일기 (잠가서 저장해요)\n · 몽이가 부르는 이름, 친구 메모, 고른 날씨 지역\n\n"
+            Note("이 기기에만\n · 마음 기록과 일기 (잠가서 저장해요)\n · 몽이가 부르는 이름, 친구 메모, 고른 날씨 지역\n · 잠금 비밀번호 (알아볼 수 없게 바꿔서 저장해요)\n\n"
                 + "구글 계정을 연결했을 때만 서버에 (나만 볼 수 있어요)\n · 구글 메일 주소\n · 밭과 식물, 햇살, 씨앗과 수확물, 가구, 옷, 도감\n · 반려동물과 집, 방에 지어 준 이름\n\n"
                 + "친구 기능을 켰을 때만 서버에\n · 닉네임과 친구 코드, 옷차림\n · 정원의 가구와 집, 나무, 반려동물의 종류와 색\n · 친구 목록과 정해진 문구로 남긴 인사\n\n"
-                + "동네 날씨를 켜면 고른 지역의 칸 번호로 날씨를 물어봐요.\n휴대폰의 위치는 쓰지 않아요.", 850f);
+                + "동네 날씨를 켜면 고른 지역의 칸 번호로 날씨를 물어봐요.\n휴대폰의 위치는 쓰지 않아요.", 895f);
 
             Header("다시 보기");
             RectTransform again = Card(130f);

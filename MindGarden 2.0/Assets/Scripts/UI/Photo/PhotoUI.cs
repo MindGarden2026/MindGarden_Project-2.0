@@ -5,10 +5,11 @@ using UnityEngine.UI;
 
 namespace MindGarden
 {
-    // 사진 찍기 (정원, 집 안, 산책길)
+    // 사진 찍기 (정원, 집 안, 산책길, 친구 정원)
     //  - 다른 화면을 모두 감추고, 내 캐릭터 앞에서 낮게 비춰요. 화면을 밀면 돌려 보고 두 손가락으로 가까이 봐요.
     //  - 자세(서기, 손 흔들기, 앉기)와 틀 네 가지를 고르고, 몽이를 옆에 부를 수 있어요.
     //  - 찍은 뒤에는 앨범에 저장하거나, 다른 앱으로 보내거나, 다시 찍어요. 저장하지 않은 사진은 남지 않아요.
+    //  - 친구 정원에서는 친구가 몽이의 반대쪽 옆에 서요. 사진에 친구의 이름은 적지 않아요.
     //  - 햇살은 들지 않고, 찍은 횟수도 세지 않아요. 사진은 서버에 올리지 않아요.
     // 찍는 방법: 정원 카메라를 한 프레임만 그림에 그리고, 멀리 떨어진 종이(인화실) 위에 틀과 함께 놓고 한 번 더 찍어요.
     public class PhotoUI : GardenUIBase
@@ -19,6 +20,7 @@ namespace MindGarden
         [SerializeField] private PortraitCameraRig rig;
         [SerializeField] private Camera cam;
         [SerializeField] private HomeController home;
+        [SerializeField] private VisitController visit;
 
         [Header("그림")]
         [SerializeField] private Sprite shutterSprite;
@@ -38,6 +40,7 @@ namespace MindGarden
         private readonly RectTransform[] sheets = new RectTransform[4];        // 사진 자리를 뺀 나머지를 덮는 종이
         private readonly Image[] poseBacks = new Image[3], frameBacks = new Image[4];
         private Image mongiBack, flash;
+        private Text mongiText;
         private PhotoFrame previewFrame, paperFrame;
         private RectTransform preview;
 
@@ -65,14 +68,14 @@ namespace MindGarden
 
         protected override int SortingOrder { get { return 28; } }
 
-        private string Where { get { return MeadowController.Active ? "산책길에서" : home.Inside ? "우리 집에서" : "몽이네 정원에서"; } }
+        private string Where { get { return VisitController.Active ? "친구 정원에서" : MeadowController.Active ? "산책길에서" : home.Inside ? "우리 집에서" : "몽이네 정원에서"; } }
 
         // ---------- 열고 닫기 ----------
 
         public void Open()
         {
             MeadowController walk = MeadowController.Instance;
-            if (open || mover.Busy || home.IsMoving || WalkRest.Resting || TutorialState.Running || (walk != null && walk.IsMoving)) return;
+            if (open || mover.Busy || home.IsMoving || WalkRest.Resting || TutorialState.Running || visit.IsMoving || (walk != null && walk.IsMoving)) return;
             open = true;
             busy = false;
             mover.InputLocked = true;
@@ -80,7 +83,7 @@ namespace MindGarden
 
             startYaw = yaw = cam.transform.eulerAngles.y;       // 보던 쪽을 배경으로 하고, 캐릭터가 카메라를 돌아봐요
             pitch = home.Inside ? 16f : 12f;
-            distance = 2.4f;
+            distance = VisitController.Active ? 2.9f : 2.4f;
             pinch = -1f;
             side = PickSide();
             pose.Begin(yaw + 180f);
@@ -94,6 +97,7 @@ namespace MindGarden
             flash.gameObject.SetActive(false);
             camRect = cam.rect;
             Canvas.ForceUpdateCanvases();
+            mongiText.text = VisitController.Active ? "모두 함께" : "몽이와 함께";
             Lay();
             Mark();
             Aim(1f);
@@ -106,6 +110,7 @@ namespace MindGarden
             root.SetActive(false);
             cam.rect = camRect;
             pose.End();
+            if (VisitController.Active) visit.Friend.Pose(null, 0f);
             rig.EndPhoto();
             mover.InputLocked = false;
             ShowOthers(true);
@@ -164,7 +169,7 @@ namespace MindGarden
         private Vector3 LookPoint()
         {
             Vector3 p = mover.transform.position + Vector3.up * Mathf.Lerp(0.44f, 0.31f, pose.Sitting);
-            if (withMongi) p += Quaternion.Euler(0f, startYaw, 0f) * new Vector3(0.28f * side, 0f, 0f);
+            if (withMongi && !VisitController.Active) p += Quaternion.Euler(0f, startYaw, 0f) * new Vector3(0.28f * side, 0f, 0f);
             return p;
         }
 
@@ -174,7 +179,12 @@ namespace MindGarden
             Vector3 back = Quaternion.Euler(pitch, yaw, 0f) * Vector3.back;
             float far = distance, d;
             // 카메라가 우리 집 벽 속으로 들어가지 않게
-            if (!home.Inside && !MeadowController.Active && home.House.Hit(new Ray(look, back), out d) && d < far + 0.15f) far = Mathf.Max(0.8f, d - 0.15f);
+            Ray ray = new Ray(look, back);
+            bool wall = false;
+            d = 0f;
+            if (VisitController.Active) wall = visit.HasHouse && GardenHouse.HitAt(visit.HouseCenter, ray, out d);
+            else if (!home.Inside && !MeadowController.Active) wall = home.House.Hit(ray, out d);
+            if (wall && d < far + 0.15f) far = Mathf.Max(0.8f, d - 0.15f);
             Vector3 at = look + back * far;
             float ground = WalkMap.Current != null ? WalkMap.Current.HeightAt(at) : 0f;
             at.y = Mathf.Max(at.y, ground + 0.16f);
@@ -222,6 +232,12 @@ namespace MindGarden
             if (!open) return;
             if (shooting.activeSelf && !busy) Pinch();
             pose.MongiSpot = withMongi ? SpotOn(side) : (Vector3?)null;
+            if (VisitController.Active)
+            {
+                WalkMap nav = WalkMap.Current;
+                visit.Friend.Pose(withMongi ? nav.NearestFree(nav.Clamp(SpotOn(-side))) : (Vector3?)null, startYaw + 180f);
+                if (withMongi && pose.Now == PhotoPose.Kind.Wave) visit.Friend.Wave();
+            }
             Aim(1f - Mathf.Exp(-6f * Time.unscaledDeltaTime));
             Lay();
         }
@@ -491,6 +507,7 @@ namespace MindGarden
                 poseBacks[i] = Choice(poses[i], i, () => SetPose(kind));
             }
             mongiBack = Choice("몽이와 함께", 3, ToggleMongi);
+            mongiText = mongiBack.GetComponentInChildren<Text>();
 
             for (int i = 0; i < 4; i++)
             {

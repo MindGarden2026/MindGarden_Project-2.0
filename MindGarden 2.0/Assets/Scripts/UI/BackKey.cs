@@ -60,7 +60,8 @@ namespace MindGarden
             confirm.Open("오늘은 여기까지 쉴까요?", "정원은 자동으로 저장돼요.\n언제든 다시 만나요.", "쉬러 가기", "더 있기", Leave);
         }
 
-        private static void Leave()
+        /// <summary>게임을 끄지 않고 홈 화면으로 나가요</summary>
+        public static void Leave()
         {
             ProgressStore.Save();
 #if UNITY_ANDROID && !UNITY_EDITOR

@@ -47,6 +47,9 @@ namespace MindGarden
             ShowWindow(window);
         }
 
+        /// <summary>저장하지 않고 닫아요 (잠금)</summary>
+        public void Shut() { if (window.root.activeSelf) Close(); }
+
         private void Close()
         {
             now = null;

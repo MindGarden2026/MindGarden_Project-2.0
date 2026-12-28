@@ -32,6 +32,8 @@ namespace MindGarden
         protected abstract void Build(RectTransform canvas);
 
         protected virtual int SortingOrder { get { return 0; } }
+        /// <summary>다른 화면이 화면을 비워도 감추지 않아요 (잠금 화면)</summary>
+        protected virtual bool AlwaysShown { get { return false; } }
 
         protected virtual void Awake()
         {
@@ -140,14 +142,14 @@ namespace MindGarden
         protected void ShowOthers(bool visible)
         {
             foreach (GardenUIBase ui in FindObjectsByType<GardenUIBase>(FindObjectsInactive.Exclude))
-                if (ui != this && ui.screen != null) ui.screen.enabled = visible;
+                if (ui != this && ui.screen != null && !ui.AlwaysShown) ui.screen.enabled = visible;
         }
 
         /// <summary>나를 뺀 다른 정원 화면 중에 show가 참인 것만 보여 줘요 (튜토리얼)</summary>
         protected void ShowOthersIf(System.Func<GardenUIBase, bool> show)
         {
             foreach (GardenUIBase ui in FindObjectsByType<GardenUIBase>(FindObjectsInactive.Exclude))
-                if (ui != this && ui.screen != null) ui.screen.enabled = show(ui);
+                if (ui != this && ui.screen != null && !ui.AlwaysShown) ui.screen.enabled = show(ui);
         }
 
         /// <summary>튜토리얼이 비춰 줄 화면 조각들 (이름 → 자리)</summary>

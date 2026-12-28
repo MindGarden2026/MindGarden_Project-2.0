@@ -874,6 +874,13 @@ namespace MindGarden.EditorTools
             Set(marks, "editor", plotEditor);
             Set(marks, "treeSprite", IconSprite(hud + "Garden.png"));
             if (System.IO.File.Exists(hud + "Drop.png")) Set(marks, "dropSprite", IconSprite(hud + "Drop.png"));
+            // ---------- 앱 잠금 ----------
+            LockUI locker = new GameObject("LockUI").AddComponent<LockUI>();
+            SetKit(locker);
+            Set(locker, "journal", journal);
+            Set(journal, "locker", locker);
+            Set(settingsUi, "locker", locker);
+
             // ---------- 휴대폰 알림 ----------
             GardenNotices notices = new GameObject("GardenNotices").AddComponent<GardenNotices>();
             Set(notices, "plants", plants_);
@@ -1082,6 +1089,8 @@ namespace MindGarden.EditorTools
             VisitUI visitUi = new GameObject("VisitUI").AddComponent<VisitUI>();
             SetKit(visitUi);
             Set(visitUi, "visit", visit);
+            Set(visitUi, "photo", photo);
+            Set(photo, "visit", visit);
             Set(visit, "plots", plots);
             Set(visit, "plants", plants_);
             Set(visit, "trees", trees);

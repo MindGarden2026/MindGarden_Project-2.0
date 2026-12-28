@@ -14,7 +14,10 @@ namespace MindGarden
 
         private Transform arm, fore, hand;
         private float wave, home;
-        private bool greeted;
+        private bool greeted, posing;
+        private Vector3 before;
+        private Quaternion beforeTurn;
+        private float poseYaw;
 
         /// <summary>이름표가 뜨는 자리</summary>
         public Vector3 SignPoint { get { return transform.position + Vector3.up * 1.0f; } }
@@ -33,7 +36,7 @@ namespace MindGarden
             transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
             home = yaw;
             wave = 0f;
-            greeted = false;
+            greeted = posing = false;
             look.Show(slot => Pick(wear, catalog, slot));
         }
 
@@ -67,8 +70,28 @@ namespace MindGarden
             if (wave <= 0f) wave = WaveSeconds;
         }
 
+        /// <summary>사진을 찍는 동안 내 옆에 서요. null이면 원래 자리로 돌아가요</summary>
+        public void Pose(Vector3? at, float yaw)
+        {
+            poseYaw = yaw;
+            if (at.HasValue == posing) return;
+            if (at.HasValue)
+            {
+                before = transform.position;
+                beforeTurn = transform.rotation;
+                transform.SetPositionAndRotation(at.Value, Quaternion.Euler(0f, yaw, 0f));
+            }
+            else transform.SetPositionAndRotation(before, beforeTurn);
+            posing = at.HasValue;
+        }
+
         private void Update()
         {
+            if (posing)
+            {
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(0f, poseYaw, 0f), 420f * Time.deltaTime);
+                return;
+            }
             Vector3 to = player.position - transform.position;
             to.y = 0f;
             bool close = to.magnitude < 3.2f;

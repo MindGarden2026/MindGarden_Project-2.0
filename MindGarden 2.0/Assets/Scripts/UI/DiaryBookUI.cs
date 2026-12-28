@@ -68,6 +68,9 @@ namespace MindGarden
             AudioManager.Play(SfxId.PageTurn);
         }
 
+        /// <summary>펼쳐져 있으면 덮어요 (잠금)</summary>
+        public void Shut() { if (window.root.activeSelf) Close(); }
+
         private void Close()
         {
             StopAllCoroutines();
