@@ -348,6 +348,7 @@ namespace MindGarden
                 batch.Delete(Db.Collection("guestbooks").Document(me).Collection("entries").Document(userId));      // 그 사람이 남긴 인사도 지워요
                 return batch.CommitAsync();
             }));
+            GuestbookServer.Instance.DropGift(userId);
             Tell();
         }
 
@@ -391,12 +392,14 @@ namespace MindGarden
                     all.Add(d.Reference);
                     all.Add(User(d.Id).Collection("friends").Document(me));
                     all.Add(Db.Collection("guestbooks").Document(d.Id).Collection("entries").Document(me));
+                    all.Add(Db.Collection("gifts").Document(d.Id).Collection("entries").Document(me));
                     FriendMemoStore.Clear(d.Id);
                 }
                 await Collect(all, User(me).Collection("blocks"));
                 await Collect(all, Db.Collection("friendRequests").WhereEqualTo("from", me));
                 await Collect(all, Db.Collection("friendRequests").WhereEqualTo("to", me));
                 await Collect(all, Db.Collection("guestbooks").Document(me).Collection("entries"));
+                await Collect(all, Db.Collection("gifts").Document(me).Collection("entries"));
                 all.Add(Db.Collection("gardens").Document(me));
                 all.Add(User(me));
                 if (!keep) all.Add(Db.Collection("saves").Document(me));

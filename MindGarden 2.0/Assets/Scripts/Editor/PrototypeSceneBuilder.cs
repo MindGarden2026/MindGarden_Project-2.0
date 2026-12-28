@@ -1151,6 +1151,14 @@ namespace MindGarden.EditorTools
             Set(visit, "mailbox", mailbox);
             Set(visit, "book", greetings);
             Set(visitUi, "book", greetings);
+            Set(greetings, "plants", plants_);
+            GiftUI giftUi = new GameObject("GiftUI").AddComponent<GiftUI>();
+            SetKit(giftUi);
+            Set(giftUi, "visit", visit);
+            Set(giftUi, "plants", plants_);
+            Set(giftUi, "book", greetings);
+            Set(giftUi, "messages", picker);
+            Set(visitUi, "gift", giftUi);
             Set(friendsUi, "book", greetings);
             Set(touch, "visit", visit);
             Set(touch, "walk", walk);

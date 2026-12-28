@@ -3,16 +3,17 @@ using UnityEngine.UI;
 
 namespace MindGarden
 {
-    // 친구 정원 화면: 위에 누구의 정원인지, 친구 머리 위에 이름, 오른쪽 아래에 [사진 찍기], [인사 남기기], [내 정원으로]
+    // 친구 정원 화면: 위에 누구의 정원인지, 친구 머리 위에 이름, 오른쪽 아래에 [사진 찍기], [수확물 선물], [인사 남기기], [내 정원으로]
     public class VisitUI : GardenUIBase
     {
         [SerializeField] private VisitController visit;
         [SerializeField] private GuestbookUI book;
         [SerializeField] private PhotoUI photo;
+        [SerializeField] private GiftUI gift;
 
         private RectTransform canvasRect, title, sign;
         private Text titleText, signText;
-        private GameObject leave, greet, shoot;
+        private GameObject leave, greet, give, shoot;
         private Camera cam;
 
         protected override int SortingOrder { get { return 3; } }
@@ -32,6 +33,7 @@ namespace MindGarden
             title.gameObject.SetActive(on);
             leave.SetActive(on);
             greet.SetActive(on);
+            give.SetActive(on);
             shoot.SetActive(on);
             sign.gameObject.SetActive(false);
             if (!on) return;
@@ -85,8 +87,13 @@ namespace MindGarden
             hello.onClick.AddListener(() => book.OpenWrite());
             greet = hello.gameObject;
 
+            Button present = MakeButton("Gift", Safe, "수확물 선물", buttonSprite, null, new Vector2(340f, 132f));
+            Anchor(present.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 356f));
+            present.onClick.AddListener(() => gift.Open());
+            give = present.gameObject;
+
             Button take = MakeButton("Photo", Safe, "사진 찍기", pillSprite, null, new Vector2(340f, 132f));
-            Anchor(take.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 356f));
+            Anchor(take.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 504f));
             take.onClick.AddListener(() => photo.Open());
             shoot = take.gameObject;
         }

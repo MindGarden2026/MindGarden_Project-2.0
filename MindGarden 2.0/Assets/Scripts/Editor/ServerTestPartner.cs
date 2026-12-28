@@ -95,6 +95,38 @@ namespace MindGarden
             }, "인사를 남겼어요. 우편함 깃발이 올라가야 해요");
         }
 
+        [MenuItem(Root + "10. 시험 상대가 나에게 수확물 선물", false, 10)]
+        private static void Give()
+        {
+            Run(async (p, me) =>
+            {
+                if (!await IsFriend(p, me)) throw new Explain("친구만 선물할 수 있어요. 먼저 친구가 되어 주세요.");
+                if (GuestbookSettings.Closed) throw new Explain("내가 방명록 받기를 꺼 두었어요. [친구] → [내 정보]에서 켜 주세요.");
+                DocumentReference place = p.db.Collection("gifts").Document(me).Collection("entries").Document(p.uid);
+                if ((await place.GetSnapshotAsync(Source.Server)).Exists) throw new Explain("앞에 준 선물이 아직 우편함에 있어요. 먼저 [받기]를 눌러 주세요.");
+                List<PlantData> all = new List<PlantData>();
+                foreach (PlantData t in UnityEngine.Object.FindAnyObjectByType<GardenPlants>().Types) if (t != null && t.IsHarvestable) all.Add(t);
+                await place.SetAsync(new Dictionary<string, object>
+                {
+                    { "adj", 9 }, { "animal", 10 }, { "itemId", all[UnityEngine.Random.Range(0, all.Count)].harvestItemId }, { "count", UnityEngine.Random.Range(1, 4) }, { "createdAt", FieldValue.ServerTimestamp },
+                });
+                await GuestbookServer.Instance.RefreshAsync();
+            }, "수확물을 선물했어요. 우편함에서 [받기]를 눌러 보세요");
+        }
+
+        [MenuItem(Root + "11. 시험 상대가 내 선물 받기", false, 11)]
+        private static void TakeMine()
+        {
+            Run(async (p, me) =>
+            {
+                DocumentReference place = p.db.Collection("gifts").Document(p.uid).Collection("entries").Document(me);
+                DocumentSnapshot d = await place.GetSnapshotAsync(Source.Server);
+                if (!d.Exists) throw new Explain("내가 넣은 선물이 없어요. 시험 상대의 정원에서 [수확물 선물]을 먼저 해 주세요.");
+                Debug.Log("[서버 시험] 받은 선물: " + d.GetValue<string>("itemId") + " " + d.GetValue<int>("count") + "개");
+                await place.DeleteAsync();
+            }, "내 선물을 받았어요");
+        }
+
         // 규칙이 제대로 막는지: 남의 자리에 몰래 쓰거나 읽어 봐요. 모두 막혀야 정상이에요
         [MenuItem(Root + "6. 보안 규칙 점검 (모두 막혀야 정상)", false, 20)]
         private static void Guard()
@@ -112,11 +144,15 @@ namespace MindGarden
                 open += await Tries("신고 읽기", p.db.Collection("reports").Limit(5).GetSnapshotAsync(Source.Server));
                 open += await Tries("코드 하나 더 갖기", p.db.Collection("friendCodes").Document(PlayerProfile.RandomFriendCode()).SetAsync(new Dictionary<string, object> { { "uid", p.uid } }));
                 open += await Tries("엉뚱한 곳에 쓰기", p.db.Collection("connectionTest").Document(p.uid).SetAsync(new Dictionary<string, object> { { "a", 1 } }));
+                open += await Tries("남의 선물함 훑어보기", p.db.Collection("gifts").Document(me).Collection("entries").GetSnapshotAsync(Source.Server));
+                open += await Tries("선물 네 개 넣기", p.db.Collection("gifts").Document(me).Collection("entries").Document(p.uid).SetAsync(new Dictionary<string, object> { { "adj", 9 }, { "animal", 10 }, { "itemId", "carrot" }, { "count", 4 }, { "createdAt", FieldValue.ServerTimestamp } }));
+                open += await Tries("다른 사람 이름으로 선물하기", p.db.Collection("gifts").Document(me).Collection("entries").Document("nobody").SetAsync(new Dictionary<string, object> { { "adj", 9 }, { "animal", 10 }, { "itemId", "carrot" }, { "count", 1 }, { "createdAt", FieldValue.ServerTimestamp } }));
                 DocumentSnapshot friend = await p.User(p.uid).Collection("friends").Document(me).GetSnapshotAsync(Source.Server);
                 if (!friend.Exists)
                 {
                     open += await Tries("친구가 아닌데 정원 보기", p.db.Collection("gardens").Document(me).GetSnapshotAsync(Source.Server));
                     open += await Tries("친구가 아닌데 방명록 쓰기", p.db.Collection("guestbooks").Document(me).Collection("entries").Document(p.uid).SetAsync(new Dictionary<string, object> { { "adj", 0 }, { "animal", 0 }, { "phraseId", "hi" }, { "stickerId", "" }, { "createdAt", FieldValue.ServerTimestamp } }));
+                    open += await Tries("친구가 아닌데 선물하기", p.db.Collection("gifts").Document(me).Collection("entries").Document(p.uid).SetAsync(new Dictionary<string, object> { { "adj", 9 }, { "animal", 10 }, { "itemId", "carrot" }, { "count", 1 }, { "createdAt", FieldValue.ServerTimestamp } }));
                 }
                 else Debug.Log("[서버 시험] 지금은 친구라서 정원과 방명록 점검은 건너뛰었어요. 친구를 끊고 다시 하면 점검해요.");
                 if (open == 0) Debug.Log("[서버 시험] 모두 막혔어요. 보안 규칙이 제대로 게시됐어요.");
@@ -146,6 +182,8 @@ namespace MindGarden
         [MenuItem(Root + "7. 시험 상대 정원 꾸미기 (누를 때마다 달라져요)", true)]
         [MenuItem(Root + "8. 시험 상대가 방문 닫기", true)]
         [MenuItem(Root + "9. 시험 상대가 나에게 인사 남기기", true)]
+        [MenuItem(Root + "10. 시험 상대가 나에게 수확물 선물", true)]
+        [MenuItem(Root + "11. 시험 상대가 내 선물 받기", true)]
         private static bool Ready() { return Application.isPlaying && ServerSession.IsReady; }
 
         private static async void Run(Func<Partner, string, Task> work, string done)

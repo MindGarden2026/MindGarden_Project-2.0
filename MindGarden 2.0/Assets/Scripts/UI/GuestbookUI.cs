@@ -5,15 +5,16 @@ using UnityEngine.UI;
 
 namespace MindGarden
 {
-    // 방명록 화면 둘
+    // 방명록 화면 둘 (수확물 선물을 넣는 화면은 GiftUI.cs)
     //  - 인사 남기기 (친구 정원): 정해진 문구 하나와 스티커 하나. 스티커는 안 붙여도 돼요.
-    //  - 받은 인사 (내 정원): 새것부터. 하나씩 지우거나, 불편하면 차단하고 신고할 수 있어요.
+    //  - 우편함 (내 정원): 받은 인사와 수확물 선물을 새것부터. 선물은 [받기]를 누르면 바구니로 가요. 하나씩 지우거나, 불편하면 차단하고 신고할 수 있어요.
     //  - 답장을 재촉하거나 몇 장을 받았는지 세어 보여 주지 않아요.
     public class GuestbookUI : GardenUIBase
     {
         [SerializeField] private GuestbookCatalog catalog;
         [SerializeField] private VisitController visit;
         [SerializeField] private PetKeeper pets;
+        [SerializeField] private GardenPlants plants;
         [SerializeField] private ConfirmUI confirm;
         [SerializeField] private SeedPickerUI messages;
 
@@ -29,9 +30,11 @@ namespace MindGarden
         private Text status, readNote;
         private int phrase = -1, sticker = -1;
         private bool working;
+        private string taking;          // 지금 받는 중인 선물을 보낸 사람
 
-        /// <summary>인사를 남겼을 때</summary>
+        /// <summary>인사나 선물을 남겼을 때</summary>
         public event Action Posted;
+        public void TellPosted() { if (Posted != null) Posted(); }
 
         protected override int SortingOrder { get { return 13; } }
 
@@ -125,13 +128,17 @@ namespace MindGarden
             float y = 0f;
             bool on = ServerConfig.UseServer;
             List<GuestbookEntry> list = on ? server.Entries : new List<GuestbookEntry>();
+            List<GiftEntry> gifts = on ? server.Gifts : new List<GiftEntry>();
+            int next = 0;
             foreach (GuestbookEntry e in list)
             {
+                for (; next < gifts.Count && gifts[next].createdUnix >= e.createdUnix; next++) y = Gift(gifts[next], y);
                 GuestbookPhrase p = catalog.FindPhrase(e.phraseId);
                 if (p == null) continue;        // 새 버전에서 생긴 문구는 건너뛰어요
                 Card(e, p, y);
                 y += 200f + Gap;
             }
+            for (; next < gifts.Count; next++) y = Gift(gifts[next], y);
             page.sizeDelta = new Vector2(0f, y);
             page.anchoredPosition = at;
             readNote.gameObject.SetActive(y <= 0f);
@@ -139,7 +146,7 @@ namespace MindGarden
                 : server.Failed ? "인터넷에 연결되면 인사가 보여요."
                 : !server.Loaded ? "우편함을 열고 있어요."
                 : GuestbookSettings.Closed ? "지금은 인사를 받지 않고 있어요.\n[친구] 창의 [내 정보]에서 바꿀 수 있어요."
-                : "아직 받은 인사가 없어요.\n친구가 다녀가면 여기에 모여요.";
+                : "아직 받은 것이 없어요.\n친구가 남긴 인사와 선물이 여기에 모여요.";
         }
 
         private void Card(GuestbookEntry e, GuestbookPhrase p, float y)
@@ -166,6 +173,59 @@ namespace MindGarden
             FontLook.Size(more.GetComponentInChildren<Text>(), 34);
             Anchor(more.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), new Vector2(-26f, 3f));
             more.onClick.AddListener(() => OpenMenu(e));
+        }
+
+        // 받은 선물 한 칸
+        private float Gift(GiftEntry g, float y)
+        {
+            RectTransform card = NewRect("Gift", page);
+            TopRow(card, y, 200f, 0f);
+            SetSliced(card.gameObject.AddComponent<Image>(), disabledSprite, 1.8f);
+            PlantData p = plants.TypeOfItem(g.itemId);
+            if (p != null) Picture(card, p.GetHarvestSprite(), 148f, new Vector2(0f, 0.5f), new Vector2(26f, 2f));
+
+            Text words = MakeText("Words", card, 38, TextAnchor.MiddleLeft);
+            words.text = p != null ? KoreanJosa.Fill("{name:을를} 선물로 받았어요.", p.harvestItemName + " " + g.count + "개") : "게임을 새로 받으면 열 수 있는 선물이에요.";
+            Put(words, 26f, 96f, p != null ? 194f : 44f, 190f);
+            Text from = MakeText("From", card, 29, TextAnchor.MiddleLeft);
+            from.text = FriendMemoStore.Display(g.fromId, g.fromName) + " · " + DayOf(g.createdUnix);
+            from.color = TextSoft;
+            Put(from, 128f, 44f, p != null ? 194f : 44f, 190f);
+            if (p != null)
+            {
+                Button take = MakeButton("Take", card, taking == g.fromId ? "받는 중" : "받기", buttonSprite, null, new Vector2(150f, 84f));
+                SetSliced(take.GetComponent<Image>(), buttonSprite, 2.4f);
+                Text t = take.GetComponentInChildren<Text>();
+                FontLook.Size(t, 34);
+                t.rectTransform.offsetMin = new Vector2(8f, 6f);
+                t.rectTransform.offsetMax = new Vector2(-8f, 0f);
+                FitText(t, 22);
+                Anchor(take.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), new Vector2(-26f, 3f));
+                take.interactable = taking == null;
+                take.onClick.AddListener(() => Take(g, p));
+            }
+            return y + 200f + Gap;
+        }
+
+        private async void Take(GiftEntry g, PlantData p)
+        {
+            if (taking != null) return;
+            taking = g.fromId;
+            Redraw();
+            GiftEntry got = await GuestbookServer.Instance.TakeGiftAsync(g);
+            taking = null;
+            if (got != null)
+            {
+                // 화면을 열어 둔 사이에 새 선물로 바뀌었을 수도 있어서, 꺼낸 것을 그대로 넣어요
+                PlantData real = plants != null ? plants.TypeOfItem(got.itemId) : null;
+                if (plants != null) plants.Seeds.AddItem(got.itemId, got.count);
+                ProgressStore.Save();
+                if (this == null) return;
+                AudioManager.Play(SfxId.Harvest);
+                if (real != null) messages.Toast(KoreanJosa.Fill("{name:을를} 바구니에 넣었어요.", real.harvestItemName + " " + got.count + "개"));
+            }
+            else if (this != null) messages.Toast("지금은 받을 수 없어요.\n인터넷을 확인하고 다시 눌러 주세요.");
+            if (this != null && read.root.activeSelf) Redraw();
         }
 
         private static string DayOf(long unix)
@@ -283,7 +343,7 @@ namespace MindGarden
             send.onClick.AddListener(Send);
 
             // 받은 인사
-            read = MakeWindow(canvas, "받은 인사", 1500f, () => read.root.SetActive(false));
+            read = MakeWindow(canvas, "우편함", 1500f, () => read.root.SetActive(false));
             readScroll = Tall(read.panel, 70f, 1500f - PanelTop - 90f - 70f);
             page = Content(readScroll);
             readScroll.content = page;

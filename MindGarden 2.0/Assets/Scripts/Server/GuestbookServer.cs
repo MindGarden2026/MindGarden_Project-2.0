@@ -11,7 +11,8 @@ namespace MindGarden
     //  - 한 사람당 한 장이에요. 다시 남기면 앞의 인사가 바뀌어요.
     //  - 글은 적을 수 없어요. 정해진 문구 번호와 스티커 번호만 오가요.
     //  - 읽고 지우는 것은 주인만, 쓰는 것은 친구만 할 수 있어요 (server/firestore.rules).
-    public class GuestbookServer
+    //  - 수확물 선물은 GuestbookGifts.cs에 있어요. 우편함 하나에 같이 들어와서 같은 창구를 써요.
+    public partial class GuestbookServer
     {
         public enum PostAnswer { Ok, Closed, Failed }
 
@@ -37,7 +38,7 @@ namespace MindGarden
         /// <summary>아직 읽지 않은 인사가 있는지 (개수는 세지 않아요)</summary>
         public bool HasNew
         {
-            get { return ServerConfig.UseServer && entries.Count > 0 && entries[0].createdUnix > Seen; }
+            get { return ServerConfig.UseServer && Newest > Seen; }
         }
 
         private static long Seen
@@ -53,7 +54,7 @@ namespace MindGarden
         public void MarkSeen()
         {
             if (!HasNew) return;
-            PlayerPrefs.SetString(SeenKey, entries[0].createdUnix.ToString());
+            PlayerPrefs.SetString(SeenKey, Newest.ToString());
             PlayerPrefs.Save();
             Tell();
         }
@@ -86,6 +87,7 @@ namespace MindGarden
                     list.Add(new GuestbookEntry { id = d.Id, fromId = d.Id, fromName = PlayerProfile.NameOf(adj, animal), phraseId = phrase, stickerId = sticker, createdUnix = when });
                 }
                 entries = list;
+                await LoadGifts(me);
                 Loaded = true;
             }
             catch (Exception e)
@@ -151,9 +153,21 @@ namespace MindGarden
         public void Clear()
         {
             entries.Clear();
+            ClearGifts();
             Loaded = false;
             PlayerPrefs.DeleteKey(SeenKey);
             Tell();
+        }
+
+        // 받은 인사와 선물 가운데 가장 새것의 시각
+        private long Newest
+        {
+            get
+            {
+                long at = entries.Count > 0 ? entries[0].createdUnix : 0;
+                foreach (GiftEntry g in gifts) at = Math.Max(at, g.createdUnix);
+                return at;
+            }
         }
 
         private void Tell() { if (Changed != null) Changed(); }

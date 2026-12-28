@@ -1,7 +1,7 @@
 // 몽이네 정원 서버 보안 규칙 (Firestore)
 //  - 누가 무엇을 읽고 쓸 수 있는지 여기서 정해요. 앱 코드가 아니라 이 규칙이 마지막 문지기예요.
 //  - 고친 뒤에는 Firebase 콘솔 > Firestore Database > 규칙 에 붙여넣고 [게시]를 눌러야 적용돼요.
-//  - 남에게 보이는 자유로운 글은 없어요 (집과 반려동물 이름은 본인만 읽는 saves에만 있어요). 이름은 닉네임 단어 번호, 인사는 정해진 문구 번호예요.
+//  - 남에게 보이는 자유로운 글은 없어요 (집과 반려동물 이름은 본인만 읽는 saves에만 있어요). 이름은 닉네임 단어 번호, 인사는 정해진 문구 번호, 선물은 수확물 이름표와 개수예요.
 //  - 여기 적지 않은 것은 모두 막혀요.
 rules_version = '2';
 
@@ -128,6 +128,23 @@ service cloud.firestore {
                             && goodId(request.resource.data.phraseId)
                             && (request.resource.data.stickerId == '' || goodId(request.resource.data.stickerId))
                             && request.resource.data.createdAt == request.time;
+      allow delete: if isMe(owner) || isMe(from);
+    }
+
+    // ---------- 수확물 선물: 친구만 넣고, 받는 사람이 꺼내면 지워져요 ----------
+    // 고칠 수는 없어서, 앞의 선물을 받기 전에는 새로 넣지 못해요. 넣은 사람은 아직 남아 있는지만 볼 수 있어요
+    match /gifts/{owner}/entries/{from} {
+      allow get: if isMe(owner) || isMe(from);
+      allow list: if isMe(owner);
+      allow create: if isMe(from) && owner != from
+                    && isFriend(owner, from) && !isBlocked(owner, from)
+                    && profileOf(owner).guestbookClosed == false
+                    && request.resource.data.keys().hasOnly(['adj', 'animal', 'itemId', 'count', 'createdAt'])
+                    && goodNick(request.resource.data)
+                    && goodId(request.resource.data.itemId)
+                    && request.resource.data.count is int
+                    && request.resource.data.count >= 1 && request.resource.data.count <= 3
+                    && request.resource.data.createdAt == request.time;
       allow delete: if isMe(owner) || isMe(from);
     }
 
