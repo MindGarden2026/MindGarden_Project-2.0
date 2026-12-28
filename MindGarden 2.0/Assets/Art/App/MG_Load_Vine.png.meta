@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: b7b9da79b8bda9a45ae067a64421bec8
+guid: b05a839b59a67c843b6ff9f9a66df3b6
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 998628194282360371
-    second: MG_Load_Fill_0
+      213: 2462481630452369515
+    second: MG_Load_Vine_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -52,7 +52,7 @@ TextureImporter:
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 100
-  spriteBorder: {x: 29, y: 29, z: 29, w: 29}
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 1
@@ -128,13 +128,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: MG_Load_Fill_0
+      name: MG_Load_Vine_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 120
-        height: 60
+        width: 1400
+        height: 48
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -143,8 +143,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 33ec3ee3d07dbdd00800000000000000
-      internalID: 998628194282360371
+      spriteID: b68c9010ffd7c2220800000000000000
+      internalID: 2462481630452369515
       vertices: []
       indices: 
       edges: []

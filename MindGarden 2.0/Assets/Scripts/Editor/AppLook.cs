@@ -14,13 +14,15 @@ namespace MindGarden
     {
         public const string LoadingPath = "Assets/Scenes/Loading.unity";
         private const string Art = "Assets/Art/App/";
+        private const string ScenePaint = "Assets/Materials/Prototype/MG_BreathScene.mat";     // 숨 고르기 배경과 같은 셰이더 (풀 흔들림, 물안개)
         private const string FirstKey = "MindGarden.PlayFromLoading";
         private const string FirstMenu = "MindGarden/▶ 누르면 로딩 화면부터 시작";
 
         public static readonly string[] Needed =
         {
             Art + "MG_App_Icon.png", Art + "MG_App_Round.png", Art + "MG_App_Back.png", Art + "MG_App_Front.png", Art + "MG_App_Mono.png", Art + "MG_Splash.png",
-            Art + "MG_Logo_Board.png", Art + "MG_Logo_Plain.png", Art + "MG_Load_Back.jpg", Art + "MG_Load_Mongi.png", Art + "MG_Load_Bar.png", Art + "MG_Load_Fill.png",
+            Art + "MG_Logo_Board.png", Art + "MG_Logo_Plain.png", Art + "MG_Load_Day.jpg", Art + "MG_Load_Night.jpg", Art + "MG_Load_Mask.png",
+            Art + "MG_Load_Vine.png", Art + "MG_Load_Bloom.png", Art + "MG_Load_Petal.png", Art + "MG_Load_Glow.png", Art + "MG_Load_Shade.png",
         };
 
         // ---------- 아이콘과 첫 그림 ----------
@@ -55,16 +57,18 @@ namespace MindGarden
             settings.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static Texture2D Plain(string path)
+        private static Texture2D Plain(string path, TextureImporterCompression pack = TextureImporterCompression.Uncompressed, bool color = true)
         {
             TextureImporter t = AssetImporter.GetAtPath(path) as TextureImporter;
-            if (t != null && (t.mipmapEnabled || t.textureCompression != TextureImporterCompression.Uncompressed || t.npotScale != TextureImporterNPOTScale.None))
+            if (t != null && (t.mipmapEnabled || t.textureCompression != pack || t.sRGBTexture != color || t.maxTextureSize < 2560 && pack != TextureImporterCompression.Uncompressed || t.npotScale != TextureImporterNPOTScale.None))
             {
                 t.mipmapEnabled = false;
                 t.alphaIsTransparency = true;
                 t.npotScale = TextureImporterNPOTScale.None;
                 t.wrapMode = TextureWrapMode.Clamp;
-                t.textureCompression = TextureImporterCompression.Uncompressed;
+                t.textureCompression = pack;
+                t.sRGBTexture = color;
+                if (pack != TextureImporterCompression.Uncompressed) t.maxTextureSize = 4096;       // 세로가 2160이라 2048보다 커요
                 t.SaveAndReimport();
             }
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
@@ -109,11 +113,17 @@ namespace MindGarden
             SerializedObject so = new SerializedObject(screen);
             so.FindProperty("nextScene").stringValue = System.IO.Path.GetFileNameWithoutExtension(gardenPath);
             so.FindProperty("font").objectReferenceValue = font;
-            so.FindProperty("background").objectReferenceValue = Plain(Art + "MG_Load_Back.jpg");
-            so.FindProperty("walk").objectReferenceValue = Plain(Art + "MG_Load_Mongi.png");
+            so.FindProperty("day").objectReferenceValue = Plain(Art + "MG_Load_Day.jpg", TextureImporterCompression.CompressedHQ);
+            so.FindProperty("night").objectReferenceValue = Plain(Art + "MG_Load_Night.jpg", TextureImporterCompression.CompressedHQ);
+            so.FindProperty("mask").objectReferenceValue = Plain(Art + "MG_Load_Mask.png", TextureImporterCompression.CompressedHQ, false);
+            so.FindProperty("feet").floatValue = 0.243f;
+            so.FindProperty("sceneMaterial").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Material>(ScenePaint);
+            so.FindProperty("blooms").objectReferenceValue = Plain(Art + "MG_Load_Bloom.png");
+            so.FindProperty("petal").objectReferenceValue = Plain(Art + "MG_Load_Petal.png");
+            so.FindProperty("glow").objectReferenceValue = Plain(Art + "MG_Load_Glow.png");
+            so.FindProperty("shade").objectReferenceValue = Plain(Art + "MG_Load_Shade.png");
             so.FindProperty("logo").objectReferenceValue = Picture(Art + "MG_Logo_Plain.png");
-            so.FindProperty("bar").objectReferenceValue = Picture(Art + "MG_Load_Bar.png", 29f);
-            so.FindProperty("fill").objectReferenceValue = Picture(Art + "MG_Load_Fill.png", 29f);
+            so.FindProperty("vine").objectReferenceValue = Picture(Art + "MG_Load_Vine.png");
             so.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.SaveScene(scene, LoadingPath);

@@ -255,6 +255,7 @@ namespace MindGarden
         public void Decline(string userId)
         {
             incoming.RemoveAll(r => r.id == userId);
+            FriendMemoStore.Clear(userId);
             Later(WithMe(me => Request(userId, me).DeleteAsync()));
             Tell();
         }
@@ -263,6 +264,7 @@ namespace MindGarden
         public void Cancel(string userId)
         {
             outgoing.RemoveAll(r => r.id == userId);
+            FriendMemoStore.Clear(userId);
             Later(WithMe(me => Request(me, userId).DeleteAsync()));
             Tell();
         }

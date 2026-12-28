@@ -6,19 +6,27 @@ using UnityEngine.UI;
 namespace MindGarden
 {
     // 로딩 화면 (Loading 장면에 하나만 있어요)
-    //  - 정원 장면을 뒤에서 불러오는 동안 몽이가 언덕을 걸어요. 걷는 자리가 곧 진행 정도예요.
+    //  - 정원 장면을 뒤에서 불러오는 동안, 몽이가 정원 문 앞에서 맞아 줘요. 지금 시각에 따라 낮이나 밤 그림이에요.
+    //  - 줄기를 따라 빛이 지나가면 꽃이 한 송이씩 피어요. 핀 만큼이 진행 정도예요.
+    //  - 풀은 바람에 흔들리고, 낮에는 꽃잎이, 밤에는 반딧불이 떠다녀요. [움직임 줄이기]를 켜면 멈춰 있어요.
     //  - 정원이 다 준비되면 부드럽게 사라져요. 인터넷은 기다리지 않아요.
     //  - 정원 장면에서 바로 ▶ 해도 되게, 이 화면이 없어도 게임은 똑같이 움직여요.
     public class LoadingScreen : MonoBehaviour
     {
         [SerializeField] private string nextScene = "Prototype_Garden";
         [SerializeField] private Font font;
-        [SerializeField] private Texture2D background;
-        [SerializeField] private Sprite logo, bar, fill;
-        [Tooltip("걷는 몽이 12장 (가로 4칸, 세로 3칸)")]
-        [SerializeField] private Texture2D walk;
+        [Header("배경 그림 (낮, 밤)과 움직임 지도 (빨강 = 흔들리는 풀, 초록 = 물안개, 파랑 = 몽이)")]
+        [SerializeField] private Texture2D day;
+        [SerializeField] private Texture2D night, mask;
+        [SerializeField] private Material sceneMaterial;
+        [Tooltip("그림에서 몽이 발의 높이 (0 = 맨 아래, 1 = 맨 위)")]
+        [SerializeField] private float feet = 0.24f;
+        [SerializeField] private Sprite logo, vine;
+        [Tooltip("꽃 네 송이 (가로 4칸)")]
+        [SerializeField] private Texture2D blooms;
+        [SerializeField] private Texture2D petal, glow, shade;
         [Tooltip("너무 빨리 지나가 번쩍이지 않게, 적어도 이만큼은 보여 줘요 (초)")]
-        [SerializeField] private float shortest = 1.6f;
+        [SerializeField] private float shortest = 2.4f;
 
         private static readonly string[] Lines =
         {
@@ -35,10 +43,27 @@ namespace MindGarden
         /// <summary>정원을 아직 가리고 있는지</summary>
         public static bool Covering { get; private set; }
 
-        private const float BarWidth = 760f, BarHeight = 44f, WalkerSize = 270f;
-        private RectTransform canvasRect, back, track, mongi, line;
-        private RectTransform fillRect;
-        private RawImage walker;
+        private const float VineWidth = 700f, VineWave = 7f;
+        private const int Blooms = 7;
+        private static readonly int MaskId = Shader.PropertyToID("_Mask"), WindId = Shader.PropertyToID("_Wind"), FlowId = Shader.PropertyToID("_Flow"),
+            BreathId = Shader.PropertyToID("_Breath"), BaseId = Shader.PropertyToID("_BodyBase"), MistId = Shader.PropertyToID("_MistColor");
+
+        // 떠다니는 꽃잎이나 반딧불 하나
+        private class Mote
+        {
+            public RectTransform rect;
+            public RawImage picture;
+            public Vector2 at;          // 배경 그림 안의 자리 (0~1)
+            public float size, speed, phase, alpha;
+        }
+
+        private RectTransform canvasRect, back, shadeRect, vineRect, line, sign, halo, tip;
+        private Image vineLit;
+        private Image cover;
+        private Material material;
+        private readonly RectTransform[] flowers = new RectTransform[Blooms], buds = new RectTransform[Blooms];
+        private Mote[] motes = new Mote[0];
+        private bool dark;
         private CanvasGroup fade;
         private Text label;
         private float shown, clock, lineTime;
@@ -53,7 +78,11 @@ namespace MindGarden
             Build();
         }
 
-        private void OnDestroy() { Covering = false; }
+        private void OnDestroy()
+        {
+            Covering = false;
+            if (material != null) Destroy(material);
+        }
 
         private IEnumerator Start()
         {
@@ -113,28 +142,88 @@ namespace MindGarden
             Layout();
         }
 
-        // 배경은 화면을 가득 덮고 아래쪽을 맞춰요. 막대와 몽이는 앞 언덕 위에 놓여요
+        // 배경은 화면을 가득 덮고 아래쪽을 맞춰요
         private void Layout()
         {
             Rect r = canvasRect.rect;
-            float aspect = background != null ? (float)background.width / background.height : 0.5625f;
-            float height = Mathf.Max(r.height, r.width / aspect);
-            back.sizeDelta = new Vector2(height * aspect, height);
+            bool still = Accessibility.ReduceMotion;
+            Texture2D picture = dark ? night : day;
+            float aspect = picture != null ? (float)picture.width / picture.height : 0.5625f;
+            float height = Mathf.Max(r.height, r.width / aspect), width = height * aspect;
+            back.sizeDelta = new Vector2(width, height);
+            shadeRect.sizeDelta = new Vector2(width, height * 0.26f);
 
-            float feet = height * 0.172f;
-            track.anchoredPosition = new Vector2(0f, feet - 62f);
-            line.anchoredPosition = new Vector2(0f, feet - 140f);
-            float inner = BarWidth - 12f;
-            fillRect.sizeDelta = new Vector2(Mathf.Max(BarHeight - 12f, inner * shown), BarHeight - 12f);
-            mongi.anchoredPosition = new Vector2(-BarWidth * 0.5f + BarWidth * Mathf.Lerp(0.04f, 0.96f, shown), feet - 24f);
-            int f = Accessibility.ReduceMotion ? 0 : (int)(clock * 15f) % 12;
-            walker.uvRect = new Rect(f % 4 * 0.25f, 1f - (f / 4 + 1) / 3f, 0.25f, 1f / 3f);
+            if (material != null)
+            {
+                material.SetFloat(WindId, still ? 0f : 0.42f + 0.18f * Mathf.Sin(clock * 0.7f));
+                material.SetFloat(FlowId, still ? 0f : clock * 0.75f);
+                material.SetFloat(BreathId, still ? 0f : 0.22f + 0.22f * Mathf.Sin(clock * 1.9f));
+            }
+
+            // 켜자마자 보이는 그림(MG_Splash)의 로고 자리에서 시작해, 바탕이 걷히는 동안 하늘로 올라가요
+            float open = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((clock - 0.25f) / 0.9f));
+            cover.color = new Color(1f, 0.965f, 0.89f, 1f - open);
+            float from = r.height * 0.5f + 360f, to = r.height * 0.77f;
+            sign.anchoredPosition = new Vector2(0f, still ? to : Mathf.Lerp(from, to, open));
+            halo.anchoredPosition = sign.anchoredPosition;
+
+            float y = r.height * 0.107f;
+            vineRect.anchoredPosition = new Vector2(0f, y);
+            vineLit.fillAmount = shown;
+            line.anchoredPosition = new Vector2(0f, r.height * 0.068f);
+            for (int i = 0; i < Blooms; i++)
+            {
+                float u = (i + 0.5f) / Blooms, k = Mathf.Clamp01((shown - u) / 0.09f + 0.35f);
+                float pop = k <= 0f ? 0f : Mathf.SmoothStep(0f, 1f, k) + Mathf.Sin(k * Mathf.PI) * 0.22f;
+                flowers[i].anchoredPosition = buds[i].anchoredPosition = OnVine(u);
+                flowers[i].localScale = new Vector3(pop, pop, 1f);
+                flowers[i].localRotation = Quaternion.Euler(0f, 0f, i * 23f + (1f - k) * 90f);
+                buds[i].localScale = Vector3.one * (1f - k);
+            }
+            tip.anchoredPosition = OnVine(shown);
+            float beat = still ? 1f : 1f + 0.12f * Mathf.Sin(clock * 5f);
+            tip.localScale = new Vector3(beat, beat, 1f);
+            Drift(width, height, still);
+        }
+
+        // 줄기 그림의 물결과 같은 모양
+        private static Vector2 OnVine(float u) { return new Vector2((u - 0.5f) * VineWidth, VineWave * Mathf.Sin(u * 9f)); }
+
+        private void Drift(float width, float height, bool still)
+        {
+            float dt = still ? 0f : Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            foreach (Mote m in motes)
+            {
+                float t = clock * m.speed + m.phase;
+                Vector2 at = m.at;
+                if (dark)
+                {
+                    at += new Vector2(Mathf.Sin(t * 0.55f) * 0.030f, Mathf.Sin(t * 0.83f + m.phase) * 0.014f);
+                    float blink = still ? 0.8f : 0.35f + 0.65f * Mathf.Abs(Mathf.Sin(t * 0.9f));
+                    m.picture.color = new Color(1f, 0.90f, 0.50f, m.alpha * blink);
+                }
+                else
+                {
+                    m.at.y -= dt * 0.045f * m.speed;
+                    m.at.x += dt * 0.022f * m.speed;
+                    if (m.at.y < -0.04f) m.at = new Vector2(Random.Range(0f, 0.95f), 0.86f);
+                    at = m.at + new Vector2(Mathf.Sin(t * 1.3f) * 0.018f, 0f);
+                    m.rect.localRotation = Quaternion.Euler(0f, 0f, t * 46f);
+                    m.rect.localScale = new Vector3(1f, 0.35f + 0.65f * Mathf.Abs(Mathf.Cos(t * 1.7f)), 1f);       // 팔랑팔랑 뒤집혀요
+                    m.picture.color = new Color(1f, 1f, 1f, m.alpha * Mathf.Clamp01((0.84f - at.y) * 8f));
+                }
+                m.rect.anchoredPosition = new Vector2((at.x - 0.5f) * width, at.y * height);
+            }
         }
 
         // ---------- 화면 만들기 ----------
 
         private void Build()
         {
+            float late = 0f, dusk, dawn;
+            if (TimeOfDay.Enabled) TimeOfDay.Get(out late, out dusk, out dawn);
+            dark = late > 0.5f && night != null;
+
             GameObject go = new GameObject("Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(CanvasGroup));
             go.transform.SetParent(transform, false);
             Canvas canvas = go.GetComponent<Canvas>();
@@ -147,43 +236,97 @@ namespace MindGarden
             fade = go.GetComponent<CanvasGroup>();
             canvasRect = go.GetComponent<RectTransform>();
 
-            back = Make("Back", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f));
-            RawImage bg = back.gameObject.AddComponent<RawImage>();
-            bg.texture = background;
-            bg.raycastTarget = false;
+            Vector2 bottom = new Vector2(0.5f, 0f), middle = new Vector2(0.5f, 0.5f);
+            back = Make("Back", bottom, bottom);
+            RawImage bg = Raw(back, dark ? night : day, Color.white);
+            if (sceneMaterial != null && mask != null)
+            {
+                material = new Material(sceneMaterial);
+                material.SetTexture(MaskId, mask);
+                material.SetFloat(BaseId, feet);
+                material.SetColor(MistId, dark ? new Color(0.45f, 0.60f, 0.85f, 0.22f) : new Color(1f, 0.93f, 0.86f, 0.42f));
+                bg.material = material;
+            }
+            shadeRect = Make("Shade", bottom, bottom);
+            Raw(shadeRect, shade, dark ? new Color(0.016f, 0.03f, 0.09f, 0.62f) : new Color(0.05f, 0.08f, 0.04f, 0.60f));
+            Motes();
 
-            // 켜자마자 보이는 그림(MG_Splash)과 같은 자리라 로고가 그대로 이어져 보여요
-            RectTransform l = Make("Logo", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
-            Picture(l, logo, Image.Type.Simple);
-            l.sizeDelta = new Vector2(860f, logo != null ? 860f * logo.rect.height / logo.rect.width : 300f);
-            l.anchoredPosition = new Vector2(0f, 360f);
+            vineRect = Make("Vine", bottom, middle);
+            vineRect.sizeDelta = new Vector2(VineWidth, VineWidth * 48f / 1400f);
+            Picture(vineRect, vine, Image.Type.Simple).color = new Color(1f, 1f, 1f, 0.38f);
+            RectTransform lit = Make("Lit", middle, middle, vineRect);
+            lit.sizeDelta = vineRect.sizeDelta;
+            vineLit = Picture(lit, vine, Image.Type.Filled);
+            vineLit.fillMethod = Image.FillMethod.Horizontal;
+            vineLit.color = new Color(1f, 0.91f, 0.64f);
+            for (int i = 0; i < Blooms; i++)
+            {
+                buds[i] = Make("Bud_" + i, middle, middle, vineRect);
+                buds[i].sizeDelta = new Vector2(30f, 30f);
+                Raw(buds[i], glow, new Color(1f, 1f, 1f, 0.9f));
+                flowers[i] = Make("Bloom_" + i, middle, middle, vineRect);
+                flowers[i].sizeDelta = new Vector2(66f, 66f);
+                Raw(flowers[i], blooms, Color.white).uvRect = new Rect(i % 4 * 0.25f, 0f, 0.25f, 1f);
+            }
+            tip = Make("Light", middle, middle, vineRect);
+            tip.sizeDelta = new Vector2(110f, 110f);
+            Raw(tip, glow, new Color(1f, 0.94f, 0.72f));
 
-            track = Make("Bar", new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f));
-            track.sizeDelta = new Vector2(BarWidth, BarHeight);
-            Picture(track, bar, Image.Type.Sliced).pixelsPerUnitMultiplier = 60f / BarHeight;
-            fillRect = Make("Fill", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), track);
-            fillRect.anchoredPosition = new Vector2(6f, 0f);
-            Picture(fillRect, fill, Image.Type.Sliced).pixelsPerUnitMultiplier = 60f / (BarHeight - 12f);
-
-            mongi = Make("Mongi", new Vector2(0.5f, 0f), new Vector2(0.5f, 0.09f));
-            mongi.sizeDelta = new Vector2(WalkerSize, WalkerSize);
-            walker = mongi.gameObject.AddComponent<RawImage>();
-            walker.texture = walk;
-            walker.raycastTarget = false;
-
-            line = Make("Line", new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f));
-            line.sizeDelta = new Vector2(1000f, 60f);
+            line = Make("Line", bottom, middle);
+            line.sizeDelta = new Vector2(1000f, 70f);
             label = line.gameObject.AddComponent<Text>();
             FontLook.Use(label, font);
-            FontLook.Size(label, 38);
+            FontLook.Size(label, 40);
             label.alignment = TextAnchor.MiddleCenter;
-            label.color = new Color(0.17f, 0.10f, 0.04f);
+            label.color = new Color(1f, 0.98f, 0.92f);
             label.raycastTarget = false;
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             label.verticalOverflow = VerticalWrapMode.Overflow;
+            Shadow s = line.gameObject.AddComponent<Shadow>();
+            s.effectColor = new Color(0.05f, 0.06f, 0.03f, 0.55f);
+            s.effectDistance = new Vector2(0f, -3f);
             lineAt = Random.Range(0, Lines.Length);
             label.text = Lines[lineAt];
+
+            halo = Make("Halo", bottom, middle);
+            halo.sizeDelta = new Vector2(1500f, 760f);
+            Raw(halo, glow, dark ? new Color(0.02f, 0.05f, 0.16f, 0.30f) : new Color(1f, 0.97f, 0.88f, 0.50f));
+            RectTransform c = Make("Cover", bottom, bottom);
+            c.anchorMin = Vector2.zero;
+            c.anchorMax = Vector2.one;
+            c.offsetMin = c.offsetMax = Vector2.zero;
+            cover = Picture(c, null, Image.Type.Simple);
+
+            sign = Make("Logo", bottom, middle);
+            Picture(sign, logo, Image.Type.Simple);
+            sign.sizeDelta = new Vector2(860f, logo != null ? 860f * logo.rect.height / logo.rect.width : 300f);
             Layout();
+        }
+
+        private void Motes()
+        {
+            if (!dark && Accessibility.ReduceMotion) return;
+            motes = new Mote[dark ? 26 : 22];
+            for (int i = 0; i < motes.Length; i++)
+            {
+                Mote m = new Mote { rect = Make("Mote", new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f)), phase = Random.Range(0f, 40f), speed = Random.Range(0.7f, 1.4f) };
+                bool near = !dark && i % 7 == 0;        // 가까이 지나가는 큰 꽃잎
+                m.at = new Vector2(Random.Range(0.1f, 0.9f), dark ? Random.Range(0.13f, 0.52f) : Random.Range(0.02f, 0.80f));
+                m.size = dark ? Random.Range(26f, 58f) : near ? Random.Range(84f, 120f) : Random.Range(26f, 52f);
+                m.alpha = near ? 0.5f : 0.95f;
+                m.rect.sizeDelta = new Vector2(m.size, m.size);
+                m.picture = Raw(m.rect, dark ? glow : petal, Color.white);
+                motes[i] = m;
+            }
+        }
+
+        private static RawImage Raw(RectTransform r, Texture2D texture, Color color)
+        {
+            RawImage i = r.gameObject.AddComponent<RawImage>();
+            i.texture = texture;
+            i.color = color;
+            i.raycastTarget = false;
+            return i;
         }
 
         private RectTransform Make(string name, Vector2 anchor, Vector2 pivot, Transform parent = null)

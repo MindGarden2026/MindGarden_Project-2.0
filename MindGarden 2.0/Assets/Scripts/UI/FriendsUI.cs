@@ -8,6 +8,7 @@ namespace MindGarden
     // 친구 창
     //  - 처음에는 무엇이 서버에 올라가는지 알려 주고, 켜겠다고 해야 시작해요.
     //  - [친구] 내 코드, 코드로 추가, 친구 목록, 놀러 가기  [받은 요청] 수락과 거절  [내 정보] 닉네임, 방문 받기, 차단 목록, 끄기와 지우기
+    //  - 친구마다 나만 보는 메모를 달 수 있어요. 메모가 있으면 닉네임 대신 크게 보여요. 요청을 보내거나 받은 사람에게도 달 수 있어요.
     //  - 거절, 삭제, 차단, 신고는 상대에게 알리지 않아요. 친구 수나 접속 시간은 보여 주지 않아요.
     public class FriendsUI : ListWindowUI
     {
@@ -142,17 +143,17 @@ namespace MindGarden
                 FriendInfo f = one;
                 bool memo = FriendMemoStore.Has(f.id);
                 string sub = (memo ? f.name : "") + (memo && f.favorite ? " · " : "") + (f.favorite ? "즐겨찾기" : "");
-                RectTransform card = Person(FriendMemoStore.Display(f.id, f.name), sub, f.appearance, 400f);
-                Small(card, "놀러 가기", new Vector2(176f, 84f), new Vector2(1f, 0.5f), new Vector2(-206f, 3f), buttonSprite).onClick.AddListener(() => Visit(f));
-                Small(card, "메뉴", new Vector2(168f, 84f), new Vector2(1f, 0.5f), new Vector2(-26f, 3f)).onClick.AddListener(() => OpenMenu(f));
+                RectTransform card = Person(FriendMemoStore.Display(f.id, f.name), sub, f.appearance, 400f, f.id, f.name);
+                Small(card, "놀러 가기", new Vector2(176f, 84f), new Vector2(1f, 1f), new Vector2(-206f, -35f), buttonSprite).onClick.AddListener(() => Visit(f));
+                Small(card, "메뉴", new Vector2(168f, 84f), new Vector2(1f, 1f), new Vector2(-26f, -35f)).onClick.AddListener(() => OpenMenu(f));
             }
             List<FriendRequestInfo> sent = server.GetOutgoing();
             if (sent.Count > 0) Header("보낸 요청");
             foreach (FriendRequestInfo one in sent)
             {
                 FriendRequestInfo r = one;
-                RectTransform card = Person(r.name, "답을 기다리고 있어요", r.appearance, 250f);
-                Small(card, "거두기", new Vector2(190f, 84f), new Vector2(1f, 0.5f), new Vector2(-26f, 3f)).onClick.AddListener(() => server.Cancel(r.id));
+                RectTransform card = Person(FriendMemoStore.Display(r.id, r.name), "답을 기다리고 있어요", r.appearance, 250f, r.id, r.name);
+                Small(card, "거두기", new Vector2(190f, 84f), new Vector2(1f, 1f), new Vector2(-26f, -35f)).onClick.AddListener(() => server.Cancel(r.id));
             }
             if (friends.Count + sent.Count == 0)
                 Message(server.Failed ? "인터넷에 연결되면 친구가 보여요." : !server.Loaded ? "불러오고 있어요." : "아직 친구가 없어요.\n코드를 나누면 서로의 정원에 놀러 갈 수 있어요.");
@@ -166,11 +167,13 @@ namespace MindGarden
             foreach (FriendRequestInfo one in list)
             {
                 FriendRequestInfo r = one;
-                RectTransform card = Person(r.name, "친구가 되고 싶어 해요", r.appearance, 400f);
+                RectTransform card = Person(FriendMemoStore.Display(r.id, r.name), "친구가 되고 싶어 해요", r.appearance, 400f);
                 Small(card, "거절", new Vector2(168f, 84f), new Vector2(1f, 0.5f), new Vector2(-206f, 3f)).onClick.AddListener(() => server.Decline(r.id));
                 Small(card, "수락", new Vector2(168f, 84f), new Vector2(1f, 0.5f), new Vector2(-26f, 3f), buttonSprite).onClick.AddListener(() =>
                 {
-                    if (server.Accept(r.id)) Say(r.name + (KoreanJosa.HasBatchim(r.name) ? "과" : "와") + " 친구가 됐어요");
+                    if (!server.Accept(r.id)) return;
+                    Say(r.name + (KoreanJosa.HasBatchim(r.name) ? "과" : "와") + " 친구가 됐어요");
+                    if (!FriendMemoStore.Has(r.id)) AskMemo(r.id, r.name, true);       // 누군지 기억하고 있을 때 바로 적어 두게
                 });
             }
         }
@@ -310,7 +313,7 @@ namespace MindGarden
         private void OpenMenu(FriendInfo f)
         {
             Choose(FriendMemoStore.Display(f.id, f.name),
-                Pick(FriendMemoStore.Has(f.id) ? "메모 바꾸기" : "메모 달기", () => AskMemo(f)),
+                Pick(FriendMemoStore.Has(f.id) ? "메모 바꾸기" : "메모 달기", () => AskMemo(f.id, f.name)),
                 Pick(f.favorite ? "즐겨찾기 풀기" : "즐겨찾기", () => FriendServer.Instance.SetFavorite(f.id, !f.favorite)),
                 Pick("친구 끊기", () => confirm.Open("친구를 끊을까요?", f.name + "\n서로의 목록에서 사라져요. 상대에게는 알리지 않아요.", "끊기", "그대로 두기", () =>
                 {
@@ -328,19 +331,19 @@ namespace MindGarden
                     Pick("그 밖의 이유", () => Report(f, "other")))));
         }
 
-        private void AskMemo(FriendInfo f)
+        private void AskMemo(string id, string nickname, bool fresh = false)
         {
             note.Open(new NoteUI.Request
             {
                 title = "친구 메모",
-                note = "누군지 알아보기 쉽게 적어 두세요.\n메모는 이 기기에만 저장돼요.",
-                placeholder = "예: 회사 동기 지수",
-                text = FriendMemoStore.Get(f.id),
+                note = (fresh ? "새 친구 " : "") + nickname + " · 메모는 나만 보고, 이 기기에만 저장돼요.",
+                placeholder = "예: 회사 동기 지수, 게임에서 만난 하늘",
+                text = FriendMemoStore.Get(id),
                 maxLength = FriendMemoStore.MaxLength,
                 singleLine = true,
-                left = "메모 지우기",
-                onLeft = () => { FriendMemoStore.Clear(f.id); Redraw(); },
-                onSave = text => { FriendMemoStore.Set(f.id, text); Redraw(); },
+                left = FriendMemoStore.Has(id) ? "메모 지우기" : "나중에",
+                onLeft = () => { FriendMemoStore.Clear(id); Redraw(); },
+                onSave = text => { FriendMemoStore.Set(id, text); Redraw(); },
             });
         }
 
@@ -375,20 +378,27 @@ namespace MindGarden
 
         // ---------- 목록 조각 ----------
 
-        // 옷차림 그림, 이름, 작은 설명. right: 오른쪽 버튼 자리
-        private RectTransform Person(string name, string sub, List<PublicAppearanceEntry> look, float right)
+        // 옷차림 그림, 이름, 작은 설명. right: 오른쪽 버튼 자리. id가 있으면 아래에 메모 단추가 붙어요
+        private RectTransform Person(string name, string sub, List<PublicAppearanceEntry> look, float right, string id = null, string nickname = null)
         {
-            RectTransform card = Card(160f);
+            RectTransform card = Card(id != null ? 246f : 160f);
             Image icon = NewRect("Icon", card).gameObject.AddComponent<Image>();
             icon.preserveAspect = true;
             icon.raycastTarget = false;
             icon.sprite = IconOf(look);
             icon.enabled = icon.sprite != null;
             icon.rectTransform.sizeDelta = new Vector2(112f, 112f);
-            Anchor(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(30f, 3f));
+            Anchor(icon.rectTransform, new Vector2(0f, 1f), new Vector2(30f, -21f));
             bool two = !string.IsNullOrEmpty(sub);
             Line(card, name, 38, two ? 30f : 46f, 58f, 166f, right, TextAnchor.MiddleLeft);
             if (two) Line(card, sub, 30, 86f, 46f, 166f, right, TextAnchor.MiddleLeft).color = TextSoft;
+            if (id != null)
+            {
+                bool memo = FriendMemoStore.Has(id);
+                Button b = Small(card, memo ? "메모 바꾸기" : "누군지 메모해 두기", new Vector2(memo ? 300f : 420f, 72f), new Vector2(0f, 0f), new Vector2(160f, 20f), disabledSprite);
+                FontLook.Size(b.GetComponentInChildren<Text>(), 30);
+                b.onClick.AddListener(() => AskMemo(id, nickname));
+            }
             return card;
         }
 
