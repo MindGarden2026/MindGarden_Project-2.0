@@ -1,4 +1,5 @@
 using System;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using UnityEngine;
 
@@ -13,7 +14,7 @@ namespace MindGarden
         public struct Result
         {
             public GoogleAnswer answer;
-            public string token;
+            public string token;        // 실패했을 때는 까닭의 번호
         }
 
         private const string Bridge = "com.mindgarden2026.mg.MgGoogle";
@@ -76,7 +77,8 @@ namespace MindGarden
             else
             {
                 Debug.LogWarning("[계정] 구글 로그인이 되지 않았어요. 서명 지문(SHA-1)이 Firebase에 등록됐는지 확인해 주세요. " + message);
-                Finish(GoogleAnswer.Failed);
+                Match number = Regex.Match(message, @"\[(\d+)\]");
+                Finish(GoogleAnswer.Failed, number.Success ? number.Groups[1].Value : "");
             }
         }
 

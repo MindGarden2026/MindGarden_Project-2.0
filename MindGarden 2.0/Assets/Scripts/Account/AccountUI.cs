@@ -36,6 +36,7 @@ namespace MindGarden
             if (found == null || working || AnyWindowOpen || Hidden || TutorialState.Running || MeadowController.Active || VisitController.Active) return;
             CloudSave.Remote r = found;
             found = null;
+            if (cloud.Now != CloudSave.State.Conflict) return;      // 그 사이에 이미 골랐어요
             Choose(r, null);
         }
 
@@ -206,7 +207,7 @@ namespace MindGarden
             else if (a == LinkAnswer.NoAccount) Tell("구글 계정이 없어요", "휴대폰 설정에서 구글 계정을\n먼저 추가해 주세요.");
             else if (a == LinkAnswer.NotReady) Tell("아직 준비 중이에요", "이 버전에서는 구글 로그인을\n쓸 수 없어요.");
             else if (a == LinkAnswer.Offline) Tell("인터넷이 되지 않아요", "연결을 확인하고\n다시 해 주세요.");
-            else Tell("잘 되지 않았어요", "잠시 뒤에 다시 해 주세요.\n계속 안 되면 [안내]에서 문의해 주세요.");
+            else Tell("잘 되지 않았어요", "잠시 뒤에 다시 해 주세요.\n계속 안 되면 [안내]에서 문의해 주세요." + (string.IsNullOrEmpty(AccountService.Trouble) ? "" : "\n(번호 " + AccountService.Trouble + ")"));
         }
 
         // ---------- 창 ----------

@@ -76,7 +76,9 @@ public final class MgGoogle {
     }
 
     // 불러온 정원으로 처음부터 다시 시작해요.
+    // Unity의 PlayerPrefs는 조금 뒤에 파일로 적혀요. 바로 끄면 사라지니까, 다 적힐 때까지 기다린 다음에 꺼요.
     public static void restart(Activity activity) {
+        activity.getSharedPreferences(activity.getPackageName() + ".v2.playerprefs", Activity.MODE_PRIVATE).edit().commit();
         Intent intent = activity.getPackageManager().getLaunchIntentForPackage(activity.getPackageName());
         if (intent != null) {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

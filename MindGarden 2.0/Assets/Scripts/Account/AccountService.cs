@@ -19,8 +19,11 @@ namespace MindGarden
         private const int TimeoutMs = 20000;
         private static string pendingToken;
 
+        /// <summary>마지막으로 실패한 까닭의 번호. 문의받을 때 알아보려고 안내 창에 작게 적어요 (개인 정보는 없어요)</summary>
+        public static string Trouble { get; private set; }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() { pendingToken = null; }
+        private static void ResetStatics() { pendingToken = null; Trouble = ""; }
 
         private static FirebaseUser User { get { return ServerSession.IsReady ? FirebaseAuth.DefaultInstance.CurrentUser : null; } }
 
@@ -53,6 +56,7 @@ namespace MindGarden
         public static async Task<LinkAnswer> LinkAsync()
         {
             pendingToken = null;
+            Trouble = "";
             if (await ServerSession.SignInAsync() == null) return LinkAnswer.Offline;
             if (Linked) return LinkAnswer.Linked;
 #if UNITY_EDITOR
@@ -61,29 +65,39 @@ namespace MindGarden
             return LinkAnswer.Linked;
 #else
             GoogleSignIn.Result google = await GoogleSignIn.AskAsync();
-            if (google.answer != GoogleAnswer.Token) return Convert(google.answer);
+            if (google.answer != GoogleAnswer.Token)
+            {
+                if (google.answer == GoogleAnswer.Failed) Trouble = "G" + google.token;
+                return Convert(google.answer);
+            }
             try
             {
                 await Answer(User.LinkWithCredentialAsync(GoogleAuthProvider.GetCredential(google.token, null)));
                 return LinkAnswer.Linked;
             }
-            catch (FirebaseException e)
+            catch (Exception e)
             {
-                AuthError code = (AuthError)e.ErrorCode;
+                AuthError code = CodeOf(e);
                 if (code == AuthError.CredentialAlreadyInUse || code == AuthError.EmailAlreadyInUse || code == AuthError.AccountExistsWithDifferentCredentials)
                 {
                     pendingToken = google.token;
                     return LinkAnswer.UsedElsewhere;
                 }
                 Debug.LogWarning("[계정] 연결하지 못했어요: " + code + " " + e.Message);
-                return code == AuthError.NetworkRequestFailed ? LinkAnswer.Offline : LinkAnswer.Failed;
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning("[계정] 연결하지 못했어요: " + e.Message);
-                return LinkAnswer.Failed;
+                Trouble = e is TimeoutException ? "T" : "F" + (int)code;
+                return code == AuthError.NetworkRequestFailed || e is TimeoutException ? LinkAnswer.Offline : LinkAnswer.Failed;
             }
 #endif
+        }
+
+        // 연결할 때의 오류(FirebaseAccountLinkException)는 FirebaseException이 아니라서 따로 봐야 해요.
+        // 이미 쓰던 구글 계정으로 다시 연결할 때 이 오류가 와요.
+        private static AuthError CodeOf(Exception e)
+        {
+            FirebaseAccountLinkException link = e as FirebaseAccountLinkException;
+            if (link != null) return (AuthError)link.ErrorCode;
+            FirebaseException other = e as FirebaseException;
+            return other != null ? (AuthError)other.ErrorCode : AuthError.Failure;
         }
 
         /// <summary>이미 쓰던 구글 계정의 번호로 옮겨 가요. 이 휴대폰에서 쓰던 번호와 친구 정보는 지워요.</summary>
@@ -128,6 +142,7 @@ namespace MindGarden
         /// <summary>계정과 서버에 있는 것을 모두 지워요. 지우기 전에 본인인지 구글로 한 번 더 확인해요.</summary>
         public static async Task<LinkAnswer> DeleteAsync()
         {
+            Trouble = "";
             if (await ServerSession.SignInAsync() == null) return LinkAnswer.Offline;
 #if UNITY_EDITOR
             PlayerPrefs.DeleteKey(EditorKey);

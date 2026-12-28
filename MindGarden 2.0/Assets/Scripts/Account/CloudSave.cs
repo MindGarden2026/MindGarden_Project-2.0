@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading.Tasks;
 using Firebase.Firestore;
 using UnityEngine;
@@ -67,7 +68,11 @@ namespace MindGarden
         private void OnEnable() { ProgressStore.Saved += Mark; }
         private void OnDisable() { ProgressStore.Saved -= Mark; }
 
-        private void Start() { if (On && !ProgressStore.IsTesting) Check(); }
+        private void Start()
+        {
+            ReadNote();
+            if (On && !ProgressStore.IsTesting) Check();
+        }
 
         private void Mark()
         {
@@ -154,6 +159,29 @@ namespace MindGarden
             PlayerPrefs.Save();
         }
 
+        // 불러온 정원의 차례 번호를 파일에도 적어 둬요.
+        // 불러온 뒤 바로 게임을 다시 켜서, PlayerPrefs가 아직 적히지 않았으면 같은 것을 또 물어보게 돼요.
+        private static string NotePath { get { return Path.Combine(Application.persistentDataPath, "cloud_loaded.txt"); } }
+
+        private static void WriteNote(string uid, long rev)
+        {
+            try { File.WriteAllText(NotePath, uid + "\n" + rev); }
+            catch (Exception e) { Debug.LogWarning("[저장] 불러온 표시를 남기지 못했어요: " + e.Message); }
+        }
+
+        private static void ReadNote()
+        {
+            try
+            {
+                if (!File.Exists(NotePath)) return;
+                string[] lines = File.ReadAllText(NotePath).Split('\n');
+                long rev;
+                if (lines.Length == 2 && lines[0].Length > 0 && long.TryParse(lines[1], out rev)) Remember(lines[0], rev);
+                File.Delete(NotePath);
+            }
+            catch (Exception e) { Debug.LogWarning("[저장] 불러온 표시를 읽지 못했어요: " + e.Message); }
+        }
+
         private static Remote Read(DocumentSnapshot d)
         {
             if (!d.Exists) return null;
@@ -179,11 +207,12 @@ namespace MindGarden
         // ---------- 저장하기 ----------
 
         /// <summary>이 휴대폰의 정원을 쓰기로 했어요. over: 지금 서버에 있는 차례 번호 (없으면 0)</summary>
-        public Task<bool> UseThisAsync(long over)
+        public async Task<bool> UseThisAsync(long over)
         {
+            for (int i = 0; i < 200 && busy; i++) await Task.Delay(100);       // 확인하던 것이 끝난 뒤에 정해요
             Remember(ServerSession.Uid, over);
             Set(State.Ready);
-            return SaveNowAsync();
+            return await SaveNowAsync();
         }
 
         /// <summary>바로 저장해요. 되면 true</summary>
@@ -276,6 +305,7 @@ namespace MindGarden
             }
             remote.garden.Apply();
             Remember(uid, remote.rev);
+            WriteNote(uid, remote.rev);
             GoogleSignIn.RestartGame();
         }
 
