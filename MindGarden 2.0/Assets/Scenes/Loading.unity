@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &532752911
+--- !u!1 &1446302043
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,61 +127,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 532752913}
-  - component: {fileID: 532752912}
-  m_Layer: 0
-  m_Name: LoadingScreen
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &532752912
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 532752911}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bd925da43099e114ba02454019889f3f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.LoadingScreen
-  nextScene: Prototype_Garden
-  font: {fileID: 12800000, guid: 5d2c8e1f7a9b4063b1e6c40d92f3a7e8, type: 3}
-  background: {fileID: 2800000, guid: 28ef71b13278b4b4c8fc2c5ffa3a90b2, type: 3}
-  logo: {fileID: 21300000, guid: 8d60fbc7edffdda47b17dae71f61bc54, type: 3}
-  bar: {fileID: 21300000, guid: 52b615442f48a5f40af8101b93628690, type: 3}
-  fill: {fileID: 21300000, guid: b7b9da79b8bda9a45ae067a64421bec8, type: 3}
-  walk: {fileID: 2800000, guid: cce49beeed9b87647b92a5e6968e93b0, type: 3}
-  shortest: 1.6
---- !u!4 &532752913
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 532752911}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &837217618
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 837217621}
-  - component: {fileID: 837217620}
-  - component: {fileID: 837217619}
+  - component: {fileID: 1446302046}
+  - component: {fileID: 1446302045}
+  - component: {fileID: 1446302044}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -189,21 +137,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!81 &837217619
+--- !u!81 &1446302044
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 837217618}
+  m_GameObject: {fileID: 1446302043}
   m_Enabled: 1
---- !u!20 &837217620
+--- !u!20 &1446302045
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 837217618}
+  m_GameObject: {fileID: 1446302043}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -248,13 +196,65 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &837217621
+--- !u!4 &1446302046
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 837217618}
+  m_GameObject: {fileID: 1446302043}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1459189392
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1459189394}
+  - component: {fileID: 1459189393}
+  m_Layer: 0
+  m_Name: LoadingScreen
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1459189393
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1459189392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd925da43099e114ba02454019889f3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.LoadingScreen
+  nextScene: Prototype_Garden
+  font: {fileID: 12800000, guid: 5d2c8e1f7a9b4063b1e6c40d92f3a7e8, type: 3}
+  background: {fileID: 2800000, guid: 28ef71b13278b4b4c8fc2c5ffa3a90b2, type: 3}
+  logo: {fileID: 21300000, guid: 8d60fbc7edffdda47b17dae71f61bc54, type: 3}
+  bar: {fileID: 21300000, guid: 52b615442f48a5f40af8101b93628690, type: 3}
+  fill: {fileID: 21300000, guid: b7b9da79b8bda9a45ae067a64421bec8, type: 3}
+  walk: {fileID: 2800000, guid: cce49beeed9b87647b92a5e6968e93b0, type: 3}
+  shortest: 1.6
+--- !u!4 &1459189394
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1459189392}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -267,5 +267,5 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 837217621}
-  - {fileID: 532752913}
+  - {fileID: 1446302046}
+  - {fileID: 1459189394}

@@ -158,6 +158,29 @@ namespace MindGarden
             Apply();
         }
 
+        // ---------- 사진 찍기 ----------
+
+        private bool photo;
+        private Vector3 photoAt;
+        private Quaternion photoTurn;
+
+        public const float PhotoFieldOfView = 38f;
+
+        /// <summary>사진 찍기: 카메라를 이 자리에 바로 놓아요. 매 프레임 불러 주세요.</summary>
+        public void Photo(Vector3 at, Quaternion turn)
+        {
+            photo = true;
+            photoAt = at;
+            photoTurn = turn;
+        }
+
+        public void EndPhoto()
+        {
+            if (!photo) return;
+            photo = false;
+            Apply();
+        }
+
         // ---------- 이야기 장면 (튜토리얼) ----------
 
         private struct Shot { public Vector3 look; public float yaw, pitch, distance, lift; }
@@ -328,6 +351,13 @@ namespace MindGarden
 
         private void LateUpdate()
         {
+            if (photo)
+            {
+                IsPinching = false;
+                pinchPrev = -1f;
+                Apply();
+                return;
+            }
             if (portrait)
             {
                 IsPinching = false;
@@ -384,6 +414,12 @@ namespace MindGarden
         private void Apply()
         {
             if (cam == null) return;
+            if (photo)
+            {
+                cam.fieldOfView = PhotoFieldOfView;
+                cam.transform.SetPositionAndRotation(photoAt, photoTurn);
+                return;
+            }
             if (walking) { ApplyWalk(); return; }
             cam.fieldOfView = fieldOfView;
             if (portrait)

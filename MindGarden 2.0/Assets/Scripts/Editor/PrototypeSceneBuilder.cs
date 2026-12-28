@@ -64,6 +64,7 @@ namespace MindGarden.EditorTools
         private const string PetArt = "Assets/Art/Pets/";
         private const string AudioArt = "Assets/Audio/";
         private const string WalkArt = "Assets/Art/Walk/";
+        private const string PhotoArt = "Assets/Art/UI/Photo/";
         private const float HomeYaw = 180f;     // Unity가 이 모델들을 읽을 때 반 바퀴 돌려 놓아서, 문이 앞을 보게 다시 돌려요
         private const float GrassRadius = 7.7f;
         private const float WalkRadius = 7.2f;
@@ -103,7 +104,7 @@ namespace MindGarden.EditorTools
                 Art + "Flora/MG_Grass_Blade_01.fbx", Art + "Flora/MG_Grass_Blade_02.fbx", Art + "Flora/MG_Grass_Blade_03.fbx",
                 Art + "Flora/MG_Flower_White.fbx", Art + "Flora/MG_Flower_Blue.fbx", Art + "Flora/MG_Flower_Yellow.fbx", Art + "Flora/MG_Flower_Pink.fbx",
                 Art + "Flora/MG_Flowers.mat",
-                GardenArt + PlotModel + ".fbx", GardenArt + "MG_Plot.png", FontPath, UiKit, "Assets/Art/UI/Hud/MG_Hud_Bar.png", "Assets/Art/UI/Hud/MG_Hud_Garden.png",
+                GardenArt + PlotModel + ".fbx", GardenArt + "MG_Plot.png", FontPath, UiKit, "Assets/Art/UI/Hud/MG_Hud_Bar.png", "Assets/Art/UI/Hud/MG_Hud_Garden.png", "Assets/Art/UI/Hud/MG_Hud_Photo.png", PhotoArt + "MG_Photo_Instant.png", PhotoArt + "MG_Photo_Flower.png", PhotoArt + "MG_Photo_Mongi.png", PhotoArt + "MG_Photo_Thumb_Plain.png",
                 PlantArt + "MG_Plants.png", PlantArt + "MG_Plants_Flowers.png", PlantArt + "MG_Plants_Crops.png", PlantArt + "MG_Plants_Trees.png",
                 GardenArt + "MG_WateringCan.fbx", GardenArt + "MG_WateringCan.png", GardenArt + "MG_Icon_Sunshine.png",
                 HomeArt + "MG_House.fbx", HomeArt + "MG_House.png", HomeArt + "MG_Room.fbx", HomeArt + "MG_Room.png",
@@ -839,7 +840,7 @@ namespace MindGarden.EditorTools
             const string hud = "Assets/Art/UI/Hud/MG_Hud_";
             Set(ui, "barSprite", BorderSprite(hud + "Bar.png", 115f));
             Set(ui, "badgeSprite", IconSprite(hud + "Badge.png"));
-            SetObjects(ui, "icons", new[] { "Garden", "Shop", "Avatar", "Pets", "Codex", "Journal", "Cards", "Breathe", "Walk", "Friends", "Decor", "Out", "Settings", "Basket" }
+            SetObjects(ui, "icons", new[] { "Garden", "Shop", "Avatar", "Pets", "Codex", "Journal", "Cards", "Breathe", "Walk", "Friends", "Decor", "Out", "Settings", "Basket", "Photo" }
                 .Select(n => (Object)IconSprite(hud + n + ".png")).ToArray());      // GardenEditUI의 Pic과 같은 순서
 
             // ---------- 수확물 바구니 ----------
@@ -1005,6 +1006,26 @@ namespace MindGarden.EditorTools
             Set(rest, "ui", walkUi);
             Set(rest, "animator", pAnim);
             Set(walk, "rest", rest);
+
+            // ---------- 사진 찍기 ----------
+            PhotoPose pose = player.AddComponent<PhotoPose>();
+            Set(pose, "animator", pAnim);
+            Set(pose, "mongi", follower);
+            PhotoUI photo = new GameObject("PhotoUI").AddComponent<PhotoUI>();
+            SetKit(photo);
+            Set(photo, "mover", mover);
+            Set(photo, "pose", pose);
+            Set(photo, "mongi", follower);
+            Set(photo, "rig", rig);
+            Set(photo, "cam", cam);
+            Set(photo, "home", home);
+            Set(photo, "shutterSprite", IconSprite(PhotoArt + "MG_Photo_Shutter.png"));
+            SetObjects(photo, "frames", new[] { "Instant", "Flower", "Mongi" }.Select(n => (Object)IconSprite(PhotoArt + "MG_Photo_" + n + ".png")).ToArray());
+            SetObjects(photo, "thumbs", new[] { "Plain", "Instant", "Flower", "Mongi" }.Select(n => (Object)IconSprite(PhotoArt + "MG_Photo_Thumb_" + n + ".png")).ToArray());
+            Set(ui, "photo", photo);
+            Set(walkUi, "photo", photo);
+            Set(walkUi, "photoIcon", IconSprite(hud + "Photo.png"));
+            Set(walkUi, "badgeSprite", IconSprite(hud + "Badge.png"));
             Set(walkUi, "rest", rest);
 
             // 산책길의 작은 발견
@@ -1487,6 +1508,7 @@ namespace MindGarden.EditorTools
             Sfx(lib, SfxId.StepGrass, 0.16f, 0.1f, "step_grass_1", "step_grass_2", "step_grass_3");
             Sfx(lib, SfxId.StepFloor, 0.26f, 0.08f, "step_floor_1", "step_floor_2", "step_floor_3");
             Sfx(lib, SfxId.StepSand, 0.22f, 0.08f, "step_sand_1", "step_sand_2", "step_sand_3");
+            Sfx(lib, SfxId.Shutter, 0.8f, 0.02f, "shutter");
             Sfx(lib, SfxId.StepSnow, 0.22f, 0.08f, "step_snow_1", "step_snow_2", "step_snow_3");
             Sfx(lib, SfxId.Card, 0.8f, 0.02f, "card");
             Sfx(lib, SfxId.Write, 0.7f, 0.05f, "write");

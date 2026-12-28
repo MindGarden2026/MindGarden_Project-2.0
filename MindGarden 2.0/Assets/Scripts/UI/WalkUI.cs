@@ -28,6 +28,10 @@ namespace MindGarden
         [SerializeField] private float mapHalf = 31f;
         [SerializeField] private Vector2 mapCenter = new Vector2(0f, 6.5f);
 
+        [Header("사진 찍기")]
+        [SerializeField] private PhotoUI photo;
+        [SerializeField] private Sprite photoIcon, badgeSprite;
+
         private const float SmallMap = 262f, BigMap = 900f;
 
         private const string BuddyKey = "walk_buddy", HintKey = "walk_hint_map";
@@ -42,7 +46,7 @@ namespace MindGarden
         private readonly List<Cell> cells = new List<Cell>();
         private Window window;
         private Text note;
-        private GameObject leave, stick, map, sit;
+        private GameObject leave, stick, map, sit, shoot;
         private CanvasGroup rise;
         private float riseTime;
         [SerializeField] private WalkRest rest;
@@ -65,6 +69,7 @@ namespace MindGarden
             if (leave != null) leave.SetActive(show);
             if (stick != null) stick.SetActive(show);
             if (map != null) map.SetActive(show);
+            if (shoot != null) shoot.SetActive(show);
             if (sit != null && !show) sit.SetActive(false);
             if (pick != null && !show) pick.SetActive(false);
             if (rise != null) rise.gameObject.SetActive(MeadowController.Active && WalkRest.Resting);
@@ -148,6 +153,27 @@ namespace MindGarden
             smallMarker = PicturePart("Me", small, markerSprite, 86f);
             map = small.gameObject;
             map.SetActive(false);
+
+            // 지도 아래의 사진 단추
+            Button take = MakeButton("Photo", Safe, null, null, null, new Vector2(168f, 172f));
+            take.GetComponent<Image>().color = Color.clear;
+            Anchor(take.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-77f, -308f));
+            RectTransform badge = PicturePart("Badge", take.transform, badgeSprite, 138f);
+            badge.anchoredPosition = new Vector2(0f, 19f);
+            take.targetGraphic = badge.GetComponent<Image>();
+            PicturePart("Icon", take.transform, photoIcon, 92f).anchoredPosition = new Vector2(0f, 24f);
+            RectTransform plate = NewRect("Plate", take.transform);
+            Row(plate, 0f, 52f, 2f);
+            Image wood = plate.gameObject.AddComponent<Image>();
+            SetSliced(wood, pillSprite, 3.6f);
+            wood.raycastTarget = false;
+            Text word = MakeText("Label", plate, 30, TextAnchor.MiddleCenter);
+            word.text = "사진";
+            Fill(word.rectTransform);
+            word.rectTransform.offsetMin = new Vector2(8f, 5f);
+            take.onClick.AddListener(() => photo.Open());
+            shoot = take.gameObject;
+            shoot.SetActive(false);
 
             // 큰 지도
             RectTransform big = PicturePart("BigMap", mapWindow.panel, mapSprite, BigMap);

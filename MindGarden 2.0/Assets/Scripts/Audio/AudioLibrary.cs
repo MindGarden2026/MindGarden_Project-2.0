@@ -56,6 +56,7 @@ namespace MindGarden
         BreathOut,
         BreathEnd,
         StepSand,   // 발소리: 모래사장
+        Shutter,    // 사진을 찍을 때
     }
 
     [Serializable]

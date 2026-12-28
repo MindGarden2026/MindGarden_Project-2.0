@@ -73,6 +73,13 @@ namespace MindGarden
         private Vector3 lookPoint;
         private float lookUntil;
 
+        // ---------- 사진 찍기 ----------
+
+        /// <summary>사진을 찍는 동안 서 있을 자리. null이면 평소처럼 따라다녀요</summary>
+        public Vector3? PhotoSpot { get; set; }
+        /// <summary>사진을 찍는 동안 바라볼 곳</summary>
+        public Vector3 PhotoLook { get; set; }
+
         // ---------- 앉기 ----------
 
         /// <summary>폴짝 올라가 앉아요. ground면 땅에 다리를 뻗고 앉아요</summary>
@@ -162,6 +169,7 @@ namespace MindGarden
             if (Seated()) { Animate(); return; }
 
             Vector3 slot = target.position - target.forward * behind + target.right * side;
+            if (PhotoSpot.HasValue) slot = PhotoSpot.Value;
             slot = Clamp(slot);
             WalkMap nav = WalkMap.Current;
             if (nav != null) slot = nav.NearestFree(slot);
@@ -170,7 +178,7 @@ namespace MindGarden
             to.y = 0f;
             float dist = to.magnitude;
 
-            following = dist > (following ? 0.08f : startFollowDistance);
+            following = dist > (following ? 0.08f : PhotoSpot.HasValue ? 0.12f : startFollowDistance);
 
             float want = 0f;
             Vector3 dir = Vector3.zero;
@@ -204,7 +212,7 @@ namespace MindGarden
             }
             else
             {
-                Vector3 face = (Time.time < lookUntil ? lookPoint : target.position) - transform.position;
+                Vector3 face = (PhotoSpot.HasValue ? PhotoLook : Time.time < lookUntil ? lookPoint : target.position) - transform.position;
                 face.y = 0f;
                 if (face.sqrMagnitude > 0.01f) Turn(face.normalized, turnSpeed * 0.35f);
             }

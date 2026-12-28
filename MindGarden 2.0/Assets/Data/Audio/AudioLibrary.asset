@@ -314,3 +314,8 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 478e4f9b5578bd348afafe7b9a377d83, type: 3}
     volume: 0.22
     pitchVariation: 0.08
+  - id: 39
+    clips:
+    - {fileID: 8300000, guid: 4574d84e26d41c446bf836d980712eeb, type: 3}
+    volume: 0.8
+    pitchVariation: 0.02
