@@ -8,6 +8,7 @@ namespace MindGarden
     // 방명록 화면 둘 (수확물 선물을 넣는 화면은 GiftUI.cs)
     //  - 인사 남기기 (친구 정원): 정해진 문구 하나와 스티커 하나. 스티커는 안 붙여도 돼요.
     //  - 우편함 (내 정원): 받은 인사와 수확물 선물을 새것부터. 선물은 [받기]를 누르면 바구니로 가요. 하나씩 지우거나, 불편하면 차단하고 신고할 수 있어요.
+    //  - 우편함의 [정원 소식]에서는 업데이트와 점검 소식을 읽어요 (NewsUI.cs). 친구 기능이 꺼져 있어도 볼 수 있어요.
     //  - 답장을 재촉하거나 몇 장을 받았는지 세어 보여 주지 않아요.
     public class GuestbookUI : GardenUIBase
     {
@@ -17,7 +18,9 @@ namespace MindGarden
         [SerializeField] private GardenPlants plants;
         [SerializeField] private ConfirmUI confirm;
         [SerializeField] private SeedPickerUI messages;
+        [SerializeField] private NewsUI news;
 
+        private static readonly string[] TabNames = { "받은 인사", "정원 소식" };
         private const float RowHeight = 92f, RowGap = 10f, Gap = 14f;
 
         private Window write, read, menu;
@@ -28,6 +31,8 @@ namespace MindGarden
         private readonly Button[] choices = new Button[3];
         private Button send;
         private Text status, readNote;
+        private readonly Image[] tabs = new Image[TabNames.Length];
+        private int tab;                // 0 받은 인사, 1 정원 소식
         private int phrase = -1, sticker = -1;
         private bool working;
         private string taking;          // 지금 받는 중인 선물을 보낸 사람
@@ -38,10 +43,16 @@ namespace MindGarden
 
         protected override int SortingOrder { get { return 13; } }
 
-        private void OnEnable() { GuestbookServer.Instance.Changed += OnChanged; }
-        private void OnDisable() { GuestbookServer.Instance.Changed -= OnChanged; }
+        private void OnEnable() { GuestbookServer.Instance.Changed += OnChanged; NewsBoard.Changed += OnNews; }
+        private void OnDisable() { GuestbookServer.Instance.Changed -= OnChanged; NewsBoard.Changed -= OnNews; }
 
         private void OnChanged() { if (read != null && read.root.activeSelf) Redraw(); }
+
+        private void OnNews()
+        {
+            OnChanged();
+            if (tab == 1 && read != null && read.root.activeSelf) NewsBoard.MarkSeen();
+        }
 
         // ---------- 인사 남기기 ----------
 
@@ -99,19 +110,37 @@ namespace MindGarden
 
         // ---------- 받은 인사 ----------
 
+        /// <summary>우편함을 열어요. 새 인사가 없는데 새 소식이 있거나, 친구 기능이 꺼져 있으면 소식부터 보여 줘요</summary>
         public void OpenRead()
         {
+            bool mail = GuestbookServer.Instance.HasNew;
+            Open(!mail && (NewsBoard.HasNew || (!ServerConfig.UseServer && NewsBoard.Items.Count > 0)) ? 1 : 0);
+        }
+
+        /// <summary>받은 인사부터 열어요</summary>
+        public void OpenGreetings() { Open(0); }
+
+        private void Open(int which)
+        {
+            ShowWindow(read);
+            SelectTab(which);
+            if (ServerConfig.UseServer) Load();
+        }
+
+        private void SelectTab(int which)
+        {
+            tab = which;
             Redraw();
             page.anchoredPosition = Vector2.zero;
-            ShowWindow(read);
-            if (ServerConfig.UseServer) Load();
+            if (tab == 1) NewsBoard.MarkSeen();
+            else if (GuestbookServer.Instance.Loaded) GuestbookServer.Instance.MarkSeen();
         }
 
         // 창을 연 채로 새 인사를 불러오고, 보여 준 다음에 읽은 것으로 해요
         private async void Load()
         {
             await GuestbookServer.Instance.RefreshAsync();
-            if (this != null && read.root.activeSelf) GuestbookServer.Instance.MarkSeen();
+            if (this != null && read.root.activeSelf && tab == 0) GuestbookServer.Instance.MarkSeen();
         }
 
         private void Redraw()
@@ -126,6 +155,25 @@ namespace MindGarden
             page = Content(readScroll);
             readScroll.content = page;
             float y = 0f;
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                SetSliced(tabs[i], i == tab ? buttonSprite : disabledSprite, 2.4f);
+                bool fresh = i != tab && (i == 0 ? server.HasNew : NewsBoard.HasNew);
+                tabs[i].GetComponentInChildren<Text>().text = TabNames[i] + (fresh ? " •" : "");
+            }
+            if (tab == 1)
+            {
+                y = news.Draw(page, 0f, n =>
+                {
+                    read.root.SetActive(false);
+                    news.Read(n, () => { ShowWindow(read); Redraw(); });
+                });
+                page.sizeDelta = new Vector2(0f, y);
+                page.anchoredPosition = at;
+                readNote.gameObject.SetActive(y <= 0f);
+                readNote.text = NewsUI.Nothing;
+                return;
+            }
             bool on = ServerConfig.UseServer;
             List<GuestbookEntry> list = on ? server.Entries : new List<GuestbookEntry>();
             List<GiftEntry> gifts = on ? server.Gifts : new List<GiftEntry>();
@@ -305,7 +353,7 @@ namespace MindGarden
         {
             // 인사 남기기
             write = MakeWindow(canvas, "인사 남기기", 1400f, () => write.root.SetActive(false));
-            phraseScroll = Tall(write.panel, 650f, 560f);
+            phraseScroll = Tall(write.panel, 650f, 540f);
             phraseScroll.content = Content(phraseScroll);
             for (int i = 0; i < catalog.phrases.Length; i++)
             {
@@ -344,7 +392,17 @@ namespace MindGarden
 
             // 받은 인사
             read = MakeWindow(canvas, "우편함", 1500f, () => read.root.SetActive(false));
-            readScroll = Tall(read.panel, 70f, 1500f - PanelTop - 90f - 70f);
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                int index = i;
+                Button t = MakeButton("Tab_" + i, read.panel, TabNames[i], disabledSprite, null, new Vector2(428f, 90f));
+                Anchor(t.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2((i - 0.5f) * 440f, -PanelTop - 104f));
+                t.transition = Selectable.Transition.None;
+                FontLook.Size(t.GetComponentInChildren<Text>(), 36);
+                t.onClick.AddListener(() => SelectTab(index));
+                tabs[i] = t.GetComponent<Image>();
+            }
+            readScroll = Tall(read.panel, 70f, 1500f - PanelTop - 220f - 70f);
             page = Content(readScroll);
             readScroll.content = page;
             readNote = MakeText("Note", read.panel, 38, TextAnchor.MiddleCenter);

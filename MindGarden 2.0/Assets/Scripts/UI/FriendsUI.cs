@@ -134,7 +134,7 @@ namespace MindGarden
 
             RectTransform mail = Card(112f);
             Line(mail, "우편함" + (GuestbookServer.Instance.HasNew ? " •" : ""), 36, 26f, 60f, 40f, 320f, TextAnchor.MiddleLeft);
-            Small(mail, "받은 인사", new Vector2(250f, 80f), new Vector2(1f, 0.5f), new Vector2(-24f, 3f)).onClick.AddListener(() => { Close(); book.OpenRead(); });
+            Small(mail, "받은 인사", new Vector2(250f, 80f), new Vector2(1f, 0.5f), new Vector2(-24f, 3f)).onClick.AddListener(() => { Close(); book.OpenGreetings(); });
 
             List<FriendInfo> friends = server.GetFriends();
             if (friends.Count > 0) Header("친구");

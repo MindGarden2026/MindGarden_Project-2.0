@@ -1,6 +1,7 @@
 # 몽이네 정원 서버
 
-- `firestore.rules` : Firestore 보안 규칙. 고친 뒤 Firebase 콘솔 > Firestore Database > 규칙에 붙여넣고 **게시**해야 적용돼요.
+- `firestore.rules` : Firestore 보안 규칙. 고친 뒤 이 폴더에서 `npx firebase-tools deploy`를 해야 적용돼요.
+- `web/news` : 정원 소식을 쓰는 관리자 페이지. 주소는 https://mindgarden-b78ca.web.app/news/ 예요.
 - Firebase 설정 파일 `google-services.json`은 GitHub에 올리지 않아요. 다른 PC에서는 Firebase 콘솔 > 프로젝트 설정 > 내 앱에서 내려받아 `MindGarden 2.0/Assets` 폴더에 넣어 주세요.
 - 앱 고유 이름(패키지 이름): `com.mindgarden2026.mindgarden`
 
@@ -17,6 +18,9 @@
 | `guestbooks/{번호}/entries` | 정해진 문구와 스티커 번호 | 정원 주인 |
 | `gifts/{번호}/entries` | 수확물 이름표와 개수 (받으면 지워져요) | 받는 사람, 넣은 사람은 자기 것만 |
 | `pushTokens/{번호}` | 친구 소식 알림을 받을 휴대폰 주소 (알림을 켰을 때만) | 나, 중계 서버 |
+| `news/board` | 지금 보이는 정원 소식 모음 | 누구나 |
+| `newsPosts` | 관리자가 써 둔 소식 (임시 저장, 내린 글) | 관리자 |
+| `admins/{번호}` | 관리자 등록 (콘솔에서만 만들어요) | 나 |
 | `reports` | 신고 | 없음 (콘솔에서만) |
 
 감정 기록, 일기, 부를 이름, 친구 메모, 날씨는 저장하지 않아요. 햇살과 식물 진행은 구글 계정을 연결했을 때 `saves`에만 저장해요.
@@ -27,6 +31,18 @@
 
 ## 친구 소식 알림
 친구가 인사나 선물을 남기면 Cloudflare 중계 서버가 확인하고 알림을 보내요. 만들고 배포하는 방법은 `push/README.md`에 있어요.
+
+## 정원 소식
+게임은 켤 때 `news/board` 한 장만 읽어요. 로그인하지 않고, 누가 읽었는지도 남기지 않아요.
+
+처음 한 번만 하는 일
+1. 이 폴더에서 `npx firebase-tools login`으로 로그인해요.
+2. `npx firebase-tools apps:create web news`로 웹 앱을 등록해요.
+3. `npx firebase-tools deploy`로 규칙과 페이지를 올려요.
+4. 관리자 페이지에 구글 계정으로 로그인하면 나오는 번호를 복사해요.
+5. Firebase 콘솔 > Firestore Database에서 `admins` 컬렉션을 만들고, 문서 ID에 그 번호를 넣어요. 필드는 `note`에 `owner`라고 적어요.
+
+규칙이나 페이지를 고친 뒤에는 3번만 다시 해요. 소식을 쓰고 올리는 것은 페이지에서 바로 돼요.
 
 ## 지우기
 친구 창 > [내 정보] > [서버 정보 지우기]를 누르면 위의 내 정보, 친구의 목록에 있는 내 줄, 내가 남긴 인사와 선물, 로그인 번호까지 지워요. 구글 계정을 연결했다면 친구 정보만 지우고, 저장한 정원과 계정은 [설정] > [내 기록] > [계정 지우기]로 지워요. 신고 기록만 남아요.

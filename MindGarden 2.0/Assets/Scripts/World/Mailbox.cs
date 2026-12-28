@@ -3,7 +3,7 @@ using UnityEngine;
 namespace MindGarden
 {
     // 울타리 문 옆의 우편함
-    //  - 내 정원: 누르면 받은 인사를 읽어요. 읽지 않은 인사가 있으면 깃발이 올라가고 하트 말풍선이 떠요 (개수는 보여 주지 않아요).
+    //  - 내 정원: 누르면 받은 인사와 정원 소식을 읽어요. 읽지 않은 것이 있으면 깃발이 올라가고 하트 말풍선이 떠요 (개수는 보여 주지 않아요).
     //  - 친구 정원: 누르면 인사를 남겨요. 남기고 나면 깃발이 올라가요.
     public class Mailbox : MonoBehaviour
     {
@@ -52,8 +52,8 @@ namespace MindGarden
             if (!VisitController.Active) CheckSoon();
         }
 
-        /// <summary>깃발이 올라가 있는지 (읽지 않은 인사가 있거나, 친구 정원에서 인사를 남긴 뒤)</summary>
-        public bool Raised { get { return VisitController.Active ? posted : GuestbookServer.Instance.HasNew; } }
+        /// <summary>깃발이 올라가 있는지 (읽지 않은 인사나 소식이 있거나, 친구 정원에서 인사를 남긴 뒤)</summary>
+        public bool Raised { get { return VisitController.Active ? posted : GuestbookServer.Instance.HasNew || NewsBoard.HasNew; } }
 
         private void Update()
         {

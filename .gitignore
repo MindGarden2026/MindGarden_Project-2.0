@@ -68,3 +68,8 @@ google-services.json.meta
 # 친구 소식 중계의 비밀 열쇠와 임시 파일
 *push-key*.json
 .wrangler/
+
+# Firebase 배포 도구의 임시 파일
+.firebase/
+firebase-debug*.log
+firestore-debug.log

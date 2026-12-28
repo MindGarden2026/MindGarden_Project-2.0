@@ -1,0 +1,24 @@
+:root{--ink:#2f2318;--soft:#75614c;--line:#dccfb9;--paper:#fffdf8;--back:#f4eee2;--leaf:#47702f;--wood:#a8682f;--red:#b5432c}
+*{box-sizing:border-box}body{margin:0;background:var(--back);color:var(--ink);font:16px/1.55 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+header{display:flex;align-items:baseline;gap:16px;padding:18px 32px;border-bottom:1px solid var(--line);background:var(--paper)}
+header h1{font-size:19px;margin:0}header span{color:var(--soft);font-size:14px;margin-left:auto}header button{border:0;background:none;color:var(--soft);text-decoration:underline;padding:0;font-size:14px}
+main{display:grid;grid-template-columns:300px minmax(0,1fr) 330px;min-height:calc(100vh - 66px)}
+nav{border-right:1px solid var(--line);padding:20px 0}nav .new{margin:0 20px 14px;width:calc(100% - 40px)}
+nav ul{list-style:none;margin:0;padding:0}nav li button{display:block;width:100%;text-align:left;border:0;border-left:3px solid transparent;background:none;padding:12px 20px 12px 17px;border-bottom:1px solid #e9dfcd}
+nav li[aria-current] button{background:var(--paper);border-left-color:var(--leaf)}nav b{display:block;font-weight:600}nav small{color:var(--soft)}nav .live{color:var(--leaf);font-weight:600}
+form{padding:28px 36px;max-width:680px}fieldset{border:0;margin:0 0 24px;padding:0}legend,label.t{display:block;font-weight:600;margin-bottom:8px;padding:0}
+.hint{color:var(--soft);font-size:14px;margin:6px 0 0}.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1 1 200px}
+input[type=text],textarea,input[type=datetime-local]{width:100%;border:1px solid #bfae92;border-radius:4px;background:#fff;padding:10px 12px}textarea{min-height:190px;resize:vertical}
+:focus-visible{outline:2px solid var(--leaf);outline-offset:2px}
+.kinds{display:flex;border:1px solid #bfae92;border-radius:4px;overflow:hidden;width:max-content;max-width:100%}.kinds label{padding:9px 22px;border-right:1px solid #bfae92;background:#fff;cursor:pointer}.kinds label:last-child{border:0}.kinds input{position:absolute;opacity:0}.kinds label:has(:checked){background:var(--leaf);color:#fff}
+.check{display:flex;gap:10px;align-items:flex-start}.check input{width:19px;height:19px;margin:3px 0;accent-color:var(--leaf)}
+.acts{display:flex;gap:10px;border-top:1px solid var(--line);padding-top:22px;flex-wrap:wrap}.b{border:1px solid #bfae92;border-radius:4px;background:#fff;padding:11px 20px;font-weight:600}.b.go{background:var(--leaf);border-color:var(--leaf);color:#fff}.b.off{color:var(--red);margin-left:auto}
+aside{border-left:1px solid var(--line);padding:28px 24px;background:#ece4d4}aside h2{font-size:15px;margin:0 0 12px}
+.game{border:9px solid #b98049;border-radius:14px;background:#fdf6e6;padding:22px 18px;text-align:center}.game img{width:84px}.game .k{display:inline-block;border-radius:20px;padding:1px 14px;font-size:14px;background:#d79a5c;margin:4px 0}.game h3{margin:8px 0;font-size:19px}.game p{margin:0;white-space:pre-wrap;font-size:15px}.game .ok{margin-top:18px;background:#a3cf72;border-radius:24px;padding:9px;font-weight:600}
+.where{font-size:14px;color:var(--soft);margin-top:14px}
+@media(max-width:1000px){header{padding:14px 18px;flex-wrap:wrap}main{display:block}nav{border:0;border-bottom:1px solid var(--line);padding:14px 0 0}nav ul{max-height:190px;overflow:auto}form{padding:22px 18px}aside{border:0;border-top:1px solid var(--line);padding:22px 18px}.b.off{margin-left:0}.kinds{width:100%}.kinds label{flex:1;text-align:center;padding:10px 6px}}
+[hidden]{display:none!important}button:disabled{opacity:.5;cursor:default}
+.gate{max-width:520px;margin:12vh auto;padding:0 24px}.gate h1{font-size:24px;margin:0 0 10px}.gate p{margin:0 0 18px}.gate code{display:block;background:#fff;border:1px solid var(--line);border-radius:4px;padding:12px;margin:0 0 12px;word-break:break-all}.gate ol{padding-left:22px}.gate li{margin-bottom:8px}
+.say{min-height:24px;margin:14px 0 0;font-weight:600}.say.bad{color:var(--red)}.empty{padding:12px 20px;color:var(--soft)}.k.update{background:#a3cf72!important}.k.info{background:#fff!important;box-shadow:inset 0 0 0 1px #c9a877}
+@media(max-width:1000px){input,textarea,select{font-size:16px}}

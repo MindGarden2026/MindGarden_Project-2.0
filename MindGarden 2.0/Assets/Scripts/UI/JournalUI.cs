@@ -292,7 +292,7 @@ namespace MindGarden
             RectTransform view = NewRect("Entries", panel);
             TopRow(view, 1030f, 416f, 70f);
             view.gameObject.AddComponent<Image>().color = Color.clear;
-            view.gameObject.AddComponent<RectMask2D>();
+            RectMask2D mask = view.gameObject.AddComponent<RectMask2D>();
             list = NewRect("List", view);
             list.anchorMin = new Vector2(0f, 1f);
             list.anchorMax = list.pivot = new Vector2(1f, 1f);
@@ -301,6 +301,7 @@ namespace MindGarden
             scroll.viewport = view;
             scroll.content = list;
             scroll.horizontal = false;
+            ListFade.Add(scroll, mask);
 
             emptyText = MakeText("Empty", view, 34, TextAnchor.MiddleCenter);
             emptyText.text = "이 날은 기록이 없어요.";

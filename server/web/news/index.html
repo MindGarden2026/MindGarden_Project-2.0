@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>정원 소식 쓰기</title>
+<link rel="icon" href="info.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="gate" id="gate">
+  <div id="wait"><p>불러오고 있어요.</p></div>
+  <div id="signin" hidden>
+    <h1>정원 소식 쓰기</h1>
+    <p>몽이네 정원의 관리자만 쓸 수 있어요.</p>
+    <button class="b go" id="google">구글 계정으로 로그인</button>
+  </div>
+  <div id="stranger" hidden>
+    <h1>아직 관리자로 등록되지 않았어요</h1>
+    <p>처음 한 번만 하면 돼요. 이 계정의 번호는 아래와 같아요.</p>
+    <code id="uid"></code>
+    <p><button class="b" id="copy">번호 복사</button></p>
+    <ol>
+      <li>Firebase 콘솔에서 Firestore Database의 [데이터]를 열어요.</li>
+      <li>[컬렉션 시작]을 누르고 컬렉션 ID에 <b>admins</b>를 적어요.</li>
+      <li>문서 ID에 복사한 번호를 붙여넣어요.</li>
+      <li>필드 이름에 <b>note</b>, 값에 <b>owner</b>를 적고 저장해요.</li>
+      <li>이 페이지를 새로 고쳐요.</li>
+    </ol>
+    <p><button class="b" data-out>다른 계정으로 로그인</button></p>
+  </div>
+  <p class="say bad" id="gateSay" role="alert"></p>
+</section>
+
+<div id="app" hidden>
+<header><h1>정원 소식 쓰기</h1><span id="who"></span><button data-out>로그아웃</button></header>
+<main>
+<nav aria-label="소식 목록">
+  <button class="b go new" id="new">새 소식 쓰기</button>
+  <ul id="list"></ul>
+</nav>
+<form id="form" autocomplete="off">
+  <fieldset><legend>종류</legend>
+    <div class="kinds">
+      <label><input type="radio" name="kind" value="update">업데이트</label>
+      <label><input type="radio" name="kind" value="rest">점검</label>
+      <label><input type="radio" name="kind" value="info">안내</label>
+    </div>
+  </fieldset>
+  <fieldset><label class="t" for="title">제목</label>
+    <input id="title" type="text" maxlength="24"><p class="hint" id="titleCount"></p></fieldset>
+  <fieldset><label class="t" for="body">내용</label>
+    <textarea id="body" maxlength="500"></textarea><p class="hint" id="bodyCount"></p></fieldset>
+  <fieldset><legend>보일 기간</legend>
+    <div class="row">
+      <div><label for="from">시작</label><input id="from" type="datetime-local"></div>
+      <div><label for="until">끝</label><input id="until" type="datetime-local"></div>
+    </div>
+    <p class="hint">시작을 비우면 올리는 즉시, 끝을 비우면 직접 내릴 때까지 보여요.</p></fieldset>
+  <fieldset id="versionBox"><label class="t" for="version">새 버전 번호 (없어도 돼요)</label>
+    <input id="version" type="text" inputmode="decimal" maxlength="12" placeholder="예: 1.1.0">
+    <p class="hint">적으면 이보다 낮은 버전을 쓰는 사람에게만 [스토어 열기] 단추가 보여요.</p></fieldset>
+  <fieldset><label class="check"><input id="popup" type="checkbox"><span>게임을 켰을 때 창으로 한 번 보여 주기<br><span class="hint">꼭 알아야 하는 소식에만 켜 주세요. 끄면 우편함 깃발만 올라가요.</span></span></label></fieldset>
+  <fieldset id="againBox"><label class="check"><input id="again" type="checkbox"><span>이미 읽은 사람에게도 다시 알리기<br><span class="hint">점검 시간이 바뀐 것처럼 꼭 다시 봐야 할 때만 켜 주세요.</span></span></label></fieldset>
+  <div class="acts">
+    <button type="submit" class="b go" id="post">올리기</button>
+    <button type="button" class="b" id="save">임시 저장</button>
+    <button type="button" class="b" id="down">내리기</button>
+    <button type="button" class="b off" id="remove">지우기</button>
+  </div>
+  <p class="say" id="say" role="status"></p>
+</form>
+<aside><h2>게임에서 이렇게 보여요</h2>
+  <div class="game"><img id="pic" alt=""><br><span class="k" id="pKind"></span><h3 id="pTitle"></h3><p id="pBody"></p><div class="ok">알겠어요</div></div>
+  <p class="where" id="where"></p>
+</aside>
+</main>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

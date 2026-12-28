@@ -149,6 +149,10 @@ namespace MindGarden
                 open += await Tries("남의 알림 주소 바꾸기", p.db.Collection("pushTokens").Document(me).SetAsync(new Dictionary<string, object> { { "token", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, { "updatedAt", FieldValue.ServerTimestamp } }));
                 open += await Tries("선물 네 개 넣기", p.db.Collection("gifts").Document(me).Collection("entries").Document(p.uid).SetAsync(new Dictionary<string, object> { { "adj", 9 }, { "animal", 10 }, { "itemId", "carrot" }, { "count", 4 }, { "createdAt", FieldValue.ServerTimestamp } }));
                 open += await Tries("다른 사람 이름으로 선물하기", p.db.Collection("gifts").Document(me).Collection("entries").Document("nobody").SetAsync(new Dictionary<string, object> { { "adj", 9 }, { "animal", 10 }, { "itemId", "carrot" }, { "count", 1 }, { "createdAt", FieldValue.ServerTimestamp } }));
+                open += await Tries("정원 소식 고치기", p.db.Collection("news").Document("board").SetAsync(new Dictionary<string, object> { { "json", "{}" }, { "updatedAt", FieldValue.ServerTimestamp } }));
+                open += await Tries("써 둔 소식 보기", p.db.Collection("newsPosts").Limit(5).GetSnapshotAsync(Source.Server));
+                open += await Tries("소식 새로 쓰기", p.db.Collection("newsPosts").Document("test").SetAsync(new Dictionary<string, object> { { "title", "시험" } }));
+                open += await Tries("나를 관리자로 등록하기", p.db.Collection("admins").Document(p.uid).SetAsync(new Dictionary<string, object> { { "note", "owner" } }));
                 DocumentSnapshot friend = await p.User(p.uid).Collection("friends").Document(me).GetSnapshotAsync(Source.Server);
                 if (!friend.Exists)
                 {

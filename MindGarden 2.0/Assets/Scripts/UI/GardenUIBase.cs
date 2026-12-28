@@ -352,11 +352,12 @@ namespace MindGarden
             Row(view, bottom, height, 62f);
             Image touch = view.gameObject.AddComponent<Image>();
             touch.color = Color.clear;          // 빈 곳을 잡고도 넘길 수 있게
-            view.gameObject.AddComponent<RectMask2D>();
+            RectMask2D mask = view.gameObject.AddComponent<RectMask2D>();
             ScrollRect scroll = view.gameObject.AddComponent<ScrollRect>();
             scroll.viewport = view;
             scroll.vertical = false;
             scroll.movementType = ScrollRect.MovementType.Elastic;
+            ListFade.Add(scroll, mask);
             return scroll;
         }
 

@@ -918,10 +918,22 @@ namespace MindGarden.EditorTools
             Set(settingsUi, "guide", guide);
 
             // ---------- 시작 화면 ----------
+            new GameObject("NewsBoard").AddComponent<NewsBoard>();
+            NewsUI newsUi = new GameObject("NewsUI").AddComponent<NewsUI>();
+            SetKit(newsUi);
+            Set(newsUi, "home", home);
+            Set(newsUi, "editor", plotEditor);
+            Set(newsUi, "mover", mover);
+            Set(newsUi, "updateSprite", IconSprite("Assets/Art/UI/Stickers/MG_Sticker_Star.png"));
+            Set(newsUi, "restSprite", IconSprite("Assets/Art/UI/Stickers/MG_Sticker_Tea.png"));
+            Set(newsUi, "infoSprite", IconSprite("Assets/Art/UI/Stickers/MG_Sticker_Letter.png"));
+            Set(settingsUi, "news", newsUi);
             TitleUI title = new GameObject("TitleUI").AddComponent<TitleUI>();
             SetKit(title);
             Set(title, "rig", rig);
             Set(title, "account", accountUi);
+            Set(title, "news", newsUi);
+            Set(title, "newsSprite", IconSprite("Assets/Art/UI/Stickers/MG_Sticker_Letter.png"));
             Set(title, "logo", AppLook.BoardLogo);
 
             // ---------- 시간대 하늘과 빛 ----------
@@ -1122,6 +1134,7 @@ namespace MindGarden.EditorTools
             Set(greetings, "pets", petKeeper);
             Set(greetings, "confirm", confirm);
             Set(greetings, "messages", picker);
+            Set(greetings, "news", newsUi);
             Material mailMat = PlantMat("MG_Mailbox", plantShader, BakedTexture(GardenArt + "Mailbox/MG_Mailbox.png"), groundLight, 0f);
             mailMat.SetFloat("_Warm", 0.45f);
             mailMat.SetFloat("_SnowTake", 0.9f);

@@ -8,6 +8,7 @@ namespace MindGarden
 {
     // 시작 화면: 내 정원을 카메라가 천천히 비추고, 그 위에 나무 간판 로고가 보여요. 화면을 누르면 시작해요.
     //  - 지금 시각과 날씨의 정원이 그대로 보여서 켤 때마다 달라요.
+    //  - 정원 소식이 있으면 오른쪽 위에 [소식]이 보여요.
     //  - 처음이면 이어서 튜토리얼이 시작돼요.
     //  - 켜자마자 창을 띄우고 싶은 화면은 TitleUI.WhenDone으로 부탁해 주세요. 시작 화면이 끝난 뒤에 불러 줘요.
     public class TitleUI : GardenUIBase
@@ -15,6 +16,8 @@ namespace MindGarden
         [SerializeField] private PortraitCameraRig rig;
         [SerializeField] private Sprite logo;
         [SerializeField] private AccountUI account;
+        [SerializeField] private NewsUI news;
+        [SerializeField] private Sprite newsSprite;
 
         private static bool showing;
         private static readonly List<Action> waiting = new List<Action>();
@@ -22,7 +25,7 @@ namespace MindGarden
         private CanvasGroup fade;
         private RectTransform sign;
         private Graphic[] hint;
-        private GameObject resume;
+        private GameObject resume, newsButton, newsDot;
         private float clock;
         private bool pressed;
 
@@ -51,11 +54,21 @@ namespace MindGarden
             showing = true;
         }
 
+        private void OnEnable() { NewsBoard.Changed += ShowNews; }
+        private void OnDisable() { NewsBoard.Changed -= ShowNews; }
         private void OnDestroy() { showing = false; }
+
+        // 보여 줄 소식이 있을 때만 [소식] 버튼이 나와요
+        private void ShowNews()
+        {
+            newsButton.SetActive(NewsBoard.Items.Count > 0);
+            newsDot.SetActive(NewsBoard.HasNew);
+        }
 
         private IEnumerator Start()
         {
-            ShowOthersIf(u => u is AccountUI);
+            ShowOthersIf(u => u is AccountUI || u is NewsUI);
+            ShowNews();
             resume.SetActive(TutorialState.Due && account != null);      // 처음 켠 휴대폰에서만
             Film();
             while (!pressed)
@@ -146,6 +159,25 @@ namespace MindGarden
             Anchor(old.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 104f));
             old.onClick.AddListener(() => { if (!pressed) account.Continue(() => pressed = true); });
             resume = old.gameObject;
+
+            Button paper = MakeButton("News", Safe, "소식", disabledSprite, null, new Vector2(236f, 92f));
+            SetSliced(paper.GetComponent<Image>(), disabledSprite, 2.4f);
+            RectTransform spot = paper.GetComponent<RectTransform>();
+            Anchor(spot, Vector2.one, new Vector2(-26f, -40f));
+            Text word = paper.GetComponentInChildren<Text>();
+            FontLook.Size(word, 36);
+            word.alignment = TextAnchor.MiddleLeft;
+            word.rectTransform.offsetMin = new Vector2(88f, 8f);
+            Image letter = NewRect("Letter", spot).gameObject.AddComponent<Image>();
+            letter.sprite = newsSprite;
+            letter.preserveAspect = true;
+            letter.raycastTarget = false;
+            letter.rectTransform.sizeDelta = new Vector2(64f, 64f);
+            Anchor(letter.rectTransform, new Vector2(0f, 0.5f), new Vector2(20f, 4f));
+            newsDot = NewsUI.Dot(spot, new Vector2(-24f, -31f));
+            paper.onClick.AddListener(() => { if (!pressed) news.OpenList(); });
+            newsButton = paper.gameObject;
+            newsButton.SetActive(false);
 
             Text version = MakeText("Version", Safe, 26, TextAnchor.MiddleCenter);
             version.text = "버전 " + Application.version;

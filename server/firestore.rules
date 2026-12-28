@@ -1,7 +1,7 @@
 // 몽이네 정원 서버 보안 규칙 (Firestore)
 //  - 누가 무엇을 읽고 쓸 수 있는지 여기서 정해요. 앱 코드가 아니라 이 규칙이 마지막 문지기예요.
-//  - 고친 뒤에는 Firebase 콘솔 > Firestore Database > 규칙 에 붙여넣고 [게시]를 눌러야 적용돼요.
-//  - 남에게 보이는 자유로운 글은 없어요 (집과 반려동물 이름은 본인만 읽는 saves에만 있어요). 이름은 닉네임 단어 번호, 인사는 정해진 문구 번호, 선물은 수확물 이름표와 개수예요.
+//  - 고친 뒤에는 server 폴더에서 npx firebase-tools deploy 를 하거나, Firebase 콘솔 > Firestore Database > 규칙 에 붙여넣고 [게시]를 눌러야 적용돼요.
+//  - 사용자가 남에게 보이는 자유로운 글은 없어요. 정원 소식만 관리자가 직접 써요 (집과 반려동물 이름은 본인만 읽는 saves에만 있어요). 이름은 닉네임 단어 번호, 인사는 정해진 문구 번호, 선물은 수확물 이름표와 개수예요.
 //  - 여기 적지 않은 것은 모두 막혀요.
 rules_version = '2';
 
@@ -156,6 +156,42 @@ service cloud.firestore {
                             && request.resource.data.token is string
                             && request.resource.data.token.size() >= 20 && request.resource.data.token.size() <= 4096
                             && request.resource.data.updatedAt == request.time;
+    }
+
+    // ---------- 정원 소식: 읽기는 누구나 (로그인하지 않아도), 쓰기는 관리자만 ----------
+    // 관리자는 콘솔에서 admins/{번호} 문서를 직접 만들어 등록해요. 앱과 웹에서는 만들 수 없어요
+    function isAdmin() {
+      return signedIn()
+          && request.auth.token.firebase.sign_in_provider == 'google.com'
+          && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function goodPost(d) {
+      return d.keys().hasOnly(['kind', 'title', 'body', 'from', 'until', 'popup', 'version', 'rev', 'state', 'updatedAt'])
+          && d.keys().hasAll(['kind', 'title', 'body', 'from', 'until', 'popup', 'version', 'rev', 'state', 'updatedAt'])
+          && d.kind in ['update', 'rest', 'info']
+          && d.title is string && d.title.size() >= 1 && d.title.size() <= 24
+          && d.body is string && d.body.size() <= 500
+          && d.from is int && d.until is int && d.popup is bool
+          && d.version is string && d.version.size() <= 20
+          && d.rev is int && d.rev >= 1
+          && d.state in ['draft', 'live', 'down']
+          && d.updatedAt == request.time;
+    }
+    match /admins/{uid} {
+      allow get: if isMe(uid);
+    }
+    // 게임이 읽는 한 장 (지금 보일 소식 모음)
+    match /news/{id} {
+      allow get: if id == 'board';
+      allow create, update: if id == 'board' && isAdmin()
+                            && request.resource.data.keys().hasOnly(['json', 'updatedAt'])
+                            && request.resource.data.json is string && request.resource.data.json.size() <= 60000
+                            && request.resource.data.updatedAt == request.time;
+    }
+    // 관리자가 써 둔 글 (임시 저장과 내린 글까지)
+    match /newsPosts/{id} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin() && goodId(id) && goodPost(request.resource.data);
     }
 
     // ---------- 신고: 남기기만 하고 아무도 읽을 수 없어요 (콘솔에서만 확인) ----------
