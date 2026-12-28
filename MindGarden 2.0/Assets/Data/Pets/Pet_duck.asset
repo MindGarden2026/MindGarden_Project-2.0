@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PetDefinition
   id: duck
   displayName: "\uC624\uB9AC"
-  adoptPrice: 50
+  adoptPrice: 90
   profileText: "\uB4A4\uB6B1\uB4A4\uB6B1 \uCC9C\uCC9C\uD788 \uC0B0\uCC45\uD574\uC694"
   model: {fileID: 5514852836360335650, guid: ff347223f9dda7f41a50ee20e0708413, type: 3}
   coats:

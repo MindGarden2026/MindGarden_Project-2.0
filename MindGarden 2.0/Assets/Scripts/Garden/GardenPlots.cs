@@ -20,7 +20,7 @@ namespace MindGarden
         [Tooltip("밭 늘리기를 한 번 할 때 늘어나는 밭 수")]
         [SerializeField] private int plotsPerBuy = 4;
         [Tooltip("밭 늘리기 비용(햇살). 칸 수만큼 할 수 있어요.")]
-        [SerializeField] private int[] plotCosts = { 40, 60, 60, 80, 90, 120, 200, 250, 300 };
+        [SerializeField] private int[] plotCosts = { 80, 120, 180, 260, 360, 480, 620, 780, 960 };
         [Tooltip("섬 가운데에서 이 거리(미터) 안에 칸 전체가 들어와야 놓을 수 있어요.")]
         [SerializeField] private float placeRadius = 7.2f;
         [SerializeField, HideInInspector] private int[] blockedCells = new int[0];

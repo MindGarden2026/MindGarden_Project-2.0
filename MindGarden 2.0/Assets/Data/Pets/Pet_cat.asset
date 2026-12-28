@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PetDefinition
   id: cat
   displayName: "\uACE0\uC591\uC774"
-  adoptPrice: 50
+  adoptPrice: 90
   profileText: "\uB290\uAE0B\uD558\uACE0 \uC870\uC6A9\uD55C \uACF3\uC744 \uC88B\uC544\uD574\uC694"
   model: {fileID: 5383541491709047208, guid: fd4d3f4485f70df4088ae78896256fef, type: 3}
   coats:

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: "\uBC14\uB78C\uAC1C\uBE44"
   kind: 0
   slot: 5
-  price: 25
+  price: 35
   sortOrder: 1
   icon: {fileID: 21300000, guid: cf449db66bf6b6e439d37d7ecee5b5fb, type: 3}
   layerSprite: {fileID: 0}

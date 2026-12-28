@@ -18,9 +18,9 @@ namespace MindGarden
         [SerializeField] private float soilHeight = 0.09f;
         [Header("물주기·수확 (거둘 때 받는 햇살은 식물 파일에 있어요)")]
         [Tooltip("물 한 번에 앞당겨지는 성장 시간 (초)")]
-        [SerializeField] private float waterBonusSeconds = 300f;
+        [SerializeField] private float waterBonusSeconds = 1800f;
         [Tooltip("같은 밭에서 햇살을 다시 받을 때까지 걸리는 시간 (분). 그 전에도 물은 줄 수 있어요.")]
-        [SerializeField] private float waterCooldownMinutes = 10f;
+        [SerializeField] private float waterCooldownMinutes = 180f;
         [SerializeField] private int sunshinePerWater = 1;
         [Tooltip("수확할 때 덤 씨앗이 하나 더 나올 확률")]
         [Range(0f, 1f)] [SerializeField] private float bonusSeedChance = 0.15f;

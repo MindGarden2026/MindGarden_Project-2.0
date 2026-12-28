@@ -16,9 +16,9 @@ MonoBehaviour:
   displayName: "\uD2A4\uB9BD"
   kind: 0
   description: "\uACA8\uC6B8\uC744 \uB545\uC18D\uC5D0\uC11C \uBCF4\uB0B4\uACE0 \uBD04\uC5D0 \uD53C\uC5B4\uB098\uC694. \uD574\uAC00 \uC9C0\uBA74 \uAF43\uC78E\uC744 \uC0B4\uBA70\uC2DC \uC624\uBBC0\uB824\uC694."
-  hoursToSprout: 1
-  hoursToGrowing: 3
-  hoursToComplete: 6
+  hoursToSprout: 0.5
+  hoursToGrowing: 2
+  hoursToComplete: 4
   stageModels:
   - {fileID: 4107369706093925697, guid: 96a485323575ce94aba174a1acb1043c, type: 3}
   - {fileID: 8009559552123370788, guid: d8bb3fc6ea6093c44a021b0184245204, type: 3}

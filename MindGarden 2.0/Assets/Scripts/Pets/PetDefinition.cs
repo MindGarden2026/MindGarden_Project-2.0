@@ -26,7 +26,7 @@ namespace MindGarden
         [Tooltip("화면에 보이는 이름 (예: 고양이)")]
         public string displayName = "고양이";
         [Tooltip("첫 친구 이후에 더 데려올 때 드는 햇살")]
-        public int adoptPrice = 50;
+        public int adoptPrice = 90;
         [Tooltip("프로필에 보이는 한 줄 소개")]
         [TextArea(1, 3)] public string profileText = "";
 

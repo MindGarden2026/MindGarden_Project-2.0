@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PetDefinition
   id: rabbit
   displayName: "\uD1A0\uB07C"
-  adoptPrice: 50
+  adoptPrice: 90
   profileText: "\uAE61\uCDA9\uAE61\uCDA9 \uB6F0\uBA70 \uD480 \uB0C4\uC0C8\uB97C \uB9E1\uC544\uC694"
   model: {fileID: 841342357111034538, guid: 0d404a7dc89ea6047a1965f23532667e, type: 3}
   coats:
