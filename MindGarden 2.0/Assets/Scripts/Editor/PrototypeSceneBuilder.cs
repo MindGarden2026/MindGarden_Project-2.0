@@ -107,7 +107,7 @@ namespace MindGarden.EditorTools
                 Art + "Flora/MG_Flowers.mat",
                 GardenArt + PlotModel + ".fbx", GardenArt + "MG_Plot.png", FontPath, UiKit, "Assets/Art/UI/Hud/MG_Hud_Bar.png", "Assets/Art/UI/Hud/MG_Hud_Garden.png", "Assets/Art/UI/Hud/MG_Hud_Photo.png", PhotoArt + "MG_Photo_Instant.png", PhotoArt + "MG_Photo_Flower.png", PhotoArt + "MG_Photo_Mongi.png", PhotoArt + "MG_Photo_Thumb_Plain.png",
                 PlantArt + "MG_Plants.png", PlantArt + "MG_Plants_Flowers.png", PlantArt + "MG_Plants_Crops.png", PlantArt + "MG_Plants_Trees.png",
-                PlantArt + "MG_Plants_Rare.png", PlantArt + "MG_Plants_Flowers_Rare.png", PlantArt + "MG_Plants_Crops_Rare.png", "Assets/Art/UI/Rare/MG_Rare_Rays.png", "Assets/Art/UI/Wish/MG_Wish_Bubble.png", "Assets/Art/UI/Diary/MG_Paper_line.png", "Assets/Art/UI/Diary/MG_Diary_Shadow.png", "Assets/Art/UI/Diary/MG_Diary_Wide.png", "Assets/Art/UI/Diary/MG_Diary_Find.png", "Assets/Art/UI/Mood/MG_Mood_Note.png", AudioArt + "Sfx/sfx_rare_open.wav",
+                PlantArt + "MG_Plants_Rare.png", PlantArt + "MG_Plants_Flowers_Rare.png", PlantArt + "MG_Plants_Crops_Rare.png", "Assets/Art/UI/Rare/MG_Rare_Rays.png", "Assets/Art/UI/Wish/MG_Wish_Bubble.png", "Assets/Art/UI/Diary/MG_Paper_line.png", "Assets/Art/UI/Diary/MG_Diary_Shadow.png", "Assets/Art/UI/Diary/MG_Diary_Wide.png", "Assets/Art/UI/Diary/MG_Diary_Find.png", "Assets/Art/UI/Diary/MG_Diary_Ink.png", "Assets/Art/UI/Diary/MG_Memo_yellow.png", "Assets/Art/UI/Mood/MG_Mood_Note.png", AudioArt + "Sfx/sfx_rare_open.wav",
                 GardenArt + "MG_WateringCan.fbx", GardenArt + "MG_WateringCan.png", GardenArt + "MG_Icon_Sunshine.png",
                 HomeArt + "MG_House.fbx", HomeArt + "MG_House.png", HomeArt + "MG_Room.fbx", HomeArt + "MG_Room.png",
                 HomeArt + "MG_Room_Bed.fbx", HomeArt + "MG_Room_Nightstand.fbx", HomeArt + "MG_Room_Lamp.fbx", HomeArt + "MG_Room_Rug.fbx", HomeArt + "MG_Room_Basics.png",
@@ -505,6 +505,10 @@ namespace MindGarden.EditorTools
             Set(dArt, "photoMark", IconSprite(diaryArt + "MG_Diary_Photo.png"));
             Set(dArt, "albumSprite", IconSprite(diaryArt + "MG_Diary_Album.png"));
             Set(dArt, "cameraSprite", IconSprite("Assets/Art/UI/Hud/MG_Hud_Photo.png"));
+            SetObjects(dArt, "memos", DiaryArt.Memos.Select(n => (Object)IconSprite(diaryArt + "MG_Memo_" + n + ".png")).ToArray());
+            Set(dArt, "mongi", IconSprite(WalkArt + "MG_Icon_Mongi.png"));
+            Set(dArt, "slotSprite", IconSprite(diaryArt + "MG_Diary_Slot.png"));
+            Set(dArt, "ink", AssetDatabase.LoadAssetAtPath<Texture2D>(diaryArt + "MG_Diary_Ink.png"));
             DiaryDays days = diaryGo.AddComponent<DiaryDays>();
             Set(days, "plants", plants_);
             DiaryEditUI diaryEdit = new GameObject("DiaryEditUI").AddComponent<DiaryEditUI>();
@@ -515,6 +519,7 @@ namespace MindGarden.EditorTools
             Set(diaryEdit, "turnSprite", IconSprite(diaryArt + "MG_Diary_Turn.png"));
             Set(diaryEdit, "wideSprite", IconSprite(diaryArt + "MG_Diary_Wide.png"));
             Set(diaryEdit, "note", note);
+            Set(diaryEdit, "dotSprite", IconSprite(diaryArt + "MG_Diary_Dot.png"));
             Set(dArt, "downSprite", IconSprite(diaryArt + "MG_Diary_Down.png"));
             DiaryWriteUI diaryWrite = new GameObject("DiaryWriteUI").AddComponent<DiaryWriteUI>();
             SetKit(diaryWrite);

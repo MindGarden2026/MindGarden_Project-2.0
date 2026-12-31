@@ -10,6 +10,7 @@ namespace MindGarden
     // 일기 꾸미기: 하루에 한 장, 종이 위에 사진과 스티커, 말린 꽃, 테이프를 붙여요.
     //  - 누르면 골라지고, 끌면 옮겨져요. 초록 단추를 끌거나 두 손가락으로 벌리고 돌리면 크기와 방향이 바뀌어요.
     //  - 일기 글은 저절로 들어가고 위아래로 옮길 수 있어요. [글]에서 골라 붙이면 고른 글만 보여요.
+    //  - [종이]의 본보기는 자리를 한 번에 놓아 줘요. [그리기]에서는 손가락으로 쓰고 그려요. 몽이의 쪽지는 [글]에서 받아요.
     //  - [되돌리기]로 30번까지 앞으로 돌아가요.
     //  - 사진은 하루 세 장까지. 휴대폰에만 잠가서 저장하고 서버에는 보내지 않아요.
     //  - [다 했어요]를 눌러야 남아요. 사진을 고르러 나갈 때는 꾸미던 것을 잠깐 저장해 둬요 (게임이 꺼져도 잃지 않게).
@@ -20,11 +21,12 @@ namespace MindGarden
         [SerializeField] private ConfirmUI confirm;
         [SerializeField] private SeedPickerUI messages;
         [SerializeField] private PhotoUI photos;
-        [SerializeField] private Sprite turnSprite, wideSprite;
+        [SerializeField] private Sprite turnSprite, wideSprite, dotSprite;
         [SerializeField] private NoteUI note;
 
-        private const float TabTop = 92f;
-        private static readonly string[] TabNames = { "사진", "글", "스티커", "말린 꽃", "테이프", "종이" };
+        private const float TabTop = 88f;
+        private static readonly string[] TabNames = { "사진", "글", "그리기", "스티커", "말린 꽃", "테이프", "종이" };
+        private const int WordsAt = 1, DrawAt = 2, StickerAt = 3, FlowerAt = 4, TapeAt = 5, PaperAt = 6;
         private const int Steps = 30;
 
         private GameObject root;
@@ -43,7 +45,7 @@ namespace MindGarden
         private DateTime day;
         private DiaryPage page, before;
         private DiaryItem chosen;
-        private int tab = 2;
+        private int tab = StickerAt;
         private bool picking;
         private readonly List<DiaryPage> steps = new List<DiaryPage>();     // 되돌릴 모습 (오래된 것이 앞)
         private bool deep;              // 되돌릴 수 있는 것보다 더 많이 바꿨는지
@@ -85,7 +87,9 @@ namespace MindGarden
             laid = Vector2.zero;
             Lay();
             Redraw();
-            ShowTab(2);
+            inkHidden = false;
+            into = null;
+            ShowTab(StickerAt);
             AudioManager.Play(SfxId.PageTurn);
         }
 
@@ -93,6 +97,8 @@ namespace MindGarden
         {
             StopAllCoroutines();
             ClosePick();
+            CloseModels();
+            stroke = null;
             picking = false;
             chosen = null;
             root.SetActive(false);
@@ -136,8 +142,7 @@ namespace MindGarden
         {
             if (!Dirty && !kept) return true;
             kept = true;
-            bool blank = page.items.Count == 0 && page.paper == "line" && !page.noWords;
-            return DiaryStore.SetPage(day, blank ? null : page);
+            return DiaryStore.SetPage(day, page.Blank ? null : page);
         }
 
         private void OnApplicationPause(bool paused) { if (paused && root != null && root.activeSelf) Keep(); }
@@ -170,7 +175,7 @@ namespace MindGarden
             undoButton.interactable = steps.Count > 0;
             chosen = at >= 0 && at < page.items.Count ? page.items[at] : null;
             Redraw();
-            if (tab == 1 || paper != page.paper) ShowTab(tab);
+            if (tab == WordsAt || paper != page.paper) ShowTab(tab);
         }
 
         // ---------- 그리기 ----------
@@ -191,6 +196,7 @@ namespace MindGarden
                     view.PlaceWords(page);
                 });
             }
+            view.ink.enabled = !inkHidden;
             foreach (DiaryItem i in page.items) Hold(i);
             if (chosen != null && !page.items.Contains(chosen)) chosen = null;
             Mark();
@@ -200,7 +206,7 @@ namespace MindGarden
         {
             RectTransform r = view.items[i];
             r.GetChild(i.kind == DiaryItem.Photo ? 1 : 0).GetComponent<Image>().raycastTarget = true;
-            Grip(r.gameObject, null, p => { if (Busy) return; Choose(i); moving = false; grab = At(p) - new Vector2(i.x, -i.y); }, p =>
+            DiaryGrip grip = Grip(r.gameObject, null, p => { if (Busy) return; Choose(i); moving = false; grab = At(p) - new Vector2(i.x, -i.y); }, p =>
             {
                 if (Busy) return;
                 RememberMove();
@@ -209,6 +215,8 @@ namespace MindGarden
                 i.y = Mathf.Clamp(-to.y, 0f, DiaryPage.Height);
                 Moved(i);
             });
+            // 빈 자리를 끌지 않고 눌렀다 떼면 사진을 골라요
+            if (i.kind == DiaryItem.Slot) grip.Released = p => { if (moving || Busy) return; into = i; OpenPick(); };
         }
 
         private static DiaryGrip Grip(GameObject g, bool? eager, Action<Vector2> pressed, Action<Vector2> dragged)
@@ -283,8 +291,9 @@ namespace MindGarden
         // 잡았을 때의 크기와 방향에서 k배, turn도만큼
         private void Resize(float k, float turn)
         {
-            float min = chosen.kind == DiaryItem.Photo ? 160f : chosen.kind == DiaryItem.Sticker ? 56f : chosen.kind == DiaryItem.Words ? 120f : 90f;
-            float max = chosen.kind == DiaryItem.Photo || chosen.kind == DiaryItem.Words ? 860f : chosen.kind == DiaryItem.Sticker ? 460f : 680f;
+            bool framed = chosen.kind == DiaryItem.Photo || chosen.kind == DiaryItem.Slot;
+            float min = framed ? 160f : chosen.kind == DiaryItem.Memo ? 190f : chosen.kind == DiaryItem.Sticker ? 56f : chosen.kind == DiaryItem.Words ? 120f : 90f;
+            float max = framed || chosen.kind == DiaryItem.Words ? 860f : chosen.kind == DiaryItem.Sticker ? 460f : 680f;
             if (chosen.kind == DiaryItem.Words) k = Mathf.Clamp(k, 20f / grabFont, 80f / grabFont);      // 글자 크기도 함께 바뀌어요
             chosen.size = Mathf.Clamp(grabSize * k, min, max);
             if (chosen.kind == DiaryItem.Words) chosen.font = Mathf.Clamp(grabFont * k, 20f, 80f);
@@ -351,7 +360,7 @@ namespace MindGarden
             Vector2 a = At(one), b = At(two);
             if (!pinching)
             {
-                if (waitUp || picking || confirm.IsOpen || note.IsOpen || pick.root.activeSelf) return;
+                if (waitUp || picking || tab == DrawAt || models.root.activeSelf || confirm.IsOpen || note.IsOpen || pick.root.activeSelf) return;
                 Rect area = page_.rect;
                 if (!area.Contains((a + b) * 0.5f)) return;
                 if (chosen == null && dropped != null && Time.unscaledTime - droppedAt < 0.5f && page.items.Contains(dropped)) Choose(dropped);
@@ -380,7 +389,7 @@ namespace MindGarden
             page.items.Remove(chosen);
             chosen = null;
             Redraw();
-            if (tab == 1) ShowTab(1);
+            if (tab == WordsAt) ShowTab(WordsAt);
         }
 
         private void ToFront()
@@ -390,6 +399,7 @@ namespace MindGarden
             page.items.Remove(chosen);
             page.items.Add(chosen);
             view.items[chosen].SetAsLastSibling();
+            view.ink.transform.SetAsLastSibling();
         }
 
         // ---------- 붙이기 ----------
@@ -421,7 +431,7 @@ namespace MindGarden
         private void PutTape(string id)
         {
             tapeNow = id;
-            if (chosen != null && chosen.kind == DiaryItem.Photo)       // 사진을 골라 두었으면 그 사진의 테이프를 바꿔요
+            if (chosen != null && (chosen.kind == DiaryItem.Photo || chosen.kind == DiaryItem.Slot))       // 사진을 골라 두었으면 그 사진의 테이프를 바꿔요
             {
                 if (chosen.tape == id) return;
                 Remember();
@@ -432,11 +442,27 @@ namespace MindGarden
             Show(Put(DiaryItem.Tape, id, 260f));
         }
 
+        private DiaryItem into;         // 사진을 넣을 자리 (자리를 눌러서 골랐을 때)
+
         private void PutPhoto(byte[] jpg)
         {
+            DiaryItem slot = into != null && page.items.Contains(into) ? into : page.items.Find(q => q.kind == DiaryItem.Slot);
+            into = null;
             string id = jpg != null ? DiaryStore.AddPhoto(jpg) : null;
             Texture2D t = id != null ? DiaryStore.Photo(id) : null;
             if (t == null) { messages.Toast("사진을 가져오지 못했어요.\n다른 사진으로 해 보세요."); return; }
+            if (slot != null)
+            {
+                Remember();
+                DiaryItem p = slot.Clone();
+                p.kind = DiaryItem.Photo;
+                p.id = id;
+                page.items[page.items.IndexOf(slot)] = p;
+                chosen = p;
+                Redraw();
+                AudioManager.Play(SfxId.Card);
+                return;
+            }
             int n = page.Photos;
             DiaryItem i = Put(DiaryItem.Photo, id, 0f);
             if (i == null) return;
@@ -470,7 +496,7 @@ namespace MindGarden
             if (entry != 0) i.y = Mathf.Clamp(auto ? top + h * 0.5f : i.y + 200f, 0f, DiaryPage.Height - 40f);
             chosen = i;
             Redraw();
-            ShowTab(1);
+            ShowTab(WordsAt);
             AudioManager.Play(SfxId.Card);
         }
 
@@ -529,6 +555,7 @@ namespace MindGarden
             FontLook.Size(free.GetComponentInChildren<Text>(), 35);
             Anchor(free.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(6f, 0f));
             free.onClick.AddListener(AskWords);
+            Wide("몽이 쪽지 받기", w * 0.5f + 6f, 0f, w * 0.5f - 12f, PutMemo, true);
             float y = 116f;
             bool any = false, picked = page.items.Exists(i => i.kind == DiaryItem.Words && i.entry != 0);
             foreach (EmotionEntry entry in EmotionRecords.OfDay(day))
@@ -565,11 +592,12 @@ namespace MindGarden
             }
             if (any && !picked)
             {
-                Button auto = MakeButton("Auto", content, page.noWords ? "일기 글 보이기" : "일기 글 감추기", disabledSprite, null, new Vector2(w * 0.5f - 12f, 100f));
+                Button auto = MakeButton("Auto", content, page.noWords ? "일기 글 보이기" : "일기 글 감추기", disabledSprite, null, new Vector2(w * 0.5f, 96f));
                 SetSliced(auto.GetComponent<Image>(), disabledSprite, 2.1f);
                 FontLook.Size(auto.GetComponentInChildren<Text>(), 35);
-                Anchor(auto.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-6f, 0f));
-                auto.onClick.AddListener(() => { Remember(); page.noWords = !page.noWords; Redraw(); ShowTab(1); });
+                Anchor(auto.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0f, -y));
+                y += 106f;
+                auto.onClick.AddListener(() => { Remember(); page.noWords = !page.noWords; Redraw(); ShowTab(WordsAt); });
             }
             Text foot = MakeText("Foot", content, 29, TextAnchor.MiddleCenter);
             foot.text = !any ? "일기를 쓰면 여기에서 골라 붙일 수 있어요." : picked ? "골라 붙인 글만 보여요. 모두 떼면 일기 글이 다시 저절로 들어가요." : "골라 붙이면 저절로 들어간 글은 사라지고 고른 글만 보여요.";
@@ -577,6 +605,295 @@ namespace MindGarden
             TopRow(foot.rectTransform, y, 54f, 0f);
             FitText(foot, 20);
             return y + 60f;
+        }
+
+        // ---------- 몽이의 쪽지 ----------
+
+        // 고른 쪽지가 있으면 그 쪽지의 말을 바꾸고, 없으면 새로 붙여요
+        private void PutMemo()
+        {
+            List<string> used = new List<string>();
+            foreach (DiaryItem q in page.items) if (q.kind == DiaryItem.Memo) used.Add(q.text);
+            string say = MongiMemo.For(day, used);
+            if (chosen != null && chosen.kind == DiaryItem.Memo)
+            {
+                Remember();
+                chosen.text = say;
+                Redraw();
+                AudioManager.Play(SfxId.Card);
+                return;
+            }
+            DiaryItem i = Put(DiaryItem.Memo, DiaryArt.Memos[(used.Count + UnityEngine.Random.Range(0, 2)) % DiaryArt.Memos.Length], 330f);
+            if (i == null) return;
+            i.text = say;
+            i.x = 720f - used.Count % 2 * 400f;
+            i.y = 1050f - used.Count / 2 % 3 * 220f;
+            i.angle = used.Count % 2 == 0 ? 4f : -3f;
+            Show(i);
+        }
+
+        // ---------- 그리기 ----------
+
+        private static readonly int[] Colors = { 0x40240F, 0xFFFFFF, 0xE25C54, 0xF08C3C, 0xF4B234, 0x5E9648, 0x4682C4, 0x8468B4, 0xEC92AC, 0xA87848 };
+        private static readonly float[,] Widths = { { 5f, 9f, 15f }, { 11f, 19f, 32f }, { 26f, 42f, 60f } };
+        private const int Eraser = 3;
+
+        private GameObject pad;                 // 그리는 동안 종이를 덮는 투명한 자리
+        private InkLayer live;                  // 지금 긋는 선
+        private DiaryStroke stroke;
+        private readonly List<DiaryStroke> drawing = new List<DiaryStroke>();
+        private int pen = DiaryStroke.Crayon, ink = 6, thick = 1;
+        private bool inkHidden, erased;
+        private Vector2 lastInk;
+
+        private void BuildPad()
+        {
+            RectTransform r = NewRect("Pad", over);
+            Fill(r);
+            r.gameObject.AddComponent<Image>().color = Color.clear;
+            r.gameObject.AddComponent<RectMask2D>();
+            RectTransform l = NewRect("Live", r);
+            Fill(l);
+            live = l.gameObject.AddComponent<InkLayer>();
+            live.ink = art.ink;
+            live.raycastTarget = false;
+            Grip(r.gameObject, true, StartInk, MoveInk).Released = EndInk;
+            pad = r.gameObject;
+            pad.SetActive(false);
+        }
+
+        private static Vector2 OnPage(Vector2 p) { return new Vector2(p.x, -p.y); }
+
+        private void StartInk(Vector2 p)
+        {
+            if (Fingers() > 1) return;
+            if (inkHidden) { inkHidden = false; view.ink.enabled = true; ShowTab(DrawAt); }
+            lastInk = OnPage(At(p));
+            erased = false;
+            if (pen == Eraser) { Erase(lastInk); return; }
+            if (page.Ink >= DiaryPage.MaxInk) { messages.Toast("이 쪽에는 더 그릴 자리가 없어요.\n그림을 조금 지우고 그려 주세요."); return; }
+            stroke = new DiaryStroke { pen = pen, color = Colors[ink], width = Widths[pen, thick] };
+            stroke.Add(lastInk);
+            drawing.Clear();
+            drawing.Add(stroke);
+            live.Show(drawing);
+        }
+
+        private void MoveInk(Vector2 p)
+        {
+            if (Fingers() > 1) { EndInk(p); return; }       // 두 번째 손가락이 닿으면 선을 거기서 마쳐요
+            Vector2 at = OnPage(At(p));
+            if ((at - lastInk).sqrMagnitude < 9f) return;
+            if (pen == Eraser)
+            {
+                // 빠르게 밀어도 사이의 선을 놓치지 않게 나눠서 지워요
+                int n = Mathf.Clamp(Mathf.CeilToInt((at - lastInk).magnitude / 14f), 1, 40);
+                for (int i = 1; i <= n; i++) Erase(Vector2.Lerp(lastInk, at, i / (float)n));
+                lastInk = at;
+                return;
+            }
+            if (stroke == null || stroke.points.Count >= 3000) return;
+            lastInk = at;
+            stroke.Add(at);
+            live.Show(drawing);
+        }
+
+        private void EndInk(Vector2 p)
+        {
+            if (stroke == null) return;
+            DiaryStroke s = stroke;
+            stroke = null;
+            drawing.Clear();
+            live.Show(drawing);
+            Remember();
+            page.strokes.Add(s);
+            view.ink.Show(page.strokes);
+        }
+
+        private void Erase(Vector2 at)
+        {
+            if (!page.strokes.Exists(s => s.Near(at, 14f))) return;
+            if (!erased) { erased = true; Remember(); }     // 한 번 민 것은 한 번에 되돌아와요
+            page.strokes.RemoveAll(s => s.Near(at, 14f));
+            view.ink.Show(page.strokes);
+        }
+
+        private float DrawTab()
+        {
+            string[] pens = { "연필", "크레용", "형광펜", "지우개" }, sizes = { "가늘게", "보통", "굵게" };
+            for (int i = 0; i < 4; i++) { int k = i; Wide(pens[i], i * 228f + 4f, 0f, 220f, () => { pen = k; ShowTab(DrawAt); }, pen == i); }
+            float y = 116f;
+            if (pen != Eraser)
+            {
+                for (int i = 0; i < Colors.Length; i++)
+                {
+                    int k = i;
+                    RectTransform c = NewRect("Color", content);
+                    c.sizeDelta = new Vector2(86f, 86f);
+                    Anchor(c, new Vector2(0f, 1f), new Vector2(i * 91.6f + 1f, -y - 6f));
+                    Image rim = c.gameObject.AddComponent<Image>();
+                    rim.sprite = dotSprite;
+                    rim.color = i == ink ? new Color(0.37f, 0.55f, 0.24f) : Color.clear;
+                    Button b = c.gameObject.AddComponent<Button>();
+                    b.transition = Selectable.Transition.None;
+                    b.onClick.AddListener(AudioManager.Tap);
+                    b.onClick.AddListener(() => { ink = k; ShowTab(DrawAt); });
+                    Dot(c, 74f, i == ink ? new Color(0.98f, 0.94f, 0.85f) : new Color(0.75f, 0.64f, 0.49f), 0f, 0.5f);
+                    Dot(c, 68f, Tint(Colors[i]), 0f, 0.5f);
+                }
+                y += 112f;
+                for (int i = 0; i < 3; i++)
+                {
+                    int k = i;
+                    RectTransform b = Wide(sizes[i], i * 304f + 4f, y, 296f, () => { thick = k; ShowTab(DrawAt); }, thick == i);
+                    b.GetComponentInChildren<Text>().rectTransform.offsetMin = new Vector2(76f, 8f);
+                    Dot(b, 14f + i * 14f, Tint(Colors[ink]), 62f, 0f);
+                }
+                y += 116f;
+            }
+            else
+            {
+                Text t = MakeText("Note", content, 34, TextAnchor.MiddleCenter);
+                t.text = "지울 선을 문지르면 그 선이 통째로 지워져요.\n사진과 스티커는 지워지지 않아요.";
+                TopRow(t.rectTransform, y + 20f, 120f, 0f);
+                y += 170f;
+            }
+            Wide("그림만 모두 지우기", 4f, y, 448f, () =>
+            {
+                if (page.strokes.Count == 0) { messages.Toast("아직 그린 그림이 없어요."); return; }
+                Remember();
+                page.strokes.Clear();
+                view.ink.Show(page.strokes);
+            }, false);
+            Wide(inkHidden ? "그림 보이기" : "그림 감추기", 460f, y, 448f, () => { inkHidden = !inkHidden; view.ink.enabled = !inkHidden; ShowTab(DrawAt); }, inkHidden);
+            return y + 116f;
+        }
+
+        private static Color Tint(int rgb) { return new Color(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f); }
+
+        private void Dot(RectTransform parent, float size, Color color, float x, float anchor)
+        {
+            RectTransform r = NewRect("Dot", parent);
+            r.anchorMin = r.anchorMax = new Vector2(anchor, 0.5f);
+            r.sizeDelta = new Vector2(size, size);
+            r.anchoredPosition = new Vector2(x, anchor > 0f ? 0f : 4f);
+            Image i = r.gameObject.AddComponent<Image>();
+            i.sprite = dotSprite;
+            i.color = color;
+            i.raycastTarget = false;
+        }
+
+        // 아래 칸의 긴 단추 하나
+        private RectTransform Wide(string label, float x, float y, float width, UnityEngine.Events.UnityAction act, bool on)
+        {
+            Button b = MakeButton("Wide", content, label, on ? buttonSprite : disabledSprite, null, new Vector2(width, 100f));
+            SetSliced(b.GetComponent<Image>(), on ? buttonSprite : disabledSprite, 2.1f);
+            Text t = b.GetComponentInChildren<Text>();
+            FontLook.Size(t, 35);
+            FitText(t, 24);
+            RectTransform r = b.GetComponent<RectTransform>();
+            Anchor(r, new Vector2(0f, 1f), new Vector2(x, -y));
+            b.onClick.AddListener(act);
+            return r;
+        }
+
+        // ---------- 본보기 ----------
+
+        private Window models;
+        private readonly RectTransform[] modelPages = new RectTransform[DiaryTemplate.All.Length];
+        private DiaryPageView modelView;
+
+        private void OpenModels()
+        {
+            ShowWindow(models);
+            StartCoroutine(DrawModels());
+        }
+
+        // 한 프레임에 하나씩 그려요
+        private IEnumerator DrawModels()
+        {
+            for (int i = 0; i < modelPages.Length && models.root.activeSelf; i++)
+            {
+                modelView.Draw(modelPages[i], DiaryTemplate.All[i].Make(art, new List<DiaryItem>()), day);
+                yield return null;
+            }
+        }
+
+        private void CloseModels()
+        {
+            if (!models.root.activeSelf) return;
+            foreach (RectTransform r in modelPages) DiaryPageView.Clear(r);
+            models.root.SetActive(false);
+        }
+
+        private void PickModel(DiaryTemplate t)
+        {
+            bool busy = page.strokes.Count > 0 || page.items.Exists(i => i.kind != DiaryItem.Slot && i.kind != DiaryItem.Photo);
+            if (!busy) { UseModel(t); return; }
+            confirm.Open("이 본보기로 바꿀까요?", (page.Photos > 0 ? "사진은 새 자리로 옮기고, 나머지는 바뀌어요.\n" : "지금 붙인 것과 그린 것이 바뀌어요.\n") + "[되돌리기]로 돌아올 수 있어요.", "바꾸기", "그대로 두기", () => UseModel(t));
+        }
+
+        // t가 null이면 빈 종이
+        private void UseModel(DiaryTemplate t)
+        {
+            CloseModels();
+            Remember();
+            List<DiaryItem> photos = page.items.FindAll(i => i.kind == DiaryItem.Photo);
+            page = t != null ? t.Make(art, photos) : new DiaryPage();
+            chosen = null;
+            Redraw();
+            ShowTab(PaperAt);
+            AudioManager.Play(SfxId.PageTurn);
+        }
+
+        private void BuildModels(RectTransform canvas)
+        {
+            models = MakeWindow(canvas, "본보기 고르기", 1520f, CloseModels);
+            Text sub = MakeText("Note", models.panel, 32, TextAnchor.MiddleCenter);
+            sub.text = "고른 뒤에도 마음대로 옮기고 뗄 수 있어요.";
+            sub.color = TextSoft;
+            TopRow(sub.rectTransform, PanelTop + 82f, 50f, 60f);
+            modelView = new DiaryPageView(art, MakeText) { editing = true };
+            const float w = 208f, h = w * DiaryPage.Height / DiaryPage.Width;
+            for (int i = 0; i < modelPages.Length; i++)
+            {
+                DiaryTemplate t = DiaryTemplate.All[i];
+                Button b = MakeButton("Model_" + i, models.panel, null, null, null, new Vector2(w, h + 66f));
+                b.GetComponent<Image>().color = Color.clear;
+                b.transition = Selectable.Transition.None;
+                Anchor(b.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2((i % 4 - 1.5f) * 226f, -262f - i / 4 * 370f));
+                b.onClick.AddListener(() => PickModel(t));
+                RectTransform sh = NewRect("Shade", b.transform);
+                TopRow(sh, -8f, h + 26f, -12f);
+                Image si = sh.gameObject.AddComponent<Image>();
+                si.sprite = art.shadow;
+                si.color = new Color(0.24f, 0.15f, 0.07f, 0.4f);
+                si.raycastTarget = false;
+                RectTransform p = modelPages[i] = NewRect("Page", b.transform);
+                p.sizeDelta = new Vector2(DiaryPage.Width, DiaryPage.Height);
+                Anchor(p, new Vector2(0f, 1f), Vector2.zero);
+                p.localScale = Vector3.one * (w / DiaryPage.Width);
+                p.gameObject.AddComponent<RectMask2D>();
+                Text name = MakeText("Name", b.transform, 32, TextAnchor.MiddleCenter);
+                name.text = t.name;
+                Row(name.rectTransform, 0f, 54f, -8f);
+                FitText(name, 22);
+            }
+            RectTransform tell = NewRect("Tell", models.panel);
+            TopRow(tell, 1026f, 170f, 62f);
+            SetSliced(tell.gameObject.AddComponent<Image>(), disabledSprite, 1.9f);
+            Text a = MakeText("Text", tell, 33, TextAnchor.MiddleCenter);
+            a.text = "빈 자리를 누르면 사진을 붙일 수 있어요.\n비워 둔 자리는 저장할 때 보이지 않아요.";
+            Fill(a.rectTransform);
+            Button none = MakeButton("Blank", models.panel, "빈 종이로 시작하기", pillSprite, null, new Vector2(520f, 112f));
+            SetSliced(none.GetComponent<Image>(), pillSprite, 2f);
+            FontLook.Size(none.GetComponentInChildren<Text>(), 38);
+            Anchor(none.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 90f));
+            none.onClick.AddListener(() =>
+            {
+                if (page.Blank && page.items.Count == 0) { CloseModels(); return; }
+                confirm.Open("빈 종이로 바꿀까요?", "붙인 것과 그린 것이 모두 사라져요.\n[되돌리기]로 돌아올 수 있어요.", "바꾸기", "그대로 두기", () => UseModel(null));
+            });
         }
 
         // ---------- 아래 칸 ----------
@@ -587,18 +904,21 @@ namespace MindGarden
             tab = index;
             for (int i = 0; i < tabs.Length; i++) SetSliced(tabs[i], i == index ? buttonSprite : disabledSprite, 2.4f);
             for (int i = content.childCount - 1; i >= 0; i--) { content.GetChild(i).gameObject.SetActive(false); Destroy(content.GetChild(i).gameObject); }
-            hint.text = index == 1 ? "붙인 글은 사진처럼 옮기고, 옆 단추로 너비를 바꿔요." : index == 4 ? "사진을 고르고 누르면 그 사진의 테이프가 바뀌어요." : index == 5 ? "마음에 드는 종이를 골라 주세요." : "두 손가락이나 초록 단추로 크기와 방향을 바꿔요.";
+            hint.text = index == WordsAt ? "붙인 글은 사진처럼 옮기고, 옆 단추로 너비를 바꿔요." : index == DrawAt ? "한 손가락으로 그려요. 다른 탭으로 가면 다시 옮길 수 있어요." : index == TapeAt ? "사진을 고르고 누르면 그 사진의 테이프가 바뀌어요." : index == PaperAt ? "마음에 드는 종이를 골라 주세요." : "두 손가락이나 초록 단추로 크기와 방향을 바꿔요.";
             empty.text = "";
             int n = 0;
-            if (index == 1) content.sizeDelta = new Vector2(0f, WordsTab());
-            else if (index == 2)
+            if (index == DrawAt) Choose(null);
+            pad.SetActive(index == DrawAt);
+            if (index == WordsAt) content.sizeDelta = new Vector2(0f, WordsTab());
+            else if (index == DrawAt) content.sizeDelta = new Vector2(0f, DrawTab());
+            else if (index == StickerAt)
             {
                 foreach (string s in DiaryArt.Stickers) Cell(n++, 5, 172f, art.Sticker(s), null, () => Show(Put(DiaryItem.Sticker, s, 130f)));
                 foreach (FindInfo f in WalkFinds.Book)
                     if (ProgressStore.Data.metFinds.Contains(f.id)) Cell(n++, 5, 172f, art.Sticker(f.id), null, () => Show(Put(DiaryItem.Sticker, f.id, 140f)));
                 Rows(n, 5, 172f, "산책길에서 주운 것도 스티커가 돼요.");
             }
-            else if (index == 3)
+            else if (index == FlowerAt)
             {
                 for (int i = 0; i < DiaryArt.Flowers.Length; i++)
                 {
@@ -608,29 +928,30 @@ namespace MindGarden
                 if (n == 0) empty.text = "아직 말린 꽃이 없어요.\n정원에서 꽃을 거두면 여기에 생겨요.";
                 Rows(n, 4, 278f, n > 0 ? "정원에서 꽃을 거두면 말린 꽃이 생겨요." : "");
             }
-            else if (index == 4)
+            else if (index == TapeAt)
             {
                 foreach (string t in DiaryArt.Tapes) Cell(n++, 3, 140f, art.Tape(t), null, () => PutTape(t));
                 Rows(n, 3, 140f, "");
             }
             else
             {
+                Wide("본보기 고르기", 0f, 0f, 912f, OpenModels, true);
                 for (int i = 0; i < DiaryArt.Papers.Length; i++)
                 {
                     string id = DiaryArt.Papers[i];
-                    Cell(n++, 4, 300f, art.Paper(id), DiaryArt.PaperNames[i], () => { if (page.paper == id) return; Remember(); page.paper = id; Redraw(); ShowTab(5); }, page.paper == id);
+                    Cell(n++, 4, 300f, art.Paper(id), DiaryArt.PaperNames[i], () => { if (page.paper == id) return; Remember(); page.paper = id; Redraw(); ShowTab(PaperAt); }, page.paper == id, 116f);
                 }
-                Rows(n, 4, 300f, "");
+                Rows(n, 4, 300f, "", 116f);
             }
             scroll.verticalNormalizedPosition = 1f;
         }
 
-        private void Cell(int index, int columns, float height, Sprite sprite, string name, Action act, bool on = false)
+        private void Cell(int index, int columns, float height, Sprite sprite, string name, Action act, bool on = false, float down = 0f)
         {
             float step = 912f / columns;
             Button b = MakeButton("Cell", content, null, on ? buttonSprite : disabledSprite, null, new Vector2(step - 14f, height - 14f));
             SetSliced(b.GetComponent<Image>(), on ? buttonSprite : disabledSprite, 2.2f);
-            Anchor(b.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(index % columns * step + 7f, -(index / columns) * height));
+            Anchor(b.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(index % columns * step + 7f, -(index / columns) * height - down));
             b.onClick.AddListener(() => act());
             RectTransform pic = NewRect("Picture", b.transform);
             Fill(pic);
@@ -647,9 +968,9 @@ namespace MindGarden
             FitText(t, 20);
         }
 
-        private void Rows(int count, int columns, float height, string foot)
+        private void Rows(int count, int columns, float height, string foot, float down = 0f)
         {
-            float h = Mathf.CeilToInt(count / (float)columns) * height;
+            float h = Mathf.CeilToInt(count / (float)columns) * height + down;
             if (foot.Length > 0)
             {
                 Text t = MakeText("Foot", content, 29, TextAnchor.MiddleCenter);
@@ -763,10 +1084,10 @@ namespace MindGarden
             if (size.y < 1f || (laid - size).sqrMagnitude < 0.5f) return;
             laid = size;
             const float top = 184f;
-            float low = Mathf.Clamp(size.y * 0.32f, 520f, 700f), room = size.y - top - low - TabTop - 30f;
+            float low = Mathf.Clamp(size.y * 0.32f, 520f, 700f), room = size.y - top - low - TabTop - 58f;
             float k = Mathf.Min(0.95f, room / DiaryPage.Height, (size.x - 60f) / DiaryPage.Width);
             Row(panel, 14f, low, 14f);
-            Row(tabRow, low - 4f, TabTop, 30f);
+            Row(tabRow, low + 14f + 22f, TabTop, 30f);      // 나무 틀과 나뭇잎 장식에 닿지 않게 띄워요
             pageBox.localScale = new Vector3(k, k, 1f);
             pageBox.anchoredPosition = new Vector2(-DiaryPage.Width * k * 0.5f, -top - Mathf.Max(0f, room - DiaryPage.Height * k) * 0.5f);
         }
@@ -821,17 +1142,18 @@ namespace MindGarden
             over = NewRect("Over", pageBox);
             over.pivot = new Vector2(0f, 1f);
             Fill(over);
+            BuildPad();
             BuildFrame();
-            view = new DiaryPageView(art, MakeText);
+            view = new DiaryPageView(art, MakeText) { editing = true };
 
             tabRow = NewRect("Tabs", safe);
             for (int i = 0; i < TabNames.Length; i++)
             {
                 int index = i;
-                Button t = MakeButton("Tab_" + i, tabRow, TabNames[i], disabledSprite, null, new Vector2(164f, TabTop));
-                Anchor(t.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2((i - 2.5f) * 170f, 0f));
+                Button t = MakeButton("Tab_" + i, tabRow, TabNames[i], disabledSprite, null, new Vector2(134f, TabTop));
+                Anchor(t.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2((i - 3f) * 147f, 0f));
                 t.transition = Selectable.Transition.None;
-                FontLook.Size(t.GetComponentInChildren<Text>(), 33);
+                FontLook.Size(t.GetComponentInChildren<Text>(), 30);
                 t.onClick.AddListener(() => ShowTab(index));
                 tabs[i] = t.GetComponent<Image>();
                 SetSliced(tabs[i], disabledSprite, 2.4f);
@@ -863,6 +1185,7 @@ namespace MindGarden
 
             TrackWindow(root, Cancel);
             BuildPick(canvas);
+            BuildModels(canvas);
             root.SetActive(false);
         }
 

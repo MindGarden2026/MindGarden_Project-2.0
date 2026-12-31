@@ -32,6 +32,11 @@ namespace MindGarden
         [SerializeField] private Sprite[] papers = new Sprite[0], tapes = new Sprite[0], stickers = new Sprite[0], finds = new Sprite[0], flowers = new Sprite[0];
         [Tooltip("기분 그림 (EmotionType 순서)")]
         public Sprite[] moods = new Sprite[0];
+        [Tooltip("몽이의 쪽지: 노랑, 하늘, 분홍")]
+        [SerializeField] private Sprite[] memos = new Sprite[0];
+        public static readonly string[] Memos = { "yellow", "blue", "pink" };
+        public Sprite mongi, slotSprite;
+        public Texture2D ink;
         public Sprite shadow, photoMark, cameraSprite, albumSprite, downSprite;
 
         private static Sprite At(Sprite[] from, int i) { return i >= 0 && i < from.Length ? from[i] : null; }
@@ -46,6 +51,8 @@ namespace MindGarden
             int i = Array.IndexOf(Stickers, id);
             return i >= 0 ? At(stickers, i) : At(finds, Array.FindIndex(WalkFinds.Book, f => f.id == id));
         }
+
+        public Sprite Memo(string id) { return At(memos, Mathf.Max(0, Array.IndexOf(Memos, id))); }
 
         public Sprite Of(DiaryItem i) { return i.kind == DiaryItem.Sticker ? Sticker(i.id) : i.kind == DiaryItem.Flower ? Flower(i.id) : i.kind == DiaryItem.Tape ? Tape(i.id) : null; }
     }

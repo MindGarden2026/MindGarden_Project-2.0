@@ -17,6 +17,9 @@ namespace MindGarden
         public string own;
         /// <summary>작은 사진으로 그려요 (여러 날을 모아 볼 때)</summary>
         public bool small;
+        /// <summary>꾸미는 중이라 비어 있는 사진 자리도 보여요</summary>
+        public bool editing;
+        public InkLayer ink;
 
         private readonly DiaryArt art;
         private readonly Func<string, Transform, int, TextAnchor, Text> text;
@@ -69,7 +72,16 @@ namespace MindGarden
                 words = t.rectTransform;
                 PlaceWords(page);
             }
-            foreach (DiaryItem i in page.items) Add(root, i);
+            foreach (DiaryItem i in page.items) if (editing || i.kind != DiaryItem.Slot) Add(root, i);
+            ink = null;
+            if (page.strokes.Count > 0 || editing)
+            {
+                ink = Stretch("Ink", root, Vector2.zero, Vector2.one).gameObject.AddComponent<InkLayer>();
+                ink.ink = art.ink;
+                ink.raycastTarget = false;
+                ink.Show(page.strokes);
+                if (made != null) made(ink);
+            }
         }
 
         /// <summary>일기 글의 자리를 맞춰요. 줄 공책에서는 글이 줄과 줄의 한가운데에 와요. 글이 길면 작아져요</summary>
@@ -146,6 +158,8 @@ namespace MindGarden
             items[i] = r;
             if (i.kind == DiaryItem.Photo) MakePhoto(r, i);
             else if (i.kind == DiaryItem.Words) MakeWords(r, i);
+            else if (i.kind == DiaryItem.Slot) MakeSlot(r, i);
+            else if (i.kind == DiaryItem.Memo) MakeMemo(r, i);
             else
             {
                 Sprite s = art.Of(i);
@@ -153,6 +167,7 @@ namespace MindGarden
                 img.enabled = s != null;
             }
             Move(i);
+            if (ink != null) ink.transform.SetAsLastSibling();      // 그림은 늘 맨 위에
             return r;
         }
 
@@ -178,6 +193,8 @@ namespace MindGarden
                 return;
             }
             r.sizeDelta = new Vector2(i.size, i.size * Shape(i));
+            if (i.kind == DiaryItem.Memo) r.GetChild(1).localScale = Vector3.one * (i.size / MemoWidth);
+            if (i.kind == DiaryItem.Slot) Tapes(r, i);
             if (i.kind != DiaryItem.Photo) return;
             r.GetChild(0).localPosition = Quaternion.Euler(0f, 0f, -i.angle) * new Vector3(0f, -7f, 0f);      // 그림자는 늘 아래로 져요
             Tapes(r, i);
@@ -186,7 +203,8 @@ namespace MindGarden
         /// <summary>높이 / 너비</summary>
         public float Shape(DiaryItem i)
         {
-            if (i.kind == DiaryItem.Photo) return i.aspect;
+            if (i.kind == DiaryItem.Photo || i.kind == DiaryItem.Slot) return i.aspect;
+            if (i.kind == DiaryItem.Memo) return MemoHeight / MemoWidth;
             if (i.kind == DiaryItem.Words) return items[i].sizeDelta.y / Mathf.Max(1f, i.size);
             Sprite s = art.Of(i);
             return s != null ? s.rect.height / s.rect.width : 1f;
@@ -209,6 +227,40 @@ namespace MindGarden
             }
             t.text = own;
             written[i] = t;
+        }
+
+        // 비어 있는 사진 자리. 누르면 사진을 붙여요 (DiaryEditUI)
+        private void MakeSlot(RectTransform r, DiaryItem i)
+        {
+            Picture(Stretch("Area", r, Vector2.zero, Vector2.one), null, new Color(1f, 0.99f, 0.97f, 0.62f));
+            DashFrame dash = Stretch("Dash", r, Vector2.zero, Vector2.one).gameObject.AddComponent<DashFrame>();
+            dash.color = new Color(0.59f, 0.49f, 0.33f);
+            dash.raycastTarget = false;
+            Picture(Stretch("Camera", r, new Vector2(0.36f, 0.34f), new Vector2(0.64f, 0.66f)), art.slotSprite, Color.white).preserveAspect = true;
+            Image a = Picture(Rect("Tape", r, 0f, 0f, 10f, 10f), art.Tape(i.tape), Color.white), b = Picture(Rect("Tape", r, 0f, 0f, 10f, 10f), art.Tape(i.tape), Color.white);
+            a.enabled = b.enabled = a.sprite != null;
+            b.gameObject.SetActive(i.aspect > 1.05f);
+        }
+
+        private const float MemoWidth = 400f, MemoHeight = 250f;
+
+        // 몽이의 쪽지. 400 x 250으로 만들고 크기에 맞춰 통째로 줄여요
+        private void MakeMemo(RectTransform r, DiaryItem i)
+        {
+            Picture(Stretch("Memo", r, Vector2.zero, Vector2.one), art.Memo(i.id), Color.white);
+            RectTransform box = Stretch("Inside", r, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+            box.sizeDelta = new Vector2(MemoWidth, MemoHeight);
+            Picture(Rect("Mongi", box, 18f, 134f, 96f, 104f), art.mongi, Color.white).preserveAspect = true;
+            Text t = Words("Words", box, 34, TextAnchor.UpperLeft, Ink, 30f, 28f, 350f, 104f);
+            t.text = i.text;
+            Fit(t, 22);
+            Text from = Words("From", box, 28, TextAnchor.MiddleLeft, Soft, 126f, 186f, 160f, 44f);
+            from.text = "몽이가";
+            RectTransform tape = Rect("Tape", box, 0f, 0f, 124f, 32f);
+            tape.pivot = new Vector2(0.5f, 0.5f);
+            tape.anchoredPosition = new Vector2(MemoWidth * 0.52f, 2f);
+            tape.localRotation = Quaternion.Euler(0f, 0f, 3f);
+            Picture(tape, art.Tape("plain"), new Color(1f, 1f, 1f, 0.92f));
         }
 
         // 하얀 테두리가 있는 사진. 테두리는 사진 너비의 4%

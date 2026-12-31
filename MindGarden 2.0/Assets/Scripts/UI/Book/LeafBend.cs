@@ -21,7 +21,7 @@ namespace MindGarden
                 if (ghost) vh.Clear();
                 return;
             }
-            if (!(graphic is Text) && vh.currentVertCount == 4) Divide(vh, cells);
+            if ((graphic is Image || graphic is RawImage) && vh.currentVertCount == 4) Divide(vh, cells);
 
             Matrix4x4 go = paper.worldToLocalMatrix * transform.localToWorldMatrix, back = go.inverse;
             Vector2 origin = paper.rect.min;

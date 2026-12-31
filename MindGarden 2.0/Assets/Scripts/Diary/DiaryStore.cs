@@ -138,9 +138,13 @@ namespace MindGarden
             {
                 if (p.items == null) p.items = new List<DiaryItem>();
                 int photos = 0;
-                p.items.RemoveAll(i => i == null || i.kind < 0 || i.kind > DiaryItem.Words || string.IsNullOrEmpty(i.id)
+                p.items.RemoveAll(i => i == null || i.kind < 0 || i.kind > DiaryItem.Memo || string.IsNullOrEmpty(i.id)
                     || (i.kind == DiaryItem.Photo && (!IsPhotoId(i.id) || ++photos > DiaryPage.MaxPhotos)));
                 if (p.items.Count > DiaryPage.MaxItems) p.items.RemoveRange(DiaryPage.MaxItems, p.items.Count - DiaryPage.MaxItems);
+                if (p.strokes == null) p.strokes = new List<DiaryStroke>();
+                int ink = 0;
+                p.strokes.RemoveAll(s => s == null || s.points == null || s.points.Count < 2 || s.points.Count % 2 != 0 || s.pen < 0 || s.pen > DiaryStroke.Marker || (ink += s.points.Count) > DiaryPage.MaxInk * 2);
+                foreach (DiaryStroke s in p.strokes) s.width = Within(s.width, 2f, 90f, 10f);
                 p.textTop = Within(p.textTop, 200f, 1040f, DiaryPage.TextTop);
                 foreach (DiaryItem i in p.items)
                 {
