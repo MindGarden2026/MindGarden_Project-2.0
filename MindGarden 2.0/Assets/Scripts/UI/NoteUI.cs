@@ -29,7 +29,7 @@ namespace MindGarden
         private Text note, hint, counter, leftText;
         private GameObject never, wide;
 
-        protected override int SortingOrder { get { return 17; } }
+        protected override int SortingOrder { get { return 18; } }
 
         public bool IsOpen { get { return window.root.activeSelf; } }
 

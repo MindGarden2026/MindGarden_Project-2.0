@@ -21,6 +21,8 @@ namespace MindGarden
         [SerializeField] private DiaryBookUI book;
         [SerializeField] private DiaryEditUI edit;
         [SerializeField] private DiaryWriteUI write;
+        [SerializeField] private DiaryFindUI find;
+        [SerializeField] private DiaryPastUI past;
         [SerializeField] private DiaryArt art;
         [SerializeField] private GardenPlotEditor editor;
         [SerializeField] private SeedPickerUI messages;
@@ -117,6 +119,8 @@ namespace MindGarden
         {
             note.Shut();
             write.Shut();
+            find.Shut();
+            past.Shut();
             edit.Shut();
             jump.root.SetActive(false);
             book.Shut();
@@ -150,7 +154,7 @@ namespace MindGarden
             foreach (DiaryPage p in DiaryStore.All.pages)
             {
                 DateTime d;
-                if (DateTime.TryParseExact(p.day, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out d) && d < min) min = FirstOf(d);
+                if (DiaryPage.TryDay(p.day, out d) && d < min) min = FirstOf(d);
             }
             return min;
         }
@@ -231,7 +235,7 @@ namespace MindGarden
         {
             DrawCalendar();
             DrawDay();
-            askText.text = "기분을 고른 뒤 일기 물어보기: " + (JournalSettings.AskAfterCheckIn ? "켜짐" : "꺼짐");
+            askText.text = "일기 물어보기: " + (JournalSettings.AskAfterCheckIn ? "켜짐" : "꺼짐");
         }
 
         private void DrawCalendar()
@@ -462,7 +466,7 @@ namespace MindGarden
             emptyText.text = "이 날은 기록이 없어요.";
             Fill(emptyText.rectTransform);
 
-            Button ask = MakeButton("Ask", panel, " ", disabledSprite, null, new Vector2(590f, 84f));
+            Button ask = MakeButton("Ask", panel, " ", disabledSprite, null, new Vector2(420f, 84f));
             SetSliced(ask.GetComponent<Image>(), disabledSprite, 2.2f);
             Anchor(ask.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(70f, 60f));
             askText = ask.GetComponentInChildren<Text>();
@@ -470,10 +474,20 @@ namespace MindGarden
             askText.rectTransform.offsetMin = new Vector2(20f, 8f);
             askText.rectTransform.offsetMax = new Vector2(-20f, 0f);
             FitText(askText, 22);
-            Button talk = MakeButton("Help", panel, "도움받을 곳", disabledSprite, null, new Vector2(276f, 84f));
+            Button talk = MakeButton("Help", panel, "도움받을 곳", disabledSprite, null, new Vector2(222f, 84f));
             SetSliced(talk.GetComponent<Image>(), disabledSprite, 2.2f);
             Anchor(talk.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-70f, 60f));
-            FontLook.Size(talk.GetComponentInChildren<Text>(), 32);
+            FontLook.Size(talk.GetComponentInChildren<Text>(), 31);
+            Button old = MakeButton("Past", panel, "지난 오늘", buttonSprite, null, new Vector2(214f, 84f));
+            SetSliced(old.GetComponent<Image>(), buttonSprite, 2.2f);
+            Anchor(old.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-304f, 60f));
+            FontLook.Size(old.GetComponentInChildren<Text>(), 32);
+            old.onClick.AddListener(() => past.Open());
+            Button seek = MakeButton("Find", panel, "찾기", pillSprite, null, new Vector2(160f, 84f));
+            SetSliced(seek.GetComponent<Image>(), pillSprite, 2.3f);
+            Anchor(seek.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(56f, -88f));
+            FontLook.Size(seek.GetComponentInChildren<Text>(), 34);
+            seek.onClick.AddListener(() => find.Open());
             talk.onClick.AddListener(() => help.Open());
             BuildJump(canvas);
             ask.onClick.AddListener(() => { JournalSettings.AskAfterCheckIn = !JournalSettings.AskAfterCheckIn; Refresh(); });

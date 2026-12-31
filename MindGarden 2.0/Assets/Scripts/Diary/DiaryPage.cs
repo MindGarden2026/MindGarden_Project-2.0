@@ -51,6 +51,8 @@ namespace MindGarden
         }
 
         public static string Key(DateTime day) { return day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture); }
+
+        public static bool TryDay(string key, out DateTime day) { return DateTime.TryParseExact(key, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out day); }
     }
 
     /// <summary>그날의 정원: 날씨와 거둔 것, 산책. 저절로 적혀요</summary>

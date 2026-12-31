@@ -15,6 +15,8 @@ namespace MindGarden
         public Graphic paper;
         /// <summary>일기 글 대신 적을 글 (사진으로 저장할 때). 비워 두면 그날의 일기예요</summary>
         public string own;
+        /// <summary>작은 사진으로 그려요 (여러 날을 모아 볼 때)</summary>
+        public bool small;
 
         private readonly DiaryArt art;
         private readonly Func<string, Transform, int, TextAnchor, Text> text;
@@ -222,7 +224,7 @@ namespace MindGarden
 
             RawImage img = Stretch("Photo", r, new Vector2(edge, up), new Vector2(1f - edge, 1f - up)).gameObject.AddComponent<RawImage>();
             img.raycastTarget = false;
-            Texture2D t = DiaryStore.Photo(i.id);
+            Texture2D t = small ? DiaryStore.SmallPhoto(i.id) : DiaryStore.Photo(i.id);
             img.texture = t;
             if (t == null) img.color = new Color(0.90f, 0.86f, 0.78f);      // 사진을 읽지 못하면 빈 종이로
             else

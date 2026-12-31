@@ -132,6 +132,16 @@ namespace MindGarden
         {
             Texture2D big = new Texture2D(2, 2, TextureFormat.RGB24, false);
             if (!big.LoadImage(file)) { Destroy(big); return null; }
+            Texture2D small = Copy(big, side, false);
+            byte[] jpg = small.EncodeToJPG(88);
+            Destroy(big);
+            Destroy(small);
+            return jpg;
+        }
+
+        /// <summary>긴 쪽이 side보다 크지 않은 새 그림으로 옮겨요. done이면 더 읽지 않을 그림이라 메모리를 아껴요</summary>
+        public static Texture2D Copy(Texture2D big, int side, bool done = true)
+        {
             float k = Mathf.Min(1f, side / (float)Mathf.Max(big.width, big.height));
             int w = Mathf.Max(1, Mathf.RoundToInt(big.width * k)), h = Mathf.Max(1, Mathf.RoundToInt(big.height * k));
             RenderTexture rt = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB), before = RenderTexture.active;
@@ -140,13 +150,11 @@ namespace MindGarden
             RenderTexture.active = rt;
             Texture2D small = new Texture2D(w, h, TextureFormat.RGB24, false);
             small.ReadPixels(new Rect(0f, 0f, w, h), 0, 0);
-            small.Apply(false);
+            small.Apply(false, done);
+            small.wrapMode = TextureWrapMode.Clamp;
             RenderTexture.active = before;
             RenderTexture.ReleaseTemporary(rt);
-            byte[] jpg = small.EncodeToJPG(88);
-            Destroy(big);
-            Destroy(small);
-            return jpg;
+            return small;
         }
 
         private static void Ask(string what, string path, string name, Action<Answer> done)

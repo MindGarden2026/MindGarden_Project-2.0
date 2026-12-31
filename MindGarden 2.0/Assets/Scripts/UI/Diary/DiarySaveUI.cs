@@ -35,7 +35,7 @@ namespace MindGarden
         private Camera paperCam;
         private RectTransform paper;
 
-        protected override int SortingOrder { get { return 17; } }
+        protected override int SortingOrder { get { return 18; } }
 
         public void Open(DateTime date)
         {

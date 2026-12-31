@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -43,6 +44,26 @@ namespace MindGarden
             if (Mathf.Abs(between - want) < 0.05f) return true;
             t.lineSpacing *= want / between;
             return Measure(t, out between, out center);
+        }
+
+        /// <summary>글의 from부터 count글자가 놓인 자리들 (칸의 왼쪽 위에서부터 x, y, 너비, 높이). 줄이 바뀌면 여러 개예요</summary>
+        public static List<Rect> Boxes(Text t, int from, int count)
+        {
+            List<Rect> all = new List<Rect>();
+            Vector2 size = t.rectTransform.rect.size;
+            TextGenerationSettings s = t.GetGenerationSettings(size);
+            ruler.Invalidate();
+            if (!ruler.Populate(t.text, s)) return all;
+            float unit = Mathf.Max(0.01f, t.pixelsPerUnit), left = -size.x * s.pivot.x, top = size.y * (1f - s.pivot.y), down = FontLook.IsHand(t.font) ? t.fontSize * FontNudge.Down : 0f;
+            for (int l = 0; l < ruler.lineCount; l++)
+            {
+                int start = ruler.lines[l].startCharIdx, end = l + 1 < ruler.lineCount ? ruler.lines[l + 1].startCharIdx : ruler.characterCountVisible;
+                int a = Mathf.Max(from, start), b = Mathf.Min(from + count, end);
+                if (a >= b || b > ruler.characters.Count) continue;
+                float x = ruler.characters[a].cursorPos.x / unit, w = (ruler.characters[b - 1].cursorPos.x + ruler.characters[b - 1].charWidth) / unit - x;
+                all.Add(new Rect(x - left, top - ruler.lines[l].topY / unit + down, w, ruler.lines[l].height / unit));
+            }
+            return all;
         }
 
         /// <summary>이 크기로 적으면 칸에 몇 글자가 들어가는지</summary>

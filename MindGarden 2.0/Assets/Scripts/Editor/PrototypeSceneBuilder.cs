@@ -107,7 +107,7 @@ namespace MindGarden.EditorTools
                 Art + "Flora/MG_Flowers.mat",
                 GardenArt + PlotModel + ".fbx", GardenArt + "MG_Plot.png", FontPath, UiKit, "Assets/Art/UI/Hud/MG_Hud_Bar.png", "Assets/Art/UI/Hud/MG_Hud_Garden.png", "Assets/Art/UI/Hud/MG_Hud_Photo.png", PhotoArt + "MG_Photo_Instant.png", PhotoArt + "MG_Photo_Flower.png", PhotoArt + "MG_Photo_Mongi.png", PhotoArt + "MG_Photo_Thumb_Plain.png",
                 PlantArt + "MG_Plants.png", PlantArt + "MG_Plants_Flowers.png", PlantArt + "MG_Plants_Crops.png", PlantArt + "MG_Plants_Trees.png",
-                PlantArt + "MG_Plants_Rare.png", PlantArt + "MG_Plants_Flowers_Rare.png", PlantArt + "MG_Plants_Crops_Rare.png", "Assets/Art/UI/Rare/MG_Rare_Rays.png", "Assets/Art/UI/Wish/MG_Wish_Bubble.png", "Assets/Art/UI/Diary/MG_Paper_line.png", "Assets/Art/UI/Diary/MG_Diary_Shadow.png", "Assets/Art/UI/Diary/MG_Diary_Wide.png", "Assets/Art/UI/Mood/MG_Mood_Note.png", AudioArt + "Sfx/sfx_rare_open.wav",
+                PlantArt + "MG_Plants_Rare.png", PlantArt + "MG_Plants_Flowers_Rare.png", PlantArt + "MG_Plants_Crops_Rare.png", "Assets/Art/UI/Rare/MG_Rare_Rays.png", "Assets/Art/UI/Wish/MG_Wish_Bubble.png", "Assets/Art/UI/Diary/MG_Paper_line.png", "Assets/Art/UI/Diary/MG_Diary_Shadow.png", "Assets/Art/UI/Diary/MG_Diary_Wide.png", "Assets/Art/UI/Diary/MG_Diary_Find.png", "Assets/Art/UI/Mood/MG_Mood_Note.png", AudioArt + "Sfx/sfx_rare_open.wav",
                 GardenArt + "MG_WateringCan.fbx", GardenArt + "MG_WateringCan.png", GardenArt + "MG_Icon_Sunshine.png",
                 HomeArt + "MG_House.fbx", HomeArt + "MG_House.png", HomeArt + "MG_Room.fbx", HomeArt + "MG_Room.png",
                 HomeArt + "MG_Room_Bed.fbx", HomeArt + "MG_Room_Nightstand.fbx", HomeArt + "MG_Room_Lamp.fbx", HomeArt + "MG_Room_Rug.fbx", HomeArt + "MG_Room_Basics.png",
@@ -529,6 +529,17 @@ namespace MindGarden.EditorTools
             Set(diarySave, "art", dArt);
             Set(diarySave, "messages", picker);
             Set(book, "save", diarySave);
+            DiaryFindUI diaryFind = new GameObject("DiaryFindUI").AddComponent<DiaryFindUI>();
+            SetKit(diaryFind);
+            Set(diaryFind, "art", dArt);
+            Set(diaryFind, "book", book);
+            Set(diaryFind, "glassSprite", IconSprite(diaryArt + "MG_Diary_Find.png"));
+            Set(journal, "find", diaryFind);
+            DiaryPastUI diaryPast = new GameObject("DiaryPastUI").AddComponent<DiaryPastUI>();
+            SetKit(diaryPast);
+            Set(diaryPast, "book", book);
+            Set(diaryPast, "messages", picker);
+            Set(journal, "past", diaryPast);
             Set(journal, "art", dArt);
             Set(journal, "edit", diaryEdit);
             Set(ui, "journal", journal);

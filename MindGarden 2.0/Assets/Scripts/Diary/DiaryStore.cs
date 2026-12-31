@@ -18,6 +18,7 @@ namespace MindGarden
         private static DiaryLog log;
         private static bool clean;          // 파일을 온전히 읽었는지. 아니면 쓰지 않는 사진도 지우지 않아요
         private static readonly Dictionary<string, Texture2D> textures = new Dictionary<string, Texture2D>();
+        private static readonly Dictionary<string, Texture2D> minis = new Dictionary<string, Texture2D>();     // 모아 볼 때 쓰는 작은 사진
 
         public static event Action Changed;
 
@@ -28,6 +29,7 @@ namespace MindGarden
             clean = false;
             Changed = null;
             textures.Clear();
+            minis.Clear();
         }
 
         public static bool Ready { get { return !EmotionRecords.Store.Waiting; } }
@@ -343,6 +345,32 @@ namespace MindGarden
         {
             foreach (Texture2D t in textures.Values) if (t != null) UnityEngine.Object.Destroy(t);
             textures.Clear();
+            foreach (Texture2D t in minis.Values) if (t != null) UnityEngine.Object.Destroy(t);
+            minis.Clear();
+        }
+
+        /// <summary>긴 쪽이 300을 넘지 않는 작은 사진. 여러 날을 한꺼번에 볼 때 메모리를 아껴요</summary>
+        public static Texture2D SmallPhoto(string id)
+        {
+            Texture2D t;
+            if (minis.TryGetValue(id, out t) && t != null) return t;
+            bool had = textures.ContainsKey(id);
+            Texture2D big = Photo(id);
+            if (big == null) return null;
+            minis[id] = t = PhoneFiles.Copy(big, 300);
+            if (!had) { textures.Remove(id); UnityEngine.Object.Destroy(big); }
+            return t;
+        }
+
+        public static void DropSmall(DiaryPage page)
+        {
+            foreach (DiaryItem i in page.items)
+            {
+                Texture2D t;
+                if (i.kind != DiaryItem.Photo || !minis.TryGetValue(i.id, out t)) continue;
+                if (t != null) UnityEngine.Object.Destroy(t);
+                minis.Remove(i.id);
+            }
         }
 
         /// <summary>어느 쪽에도 붙어 있지 않은 사진 파일을 지워요</summary>

@@ -65,7 +65,7 @@ namespace MindGarden
         // 첫 쪽 + 꾸민 쪽 + 기록 수 + 마지막 쪽
         private int PageCount { get { return sheets.Count + (decorated != null ? 3 : 2); } }
 
-        protected override int SortingOrder { get { return 16; } }
+        protected override int SortingOrder { get { return 17; } }
 
         public void Open(DateTime day)
         {
