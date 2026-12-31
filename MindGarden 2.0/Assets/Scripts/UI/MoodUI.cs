@@ -150,6 +150,7 @@ namespace MindGarden
             for (int i = 0; i < types.Length; i++)
             {
                 EmotionType type = (EmotionType)types.GetValue(i);
+                if (type == EmotionType.Note) continue;         // 기분 없이 쓴 일기
                 Button b = MakeButton("Mood_" + type, choose.panel, null, buttonSprite, null, new Vector2(286f, 220f));
                 Anchor(b.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2((i % 3 - 1) * 306f, -250f - i / 3 * 232f));
                 b.transition = Selectable.Transition.None;      // 칸 색은 "오늘 고른 기분" 표시로 써요

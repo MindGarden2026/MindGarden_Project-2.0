@@ -95,6 +95,8 @@ namespace MindGarden
         public List<string> wishSeen = new List<string>();    // 요즘 나온 부탁 ("yyyy-MM-dd id"). 일주일이 지나면 지워요
         public bool wishFresh;                                // 새 부탁을 아직 안 봤는지
         public int wishSets;                                  // 하루 부탁 셋을 모두 들어준 날 수
+        public List<string> pressed = new List<string>();     // 말린 꽃: 거둬 본 꽃 (PlantData.id)
+        public bool hasPressed;                               // 예전 정원의 꽃을 위 목록에 옮겼는지
         public string findDay;                                // 아래 물건을 놓은 날 (yyyy-MM-dd)
         public List<FindSave> finds = new List<FindSave>();   // 오늘 산책길에 놓인 물건
     }

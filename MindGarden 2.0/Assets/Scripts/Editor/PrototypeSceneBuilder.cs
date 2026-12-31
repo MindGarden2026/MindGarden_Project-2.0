@@ -107,7 +107,7 @@ namespace MindGarden.EditorTools
                 Art + "Flora/MG_Flowers.mat",
                 GardenArt + PlotModel + ".fbx", GardenArt + "MG_Plot.png", FontPath, UiKit, "Assets/Art/UI/Hud/MG_Hud_Bar.png", "Assets/Art/UI/Hud/MG_Hud_Garden.png", "Assets/Art/UI/Hud/MG_Hud_Photo.png", PhotoArt + "MG_Photo_Instant.png", PhotoArt + "MG_Photo_Flower.png", PhotoArt + "MG_Photo_Mongi.png", PhotoArt + "MG_Photo_Thumb_Plain.png",
                 PlantArt + "MG_Plants.png", PlantArt + "MG_Plants_Flowers.png", PlantArt + "MG_Plants_Crops.png", PlantArt + "MG_Plants_Trees.png",
-                PlantArt + "MG_Plants_Rare.png", PlantArt + "MG_Plants_Flowers_Rare.png", PlantArt + "MG_Plants_Crops_Rare.png", "Assets/Art/UI/Rare/MG_Rare_Rays.png", "Assets/Art/UI/Wish/MG_Wish_Bubble.png", AudioArt + "Sfx/sfx_rare_open.wav",
+                PlantArt + "MG_Plants_Rare.png", PlantArt + "MG_Plants_Flowers_Rare.png", PlantArt + "MG_Plants_Crops_Rare.png", "Assets/Art/UI/Rare/MG_Rare_Rays.png", "Assets/Art/UI/Wish/MG_Wish_Bubble.png", "Assets/Art/UI/Diary/MG_Paper_line.png", "Assets/Art/UI/Diary/MG_Diary_Shadow.png", "Assets/Art/UI/Diary/MG_Diary_Wide.png", "Assets/Art/UI/Mood/MG_Mood_Note.png", AudioArt + "Sfx/sfx_rare_open.wav",
                 GardenArt + "MG_WateringCan.fbx", GardenArt + "MG_WateringCan.png", GardenArt + "MG_Icon_Sunshine.png",
                 HomeArt + "MG_House.fbx", HomeArt + "MG_House.png", HomeArt + "MG_Room.fbx", HomeArt + "MG_Room.png",
                 HomeArt + "MG_Room_Bed.fbx", HomeArt + "MG_Room_Nightstand.fbx", HomeArt + "MG_Room_Lamp.fbx", HomeArt + "MG_Room_Rug.fbx", HomeArt + "MG_Room_Basics.png",
@@ -491,6 +491,46 @@ namespace MindGarden.EditorTools
             Set(journal, "book", book);
             Set(journal, "editor", plotEditor);
             Set(journal, "messages", picker);
+            // 일기 꾸미기
+            const string diaryArt = "Assets/Art/UI/Diary/";
+            GameObject diaryGo = new GameObject("Diary");
+            DiaryArt dArt = diaryGo.AddComponent<DiaryArt>();
+            SetObjects(dArt, "papers", DiaryArt.Papers.Select(n => (Object)IconSprite(diaryArt + "MG_Paper_" + n + ".png")).ToArray());
+            SetObjects(dArt, "tapes", DiaryArt.Tapes.Select(n => (Object)IconSprite(diaryArt + "MG_Tape_" + n + ".png")).ToArray());
+            SetObjects(dArt, "stickers", DiaryArt.Stickers.Select(n => (Object)IconSprite("Assets/Art/UI/Stickers/MG_Sticker_" + n + ".png")).ToArray());
+            SetObjects(dArt, "finds", FindFiles.Select(n => (Object)IconSprite(WalkArt + "Finds/MG_Icon_Find_" + n + ".png")).ToArray());
+            SetObjects(dArt, "flowers", DiaryArt.FlowerFiles.Select(n => (Object)IconSprite(diaryArt + "MG_Press_" + n + ".png")).ToArray());
+            SetObjects(dArt, "moods", moodIcons);
+            Set(dArt, "shadow", IconSprite(diaryArt + "MG_Diary_Shadow.png"));
+            Set(dArt, "photoMark", IconSprite(diaryArt + "MG_Diary_Photo.png"));
+            Set(dArt, "albumSprite", IconSprite(diaryArt + "MG_Diary_Album.png"));
+            Set(dArt, "cameraSprite", IconSprite("Assets/Art/UI/Hud/MG_Hud_Photo.png"));
+            DiaryDays days = diaryGo.AddComponent<DiaryDays>();
+            Set(days, "plants", plants_);
+            DiaryEditUI diaryEdit = new GameObject("DiaryEditUI").AddComponent<DiaryEditUI>();
+            SetKit(diaryEdit);
+            Set(diaryEdit, "art", dArt);
+            Set(diaryEdit, "confirm", confirm);
+            Set(diaryEdit, "messages", picker);
+            Set(diaryEdit, "turnSprite", IconSprite(diaryArt + "MG_Diary_Turn.png"));
+            Set(diaryEdit, "wideSprite", IconSprite(diaryArt + "MG_Diary_Wide.png"));
+            Set(diaryEdit, "note", note);
+            Set(dArt, "downSprite", IconSprite(diaryArt + "MG_Diary_Down.png"));
+            DiaryWriteUI diaryWrite = new GameObject("DiaryWriteUI").AddComponent<DiaryWriteUI>();
+            SetKit(diaryWrite);
+            SetObjects(diaryWrite, "icons", moodIcons);
+            Set(diaryWrite, "confirm", confirm);
+            Set(diaryWrite, "messages", picker);
+            Set(diaryWrite, "edit", diaryEdit);
+            Set(journal, "write", diaryWrite);
+            Set(book, "art", dArt);
+            DiarySaveUI diarySave = new GameObject("DiarySaveUI").AddComponent<DiarySaveUI>();
+            SetKit(diarySave);
+            Set(diarySave, "art", dArt);
+            Set(diarySave, "messages", picker);
+            Set(book, "save", diarySave);
+            Set(journal, "art", dArt);
+            Set(journal, "edit", diaryEdit);
             Set(ui, "journal", journal);
             ComfortCardUI cards = new GameObject("ComfortCardUI").AddComponent<ComfortCardUI>();
             SetKit(cards);
@@ -899,6 +939,7 @@ namespace MindGarden.EditorTools
             Set(help, "confirm", confirm);
             Set(mood, "help", help);
             Set(journal, "help", help);
+            Set(diaryWrite, "help", help);
             Set(settingsUi, "help", help);
 
             // ---------- 편의 기능 ----------
@@ -1122,6 +1163,7 @@ namespace MindGarden.EditorTools
             SetObjects(photo, "frames", new[] { "Instant", "Flower", "Mongi" }.Select(n => (Object)IconSprite(PhotoArt + "MG_Photo_" + n + ".png")).ToArray());
             SetObjects(photo, "thumbs", new[] { "Plain", "Instant", "Flower", "Mongi" }.Select(n => (Object)IconSprite(PhotoArt + "MG_Photo_Thumb_" + n + ".png")).ToArray());
             Set(ui, "photo", photo);
+            Set(diaryEdit, "photos", photo);
             Set(walkUi, "photo", photo);
             Set(walkUi, "photoIcon", IconSprite(hud + "Photo.png"));
             Set(walkUi, "badgeSprite", IconSprite(hud + "Badge.png"));

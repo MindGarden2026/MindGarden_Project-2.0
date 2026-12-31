@@ -118,12 +118,14 @@ namespace MindGarden
         private void OnEnable()
         {
             EmotionRecords.Recorded += OnEmotion;
+            EmotionRecords.Changed += Decide;       // 일기에서 기분을 고르거나 고쳤을 때
             WeatherSettings.Changed += Decide;
         }
 
         private void OnDisable()
         {
             EmotionRecords.Recorded -= OnEmotion;
+            EmotionRecords.Changed -= Decide;
             WeatherSettings.Changed -= Decide;
             Now = LookOf(EnvironmentId.ClearMorning);
             Snow = 0f;

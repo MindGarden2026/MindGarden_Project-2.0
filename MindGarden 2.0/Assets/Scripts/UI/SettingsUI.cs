@@ -255,7 +255,7 @@ namespace MindGarden
             }
 
             Header("마음 기록 옮기기");
-            Note("마음 기록과 일기는 이 휴대폰에만 있어요.\n앱을 지우거나 휴대폰을 바꾸기 전에 백업해 주세요.", 112f);
+            Note("마음 기록과 일기, 붙인 사진은 이 휴대폰에만 있어요.\n앱을 지우거나 휴대폰을 바꾸기 전에 백업해 주세요.", 112f);
             RectTransform card = Card(130f);
             Small(card, "백업 만들기", new Vector2(390f, 90f), new Vector2(0.5f, 0.5f), new Vector2(-206f, 3f), buttonSprite).onClick.AddListener(() => locker.Guard("백업을 만들까요?", () => backup.OpenMake()));
             Small(card, "백업 불러오기", new Vector2(390f, 90f), new Vector2(0.5f, 0.5f), new Vector2(206f, 3f)).onClick.AddListener(() => backup.OpenRestore());
@@ -263,7 +263,7 @@ namespace MindGarden
             Header("지우기");
             RectTransform erase = Card(130f);
             Button b = Small(erase, "마음 기록 모두 지우기", new Vector2(560f, 90f), new Vector2(0.5f, 0.5f), new Vector2(0f, 3f));
-            b.interactable = EmotionRecords.Store.Entries.Count > 0;
+            b.interactable = EmotionRecords.Store.Entries.Count > 0 || DiaryStore.HasAny;
             b.onClick.AddListener(AskErase);
             if (linked)
             {
@@ -277,7 +277,7 @@ namespace MindGarden
         // 되돌릴 수 없어서 두 번 물어봐요
         private void AskErase()
         {
-            confirm.Open("마음 기록을 모두 지울까요?", "고른 기분과 일기가 모두 사라져요.\n정원과 햇살은 그대로예요.", "지우기", "그대로 두기", () =>
+            confirm.Open("마음 기록을 모두 지울까요?", "고른 기분과 일기, 꾸민 쪽과 사진이 모두 사라져요.\n정원과 햇살은 그대로예요.", "지우기", "그대로 두기", () =>
                 confirm.Open("정말 모두 지울까요?", "지우면 되돌릴 수 없어요.\n남기고 싶으면 먼저 백업을 만들어 주세요.", "모두 지우기", "그대로 두기", () =>
                 {
                     EmotionRecords.Clear();
@@ -303,10 +303,10 @@ namespace MindGarden
             Note("힘든 말이 있는지는 이 휴대폰 안에서만 살펴봐요.\n어디에도 적거나 보내지 않아요.", 112f);
 
             Header("무엇이 어디에 저장되나요");
-            Note("이 기기에만\n · 마음 기록과 일기 (잠가서 저장해요)\n · 몽이가 부르는 이름, 친구 메모, 고른 날씨 지역\n · 잠금 비밀번호 (알아볼 수 없게 바꿔서 저장해요)\n\n"
+            Note("이 기기에만\n · 마음 기록과 일기, 일기에 붙인 사진 (잠가서 저장해요)\n · 일기에 적히는 그날의 날씨와 거둔 것, 산책\n · 몽이가 부르는 이름, 친구 메모, 고른 날씨 지역\n · 잠금 비밀번호 (알아볼 수 없게 바꿔서 저장해요)\n\n"
                 + "구글 계정을 연결했을 때만 서버에 (나만 볼 수 있어요)\n · 구글 메일 주소와 이름, 프로필 사진 주소\n · 밭과 식물, 햇살, 씨앗과 수확물, 가구, 옷, 도감\n · 반려동물과 집, 방에 지어 준 이름\n\n"
                 + "친구 기능을 켰을 때만 서버에\n · 닉네임과 친구 코드, 옷차림\n · 정원의 가구와 집, 나무, 반려동물의 종류와 색\n · 친구 목록, 정해진 문구로 남긴 인사, 주고받은 선물\n · 친구 소식 알림을 켰을 때만, 알림을 받을 주소\n\n"
-                + "동네 날씨를 켜면 고른 지역의 칸 번호로 날씨를 물어봐요.\n휴대폰의 위치는 쓰지 않아요.\n\n정원 소식은 누구인지 보내지 않고 읽기만 해요.\n\n휴대폰의 구글 백업을 켜 두면 정원만 본인의 구글 계정에\n백업돼요. 마음 기록과 이름, 메모는 빠져요.", 1200f);
+                + "동네 날씨를 켜면 고른 지역의 칸 번호로 날씨를 물어봐요.\n휴대폰의 위치는 쓰지 않아요.\n\n정원 소식은 누구인지 보내지 않고 읽기만 해요.\n\n휴대폰의 구글 백업을 켜 두면 정원만 본인의 구글 계정에\n백업돼요. 마음 기록과 일기, 사진, 이름, 메모는 빠져요.", 1250f);
 
             Small(Card(130f), "개인정보 처리방침", new Vector2(560f, 90f), new Vector2(0.5f, 0.5f), new Vector2(0f, 3f), disabledSprite).onClick.AddListener(AgeUI.OpenPolicy);
 

@@ -24,7 +24,7 @@ namespace MindGarden
         /// <summary>기록 1건을 추가하고 바로 저장합니다.</summary>
         void Add(EmotionEntry entry);
 
-        /// <summary>오늘(기기의 현지 날짜) 기록 중 가장 마지막 것. 없으면 null.</summary>
+        /// <summary>오늘(기기의 현지 날짜) 고른 기분 중 가장 마지막 것. 기분 없이 쓴 일기는 세지 않아요. 없으면 null.</summary>
         EmotionEntry GetLatestToday();
 
         /// <summary>
@@ -36,8 +36,17 @@ namespace MindGarden
         /// <summary>기록 한 건의 메모(일기)를 바꾸고 저장해요. 빈 글자를 넣으면 메모를 지워요.</summary>
         void UpdateMemo(EmotionEntry entry, string memo);
 
+        /// <summary>기록 한 건의 기분과 글, 질문을 바꾸고 저장해요.</summary>
+        void Rewrite(EmotionEntry entry, EmotionType type, string memo, string ask);
+
         /// <summary>기록 한 건을 지우고 저장해요. 지웠으면 true.</summary>
         bool Remove(EmotionEntry entry);
+
+        /// <summary>같은 열쇠로 다른 내용을 잠가요 (꾸민 일기와 사진). Waiting인 동안에는 쓰지 마세요.</summary>
+        byte[] Seal(byte[] plain);
+
+        /// <summary>Seal로 잠근 것을 열어요. 열리지 않으면 false.</summary>
+        bool Unseal(byte[] file, out byte[] plain);
 
         /// <summary>모든 기록을 지워요. 예비로 둔 파일까지 비워서 되돌릴 수 없어요.</summary>
         void Clear();

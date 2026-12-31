@@ -1,15 +1,19 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace MindGarden
 {
     // 마음 기록 백업
-    //  - [백업 만들기] 비밀번호로 잠근 긴 코드를 만들어요. 복사하거나 공유해서 직접 보관해요.
-    //  - [백업 불러오기] 복사한 코드와 같은 비밀번호로 기록을 가져와요. 지금 있는 기록은 지우지 않고 없는 것만 더해요.
-    //  - 코드와 비밀번호는 서버로 보내거나 저장하지 않아요. 비밀번호를 잊으면 아무도 열 수 없어요.
+    //  - [백업 만들기] 마음 기록과 일기, 꾸민 쪽과 사진을 비밀번호로 잠가 파일 하나에 담아요. 저장할 곳은 이용자가 골라요.
+    //  - [백업 불러오기] 파일과 같은 비밀번호로 가져와요. 지금 있는 기록과 꾸민 날은 그대로 두고 없는 것만 더해요.
+    //  - 예전에 만든 백업 코드(MGB1:로 시작하는 긴 글)도 붙여넣어서 열 수 있어요.
+    //  - 파일과 비밀번호는 서버로 보내거나 저장하지 않아요. 비밀번호를 잊으면 아무도 열 수 없어요.
     public class BackupUI : GardenUIBase
     {
         [SerializeField] private SeedPickerUI messages;
@@ -18,8 +22,10 @@ namespace MindGarden
         private Text body, status, actText, otherText;
         private InputField first, second;
         private Button act, other;
+        private GameObject paste;
         private bool making, busy;
-        private string code = "";       // 만든 코드 또는 붙여넣은 코드
+        private string code = "";       // 붙여넣은 예전 코드
+        private string file = "";       // 만든 파일 또는 고른 파일 (게임의 임시 폴더)
 
         protected override int SortingOrder { get { return 14; } }
 
@@ -29,24 +35,35 @@ namespace MindGarden
         private void Open(bool make)
         {
             if (busy) return;
+            if (!DiaryStore.Ready) { messages.Toast("지금은 기록을 열 수 없어요.\n휴대폰을 다시 켠 뒤에 해 주세요."); return; }
             making = make;
-            code = "";
+            Forget();
             window.title.text = make ? "백업 만들기" : "백업 불러오기";
-            body.text = make ? "마음 기록과 일기를 비밀번호로 잠가 담아요.\n비밀번호를 잊으면 아무도 열 수 없어요."
-                : "보관해 둔 백업 코드를 모두 복사한 뒤\n[붙여넣기]를 눌러 주세요.";
+            body.text = make ? "마음 기록과 일기, 붙인 사진을 비밀번호로 잠가\n파일 하나에 담아요. 비밀번호를 잊으면 아무도 열 수 없어요."
+                : "보관해 둔 백업 파일을 고르고\n만들 때 정한 비밀번호를 적어 주세요.";
             first.text = second.text = "";
             first.gameObject.SetActive(true);
             second.gameObject.SetActive(make);
-            status.text = make ? "비밀번호는 " + EmotionBackup.MinPasswordLength + "글자 이상으로 정해 주세요." : "아직 붙여넣은 코드가 없어요.";
+            paste.SetActive(!make);
+            status.text = make ? "비밀번호는 " + EmotionBackup.MinPasswordLength + "글자 이상으로 정해 주세요." : "아직 고른 파일이 없어요.";
             actText.text = make ? "만들기" : "불러오기";
-            otherText.text = make ? "취소" : "붙여넣기";
+            otherText.text = make ? "취소" : "파일 고르기";
             ShowWindow(window);
+        }
+
+        // 화면을 닫으면 비밀번호와 파일을 게임 안에 남기지 않아요
+        private void Forget()
+        {
+            code = "";
+            PhoneFiles.Forget(file);
+            file = "";
         }
 
         private void Close()
         {
             if (busy) return;
-            first.text = second.text = code = "";       // 화면을 닫으면 비밀번호와 코드를 남기지 않아요
+            first.text = second.text = "";
+            Forget();
             window.root.SetActive(false);
         }
 
@@ -55,32 +72,22 @@ namespace MindGarden
             if (busy) return;
             if (making)
             {
-                if (code.Length > 0) Share();
-                else if (EmotionRecords.Store.Entries.Count == 0) status.text = "아직 백업할 마음 기록이 없어요.";
+                if (file.Length > 0) SaveFile();
+                else if (EmotionRecords.Store.Entries.Count == 0 && !DiaryStore.HasAny) status.text = "아직 백업할 기록이 없어요.";
                 else if (first.text.Length < EmotionBackup.MinPasswordLength) status.text = "비밀번호는 " + EmotionBackup.MinPasswordLength + "글자 이상으로 정해 주세요.";
                 else if (first.text != second.text) status.text = "비밀번호 두 칸이 서로 달라요.";
                 else StartCoroutine(Make(first.text));
             }
-            else if (code.Length == 0) status.text = "먼저 [붙여넣기]로 코드를 가져와 주세요.";
+            else if (code.Length == 0 && file.Length == 0) status.text = "먼저 [파일 고르기]로 백업 파일을 골라 주세요.";
             else if (first.text.Length == 0) status.text = "백업할 때 정한 비밀번호를 적어 주세요.";
-            else StartCoroutine(Restore(first.text));
+            else if (code.Length > 0) StartCoroutine(RestoreCode(first.text));
+            else StartCoroutine(RestoreFile(first.text));
         }
 
         private void OnOther()
         {
             if (busy) return;
-            if (making)
-            {
-                if (code.Length == 0) { Close(); return; }
-                GUIUtility.systemCopyBuffer = code;
-                messages.Toast("백업 코드를 복사했어요.\n나만 보는 곳에 보관해 주세요.");
-                return;
-            }
-            code = (GUIUtility.systemCopyBuffer ?? "").Trim();
-            status.text = code.Length == 0 ? "복사해 둔 글이 없어요. 백업 코드를 먼저 복사해 주세요."
-                : !code.StartsWith(EmotionBackup.Prefix) ? "백업 코드가 아닌 것 같아요. " + EmotionBackup.Prefix + "로 시작하는 글을 복사해 주세요."
-                : "코드를 붙여넣었어요 (" + code.Length + "글자).\n비밀번호를 적고 [불러오기]를 눌러 주세요.";
-            if (!code.StartsWith(EmotionBackup.Prefix)) code = "";
+            if (making) Close(); else PickFile();
         }
 
         private void SetBusy(bool on)
@@ -89,34 +96,91 @@ namespace MindGarden
             act.interactable = other.interactable = !on;
         }
 
+        // ---------- 만들기 ----------
+
         private IEnumerator Make(string password)
         {
             SetBusy(true);
-            status.text = "백업 코드를 만들고 있어요.";
+            status.text = "백업 파일을 만들고 있어요. 사진이 많으면 조금 걸려요.";
             yield return null;
-            yield return null;      // 계산이 잠깐 걸려서 글이 먼저 보이게 해요
-            int count = EmotionRecords.Store.Entries.Count;
-            string made = "";
-            try { made = EmotionBackup.CreateCode(EmotionRecords.Store.Entries, password); }
-            catch (Exception e) { Debug.LogWarning("[백업] 코드를 만들지 못했어요: " + e.Message); }
-            yield return null;
-            // 만든 코드가 정말 열리는지 바로 확인해요 (못 여는 백업을 믿지 않게)
-            List<EmotionEntry> check;
-            string error;
-            bool good = made.Length > 0 && EmotionBackup.TryRestore(made, password, out check, out error) && check.Count == count;
+            string path = PhoneFiles.Temp("mg_backup_new" + DiaryBackup.Extension);
+            DiaryBackup.Source source = DiaryBackup.Collect();
+            Task<int> work = Task.Run(() => DiaryBackup.Make(path, password, source));      // 계산하는 동안 화면이 멈추지 않게
+            while (!work.IsCompleted) yield return null;
             SetBusy(false);
-            if (!good) { status.text = "백업을 만들지 못했어요. 잠시 뒤에 다시 해 주세요."; yield break; }
-            code = made;
+            if (work.IsFaulted)
+            {
+                Debug.LogWarning("[백업] 만들지 못했어요: " + work.Exception.GetBaseException().Message);
+                PhoneFiles.Forget(path);
+                status.text = "백업을 만들지 못했어요.\n휴대폰의 남은 공간을 확인하고 다시 해 주세요.";
+                yield break;
+            }
+            file = path;
             first.text = second.text = "";
             first.gameObject.SetActive(false);
             second.gameObject.SetActive(false);
-            body.text = "백업 코드를 만들었어요!\n\n아주 긴 글이에요. 복사하거나 공유해서\n메모 앱이나 [나와의 채팅]처럼\n나만 보는 곳에 보관해 주세요.";
-            status.text = "코드와 비밀번호가 모두 있어야 열 수 있어요.";
-            actText.text = "공유하기";
-            otherText.text = "복사하기";
+            body.text = "백업 파일을 만들었어요! (" + SizeOf(path) + (work.Result > 0 ? ", 사진 " + work.Result + "장" : "") + ")\n\n이제 저장할 곳을 골라 주세요. 휴대폰을 바꿀 때는\n구글 드라이브처럼 새 휴대폰에서도 열 수 있는\n나만 보는 곳이 좋아요.";
+            status.text = "파일과 비밀번호가 모두 있어야 열 수 있어요.";
+            actText.text = "저장할 곳 고르기";
         }
 
-        private IEnumerator Restore(string password)
+        private static string SizeOf(string path)
+        {
+            float mb = new System.IO.FileInfo(path).Length / 1048576f;
+            return mb < 0.1f ? "0.1MB보다 작아요" : mb.ToString("0.0") + "MB";
+        }
+
+        private void SaveFile()
+        {
+            SetBusy(true);
+            PhoneFiles.SaveFile(file, "MongiGarden_" + DateTime.Now.ToString("yyyyMMdd") + DiaryBackup.Extension, answer =>
+            {
+                SetBusy(false);
+                if (answer == PhoneFiles.Answer.Cancelled) return;
+                if (answer == PhoneFiles.Answer.Failed) { status.text = "저장하지 못했어요. 다른 곳을 골라 주세요."; return; }
+                Close();
+                messages.Toast("백업 파일을 저장했어요.\n비밀번호를 꼭 기억해 주세요.");
+            });
+        }
+
+        // ---------- 불러오기 ----------
+
+        private void PickFile()
+        {
+            SetBusy(true);
+            string path = PhoneFiles.Temp("mg_backup_open" + DiaryBackup.Extension);
+            PhoneFiles.OpenFile(path, answer =>
+            {
+                SetBusy(false);
+                if (answer == PhoneFiles.Answer.Cancelled) return;
+                bool good = false;
+                try { good = answer == PhoneFiles.Answer.Done && DiaryBackup.Looks(path); }
+                catch (Exception e) { Debug.LogWarning("[백업] " + e.Message); }
+                if (!good)
+                {
+                    PhoneFiles.Forget(path);
+                    status.text = "몽이네 정원의 백업 파일이 아니에요.\n이름이 " + DiaryBackup.Extension + "로 끝나는 파일을 골라 주세요.";
+                    return;
+                }
+                code = "";
+                file = path;
+                status.text = "파일을 가져왔어요 (" + SizeOf(path) + ").\n비밀번호를 적고 [불러오기]를 눌러 주세요.";
+            });
+        }
+
+        private void Paste()
+        {
+            if (busy) return;
+            string t = (GUIUtility.systemCopyBuffer ?? "").Trim();
+            bool good = t.StartsWith(EmotionBackup.Prefix, StringComparison.Ordinal);
+            status.text = good ? "예전 코드를 붙여넣었어요 (" + t.Length + "글자).\n비밀번호를 적고 [불러오기]를 눌러 주세요."
+                : "복사해 둔 백업 코드가 없어요.\n" + EmotionBackup.Prefix + "로 시작하는 글을 모두 복사해 주세요.";
+            if (!good) return;
+            Forget();
+            code = t;
+        }
+
+        private IEnumerator RestoreCode(string password)
         {
             SetBusy(true);
             status.text = "기록을 여는 중이에요.";
@@ -127,45 +191,61 @@ namespace MindGarden
             bool good = EmotionBackup.TryRestore(code, password, out entries, out error);
             SetBusy(false);
             if (!good) { status.text = error; yield break; }
-            int added = EmotionRecords.Merge(entries);
-            Close();
-            messages.Toast(added > 0 ? "마음 기록을 불러왔어요.\n원래 있던 기록은 그대로예요." : "새로 더할 기록이 없었어요.\n이미 모두 이 기기에 있어요.");
+            Finish(EmotionRecords.Merge(entries), 0);
         }
 
-        private void Share()
+        private IEnumerator RestoreFile(string password)
         {
-            if (TryShare(code)) return;
-            GUIUtility.systemCopyBuffer = code;
-            messages.Toast("공유 창을 열 수 없어서 복사했어요.");
-        }
+            SetBusy(true);
+            status.text = "기록을 여는 중이에요. 사진이 많으면 조금 걸려요.";
+            yield return null;
+            string path = file;
 
-        // 안드로이드의 공유 창 (카카오톡 나와의 채팅, 메모, 메일 등)
-        private static bool TryShare(string text)
-        {
-#if UNITY_ANDROID && !UNITY_EDITOR
+            // 1. 비밀번호를 확인하고 글을 읽어요
+            Task<DiaryBackup.Content> look = Task.Run(() => DiaryBackup.Open(path, password, null));
+            while (!look.IsCompleted) yield return null;
+            if (look.IsFaulted) { Fail(look.Exception.GetBaseException()); yield break; }
+            EmotionLog log = null;
+            DiaryLog pages = null;
             try
             {
-                using (AndroidJavaClass player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
-                using (AndroidJavaObject activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
-                using (AndroidJavaObject intent = new AndroidJavaObject("android.content.Intent"))
-                using (AndroidJavaClass intentClass = new AndroidJavaClass("android.content.Intent"))
-                {
-                    intent.Call<AndroidJavaObject>("setAction", "android.intent.action.SEND").Dispose();
-                    intent.Call<AndroidJavaObject>("setType", "text/plain").Dispose();
-                    intent.Call<AndroidJavaObject>("putExtra", "android.intent.extra.TEXT", text).Dispose();
-                    using (AndroidJavaObject chooser = intentClass.CallStatic<AndroidJavaObject>("createChooser", intent, "백업 코드 보관하기"))
-                        activity.Call("startActivity", chooser);
-                }
-                return true;
+                log = JsonUtility.FromJson<EmotionLog>(Encoding.UTF8.GetString(look.Result.records));
+                pages = JsonUtility.FromJson<DiaryLog>(Encoding.UTF8.GetString(look.Result.pages));
+                DiaryStore.Fix(pages);
             }
-            catch (Exception e)
+            catch (Exception e) { Fail(e); yield break; }
+
+            // 2. 이 휴대폰에서 꾸미지 않은 날의 사진만 가져와요
+            HashSet<string> want = new HashSet<string>();
+            foreach (DiaryPage p in pages.pages)
+                if (!DiaryStore.All.pages.Exists(q => q.day == p.day))
+                    foreach (DiaryItem i in p.items) if (i.kind == DiaryItem.Photo) want.Add(i.id);
+            if (want.Count > 0)
             {
-                Debug.LogWarning("[백업] 공유 창을 열지 못했어요: " + e.Message);
-                return false;
+                DiaryStore.Vault vault = new DiaryStore.Vault();
+                Task<DiaryBackup.Content> read = Task.Run(() => DiaryBackup.Open(path, password, (id, jpg) => { if (want.Contains(id)) vault.Write(id, jpg); }));
+                while (!read.IsCompleted) yield return null;
+                if (read.IsFaulted) { DiaryStore.Sweep(); Fail(read.Exception.GetBaseException()); yield break; }
             }
-#else
-            return false;
-#endif
+
+            // 3. 없는 것만 더해요
+            SetBusy(false);
+            int added = log != null && log.entries != null ? EmotionRecords.Merge(EmotionBackup.Sanitize(log.entries)) : 0;
+            Finish(added, DiaryStore.Merge(pages));
+        }
+
+        private void Fail(Exception e)
+        {
+            SetBusy(false);
+            Debug.LogWarning("[백업] 열지 못했어요: " + e.GetType().Name + " " + e.Message);
+            status.text = e is CryptographicException ? "비밀번호가 맞지 않거나 파일이 손상됐어요."
+                : e is System.IO.IOException ? "파일을 다 읽지 못했어요.\n휴대폰의 남은 공간을 확인하고 다시 해 주세요." : "파일을 여는 중 문제가 생겼어요.\n파일을 다시 골라 주세요.";
+        }
+
+        private void Finish(int entries, int pages)
+        {
+            Close();
+            messages.Toast(entries + pages > 0 ? "마음 기록과 일기를 불러왔어요.\n원래 있던 것은 그대로예요." : "새로 더할 기록이 없었어요.\n이미 모두 이 기기에 있어요.");
         }
 
         // ---------- 화면 만들기 ----------
@@ -202,12 +282,19 @@ namespace MindGarden
             RectTransform p = window.panel;
             body = MakeText("Body", p, 36, TextAnchor.UpperCenter);
             FontLook.Lines(body, 1.12f);
-            TopRow(body.rectTransform, PanelTop + 104f, 330f, 70f);
+            TopRow(body.rectTransform, PanelTop + 104f, 380f, 60f);
             first = Password(p, "비밀번호", 338f);
             second = Password(p, "비밀번호 한 번 더", 462f);
             status = MakeText("Status", p, 32, TextAnchor.MiddleCenter);
-            TopRow(status.rectTransform, 596f, 150f, 70f);
+            TopRow(status.rectTransform, 596f, 130f, 70f);
             FitText(status, 24);
+
+            Button old = MakeButton("Paste", p, "예전 백업 코드 붙여넣기", disabledSprite, null, new Vector2(470f, 84f));
+            SetSliced(old.GetComponent<Image>(), disabledSprite, 2.3f);
+            FontLook.Size(old.GetComponentInChildren<Text>(), 31);
+            Anchor(old.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0f, -478f));
+            old.onClick.AddListener(Paste);
+            paste = old.gameObject;
 
             other = MakeButton("Other", p, " ", pillSprite, null, new Vector2(400f, 132f));
             Anchor(other.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(80f, 90f));
@@ -217,6 +304,7 @@ namespace MindGarden
             Anchor(act.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-80f, 90f));
             act.onClick.AddListener(OnAct);
             actText = act.GetComponentInChildren<Text>();
+            foreach (Text t in new[] { otherText, actText }) FitText(t, 28);
         }
     }
 }

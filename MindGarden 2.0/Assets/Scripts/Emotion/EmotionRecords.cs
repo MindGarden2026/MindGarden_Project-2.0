@@ -55,6 +55,24 @@ namespace MindGarden
             if (Changed != null) Changed();
         }
 
+        /// <summary>일기를 써요. 지난 날도 돼요. 기분을 고르지 않았으면 type은 Note예요. (Recorded는 부르지 않아요: 몽이가 말을 걸거나 음악을 묻지 않게)</summary>
+        public static EmotionEntry Write(DateTime day, EmotionType type, string memo, string ask)
+        {
+            EmotionEntry entry = EmotionEntry.Create(type, 2, memo);
+            entry.ask = ask ?? "";
+            DateTime now = DateTime.Now;
+            if (day.Date != now.Date) entry.createdUnixSeconds = new DateTimeOffset(DateTime.SpecifyKind(day.Date + now.TimeOfDay, DateTimeKind.Local)).ToUnixTimeSeconds();
+            Store.Add(entry);
+            if (Changed != null) Changed();
+            return entry;
+        }
+
+        public static void Rewrite(EmotionEntry entry, EmotionType type, string memo, string ask)
+        {
+            Store.Rewrite(entry, type, memo, ask);
+            if (Changed != null) Changed();
+        }
+
         public static void Remove(EmotionEntry entry)
         {
             if (Store.Remove(entry) && Changed != null) Changed();
@@ -72,6 +90,7 @@ namespace MindGarden
         public static void Clear()
         {
             Store.Clear();
+            DiaryStore.Clear();         // 꾸민 쪽과 붙인 사진도 함께 지워요
             if (Changed != null) Changed();
         }
 

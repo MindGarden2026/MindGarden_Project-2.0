@@ -103,10 +103,33 @@ namespace MindGarden
             Aim(1f);
         }
 
+        private System.Action<byte[]> taken;        // 일기장에 붙이려고 찍는 중이면, 찍은 사진을 받을 곳
+
+        /// <summary>일기장에 붙일 사진을 찍어요. 그만두면 null을 줘요. 지금 찍을 수 없으면 false</summary>
+        public bool OpenFor(System.Action<byte[]> give)
+        {
+            Open();
+            if (!open) return false;
+            taken = give;
+            return true;
+        }
+
+        private void Give()
+        {
+            if (busy || photo == null) return;
+            System.Action<byte[]> give = taken;
+            byte[] picture = Jpg();
+            taken = null;
+            Close();
+            give(picture);
+        }
+
         private void Close()
         {
             if (!open || busy) return;
             open = false;
+            System.Action<byte[]> give = taken;
+            taken = null;
             root.SetActive(false);
             cam.rect = camRect;
             pose.End();
@@ -115,6 +138,7 @@ namespace MindGarden
             mover.InputLocked = false;
             ShowOthers(true);
             Drop();
+            if (give != null) give(null);
         }
 
         // 뒤로 가기: 찍은 사진을 보는 중이면 찍는 화면으로, 아니면 정원으로
@@ -338,7 +362,7 @@ namespace MindGarden
             behind.texture = raw;
             behindFit.aspectRatio = hole.width / hole.height;
             resultTitle.text = "예쁘게 찍혔어요!";
-            saveText.text = "휴대폰 앨범에 저장";
+            saveText.text = taken != null ? "일기장에 붙이기" : "휴대폰 앨범에 저장";
             saveButton.interactable = true;
             shooting.SetActive(false);
             result.SetActive(true);
@@ -361,6 +385,7 @@ namespace MindGarden
 
         private void Save()
         {
+            if (taken != null) { Give(); return; }
             if (busy || photo == null) return;
             busy = true;
             saveButton.interactable = false;

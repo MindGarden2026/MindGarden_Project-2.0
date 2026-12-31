@@ -203,6 +203,14 @@ namespace MindGarden
             Save();
         }
 
+        public void Rewrite(EmotionEntry entry, EmotionType type, string memo, string ask)
+        {
+            if (entry == null || !log.entries.Contains(entry)) return;
+            entry.emotion = (int)type;
+            entry.ask = ask ?? "";
+            UpdateMemo(entry, memo);
+        }
+
         public bool Remove(EmotionEntry entry)
         {
             if (entry == null) return false;
@@ -256,7 +264,8 @@ namespace MindGarden
                     createdUnixSeconds = src.createdUnixSeconds,
                     emotion = src.emotion,
                     intensity = src.intensity,
-                    memo = src.memo ?? ""
+                    memo = src.memo ?? "",
+                    ask = src.ask ?? ""
                 };
                 log.entries.Add(copy);
                 existing[key] = copy;
@@ -279,7 +288,7 @@ namespace MindGarden
             // 뒤에서부터 찾으면 "가장 최근 기록"이 먼저 걸립니다.
             for (int i = log.entries.Count - 1; i >= 0; i--)
             {
-                if (log.entries[i].LocalTime.Date == today)
+                if (log.entries[i].Emotion != EmotionType.Note && log.entries[i].LocalTime.Date == today)
                     return log.entries[i];
             }
             return null;
@@ -339,6 +348,9 @@ namespace MindGarden
         // =========================================================
         // 암호화 / 복호화
         // =========================================================
+        public byte[] Seal(byte[] plain) { return Encrypt(plain); }
+        public bool Unseal(byte[] file, out byte[] plain) { return TryDecrypt(file, out plain); }
+
         private byte[] Encrypt(byte[] plain)
         {
             using (Aes aes = Aes.Create())

@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace MindGarden
 {
     // 하루 모아보기: 하루를 일기장처럼 한 쪽씩 넘겨 읽어요
-    //  - 첫 쪽: 그날 고른 기분들 / 가운데: 기록 한 건이 한 쪽 / 마지막 쪽: 하루를 마치는 한마디
+    //  - 첫 쪽: 그날 고른 기분들 / 꾸민 쪽(꾸몄을 때만) / 가운데: 기록 한 건이 한 쪽 / 마지막 쪽: 하루를 마치는 한마디
     //  - 좌우로 밀면 종이가 손가락을 따라 말려 넘어가요. 조금만 밀고 놓으면 제자리로 돌아가요. 아래 버튼으로도 넘겨요.
     //  - 종이는 두 장이에요: 넘어가는 장(top)과 그 아래 장(under). 모양은 Book 폴더의 PageCurl이 계산해요.
     //  - 고치기와 지우기는 일기장 달력에서 해요. 한마디는 같은 날짜면 늘 같은 것이 나와요 (DiaryQuoteBank).
@@ -17,6 +17,8 @@ namespace MindGarden
     {
         [Tooltip("기분 그림 (EmotionType 순서)")]
         [SerializeField] private Sprite[] icons = new Sprite[0];
+        [SerializeField] private DiaryArt art;
+        [SerializeField] private DiarySaveUI save;
 
         private const float TurnSeconds = 0.95f;            // 한 쪽을 끝까지 넘기는 시간
         private const float PageWidth = 920f, PageHeight = 1182f;
@@ -31,12 +33,16 @@ namespace MindGarden
             public Image icon;
             public Text day, heading, body, author, ghostHeading, ghostBody;
             public readonly List<Graphic> parts = new List<Graphic>();
+            public RectTransform decor;             // 꾸민 쪽이 그려지는 자리
+            public readonly List<Graphic> decorParts = new List<Graphic>();
+            public DiaryPageView view;
 
             public void Bend(float turned)
             {
                 curl.Set(turned);
                 fade.alpha = 1f - Mathf.Clamp01((turned - 0.87f) / 0.12f);      // 태블릿에서는 왼쪽에 자리가 남아서, 다 넘어간 종이가 옅어지며 사라져요
                 foreach (Graphic g in parts) g.SetVerticesDirty();
+                foreach (Graphic g in decorParts) g.SetVerticesDirty();
             }
         }
 
@@ -46,14 +52,18 @@ namespace MindGarden
         private Text dots;
         private Button prev, next;
         private List<EmotionEntry> entries = new List<EmotionEntry>();
+        private class Slice { public EmotionEntry entry; public string text; public bool more; }
+        private readonly List<Slice> sheets = new List<Slice>();    // 기록을 쪽으로 나눈 것 (긴 글은 여러 쪽)
+        private const float BodyWidth = PageWidth - 148f, BodyHeight = 590f;
         private DateTime date;
+        private DiaryPage decorated;        // 이날 꾸민 쪽 (없으면 null)
         private int page, goal;
         private bool turning, dragging, pressing;
         private Vector2 pressAt;
         private float pressTime;
 
-        // 첫 쪽 + 기록 수 + 마지막 쪽
-        private int PageCount { get { return entries.Count + 2; } }
+        // 첫 쪽 + 꾸민 쪽 + 기록 수 + 마지막 쪽
+        private int PageCount { get { return sheets.Count + (decorated != null ? 3 : 2); } }
 
         protected override int SortingOrder { get { return 16; } }
 
@@ -62,14 +72,20 @@ namespace MindGarden
             StopAllCoroutines();
             date = day.Date;
             entries = EmotionRecords.OfDay(date);
+            decorated = DiaryStore.PageOf(date);
+            Split();
             pressing = false;
-            Rest(0);
+            Rest(decorated != null ? 1 : 0);        // 꾸민 날은 꾸민 쪽부터 펼쳐요
             ShowWindow(window);
             AudioManager.Play(SfxId.PageTurn);
         }
 
         /// <summary>펼쳐져 있으면 덮어요 (잠금)</summary>
-        public void Shut() { if (window.root.activeSelf) Close(); }
+        public void Shut()
+        {
+            save.Shut();
+            if (window.root.activeSelf) Close();
+        }
 
         private void Close()
         {
@@ -79,6 +95,45 @@ namespace MindGarden
             AudioManager.Play(SfxId.BookClose);
         }
 
+        // 한 쪽에 다 들어가지 않는 긴 글을 나눠요
+        private void Split()
+        {
+            sheets.Clear();
+            foreach (EmotionEntry e in entries)
+            {
+                string rest = e.memo ?? "";
+                if (rest.Length > 0 && !string.IsNullOrEmpty(e.ask)) rest = e.ask + "\n\n" + rest;
+                bool more = false;
+                while (rest.Length > 0 && !Fits(rest, 30) && sheets.Count < 60)
+                {
+                    int n = Mathf.Clamp(Room(rest, 34), 1, rest.Length);
+                    if (n >= rest.Length) break;
+                    int gap = rest.LastIndexOfAny(new[] { ' ', '\n' }, n - 1);
+                    if (gap > n / 2) n = gap + 1;       // 낱말 가운데서 끊지 않아요
+                    sheets.Add(new Slice { entry = e, text = rest.Substring(0, n).TrimEnd(), more = more });
+                    rest = rest.Substring(n).TrimStart();
+                    more = true;
+                }
+                if (rest.Length > 0 || !more) sheets.Add(new Slice { entry = e, text = rest, more = more });
+            }
+        }
+
+        private readonly TextGenerator ruler = new TextGenerator();
+
+        // 이 크기로 적으면 한 쪽에 몇 글자가 들어가는지
+        private int Room(string text, int size)
+        {
+            TextGenerationSettings s = top.body.GetGenerationSettings(new Vector2(BodyWidth, BodyHeight));
+            s.resizeTextForBestFit = false;
+            s.fontSize = FontLook.Scaled(font, size);
+            s.textAnchor = TextAnchor.UpperLeft;
+            s.verticalOverflow = VerticalWrapMode.Truncate;
+            ruler.Invalidate();
+            return ruler.Populate(text, s) ? ruler.characterCountVisible : text.Length;
+        }
+
+        private bool Fits(string text, int size) { return Room(text, size) >= text.Length; }
+
         // ---------- 손가락으로 넘기기 ----------
 
         protected override void Update()
@@ -86,6 +141,7 @@ namespace MindGarden
             base.Update();
             Pointer p = Pointer.current;
             if (p == null || !window.root.activeSelf) return;
+            if (save.IsOpen) { pressing = false; return; }      // 저장 창 뒤에서 쪽이 넘어가지 않게
             Vector2 pos = p.position.ReadValue();
             if (p.press.wasPressedThisFrame)
             {
@@ -203,9 +259,23 @@ namespace MindGarden
 
         private void Draw(Leaf leaf, int at)
         {
+            bool decor = decorated != null && at == 1;
+            leaf.decorParts.Clear();
+            DiaryPageView.Clear(leaf.decor);
+            leaf.decor.gameObject.SetActive(decor);
+            leaf.day.enabled = leaf.heading.enabled = leaf.body.enabled = leaf.author.enabled = !decor;
+            if (decor)
+            {
+                leaf.icon.enabled = false;
+                leaf.ghostHeading.text = leaf.ghostBody.text = "";
+                leaf.view.Draw(leaf.decor, decorated, date);
+                return;
+            }
+            if (decorated != null && at > 1) at--;      // 꾸민 쪽을 빼고 센 차례
             EmotionEntry last = entries.Count > 0 ? entries[entries.Count - 1] : null;
             leaf.day.text = date.Year + "년 " + date.Month + "월 " + date.Day + "일";
-            EmotionEntry shown = at >= 1 && at <= entries.Count ? entries[at - 1] : last;
+            Slice sheet = at >= 1 && at <= sheets.Count ? sheets[at - 1] : null;
+            EmotionEntry shown = sheet != null ? sheet.entry : last;
             leaf.icon.enabled = shown != null;
             if (shown != null) leaf.icon.sprite = EmotionRecords.IconOf(icons, shown.Emotion);
             leaf.author.text = "";
@@ -220,12 +290,12 @@ namespace MindGarden
                 SetBody(leaf.body, TextAnchor.UpperCenter, 40, 22, 1f);
                 leaf.body.text = entries.Count > 0 ? sb.ToString().TrimEnd() : "이 날은 기록이 없어요.";
             }
-            else if (at <= entries.Count)
+            else if (sheet != null)
             {
-                leaf.heading.text = shown.LocalTime.ToString("HH:mm") + "  " + shown.Emotion.ToKorean();
-                bool has = !string.IsNullOrEmpty(shown.memo);
+                leaf.heading.text = shown.LocalTime.ToString("HH:mm") + "  " + shown.Emotion.ToKorean() + (sheet.more ? " (이어서)" : "");
+                bool has = sheet.text.Length > 0;
                 if (!has) SetBody(leaf.body, TextAnchor.UpperCenter, 38, 24, 0.55f);
-                leaf.body.text = has ? shown.memo : "적은 글이 없어요";
+                leaf.body.text = has ? sheet.text : "적은 글이 없어요";
             }
             else
             {
@@ -292,6 +362,12 @@ namespace MindGarden
             Anchor(next.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-50f, 50f));
             next.onClick.AddListener(() => Turn(1));
 
+            Button keep = MakeButton("Keep", panel, "사진으로 저장", pillSprite, null, new Vector2(330f, 100f));
+            SetSliced(keep.GetComponent<Image>(), pillSprite, 2f);
+            FontLook.Size(keep.GetComponentInChildren<Text>(), 35);
+            Anchor(keep.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-10f, 118f));       // 종이 바깥, 오른쪽 위
+            keep.onClick.AddListener(() => save.Open(date));
+
             RectTransform strip = NewRect("Dots", window.holder);
             strip.sizeDelta = new Vector2(400f, 84f);
             Anchor(strip, new Vector2(0.5f, 0f), new Vector2(0f, 74f));
@@ -356,6 +432,18 @@ namespace MindGarden
             leaf.heading = Words(leaf, root, "Heading", 46, TextAnchor.MiddleCenter, 330f, 70f, 74f, false);
             leaf.body = Words(leaf, root, "Body", 38, TextAnchor.UpperLeft, 430f, 590f, 74f, false);
             leaf.author = Words(leaf, root, "Author", 34, TextAnchor.MiddleCenter, 1040f, 56f, 74f, false);
+
+            leaf.decor = NewRect("Decor", root);
+            Fill(leaf.decor);
+            leaf.decor.gameObject.AddComponent<RectMask2D>();
+            leaf.view = new DiaryPageView(art, MakeText, g =>
+            {
+                LeafBend bend = g.gameObject.AddComponent<LeafBend>();
+                bend.curl = leaf.curl;
+                bend.paper = root;
+                bend.cells = g.name == "Paper" ? 40 : 10;
+                leaf.decorParts.Add(g);
+            });
 
             Part(leaf, root, MakePaper(root, "Back", LeafPaper.Part.Back));
             leaf.ghostHeading = Words(leaf, root, "GhostHeading", 46, TextAnchor.MiddleCenter, 330f, 70f, 74f, true);

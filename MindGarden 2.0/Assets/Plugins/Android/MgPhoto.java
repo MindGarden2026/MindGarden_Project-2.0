@@ -27,7 +27,7 @@ import java.io.OutputStream;
 public final class MgPhoto {
     private MgPhoto() {}
 
-    private static final String ALBUM = "몽이네 정원";
+    static final String ALBUM = "몽이네 정원";
     static final String SHARED = "mg_shared_photos";      // 보낼 사진을 잠깐 두는 곳 (앱 안)
 
     // 안드로이드 9까지만 저장 권한이 필요해요

@@ -6,7 +6,7 @@ namespace MindGarden
     // 글자를 크기에 맞춰 조금 아래로 내려요. 칸의 가운데에 보이게 하려고 FontLook이 붙여요
     public class FontNudge : BaseMeshEffect
     {
-        private const float Down = 0.075f;
+        internal const float Down = 0.075f;
 
         public override void ModifyMesh(VertexHelper vh)
         {

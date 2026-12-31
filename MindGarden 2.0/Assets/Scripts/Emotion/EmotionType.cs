@@ -18,7 +18,8 @@ namespace MindGarden
         Angry = 5,    // 화남
         Lonely = 6,   // 외로움
         Numb = 7,     // 무감각
-        Other = 8     // 기타 (말로 하기 어려운 기분. 한 줄 글과 함께 기록할 수 있어요)
+        Other = 8,    // 기타 (말로 하기 어려운 기분. 한 줄 글과 함께 기록할 수 있어요)
+        Note = 9      // 기분 없이 쓴 일기. 기분 고르기에는 나오지 않고, 정원의 풍경도 바꾸지 않아요
     }
 
     /// <summary>
@@ -40,6 +41,7 @@ namespace MindGarden
                 case EmotionType.Lonely:  return "외로움";
                 case EmotionType.Numb:    return "무감각";
                 case EmotionType.Other:   return "기타";
+                case EmotionType.Note:    return "일기";
                 default:                  return type.ToString();
             }
         }

@@ -16,7 +16,8 @@ namespace MindGarden
         public long createdUnixSeconds; // 기록한 시각 (UTC, 초 단위)
         public int emotion;             // EmotionType을 숫자로 저장한 값
         public int intensity;           // 강도 1~3 (지금은 기본값 2만 사용)
-        public string memo;             // 한 줄 메모 (선택, 지금은 비어 있음)
+        public string memo;             // 적은 글 (없으면 비어 있음)
+        public string ask = "";         // 답한 질문 (질문 없이 썼으면 비어 있음)
 
         // 편하게 꺼내 쓰기 위한 읽기 전용 속성 (저장되지는 않아요)
         public EmotionType Emotion => (EmotionType)emotion;

@@ -1,20 +1,9 @@
 // =============================================================
 // EmotionBackup.cs
-// 감정 기록을 "비밀번호로 잠근 백업 코드"로 만들고, 코드에서 다시 풀어 줍니다.
-//
-// [왜 필요한가요?]
-//  감정 기록 파일(emotions.mge)은 이 기기의 금고(Keystore)로 잠근 키로만 풀려요.
-//  기기를 바꾸면 그 키가 없어서 기록을 읽을 수 없어요.
-//  그래서 "사용자가 정한 비밀번호"로 따로 잠근 백업 코드를 만들어 둬요.
-//
-// [코드가 만들어지는 과정]
-//  기록(JSON) → 압축(GZip) → AES-256 암호화 → HMAC-SHA256 서명 → 글자(Base64)로 바꿈
-//  - 비밀번호는 PBKDF2(SHA-256, 10만 번 반복)로 암호 키 두 개(암호화용·서명용)로 바꿔요.
-//  - 맨 앞에 "MGB1:" 표식이 붙어서 코드인지 알아볼 수 있어요.
-//  - 비밀번호가 틀리거나 코드가 조금이라도 바뀌면 서명이 맞지 않아 열리지 않아요.
-//
-// ※ 비밀번호는 어디에도 저장하지 않아요. 잊으면 이 코드는 아무도 풀 수 없어요.
-// ※ 이 코드는 서버로 보내지 않아요. 사용자가 직접 복사·공유해서 보관해요.
+// 예전에 만든 "백업 코드"(MGB1:로 시작하는 긴 글)를 풀어 줘요.
+//  - 지금은 사진까지 담는 백업 파일을 만들어요 (DiaryBackup.cs). 예전 코드도 계속 열 수 있게 남겨 둬요.
+//  - 코드: 기록(JSON) → GZip → AES-256 → HMAC-SHA256 서명 → Base64
+//  - 비밀번호는 PBKDF2(SHA-256, 10만 번 반복)로 암호 키 두 개(암호화용·서명용)로 바꿔요. 어디에도 저장하지 않아요.
 // =============================================================
 using System;
 using System.Collections.Generic;
@@ -39,49 +28,6 @@ namespace MindGarden
         private const int MaxPlainBytes = 20 * 1024 * 1024;   // 압축을 풀었을 때 허용하는 최대 크기 (이상한 코드 방어)
         private const int MaxMemoLength = 1000;
         private static readonly byte[] Magic = { (byte)'M', (byte)'G', (byte)'B', 1 };
-
-        // =========================================================
-        // 백업 코드 만들기
-        // =========================================================
-        public static string CreateCode(IReadOnlyList<EmotionEntry> entries, string password)
-        {
-            EmotionLog log = new EmotionLog();
-            if (entries != null) foreach (EmotionEntry e in entries) log.entries.Add(e);
-
-            byte[] json = Encoding.UTF8.GetBytes(JsonUtility.ToJson(log));
-            byte[] packed = Compress(json);
-
-            byte[] salt = RandomBytes(SaltBytes);
-            DeriveKeys(password, salt, out byte[] encKey, out byte[] macKey);
-
-            using (Aes aes = Aes.Create())
-            {
-                aes.Key = encKey;
-                aes.Mode = CipherMode.CBC;
-                aes.Padding = PaddingMode.PKCS7;
-                aes.GenerateIV();
-
-                byte[] cipher;
-                using (ICryptoTransform enc = aes.CreateEncryptor())
-                    cipher = enc.TransformFinalBlock(packed, 0, packed.Length);
-
-                // body = 표식 + salt + IV + 암호문
-                byte[] body = new byte[Magic.Length + SaltBytes + IvBytes + cipher.Length];
-                int at = 0;
-                Buffer.BlockCopy(Magic, 0, body, at, Magic.Length); at += Magic.Length;
-                Buffer.BlockCopy(salt, 0, body, at, SaltBytes); at += SaltBytes;
-                Buffer.BlockCopy(aes.IV, 0, body, at, IvBytes); at += IvBytes;
-                Buffer.BlockCopy(cipher, 0, body, at, cipher.Length);
-
-                byte[] mac;
-                using (HMACSHA256 h = new HMACSHA256(macKey)) mac = h.ComputeHash(body);
-
-                byte[] all = new byte[body.Length + MacBytes];
-                Buffer.BlockCopy(body, 0, all, 0, body.Length);
-                Buffer.BlockCopy(mac, 0, all, body.Length, MacBytes);
-                return Prefix + Convert.ToBase64String(all);
-            }
-        }
 
         // =========================================================
         // 백업 코드 풀기. 성공하면 true, 실패하면 false + 사용자에게 보여 줄 이유(error)
@@ -174,7 +120,7 @@ namespace MindGarden
         }
 
         // 바깥에서 온 값이므로, 이상한 기록은 걸러내고 길이를 제한해요
-        private static List<EmotionEntry> Sanitize(List<EmotionEntry> source)
+        internal static List<EmotionEntry> Sanitize(List<EmotionEntry> source)
         {
             List<EmotionEntry> result = new List<EmotionEntry>(source.Count);
             foreach (EmotionEntry e in source)
@@ -190,7 +136,8 @@ namespace MindGarden
                     createdUnixSeconds = e.createdUnixSeconds,
                     emotion = e.emotion,
                     intensity = Math.Max(1, Math.Min(3, e.intensity)),
-                    memo = memo
+                    memo = memo,
+                    ask = string.IsNullOrEmpty(e.ask) ? "" : e.ask.Length > 60 ? e.ask.Substring(0, 60) : e.ask
                 });
             }
             return result;
@@ -209,7 +156,7 @@ namespace MindGarden
             return sb.ToString();
         }
 
-        private static void DeriveKeys(string password, byte[] salt, out byte[] encKey, out byte[] macKey)
+        internal static void DeriveKeys(string password, byte[] salt, out byte[] encKey, out byte[] macKey)
         {
             using (Rfc2898DeriveBytes kdf = new Rfc2898DeriveBytes(password ?? "", salt, Iterations, HashAlgorithmName.SHA256))
             {
@@ -221,21 +168,11 @@ namespace MindGarden
             }
         }
 
-        private static byte[] RandomBytes(int n)
+        internal static byte[] RandomBytes(int n)
         {
             byte[] b = new byte[n];
             using (RandomNumberGenerator rng = RandomNumberGenerator.Create()) rng.GetBytes(b);
             return b;
-        }
-
-        private static byte[] Compress(byte[] data)
-        {
-            using (MemoryStream ms = new MemoryStream())
-            {
-                using (GZipStream gz = new GZipStream(ms, CompressionMode.Compress, true))
-                    gz.Write(data, 0, data.Length);
-                return ms.ToArray();
-            }
         }
 
         private static byte[] Decompress(byte[] data)
@@ -255,7 +192,7 @@ namespace MindGarden
             }
         }
 
-        private static bool ConstantTimeEquals(byte[] a, byte[] b)
+        internal static bool ConstantTimeEquals(byte[] a, byte[] b)
         {
             if (a.Length != b.Length) return false;
             int diff = 0;

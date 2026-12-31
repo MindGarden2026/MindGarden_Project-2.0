@@ -19,6 +19,7 @@ namespace MindGarden
             public string left;             // 왼쪽 버튼 글자
             public Action onLeft;           // 비워 두면 그냥 닫혀요
             public Action<string> onSave;
+            public Action<string> onWide;   // 있으면 [넓게 쓰기]가 보여요. 적던 글을 넘겨줘요
             public Action onNever;          // 있으면 [이제 묻지 않기]가 보여요
         }
 
@@ -26,7 +27,7 @@ namespace MindGarden
         private Window window;
         private InputField input;
         private Text note, hint, counter, leftText;
-        private GameObject never;
+        private GameObject never, wide;
 
         protected override int SortingOrder { get { return 17; } }
 
@@ -40,6 +41,7 @@ namespace MindGarden
             hint.text = r.placeholder;
             leftText.text = r.left;
             never.SetActive(r.onNever != null);
+            wide.SetActive(r.onWide != null);
             input.lineType = r.singleLine ? InputField.LineType.SingleLine : InputField.LineType.MultiLineNewline;
             input.characterLimit = r.maxLength;
             input.text = r.text ?? "";
@@ -69,6 +71,14 @@ namespace MindGarden
             string text = input.text.Trim();
             Close();
             if (text.Length > 0) AudioManager.Play(SfxId.Write);
+            if (act != null) act(text);
+        }
+
+        private void Wide()
+        {
+            Action<string> act = now != null ? now.onWide : null;
+            string text = input.text;
+            Close();
             if (act != null) act(text);
         }
 
@@ -126,6 +136,13 @@ namespace MindGarden
             FontLook.Size(n.GetComponentInChildren<Text>(), 30);
             n.onClick.AddListener(Never);
             never = n.gameObject;
+
+            Button wider = MakeButton("Wide", panel, "넓게 쓰기", disabledSprite, null, new Vector2(240f, 76f));
+            SetSliced(wider.GetComponent<Image>(), disabledSprite, 2.4f);
+            Anchor(wider.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(392f, -600f));
+            FontLook.Size(wider.GetComponentInChildren<Text>(), 30);
+            wider.onClick.AddListener(Wide);
+            wide = wider.gameObject;
 
             Button left = MakeButton("Left", panel, " ", disabledSprite, null, new Vector2(400f, 132f));
             Anchor(left.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(80f, 60f));

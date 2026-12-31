@@ -11,7 +11,7 @@ namespace MindGarden
         public RectTransform paper;
         public bool ghost;
 
-        private const int Cells = 8;        // 그림은 이만큼 나눠야 부드럽게 휘어요
+        [System.NonSerialized] public int cells = 8;        // 그림은 이만큼 나눠야 부드럽게 휘어요. 종이처럼 큰 그림은 더 잘게
 
         public override void ModifyMesh(VertexHelper vh)
         {
@@ -21,7 +21,7 @@ namespace MindGarden
                 if (ghost) vh.Clear();
                 return;
             }
-            if (graphic is Image && vh.currentVertCount == 4) Divide(vh);
+            if (!(graphic is Text) && vh.currentVertCount == 4) Divide(vh, cells);
 
             Matrix4x4 go = paper.worldToLocalMatrix * transform.localToWorldMatrix, back = go.inverse;
             Vector2 origin = paper.rect.min;
@@ -42,7 +42,7 @@ namespace MindGarden
             }
         }
 
-        private static void Divide(VertexHelper vh)
+        private static void Divide(VertexHelper vh, int Cells)
         {
             UIVertex a = new UIVertex(), b = new UIVertex(), c = new UIVertex(), d = new UIVertex();
             vh.PopulateUIVertex(ref a, 0);      // 왼쪽 아래, 왼쪽 위, 오른쪽 위, 오른쪽 아래
