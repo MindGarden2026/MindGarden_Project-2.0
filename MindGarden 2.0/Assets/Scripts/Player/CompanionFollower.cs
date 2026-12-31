@@ -157,6 +157,9 @@ namespace MindGarden
             legR.Rotate(transform.right, legNow, Space.World);
         }
 
+        private void OnEnable() { Walkers.Add(transform); }
+        private void OnDisable() { Walkers.Remove(transform); }
+
         private void Start()
         {
             if (visualRoot != null) visualBase = visualRoot.localPosition;
@@ -187,7 +190,7 @@ namespace MindGarden
                 dir = to / dist;
                 if (nav != null && !nav.Clear(transform.position, slot))
                 {
-                    // 밭이나 바위가 가로막으면 돌아가는 길의 다음 지점으로 가요
+                    // 바위나 가구가 가로막으면 돌아가는 길의 다음 지점으로 가요
                     if (Time.time >= repathTime || path.Count == 0)
                     {
                         repathTime = Time.time + 0.25f;
@@ -218,6 +221,7 @@ namespace MindGarden
             }
 
             KeepSpace();
+            if (nav != null) transform.position = nav.Settle(transform.position);
             Animate();
         }
 

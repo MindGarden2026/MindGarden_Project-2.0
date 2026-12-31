@@ -232,6 +232,7 @@ namespace MindGarden
             walkTilt = 0f;
             walkZoom = walkDistance;
             lookedAt = -10f;
+            turnRate = 0f;
             resting = false;
             restBlend = 0f;
             walkFocus = walkBefore = target.position;
@@ -257,6 +258,7 @@ namespace MindGarden
         public void BeginRest(float yaw, float distance)
         {
             resting = restTurn = true;
+            turnRate = 0f;
             restYaw = yaw;
             restZoom = distance;
         }
@@ -289,6 +291,7 @@ namespace MindGarden
                     walkTilt = Mathf.Lerp(walkTilt, 0f, s);
                 }
             }
+            else if (Accessibility.WalkTurn < 2) TurnGently(moved, dt);
             else if (dt > 0f && moved.magnitude / dt > 0.3f && Time.time - lookedAt > 2.5f)
             {
                 float turn = Mathf.DeltaAngle(walkYaw, Quaternion.LookRotation(moved).eulerAngles.y);
@@ -298,6 +301,27 @@ namespace MindGarden
                 walkTilt = Mathf.Lerp(walkTilt, 0f, 1f - Mathf.Exp(-0.5f * dt));
             }
             walkFocus = Vector3.Lerp(walkFocus, target.position, 1f - Mathf.Exp(-7f * dt));
+        }
+
+        private const float MostTurn = 20f, TurnGain = 0.5f, TurnStart = 16f;      // 1초에 도는 각도, 남은 각도에 곱하는 정도, 빨라지는 정도
+        private float turnRate;
+
+        // 어지럽지 않게: 도는 빠르기를 묶어 두고, 서서히 돌기 시작해서 서서히 멈춰요. [고정]이면 돌지 않아요
+        private void TurnGently(Vector3 moved, float dt)
+        {
+            if (dt <= 0f) return;
+            float want = 0f;
+            if (Accessibility.WalkTurn == 0) turnRate = 0f;
+            else if (moved.magnitude / dt > 0.3f && Time.time - lookedAt > 4f)
+            {
+                float turn = Mathf.DeltaAngle(walkYaw, Quaternion.LookRotation(moved).eulerAngles.y), size = Mathf.Abs(turn);
+                // 조금 비껴 걷는 것은 그대로 둬요. 옆이나 뒤로 걸을 때는 거의 돌지 않아요 (조이스틱으로 옆을 밀면 맴돌게 돼서)
+                float ease = WalkStick.Held ? Mathf.InverseLerp(100f, 50f, size) : Mathf.InverseLerp(170f, 100f, size);
+                if (size > 10f) want = Mathf.Clamp((size - 10f) * TurnGain, 0f, MostTurn) * Mathf.Sign(turn) * ease;
+                walkTilt = Mathf.Lerp(walkTilt, 0f, 1f - Mathf.Exp(-0.3f * dt));
+            }
+            turnRate = Mathf.MoveTowards(turnRate, want, dt * (Time.time - lookedAt < 0.2f ? 400f : TurnStart));
+            walkYaw += turnRate * dt;
         }
 
         private void ApplyWalk()

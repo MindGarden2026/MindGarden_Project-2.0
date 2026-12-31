@@ -5,7 +5,7 @@ using UnityEngine;
 namespace MindGarden
 {
     // 튜토리얼을 진행해요. 말하는 이는 몽이예요. 문구는 아래에 모여 있어요.
-    //  - 처음 켰을 때: 이야기 네 장면 → 밭 놓기 → 집 자리 → 돌길 → 민들레 심기·물주기·수확 → 화면 안내
+    //  - 처음 켰을 때: 이야기 네 장면 → 밭 놓기 → 집 자리 → 돌길 → 민들레 심기·물주기·수확 → 화면 안내 → 선물로 받은 햇살로 옷 골라 보기
     //  - 처음 집에 들어왔을 때: 방 꾸미기와 반려동물 안내 (한 번만)
     //  - 시간제한도 점수도 없어요. 언제든 [건너뛰기]를 누를 수 있고, [설정 > 안내]에서 다시 볼 수 있어요.
     //  - 이야기 장면은 그림 대신 진짜 정원을 카메라로 비춰요 (Film).
@@ -49,6 +49,7 @@ namespace MindGarden
         private const string CareText = "마음을 돌보고 싶을 때는 여기예요.\n일기를 쓰고, 위로 카드를 뽑고,\n천천히 숨을 골라 보세요.";
         private const string OutText = "저와 산책을 나가거나\n친구 정원에 놀러 갈 수도 있어요.";
         private const string MoodText = "마음이 무거운 날엔\n지금 기분을 살짝 알려 주세요.\n기록은 이 기기에만 저장돼요.\n안 해도 괜찮아요. 저는 여기 있을게요.";
+        private const string DressText = "처음 오신 선물로 햇살을 조금 모아 뒀어요.\n[꾸미기]에서 마음에 드는 옷을\n하나 골라 볼까요? 입어 보는 건 공짜예요.";
         private const string SkipToast = "[설정 > 안내]에서 언제든\n다시 볼 수 있어요.";
 
         private const string RoomText = "여기가 우리 집이에요.\n서두를 것 없이 천천히 둘러봐요.";
@@ -135,12 +136,22 @@ namespace MindGarden
 
             bool layout = first && plots.Count < TutorialState.FirstPlots;
             GardenPlots.Plot empty = FindEmpty();
-            steps = (layout ? 3 : 0) + (layout || empty != null ? 3 : 0) + 6;
+            steps = (layout ? 3 : 0) + (layout || empty != null ? 3 : 0) + (first ? 7 : 6);
             step = 0;
             if (layout) yield return Layout();
             if (layout || empty != null) yield return Dandelion();
             yield return Tour();
+            if (!first) { Finish(false); yield break; }
+
+            // 처음이면 선물로 받은 햇살로 옷을 골라 보게 해요. 다음에 해도 괜찮아요
+            next = pass = false;
+            ui.Say(new TutorialView { text = DressText, progress = Count(), top = 900f, keep = 290f, dim = true, spots = new[] { "slot_2" }, next = "옷 보러 가기", pass = "다음에" });
+            while (!next && !pass) yield return null;
+            bool dress = next;
             Finish(false);
+            if (!dress) yield break;
+            AvatarUI avatar = FindAnyObjectByType<AvatarUI>();
+            if (avatar != null) avatar.Open();
         }
 
         // ---------- 이야기 ----------

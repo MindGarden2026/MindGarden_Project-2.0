@@ -19,7 +19,6 @@ namespace MindGarden
         [SerializeField] private Sprite updateSprite, restSprite, infoSprite;
 
         public const string WipeTitle = "읽은 소식을 모두 지울까요?", WipeText = "이 휴대폰에서 지워요. 다시 볼 수 없어요.\n받지 않은 선물이 있는 소식은 남겨 둬요.";
-        private const string Store = "https://play.google.com/store/apps/details?id=com.mindgarden2026.mindgarden";
         private const float Height = 1500f, CardHeight = 218f, Quiet = 1.2f, NoticeText = 560f, NoticeButton = 226f;
 
         private static Sprite dot;
@@ -447,7 +446,7 @@ namespace MindGarden
             remove.onClick.AddListener(AskDelete);
             store = MakeButton("Store", reader.w.panel, "스토어 열기", buttonSprite, null, new Vector2(600f, 128f));
             Anchor(store.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 62f));
-            store.onClick.AddListener(() => Application.OpenURL(Store));
+            store.onClick.AddListener(UpdateUI.OpenStore);
 
             giftRow = NewRect("GiftRow", reader.w.panel);
             TopRow(giftRow, 966f, 274f, 0f);

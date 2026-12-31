@@ -14,6 +14,7 @@ namespace MindGarden
         public string id, kind, title, body, version;
         public long from, until;        // 보이는 때 (초). until이 0이면 끝이 없어요
         public bool popup;
+        public bool must;               // 꼭 필요한 업데이트 (안내 창에 [나중에]가 없어요)
         public GiftPart[] gifts;        // 함께 온 선물 (없으면 비어 있어요)
         public int rev;                 // [다시 알리기]를 할 때마다 1씩 커져요
 
@@ -58,6 +59,39 @@ namespace MindGarden
         public static bool HasNew { get; private set; }
         public static bool Failed { get; private set; }
 
+        /// <summary>지금 앱보다 새로운 버전의 소식 (여럿이면 가장 높은 버전). 없으면 null. 이 휴대폰에서 지운 소식도 봐요</summary>
+        public static NewsItem Newer { get; private set; }
+        /// <summary>꼭 업데이트해야 하는지. 이번에 켠 뒤로 소식을 받았을 때만 true예요 (인터넷이 없을 때 게임이 막히지 않게)</summary>
+        public static bool MustUpdate { get; private set; }
+        private static bool fetched;
+
+#if UNITY_EDITOR
+        /// <summary>업데이트 안내 창을 PC에서 미리 봐요 (게임을 멈추면 사라져요)</summary>
+        public static void Pretend(bool must)
+        {
+            Newer = new NewsItem { id = "preview", kind = "update", title = "새 버전 0.2.0", body = "밭 위로 지나다닐 수 있어요\n산책할 때 화면이 천천히 돌아요\n나무 아래 벤치에 앉아 쉴 수 있어요", version = "0.2.0", must = must };
+            MustUpdate = must;
+        }
+#endif
+
+        private static void FindNewer(long at)
+        {
+            Newer = null;
+            MustUpdate = false;
+            foreach (NewsItem n in all)
+            {
+                if (!n.NeedsUpdate || n.from > at || n.until > 0 && n.until <= at) continue;
+                if (Newer == null || IsHigher(n.version, Newer.version)) Newer = n;
+                MustUpdate |= n.must && fetched;
+            }
+        }
+
+        /// <summary>업데이트 안내 창으로 이미 보여 줬어요. 소식 창으로는 띄우지 않아요</summary>
+        public static void SkipPopup(NewsItem n)
+        {
+            if (told.Add(n.Key)) Save();
+        }
+
         private DateTime next = DateTime.MinValue;
         private float sortIn;
         private bool busy;
@@ -68,6 +102,8 @@ namespace MindGarden
             all = new NewsItem[0];
             now.Clear();
             HasNew = Failed = false;
+            Newer = null;
+            MustUpdate = fetched = false;
             Changed = null;
         }
 
@@ -115,6 +151,7 @@ namespace MindGarden
                 }
                 else if (req.responseCode == 404) { text = "{}"; got = new NewsItem[0]; }      // 아직 한 번도 쓰지 않았어요
                 Failed = got == null;
+                fetched = got != null;
                 if (got == null) Debug.LogWarning("[소식] 받지 못했어요. 잠시 뒤에 다시 해요: " + req.responseCode + " " + req.error);
                 else
                 {
@@ -176,6 +213,7 @@ namespace MindGarden
         private static void Sort()
         {
             long at = Now;
+            FindNewer(at);
             List<NewsItem> fresh = new List<NewsItem>();
             foreach (NewsItem n in all) if (!gone.Contains(n.Key) && n.from <= at && (n.until <= 0 || n.until > at)) fresh.Add(n);
             fresh.Sort((a, b) => b.from.CompareTo(a.from));

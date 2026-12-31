@@ -72,7 +72,7 @@ namespace MindGarden
             if (shoot != null) shoot.SetActive(show);
             if (sit != null && !show) sit.SetActive(false);
             if (pick != null && !show) pick.SetActive(false);
-            if (rise != null) rise.gameObject.SetActive(MeadowController.Active && WalkRest.Resting);
+            if (rise != null) rise.gameObject.SetActive(WalkRest.Resting);
             if (mapWindow != null && !MeadowController.Active) mapWindow.root.SetActive(false);
         }
 
@@ -95,6 +95,8 @@ namespace MindGarden
         public void OnRest(bool on)
         {
             Refresh();
+            // 정원에서는 메뉴를 잠깐 치워요 (몽이의 말과 안내는 보여요)
+            if (!MeadowController.Active) ShowOthersIf(u => !on || u is MongiTalkUI || u == messages);
             if (!on) return;
             riseTime = 0f;
             rise.alpha = 0f;
@@ -103,6 +105,8 @@ namespace MindGarden
             PlayerPrefs.SetInt("walk_hint_rest", 1);
             messages.Toast("쉬고 싶은 만큼 쉬어요.\n화면을 누르면 일어날 수 있어요.");
         }
+
+        public void Say(string text) { messages.Toast(text); }
 
         /// <summary>[일어나기]를 잠깐 보여 줘요. 누르지 않으면 다시 사라져요</summary>
         public void ShowRise() { riseTime = 4f; }
@@ -307,7 +311,7 @@ namespace MindGarden
 
             Button up = MakeButton("Rise", Safe, "일어나기", pillSprite, null, new Vector2(340f, 132f));
             Anchor(up.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 90f));
-            up.onClick.AddListener(() => rest.Rise());
+            up.onClick.AddListener(() => { if (WalkRest.Current != null) WalkRest.Current.Rise(); });
             rise = up.gameObject.AddComponent<CanvasGroup>();
             up.gameObject.SetActive(false);
 

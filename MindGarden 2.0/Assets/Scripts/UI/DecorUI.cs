@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace MindGarden
 {
-    // 가구 꾸미기 아래 창: 안내 한 줄, 옆으로 넘기는 가구 목록, [돌리기] [창고에 넣기] [완료]
+    // 가구 꾸미기 아래 창: 안내 한 줄, 옆으로 넘기는 가구 목록, [방향 바꾸기] [창고에 넣기] [완료]
     //  - 방과 정원이 하나씩 써요. 정원에는 밭 놓기로 바로 넘어가는 버튼이 하나 더 있어요.
     //  - 창고에 있는 가구는 누르면 바로 놓을 수 있고, 없는 가구는 살지 물어봐요.
     //  - 한 번 산 가구는 사라지지 않아요.
@@ -79,7 +79,7 @@ namespace MindGarden
             stowButton.interactable = selected;
             if (editor.Notice != null) hint.text = editor.Notice;
             else if (picked) hint.text = editor.Picked.displayName + ": 밝은 칸을 눌러 놓아 주세요.";
-            else if (selected) hint.text = editor.Selected.item.displayName + ": 옮길 칸을 누르거나, 돌리거나, 창고에 넣을 수 있어요.";
+            else if (selected) hint.text = editor.Selected.item.displayName + ": 옮길 칸을 누르거나, 방향을 바꾸거나, 창고에 넣을 수 있어요.";
             else hint.text = "아래에서 가구를 고르거나, 놓인 가구를 눌러 옮겨 보세요.";
         }
 
@@ -156,7 +156,7 @@ namespace MindGarden
             bool more = editor.SwitchLabel != null;
             int count = more ? 4 : 3, at = 0;
             if (more) Bottom("Switch", p, editor.SwitchLabel, pillSprite, at++, count, editor.Switch);
-            turnButton = Bottom("Turn", p, "돌리기", disabledSprite, at++, count, editor.Turn);
+            turnButton = Bottom("Turn", p, "방향 바꾸기", disabledSprite, at++, count, editor.Turn);
             stowButton = Bottom("Stow", p, "창고에 넣기", disabledSprite, at++, count, editor.Stow);
             Bottom("Done", p, "완료", buttonSprite, at, count, editor.Exit);
             if (room != null) buyButton = Bottom("Buy", p, "사기", pillSprite, 0.5f, count, OnBuyCover, 2f);

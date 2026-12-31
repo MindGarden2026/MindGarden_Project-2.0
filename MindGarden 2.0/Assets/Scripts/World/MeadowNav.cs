@@ -84,12 +84,5 @@ namespace MindGarden
             q.y = HeightAt(q);
             return q;
         }
-
-        /// <summary>땅 높이에 맞춘 자리</summary>
-        public Vector3 Ground(Vector3 p)
-        {
-            p.y = HeightAt(p);
-            return p;
-        }
     }
 }

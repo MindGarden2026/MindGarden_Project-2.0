@@ -180,13 +180,14 @@ service cloud.firestore {
           && (l.size() < 3 || goodGift(l[2]));
     }
     function goodPost(d) {
-      return d.keys().hasOnly(['kind', 'title', 'body', 'from', 'until', 'popup', 'version', 'gifts', 'rev', 'state', 'updatedAt'])
+      return d.keys().hasOnly(['kind', 'title', 'body', 'from', 'until', 'popup', 'version', 'must', 'gifts', 'rev', 'state', 'updatedAt'])
           && d.keys().hasAll(['kind', 'title', 'body', 'from', 'until', 'popup', 'version', 'gifts', 'rev', 'state', 'updatedAt'])
           && d.kind in ['update', 'rest', 'info']
           && d.title is string && d.title.size() >= 1 && d.title.size() <= 24
           && d.body is string && d.body.size() <= 500
           && d.from is int && d.until is int && d.popup is bool
           && d.version is string && d.version.size() <= 20
+          && d.get('must', false) is bool
           && goodGifts(d.gifts) && (d.gifts.size() == 0 || d.state != 'live' || d.until > 0)
           && d.rev is int && d.rev >= 1
           && d.state in ['draft', 'live', 'down']

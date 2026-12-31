@@ -24,8 +24,8 @@ namespace MindGarden
         [SerializeField] private int sunshinePerWater = 1;
         [Tooltip("수확할 때 덤 씨앗이 하나 더 나올 확률")]
         [Range(0f, 1f)] [SerializeField] private float bonusSeedChance = 0.15f;
-        [Tooltip("처음 시작할 때 받는 햇살")]
-        [SerializeField] private int startingSunshine = 50;
+        [Tooltip("처음 시작할 때 받는 햇살. 옷 한 벌(80)과 반려동물(90)을 만나고 씨앗을 조금 살 수 있는 만큼이에요.")]
+        [SerializeField] private int welcomeSunshine = 200;
         [Header("저장")]
         [Tooltip("이 시간(초)마다 자동 저장해요")]
         [SerializeField] private float autoSaveSeconds = 60f;
@@ -36,6 +36,8 @@ namespace MindGarden
             public PlantData plant;
             public int stage;
             public Transform root;
+            public Quaternion rest;     // 똑바로 섰을 때
+            public Vector2 lean;        // 지금 비켜 있는 쪽과 정도
         }
 
         private readonly Dictionary<int, View> views = new Dictionary<int, View>();
@@ -78,7 +80,7 @@ namespace MindGarden
             {
                 foreach (PlantData p in plantTypes) if (p != null) Seeds.AddSeeds(p.id, p.starterSeeds);
                 d.inventory.starterGranted = true;
-                Sunshine.Add(startingSunshine);
+                Sunshine.Add(welcomeSunshine);
                 ProgressStore.Save();
             }
         }
@@ -479,9 +481,30 @@ namespace MindGarden
                 v.root.SetParent(plot.view, false);
                 v.root.localPosition = Vector3.up * soilHeight;
                 v.root.localRotation = Quaternion.Euler(0f, s.plotIndex * 137.5f, 0f);     // 밭마다 다른 방향
+                v.rest = v.root.localRotation;
                 Show(v, plant.GetStage(s.growSeconds), s.growSeconds < 1f);
             }
         }
+
+        // 누가 밭을 밟고 지나가면 식물이 옆으로 비켜 기울었다가 다시 서요. 상하지는 않아요
+        private void LateUpdate()
+        {
+            float ease = 1f - Mathf.Exp(-9f * Time.deltaTime);
+            foreach (KeyValuePair<int, View> kv in views)
+            {
+                View v = kv.Value;
+                if (v.root == null) continue;
+                Vector2 push = Walkers.PushAt(v.root.position, LeanReach);
+                if (push == Vector2.zero && v.lean == Vector2.zero) continue;
+                v.lean = Vector2.Lerp(v.lean, push, ease);
+                if (push == Vector2.zero && v.lean.sqrMagnitude < 0.0001f) v.lean = Vector2.zero;
+                float most = v.plant.IsHarvestable || v.stage < 2 ? 38f : 9f;       // 자란 나무는 조금만
+                Vector3 axis = Vector3.Cross(Vector3.up, new Vector3(v.lean.x, 0f, v.lean.y));
+                v.root.localRotation = v.lean == Vector2.zero ? v.rest : Quaternion.AngleAxis(v.lean.magnitude * most, axis.normalized) * v.rest;
+            }
+        }
+
+        private const float LeanReach = 0.46f;
 
         private void Show(View v, int stage, bool pop)
         {

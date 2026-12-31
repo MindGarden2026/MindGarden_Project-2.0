@@ -34,3 +34,6 @@ header{align-items:center}.tabs{display:flex;gap:4px;margin-left:12px}header .ta
 form>fieldset>select{width:100%;border:1px solid #bfae92;border-radius:4px;background:#fff;padding:10px 12px}
 .log{list-style:none;margin:0;padding:0;border-top:1px solid #bfae92}.log li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}.log small{display:block;color:var(--soft);overflow-wrap:anywhere}.log .s{text-align:right;min-width:88px}.log .waiting{color:var(--wood)}.log .taken{color:var(--leaf)}.log button{border:0;background:none;color:var(--red);padding:4px 0;text-decoration:underline}
 @media(max-width:1000px){.one{display:block;padding:0}.one form{padding:22px 18px}.one section{padding:22px 18px;border-top:1px solid var(--line)}.tabs{margin-left:0}header h1{display:none}.g li{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr)}.g .n{grid-column:2}.g button{justify-self:end}}
+
+/* 새 버전 알리기 */
+textarea.low{min-height:112px}.check input{flex:none}#versionBox .check{margin-top:16px}

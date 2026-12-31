@@ -47,8 +47,16 @@ namespace MindGarden
         // 앉았을 때 (벤치, 큰 나무 아래, 바닷가 통나무)
         public static string[] SatAt(WalkRest.Place place)
         {
+            if (place == WalkRest.Place.GardenBench) return SatGarden;
             return place == WalkRest.Place.Bench ? SatBench : place == WalkRest.Place.Tree ? SatTree : SatLog;
         }
+
+        private static readonly string[] SatGarden =
+        {
+            "우리 정원이 한눈에 보여요.",
+            "나무 그늘 아래가 제일 편해요.",
+            "잠깐 쉬어도 식물들은 잘 자라고 있어요.",
+        };
 
         private static readonly string[] SatBench =
         {

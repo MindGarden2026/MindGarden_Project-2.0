@@ -115,7 +115,7 @@ namespace MindGarden
             if (Picked != null)
             {
                 turn = (turn + 1) % 4;
-                Refresh(null);
+                Refresh("놓을 방향을 바꿨어요. 밝은 칸을 눌러 놓아 보세요.");      // 아직 놓기 전이라 눈에 보이지 않아서 말로 알려 줘요
                 return;
             }
             if (Selected == null) return;
@@ -132,7 +132,7 @@ namespace MindGarden
                         return;
                     }
             }
-            Refresh("돌릴 자리가 부족해요. 조금 넓은 곳으로 옮겨 보세요.");
+            Refresh("방향을 바꿀 자리가 부족해요. 조금 넓은 곳으로 옮겨 보세요.");
         }
 
         public void Stow()

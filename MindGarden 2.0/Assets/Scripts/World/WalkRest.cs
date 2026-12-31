@@ -4,14 +4,15 @@ using UnityEngine;
 
 namespace MindGarden
 {
-    // 산책 중 앉아서 쉬기
+    // 앉아서 쉬기 (산책 초원과 정원의 나무 아래 벤치가 하나씩 써요)
     //  - 초원의 벤치, 큰 나무 아래, 모래사장의 통나무에 앉을 수 있어요. 누르거나, 가까이 가면 나오는 [앉아서 쉬기]로 앉아요.
+    //  - 정원에서는 벤치를 누르면 앉아요. 앉아 있는 동안 식물은 계속 자라요.
     //  - 앉으면 화면을 비우고 카메라가 천천히 물러나요. 시간 제한도 보상도 없어요.
     //  - 화면을 누르면 [일어나기]가 보여요. 둘러보기와 확대·축소는 앉아서도 할 수 있어요.
     //  - 앉는 자세는 대기 동작 위에 다리와 팔을 더 움직여서 만들어요 (PlayerActions와 같은 방법).
     public class WalkRest : MonoBehaviour
     {
-        public enum Place { Bench, Tree, Log }
+        public enum Place { Bench, Tree, Log, GardenBench }
 
         private class Seat
         {
@@ -46,12 +47,25 @@ namespace MindGarden
             },
         };
 
+        // 정원 벤치. 자리는 벤치 가운데에서 본 것이고, 장면 만들기의 벤치 크기(BenchSize)와 함께 정했어요
+        private static readonly Seat[] GardenSeats =
+        {
+            new Seat
+            {
+                place = Place.GardenBench, middle = new Vector3(0f, 0.34f, 0f), size = new Vector3(1.2f, 0.7f, 0.8f),
+                player = new Vector3(0.268f, 0.107f, -0.035f), mongi = new Vector3(-0.215f, 0.242f, -0.110f), stand = new Vector3(0.43f, 0f, -0.48f),
+                yaw = 160f, mongiYaw = 160f, cameraYaw = -20f, cameraDistance = 4.2f,
+            },
+        };
+
         /// <summary>앉기 전에 서는 자리들 (초원 가운데에서 본 자리). 작은 발견을 이 위에 놓지 않아요</summary>
         public static IEnumerable<Vector3> Stands { get { foreach (Seat s in Seats) yield return s.stand; } }
 
         private const float NearDistance = 1.9f, SitSeconds = 0.55f;
 
-        [SerializeField] private MeadowNav nav;
+        [Tooltip("정원의 벤치인지 (끄면 산책 초원의 자리들)")]
+        [SerializeField] private bool garden;
+        [SerializeField] private WalkMap nav;
         [SerializeField] private PlayerMover3D mover;
         [SerializeField] private CompanionFollower mongi;
         [SerializeField] private PetKeeper pets;
@@ -59,6 +73,9 @@ namespace MindGarden
         [SerializeField] private WalkUI ui;
         [SerializeField] private Animator animator;
 
+        private Seat[] Mine { get { return garden ? GardenSeats : Seats; } }
+
+        private bool on;                // 내 자리에 앉아 있는지 (앉거나 일어나는 동안도 포함)
         private Seat seat;              // 앉아 있거나 앉으러 가는 자리
         private float blend, goal;      // 0 서 있음 ~ 1 앉음
         private Vector3 from;
@@ -67,6 +84,8 @@ namespace MindGarden
 
         /// <summary>앉아 있는지 (앉거나 일어나는 동안도 포함)</summary>
         public static bool Resting { get; private set; }
+        /// <summary>지금 앉아 있는 곳. 앉아 있지 않으면 null</summary>
+        public static WalkRest Current { get; private set; }
         /// <summary>앉았을 때</summary>
         public static event Action<Place> Sat;
 
@@ -74,6 +93,7 @@ namespace MindGarden
         private static void ResetStatics()
         {
             Resting = false;
+            Current = null;
             Sat = null;
         }
 
@@ -91,17 +111,18 @@ namespace MindGarden
         }
 
         // 초원이 꺼질 때 (정원으로 돌아갈 때) 앉은 채로 남지 않게
-        private void OnDisable() { if (Resting && mover != null && mongi != null) Finish(); }
+        private void OnDisable() { if (on && mover != null && mongi != null) Finish(); }
 
         // ---------- 바깥에서 부르는 것 ----------
 
         /// <summary>앉을 자리를 눌렀으면 true. 앉아 있을 때는 어디를 눌러도 [일어나기]를 보여 줘요.</summary>
-        public bool OnTap(Ray ray)
+        public bool OnTap(Ray ray, float far = float.MaxValue)
         {
             if (Resting) { ui.ShowRise(); return true; }
-            foreach (Seat s in Seats)
+            foreach (Seat s in Mine)
             {
-                if (!new Bounds(transform.position + s.middle, s.size).IntersectRay(ray)) continue;
+                float d;
+                if (!new Bounds(transform.position + s.middle, s.size).IntersectRay(ray, out d) || d > far) continue;
                 Go(s);
                 return true;
             }
@@ -118,12 +139,11 @@ namespace MindGarden
         /// <summary>일어나요</summary>
         public void Rise()
         {
-            if (!Resting || goal < 1f) return;
+            if (!on || goal < 1f) return;
             goal = 0f;
             from = nav.Ground(transform.position + seat.stand);
             mongi.LeaveSeat(nav.Ground(nav.NearestFree(transform.position + seat.stand + Quaternion.Euler(0f, seat.yaw, 0f) * new Vector3(0.5f, 0f, -0.1f))));
-            pets.RestSpot = null;
-            rig.EndRest();
+            EndView();
         }
 
         // ---------- 앉기 ----------
@@ -133,7 +153,7 @@ namespace MindGarden
             Vector3 me = mover.transform.position - transform.position;
             Seat found = null;
             float best = NearDistance;
-            foreach (Seat s in Seats)
+            foreach (Seat s in Mine)
             {
                 float d = new Vector2(me.x - s.player.x, me.z - s.player.z).magnitude;
                 if (d < best) { best = d; found = s; }
@@ -144,6 +164,13 @@ namespace MindGarden
         private void Go(Seat s)
         {
             Vector3 o = transform.position;
+            if (garden)
+            {
+                // 앞을 가구로 막아 두었으면 앉으러 갈 수 없어요
+                nav.FindPath(mover.transform.position, o + s.stand, path);
+                Vector3 end = path.Count > 0 ? path[path.Count - 1] : mover.transform.position;
+                if (new Vector2(end.x - o.x - s.stand.x, end.z - o.z - s.stand.z).magnitude > 0.6f) { ui.Say("벤치 앞이 막혀 있어요.\n앞의 가구를 옮기면 앉을 수 있어요."); return; }
+            }
             mover.WalkTo(o + s.stand, o + s.stand + Quaternion.Euler(0f, s.yaw, 0f) * Vector3.forward, () => Sit(s));
         }
 
@@ -151,7 +178,8 @@ namespace MindGarden
         {
             if (Resting) return;
             seat = s;
-            Resting = true;
+            on = Resting = true;
+            Current = this;
             goal = 1f;
             blend = 0f;
             from = mover.transform.position;
@@ -159,38 +187,52 @@ namespace MindGarden
             mover.Seated = true;
             Vector3 o = transform.position;
             mongi.SitAt(o + s.mongi, s.mongiYaw, s.ground);
-            pets.RestSpot = nav.Ground(o + s.pet);
-            rig.BeginRest(s.cameraYaw, s.cameraDistance);
+            if (!garden)
+            {
+                pets.RestSpot = nav.Ground(o + s.pet);
+                rig.BeginRest(s.cameraYaw, s.cameraDistance);
+            }
             ui.OnRest(true);
             if (Sat != null) Sat(s.place);
         }
 
         private void Finish()
         {
-            Resting = false;
+            on = Resting = false;
+            Current = null;
             blend = goal = 0f;
             mover.Seated = false;
             mongi.LeaveSeat(mongi.transform.position);
+            EndView();
+            ui.OnRest(false);
+        }
+
+        private readonly List<Vector3> path = new List<Vector3>();
+
+        private void EndView()
+        {
+            if (garden) { rig.EndFilm(); return; }
             pets.RestSpot = null;
             rig.EndRest();
-            ui.OnRest(false);
         }
 
         private void Update()
         {
-            if (!Resting) { ui.ShowSit(!MeadowController.Instance.IsMoving && Nearest() != null); return; }
+            if (!on && garden) return;
+            if (!on) { ui.ShowSit(!MeadowController.Instance.IsMoving && Nearest() != null); return; }
             blend = Mathf.MoveTowards(blend, goal, Time.deltaTime / SitSeconds);
             float k = Mathf.SmoothStep(0f, 1f, blend);
             Transform t = mover.transform;
             Vector3 p = Vector3.Lerp(from, transform.position + seat.player, k);
             p.y += Mathf.Sin(k * Mathf.PI) * (seat.ground ? 0.02f : 0.07f);        // 엉덩이를 살짝 들어 올려 앉아요
             t.SetPositionAndRotation(p, goal > 0f ? Quaternion.Slerp(fromTurn, Quaternion.Euler(0f, seat.yaw, 0f), k) : Quaternion.Euler(0f, seat.yaw, 0f));
+            if (garden && goal > 0f) rig.Film(transform.position + new Vector3(0f, 0.45f, 0f), seat.cameraYaw, 20f, seat.cameraDistance, 0f);     // 벤치 앞에서 낮게 바라봐요
             if (goal <= 0f && blend <= 0f) Finish();
         }
 
         private void LateUpdate()
         {
-            if (!Resting) return;
+            if (!on) return;
             float k = Mathf.SmoothStep(0f, 1f, blend);
             // 다리를 번갈아 살랑살랑 흔들어요. 땅에 앉으면 뻗은 채로 가만히 있어요
             float swing = seat.ground || Accessibility.ReduceMotion ? 0f : Mathf.Sin(Time.time * 1.5f) * 9f * Mathf.Clamp01(blend * 2f - 1f);

@@ -81,8 +81,11 @@ namespace MindGarden
         }
 
         // 떠오르던 하트가 남지 않게
+        private void OnEnable() { Walkers.Add(transform); }
+
         private void OnDisable()
         {
+            Walkers.Remove(transform);
             for (int i = transform.childCount - 1; i >= 0; i--)
                 if (transform.GetChild(i).name == "Heart") Destroy(transform.GetChild(i).gameObject);
         }
@@ -152,11 +155,13 @@ namespace MindGarden
                     break;
                 default:
                     if (spot == null && map != null && !map.IsFree(transform.position)) { StepOut(map); break; }    // 그 자리에 무언가 놓였어요
+                    if (spot == null && map != null && !busy && !facing && !map.CanRest(transform.position) && Begin(map, transform.position, State.Sit, 60f)) break;     // 밭 위에서는 쉬지 않고 내려와요
                     timer -= dt;
                     if (timer <= 0f && !busy && !facing && !rig.Eating) Decide(map);
                     break;
             }
 
+            if (map != null && (state == State.Walk || spot == null && state != State.Jump)) transform.position = map.Settle(transform.position);
             speed = Mathf.MoveTowards(speed, want, dt * 5f);
             LookAround(dt);
             if (facing && state != State.Sleep) TurnTo(Flat(Eye.position - transform.position), 220f * dt);
@@ -243,7 +248,7 @@ namespace MindGarden
                 {
                     Vector2 c = Random.insideUnitCircle * 1.4f;
                     Vector3 goal = map.Clamp(door + new Vector3(c.x, 0f, -Mathf.Abs(c.y) * 0.8f));
-                    if (map.IsFree(goal) && Begin(map, goal, State.Sit, 60f)) return;
+                    if (map.CanRest(goal) && Begin(map, goal, State.Sit, 60f)) return;
                 }
             }
 
@@ -269,7 +274,7 @@ namespace MindGarden
             {
                 Vector2 c = Random.insideUnitCircle * Wander;
                 Vector3 goal = map.Clamp(transform.position + new Vector3(c.x, 0f, c.y));
-                if (Flat(goal - transform.position).magnitude < 0.5f || !map.IsFree(goal)) continue;
+                if (Flat(goal - transform.position).magnitude < 0.5f || !map.CanRest(goal)) continue;
                 if (Begin(map, goal, State.Sit, Wander * 2.2f)) return true;
             }
             return false;
@@ -289,7 +294,8 @@ namespace MindGarden
         // 갈 수 있으면 걷기 시작
         private bool Begin(WalkMap map, Vector3 goal, State then, float longest)
         {
-            goal = map.NearestFree(map.Clamp(goal));
+            goal = map.Clamp(goal);
+            goal = then == State.Sit ? map.NearestRest(goal) : map.NearestFree(goal);
             map.FindPath(transform.position, goal, path);
             if (path.Count == 0 || Flat(path[path.Count - 1] - goal).magnitude > 0.25f) { path.Clear(); return false; }
             float length = 0f;
@@ -364,8 +370,13 @@ namespace MindGarden
             else Rest(Random.Range(3f, 8f));
         }
 
-        // 밭이나 가구가 놓인 자리에서 빠져나와요
-        private void StepOut(WalkMap map) { JumpTo(map.NearestFree(transform.position), State.Sit); }
+        // 가구가 놓인 자리에서 빠져나와요
+        private void StepOut(WalkMap map)
+        {
+            Vector3 to = map.NearestFree(transform.position);
+            to.y = map.HeightAt(to);
+            JumpTo(to, State.Sit);
+        }
 
         private void LeaveSpot(bool hop)
         {

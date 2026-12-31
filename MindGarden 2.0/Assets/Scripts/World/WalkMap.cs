@@ -37,8 +37,15 @@ namespace MindGarden
         /// <summary>다닐 수 있는 범위 안으로 옮겨 줘요</summary>
         public abstract Vector3 Clamp(Vector3 p);
 
-        /// <summary>이 자리의 땅 높이. 정원과 방은 평평해서 0이에요.</summary>
+        /// <summary>이 자리의 땅 높이. 방은 평평해서 0이에요. 정원은 밭 위만 조금 높아요.</summary>
         public virtual float HeightAt(Vector3 p) { return 0f; }
+
+        /// <summary>땅 높이에 맞춘 자리</summary>
+        public Vector3 Ground(Vector3 p)
+        {
+            p.y = HeightAt(p);
+            return p;
+        }
 
         protected Vector3 Center(int i)
         {
@@ -53,6 +60,32 @@ namespace MindGarden
         }
 
         public bool IsFree(Vector3 p) { return !block[IndexOf(p)]; }
+
+        /// <summary>앉거나 누워 쉬어도 되는 자리인지. 밭은 지나갈 수는 있지만 쉬지는 않아요.</summary>
+        public virtual bool CanRest(Vector3 p) { return IsFree(p); }
+
+        /// <summary>가장 가까운 쉴 수 있는 자리. 없으면 걸을 수 있는 자리</summary>
+        public Vector3 NearestRest(Vector3 p)
+        {
+            if (CanRest(p)) return p;
+            float best = float.MaxValue;
+            Vector3 found = p;
+            for (int i = 0; i < block.Length; i++)
+            {
+                if (block[i]) continue;
+                Vector3 c = Center(i);
+                float d = (c.x - p.x) * (c.x - p.x) + (c.z - p.z) * (c.z - p.z);
+                if (d < best && CanRest(c)) { best = d; found = c; }
+            }
+            return best < float.MaxValue ? found : NearestFree(p);
+        }
+
+        /// <summary>발이 땅에 닿게 높이를 조금씩 맞춰요 (서 있는 자리에 밭을 놓거나 거뒀을 때)</summary>
+        public Vector3 Settle(Vector3 p)
+        {
+            p.y = Mathf.MoveTowards(p.y, HeightAt(p), Time.deltaTime * 2f);
+            return p;
+        }
 
         /// <summary>가장 가까운 걸을 수 있는 자리</summary>
         public Vector3 NearestFree(Vector3 p)
@@ -91,7 +124,7 @@ namespace MindGarden
             result.Clear();
             start.y = goal.y = 0f;
             Vector3 s = NearestFree(start), g = NearestFree(goal);
-            if (s != start) result.Add(s);      // 밭 위에 서 있었다면 먼저 밖으로 나와요
+            if (s != start) result.Add(s);      // 막힌 자리에 서 있었다면 먼저 밖으로 나와요
             if (Clear(s, g)) { result.Add(g); return; }
 
             int si = IndexOf(s), gi = IndexOf(g);

@@ -32,6 +32,8 @@ namespace MindGarden
         [SerializeField] private MeadowController walk;
         [SerializeField] private VisitController visit;
         [SerializeField] private Mailbox mailbox;
+        [Tooltip("나무 아래 벤치")]
+        [SerializeField] private WalkRest bench;
         [Tooltip("밭 가운데에서 이만큼 떨어져 서요 (미터)")]
         [SerializeField] private float standDistance = 0.78f;
 
@@ -261,6 +263,12 @@ namespace MindGarden
             return mongi != null && mongi.Hit(ray, out d) && d < plantDistance;
         }
 
+        private bool PokeMongi()
+        {
+            mongi.Poke();
+            return true;
+        }
+
         // 꾹 누르기: 정보 창을 띄웠으면 true
         private bool OnHold(Ray ray)
         {
@@ -318,6 +326,7 @@ namespace MindGarden
                 if (buddy != null) { petUi.OpenProfile(buddy); return true; }
                 return walk.OnTap(ray, float.MaxValue);
             }
+            if (WalkRest.Resting && bench != null) return OnMongi(ray, float.MaxValue) ? PokeMongi() : bench.OnTap(ray);      // 앉아 쉬는 중: 몽이를 누르거나 일어나기만 해요
             GardenPlots.Plot hit = FindPlot(ray, out far);
             Pet pet = pets.Hit(ray, out petFar);
             if (pet != null && petFar < far && !OnMongi(ray, petFar)) { petUi.OpenProfile(pet); return true; }
@@ -325,6 +334,7 @@ namespace MindGarden
             if (home != null && !home.Inside && mailbox.OnTap(ray, far)) return true;
             if (home != null && home.OnTap(ray, far)) return true;
             if (walk != null && walk.OnTap(ray, far)) return true;
+            if (bench != null && home != null && !home.Inside && bench.OnTap(ray, far)) return true;
             if (hit == null) return false;
             WalkTo(hit);
             return true;
@@ -343,8 +353,13 @@ namespace MindGarden
             mover.WalkTo(stand, center, () => Arrive(hit));
         }
 
-        // 밭의 네 옆자리 중 걸어서 가장 가까운 곳
+        // 밭의 네 옆자리 중 걸어서 가장 가까운 곳. 옆이 모두 막혔으면 그 밭 위에 올라서요
         private bool FindStand(Vector3 center, out Vector3 stand)
+        {
+            return FindStand(center, standDistance, out stand) || FindStand(center, 0.3f, out stand);
+        }
+
+        private bool FindStand(Vector3 center, float away, out Vector3 stand)
         {
             stand = center;
             WalkMap nav = WalkMap.Current;
@@ -352,7 +367,7 @@ namespace MindGarden
             float best = float.MaxValue;
             for (int i = 0; i < 4; i++)
             {
-                Vector3 p = center + Quaternion.Euler(0f, i * 90f, 0f) * Vector3.back * standDistance;
+                Vector3 p = center + Quaternion.Euler(0f, i * 90f, 0f) * Vector3.back * away;
                 float length;
                 if (nav == null) length = Vector3.Distance(me, p);
                 else
@@ -364,6 +379,8 @@ namespace MindGarden
                     Vector3 a = me;
                     foreach (Vector3 b in path) { length += Vector3.Distance(a, b); a = b; }
                 }
+                GardenPlots.Plot under = plots.At(GardenPlots.CellOf(p));
+                if (under != null && away >= 0.5f && plots.HasPlant(under)) length += 0.8f;       // 되도록 다른 식물을 밟지 않는 쪽에 서요
                 if (length < best) { best = length; stand = p; }
             }
             return best < float.MaxValue;

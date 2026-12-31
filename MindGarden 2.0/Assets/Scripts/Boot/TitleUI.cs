@@ -67,7 +67,7 @@ namespace MindGarden
 
         private IEnumerator Start()
         {
-            ShowOthersIf(u => u is AccountUI || u is NewsUI || u is AgeUI);
+            ShowOthersIf(u => u is AccountUI || u is NewsUI || u is AgeUI || u is UpdateUI);
             ShowNews();
             resume.SetActive(TutorialState.Due && account != null);      // 처음 켠 휴대폰에서만
             Film();

@@ -34,7 +34,7 @@
 </section>
 
 <div id="app" hidden>
-<header><h1>정원지기</h1><div class="tabs" role="tablist"><button role="tab" id="tabNews" aria-selected="true">소식 쓰기</button><button role="tab" id="tabGift" aria-selected="false">선물 보내기</button></div><span id="who"></span><button data-out>로그아웃</button></header>
+<header><h1>정원지기</h1><div class="tabs" role="tablist"><button role="tab" id="tabNews" aria-selected="true">소식 쓰기</button><button role="tab" id="tabGift" aria-selected="false">선물 보내기</button><button role="tab" id="tabUp" aria-selected="false">새 버전 알리기</button></div><span id="who"></span><button data-out>로그아웃</button></header>
 <main id="news">
 <nav aria-label="소식 목록">
   <button class="b go new" id="new">새 소식 쓰기</button>
@@ -63,7 +63,8 @@
     <p class="hint">시작을 비우면 올리는 즉시, 끝을 비우면 직접 내릴 때까지 보여요. 선물을 붙이면 끝나는 때를 꼭 적어요.</p></fieldset>
   <fieldset id="versionBox"><label class="t" for="version">새 버전 번호 (없어도 돼요)</label>
     <input id="version" type="text" inputmode="decimal" maxlength="12" placeholder="예: 1.1.0">
-    <p class="hint">적으면 이보다 낮은 버전을 쓰는 사람에게만 [스토어 열기] 단추가 보여요.</p></fieldset>
+    <p class="hint">적으면 이보다 낮은 버전을 쓰는 사람에게 업데이트 안내 창이 떠요. 스토어에 새 버전이 보인 뒤에 올려 주세요.</p>
+    <label class="check"><input id="must" type="checkbox"><span>꼭 필요한 업데이트<br><span class="hint">켜면 안내 창에 [나중에]가 없어서, 업데이트해야 게임을 할 수 있어요.</span></span></label></fieldset>
   <fieldset><label class="check"><input id="popup" type="checkbox"><span>게임을 켰을 때 창으로 한 번 보여 주기<br><span class="hint">꼭 알아야 하는 소식에만 켜 주세요. 끄면 우편함 깃발만 올라가요.</span></span></label></fieldset>
   <fieldset id="againBox"><label class="check"><input id="again" type="checkbox"><span>이미 읽은 사람에게도 다시 알리기<br><span class="hint">점검 시간이 바뀐 것처럼 꼭 다시 봐야 할 때만 켜 주세요.</span></span></label></fieldset>
   <div class="acts">
@@ -96,6 +97,22 @@
   <p class="say" id="careSay" role="status"></p>
 </form>
 <section><h2>보낸 기록</h2><ul class="log" id="log"></ul></section>
+</div>
+<div class="one" id="up" hidden>
+<form id="upForm" novalidate autocomplete="off">
+  <fieldset><label class="t" for="upVersion">새 버전 번호</label>
+    <input id="upVersion" type="text" inputmode="decimal" maxlength="12" placeholder="예: 0.2.0">
+    <p class="hint">Unity의 Project Settings > Player > Version과 똑같이 적어요. 이보다 낮은 버전을 쓰는 사람에게만 창이 떠요.</p></fieldset>
+  <fieldset><label class="t" for="upLines">바뀐 점</label>
+    <textarea id="upLines" class="low" maxlength="300" placeholder="한 줄에 하나씩, 세 줄까지"></textarea>
+    <p class="hint">창에는 세 줄까지 보여요. 한 줄은 24자 안쪽이 읽기 좋아요.</p></fieldset>
+  <fieldset><label class="check"><input id="upMust" type="checkbox"><span>꼭 필요한 업데이트<br><span class="hint">옛 버전으로는 저장이나 친구 기능이 안될 때만 켜 주세요. [나중에]가 없어서, 업데이트해야 게임을 할 수 있어요.</span></span></label></fieldset>
+  <fieldset><label class="check"><input id="upSeen" type="checkbox"><span>플레이스토어에 새 버전이 보이는 것을 확인했어요<br><span class="hint">심사가 끝나기 전에 알리면, 눌러도 업데이트할 것이 없어요. <a href="https://play.google.com/store/apps/details?id=com.mindgarden2026.mindgarden" target="_blank" rel="noopener">스토어 열어 보기</a></span></span></label></fieldset>
+  <div class="acts"><button type="submit" class="b go" id="tell">알리기</button></div>
+  <p class="say" id="upSay" role="status"></p>
+</form>
+<section><h2>알린 버전</h2><ul class="log" id="upLog"></ul>
+  <p class="hint">알린 버전은 [업데이트] 소식으로 우편함에도 남아요. 고치거나 내리려면 [소식 쓰기]에서 그 글을 골라요.</p></section>
 </div>
 </div>
 <script type="module" src="app.js"></script>

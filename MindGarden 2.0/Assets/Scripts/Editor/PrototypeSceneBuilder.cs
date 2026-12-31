@@ -69,6 +69,7 @@ namespace MindGarden.EditorTools
         private const float GrassRadius = 7.7f;
         private const float WalkRadius = 7.2f;
         private const float Tile = 4f;
+        private static readonly Vector3 BenchSize = new Vector3(0.62f, 0.61f, 0.74f);     // 키 77cm인 캐릭터가 앉는 크기. 앉는 자리는 WalkRest의 GardenSeats
 
         // Astra 장면에서 그대로 옮겨 오는 고정 배치 (이름은 Astra 장면의 오브젝트 이름)
         private static readonly string[] AstraStatics = { "Island_16m", "Canopy", "Moss_and_path", "Bench" };
@@ -236,6 +237,7 @@ namespace MindGarden.EditorTools
                 copy.name = root.name;
                 SceneManager.MoveGameObjectToScene(copy, scene);
                 copy.transform.SetParent(statics.transform, true);
+                if (root.name == "Bench") copy.transform.localScale = BenchSize;
                 // 그늘은 그늘 지도에 이미 그려져 있어서, 실시간 그림자는 캐릭터만 드리워요
                 foreach (Renderer r in copy.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
             }
@@ -938,6 +940,12 @@ namespace MindGarden.EditorTools
             Set(newsUi, "restSprite", IconSprite("Assets/Art/UI/Stickers/MG_Sticker_Tea.png"));
             Set(newsUi, "infoSprite", IconSprite("Assets/Art/UI/Stickers/MG_Sticker_Letter.png"));
             Set(settingsUi, "news", newsUi);
+            UpdateUI updateUi = new GameObject("UpdateUI").AddComponent<UpdateUI>();
+            SetKit(updateUi);
+            Set(updateUi, "home", home);
+            Set(updateUi, "editor", plotEditor);
+            Set(updateUi, "mover", mover);
+            Set(updateUi, "appSprite", IconSprite("Assets/Art/UI/MG_App_Badge.png"));
             TitleUI title = new GameObject("TitleUI").AddComponent<TitleUI>();
             SetKit(title);
             Set(title, "rig", rig);
@@ -1045,6 +1053,21 @@ namespace MindGarden.EditorTools
             Set(rest, "ui", walkUi);
             Set(rest, "animator", pAnim);
             Set(walk, "rest", rest);
+            Transform gardenBench = statics.transform.Find("Bench");
+            if (gardenBench != null)
+            {
+                WalkRest seat = new GameObject("GardenBench").AddComponent<WalkRest>();
+                seat.transform.position = gardenBench.position;
+                SetBool(seat, "garden", true);
+                Set(seat, "nav", nav);
+                Set(seat, "mover", mover);
+                Set(seat, "mongi", follower);
+                Set(seat, "pets", petKeeper);
+                Set(seat, "rig", rig);
+                Set(seat, "ui", walkUi);
+                Set(seat, "animator", pAnim);
+                Set(touch, "bench", seat);
+            }
 
             // ---------- 사진 찍기 ----------
             PhotoPose pose = player.AddComponent<PhotoPose>();

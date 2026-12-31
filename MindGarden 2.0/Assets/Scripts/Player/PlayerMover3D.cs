@@ -99,10 +99,14 @@ namespace MindGarden
             if (tapMarker != null) tapMarker.gameObject.SetActive(false);
         }
 
+        private void OnEnable() { Walkers.Add(transform); }
+        private void OnDisable() { Walkers.Remove(transform); }
+
         private void Update()
         {
             ReadInput();
             Move();
+            if (!seated && WalkMap.Current != null) transform.position = WalkMap.Current.Settle(transform.position);
             Animate();
             UpdateMarker();
         }

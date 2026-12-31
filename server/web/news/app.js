@@ -1,4 +1,5 @@
 // 정원지기 (관리자 페이지): 소식 쓰기. 선물 보내기는 gifts.js에 있어요
+//  - [새 버전 알리기]도 버전 번호가 붙은 [업데이트] 소식 하나로 올라가요. 게임은 그 번호를 보고 업데이트 안내 창을 띄워요.
 //  - 글은 newsPosts에 하나씩 두고(관리자만 읽어요), 올릴 때마다 지금 보일 것만 모아 news/board 한 장으로 만들어요. 게임은 이 한 장만 읽어요.
 //  - 누가 쓸 수 있는지는 이 페이지가 아니라 server/firestore.rules가 정해요 (admins에 등록된 구글 계정).
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
@@ -75,13 +76,13 @@ async function load() {
   posts.sort((a, b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0));
 }
 
-const blank = () => ({ id: null, kind: 'update', title: '', body: '', from: 0, until: 0, popup: false, version: '', gifts: [], rev: 1, state: 'draft' });
+const blank = () => ({ id: null, kind: 'update', title: '', body: '', from: 0, until: 0, popup: false, version: '', must: false, gifts: [], rev: 1, state: 'draft' });
 const seconds = () => Math.floor(Date.now() / 1000);
 
 // 게임이 읽는 한 장. 기간이 끝난 것은 빼고, 예약한 것은 시각과 함께 보내서 게임이 때맞춰 보여 줘요
 export function board(list, at) {
   const items = list.filter(p => p.state === 'live' && (!p.until || p.until > at)).sort((a, b) => b.from - a.from).slice(0, MOST)
-    .map(({ id, kind, title, body, from, until, popup, version, gifts, rev }) => ({ id, kind, title, body, from, until, popup, version, gifts, rev }));
+    .map(({ id, kind, title, body, from, until, popup, version, must, gifts, rev }) => ({ id, kind, title, body, from, until, popup, version, must: !!must, gifts, rev }));
   return JSON.stringify({ items });
 }
 
@@ -143,6 +144,7 @@ function read() {
     from: stamp($('from').value), until: stamp($('until').value),
     popup: $('popup').checked, gifts: gifts.get(),
     version: document.querySelector('[name=kind]:checked').value === 'update' ? $('version').value.trim() : '',
+    must: document.querySelector('[name=kind]:checked').value === 'update' && $('must').checked,
   };
 }
 
@@ -150,6 +152,7 @@ function wrong(p) {
   if (!p.title) return '제목을 적어 주세요.';
   if (!p.body) return '내용을 적어 주세요.';
   if (p.version && !/^\d+(\.\d+){0,3}$/.test(p.version)) return '버전은 1.1.0처럼 숫자와 점으로 적어 주세요.';
+  if (p.must && !p.version) return '꼭 필요한 업데이트면 새 버전 번호를 적어 주세요.';
   if (gifts.wrong()) return gifts.wrong();
   if (p.gifts.length && !p.until) return '선물을 붙이면 끝나는 때를 꼭 적어 주세요.';
   if (p.until && p.until <= Math.max(p.from, seconds())) return '끝나는 때를 시작과 지금보다 뒤로 정해 주세요.';
@@ -165,6 +168,7 @@ function open(p) {
   $('until').value = field(now.until);
   $('popup').checked = now.popup;
   $('version').value = now.version;
+  $('must').checked = now.must;
   gifts.set(now.gifts);
   was = JSON.stringify(gifts.get());
   $('again').checked = false;
@@ -172,6 +176,7 @@ function open(p) {
   say('');
   buttons();
   list();
+  told();
   show();
 }
 
@@ -237,6 +242,7 @@ $('form').onsubmit = e => {
   if (!p.from) p.from = seconds();
   if (now.state === 'live' && $('again').checked) p.rev = (now.rev || 1) + 1;
   p.state = 'live';
+  if (p.must && !(now.state === 'live' && now.must && now.version === p.version) && !confirm(MUST(p.version))) return;
   delete p.fresh;
   act(() => commit(p), p.from > seconds() ? '예약했어요. ' + when(p.from) + '부터 보여요.' : '올렸어요. 게임을 새로 켜면 보여요.', p.id);
 };
@@ -256,14 +262,72 @@ $('remove').onclick = () => {
   act(() => commit(null, now.id), '지웠어요.', null);
 };
 $('new').onclick = () => { if (leave()) { open(null); $('title').focus(); } };
-function tab(care) {
-  $('news').hidden = care;
-  $('care').hidden = !care;
-  $('tabNews').setAttribute('aria-selected', !care);
-  $('tabGift').setAttribute('aria-selected', care);
+
+// ---------- 새 버전 알리기 ----------
+
+const MUST = v => v + '보다 낮은 버전으로는 게임을 할 수 없게 돼요.\n스토어에 ' + v + '이 정말 보이나요?';
+const higher = (a, b) => {
+  const x = a.split('.').map(Number), y = b.split('.').map(Number);
+  for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false;
+};
+const upSay = (text, bad = false) => { $('upSay').textContent = text; $('upSay').className = bad ? 'say bad' : 'say'; };
+
+function told() {
+  const found = posts.filter(p => p.version && p.state !== 'draft').sort((a, b) => higher(a.version, b.version) ? -1 : 1);
+  $('upLog').replaceChildren(...found.map(p => {
+    const li = document.createElement('li'), v = document.createElement('div'), t = document.createElement('div'), s = document.createElement('div'), st = document.createElement('span');
+    v.textContent = p.version;
+    t.textContent = p.must ? '꼭 필요한 업데이트' : p.title;
+    s.className = 's';
+    st.textContent = status(p);
+    if (st.textContent === '보이는 중') st.className = 'taken';
+    s.append(st);
+    li.append(v, t, s);
+    return li;
+  }));
+  if (!found.length) $('upLog').innerHTML = '<li>아직 알린 버전이 없어요.</li>';
 }
-$('tabNews').onclick = () => tab(false);
-$('tabGift').onclick = () => tab(true);
-addEventListener('beforeunload', e => { if (dirty || unsent()) e.preventDefault(); });
+
+$('upForm').addEventListener('input', () => upSay(''));
+$('upForm').onsubmit = async e => {
+  e.preventDefault();
+  if (busy) return;
+  const version = $('upVersion').value.trim(), must = $('upMust').checked;
+  const lines = $('upLines').value.split('\n').map(l => l.trim()).filter(Boolean);
+  if (!/^\d+(\.\d+){1,3}$/.test(version)) return upSay('버전은 0.2.0처럼 숫자와 점으로 적어 주세요.', true);
+  if (!lines.length) return upSay('바뀐 점을 한 줄 넘게 적어 주세요.', true);
+  if (lines.length > 3) return upSay('바뀐 점은 세 줄까지예요. 더 적고 싶으면 [소식 쓰기]를 써 주세요.', true);
+  if (posts.some(p => p.state === 'live' && p.version && !higher(version, p.version))) return upSay('이미 알린 버전보다 높은 번호를 적어 주세요. 고치려면 [소식 쓰기]에서 그 글을 골라요.', true);
+  if (!$('upSeen').checked) return upSay('스토어에 새 버전이 보이는지 먼저 확인해 주세요.', true);
+  if (!leave()) return;
+  if (must && !confirm(MUST(version))) return;
+  const p = { ...blank(), id: doc(collection(db, 'newsPosts')).id, title: '새 버전 ' + version, body: lines.join('\n'), from: seconds(), version, must, state: 'live' };
+  busy = true;
+  $('tell').disabled = true;
+  buttons();
+  upSay('알리고 있어요.');
+  try {
+    await commit(p);
+    $('upForm').reset();
+    open(posts.find(q => q.id === p.id) || posts[0] || null);
+    upSay('알렸어요. 게임을 새로 켜면 안내 창이 떠요.');
+  } catch (error) {
+    console.error(error);
+    upSay(error.code === 'permission-denied' ? '서버가 막았어요. 규칙을 먼저 올려 주세요. (npx firebase-tools deploy)' : '알리지 못했어요. 적은 글은 그대로 있어요. 다시 눌러 주세요.', true);
+  }
+  busy = false;
+  $('tell').disabled = false;
+  buttons();
+};
+
+const TABS = { tabNews: 'news', tabGift: 'care', tabUp: 'up' };
+for (const id in TABS) $(id).onclick = () => {
+  for (const other in TABS) {
+    $(TABS[other]).hidden = other !== id;
+    $(other).setAttribute('aria-selected', other === id);
+  }
+};
+addEventListener('beforeunload', e => { if (dirty || unsent() || $('upLines').value.trim()) e.preventDefault(); });
 
 start();

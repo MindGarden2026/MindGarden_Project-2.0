@@ -8,7 +8,7 @@ namespace MindGarden
     //  - [화면과 소리] 소리 크기, 그래픽 품질, 낮과 밤, 움직임 줄이기, 쉬어 가기
     //  - [알림] 식물이 다 자랐을 때, 몽이의 안부와 받을 시간
     //  - [내 기록] 잠금, 몽이가 부르는 이름, 마음 기록 백업과 불러오기, 모두 지우기
-    //  - [안내] 도움받을 곳(상담 전화), 무엇이 어디에 저장되는지, 개인정보 처리방침, 정원 소식, 문의, 만든 사람들, 버전
+    //  - [안내] 버전과 업데이트, 도움받을 곳(상담 전화), 무엇이 어디에 저장되는지, 개인정보 처리방침, 정원 소식, 문의, 만든 사람들
     //  - 친구, 닉네임, 서버 정보는 [친구] 창에, 동네 날씨는 날씨 표시에 있어요.
     public class SettingsUI : ListWindowUI
     {
@@ -105,6 +105,15 @@ namespace MindGarden
             Toggle("밭 표시", PlotMarksUI.On, () => PlotMarksUI.On = !PlotMarksUI.On, "거두거나 물을 줄 밭 위에 작은 그림이 떠요.");
             Toggle("낮과 밤", TimeOfDay.Enabled, () => TimeOfDay.Enabled = !TimeOfDay.Enabled, "지금 시각에 맞춰 하늘이 바뀌어요.");
             Toggle("움직임 줄이기", Accessibility.ReduceMotion, () => Accessibility.ReduceMotion = !Accessibility.ReduceMotion, "흔들리고 튀는 움직임을 줄여요.");
+            RectTransform walk = Card(238f);
+            Line(walk, "산책할 때 화면 돌기", 36, 18f, 54f, 40f, 40f, TextAnchor.MiddleLeft);
+            for (int i = 0; i < Accessibility.WalkTurnNames.Length; i++)
+            {
+                int index = i;
+                Small(walk, Accessibility.WalkTurnNames[i], new Vector2(262f, 84f), new Vector2(0.5f, 0f), new Vector2((i - 1) * 276f, 72f), i == Accessibility.WalkTurn ? buttonSprite : disabledSprite)
+                    .onClick.AddListener(() => { Accessibility.WalkTurn = index; Redraw(); });
+            }
+            Line(walk, Accessibility.WalkTurn == 0 ? "저절로 돌지 않아요. 화면을 밀어서 둘러봐요." : "어지러우면 [고정]으로 바꿔 주세요.", 30, 172f, 46f, 40f, 40f, TextAnchor.MiddleLeft).color = TextSoft;
 
             Header("조용히 쉬고 싶을 때");
             Toggle("쉬어 가기", RestMode.On, () => RestMode.On = !RestMode.On, "몽이가 먼저 말을 걸거나 묻지 않아요.");
@@ -280,6 +289,13 @@ namespace MindGarden
 
         private void FillAbout()
         {
+            Header("버전");
+            NewsItem newer = NewsBoard.Newer;
+            RectTransform app = Card(156f);
+            Line(app, newer != null ? "새 버전이 있어요" : NewsBoard.Failed ? "버전 " + Application.version : "지금이 최신 버전이에요", 38, 20f, 62f, 40f, newer != null ? 300f : 40f, TextAnchor.MiddleLeft);
+            Line(app, newer != null ? "지금 " + Application.version + "  ·  새 버전 " + newer.version : NewsBoard.Failed ? "인터넷에 연결되면 새 버전이 있는지 알 수 있어요." : "버전 " + Application.version, 30, 84f, 48f, 40f, newer != null ? 300f : 40f, TextAnchor.MiddleLeft).color = TextSoft;
+            if (newer != null) Small(app, "업데이트", new Vector2(246f, 88f), new Vector2(1f, 0.5f), new Vector2(-24f, 3f), buttonSprite).onClick.AddListener(UpdateUI.OpenStore);
+
             Header("마음이 많이 힘들 때");
             RectTransform talk = Card(130f);
             Small(talk, "도움받을 곳 보기", new Vector2(560f, 90f), new Vector2(0.5f, 0.5f), new Vector2(0f, 3f), buttonSprite).onClick.AddListener(() => help.Open());
@@ -312,7 +328,6 @@ namespace MindGarden
                 + "글꼴  온글잎 박다현체 (보이저엑스)\n보조 글꼴  Noto Sans KR, 로고 주아 (SIL Open Font License 1.1)\n"
                 + "산책 음악의 악기 소리  FluidR3 GM (MIT License)\nCopyright (c) 2000-2002, 2008 Frank Wen\n"
                 + "날씨 자료  기상청\n서버  Firebase, Cloudflare", 455f);
-            Note("버전 " + Application.version, 60f);
         }
 
         private void Contact()

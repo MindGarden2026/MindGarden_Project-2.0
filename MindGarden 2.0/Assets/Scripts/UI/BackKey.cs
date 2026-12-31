@@ -54,7 +54,7 @@ namespace MindGarden
             if (decor.IsActive) { decor.Exit(); return; }
             if (home.Decorating) { home.Decor.Exit(); return; }
             if (VisitController.Active) { visit.AskLeave(); return; }
-            if (WalkRest.Resting) { walk.StandUp(); return; }
+            if (WalkRest.Resting) { if (WalkRest.Current != null) WalkRest.Current.Rise(); return; }
             if (MeadowController.Active) { walk.AskLeave(); return; }
             if (home.Inside) { home.AskLeave(); return; }
             confirm.Open("오늘은 여기까지 쉴까요?", "정원은 자동으로 저장돼요.\n언제든 다시 만나요.", "쉬러 가기", "더 있기", Leave);
