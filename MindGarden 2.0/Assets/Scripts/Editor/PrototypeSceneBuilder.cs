@@ -107,6 +107,7 @@ namespace MindGarden.EditorTools
                 Art + "Flora/MG_Flowers.mat",
                 GardenArt + PlotModel + ".fbx", GardenArt + "MG_Plot.png", FontPath, UiKit, "Assets/Art/UI/Hud/MG_Hud_Bar.png", "Assets/Art/UI/Hud/MG_Hud_Garden.png", "Assets/Art/UI/Hud/MG_Hud_Photo.png", PhotoArt + "MG_Photo_Instant.png", PhotoArt + "MG_Photo_Flower.png", PhotoArt + "MG_Photo_Mongi.png", PhotoArt + "MG_Photo_Thumb_Plain.png",
                 PlantArt + "MG_Plants.png", PlantArt + "MG_Plants_Flowers.png", PlantArt + "MG_Plants_Crops.png", PlantArt + "MG_Plants_Trees.png",
+                PlantArt + "MG_Plants_Rare.png", PlantArt + "MG_Plants_Flowers_Rare.png", PlantArt + "MG_Plants_Crops_Rare.png", "Assets/Art/UI/Rare/MG_Rare_Rays.png", "Assets/Art/UI/Wish/MG_Wish_Bubble.png", AudioArt + "Sfx/sfx_rare_open.wav",
                 GardenArt + "MG_WateringCan.fbx", GardenArt + "MG_WateringCan.png", GardenArt + "MG_Icon_Sunshine.png",
                 HomeArt + "MG_House.fbx", HomeArt + "MG_House.png", HomeArt + "MG_Room.fbx", HomeArt + "MG_Room.png",
                 HomeArt + "MG_Room_Bed.fbx", HomeArt + "MG_Room_Nightstand.fbx", HomeArt + "MG_Room_Lamp.fbx", HomeArt + "MG_Room_Rug.fbx", HomeArt + "MG_Room_Basics.png",
@@ -165,6 +166,9 @@ namespace MindGarden.EditorTools
             // 식물: 잎 그림의 투명한 부분을 잘라내고 바람에 흔들려요
             Material leafMat = LeafMat("MG_Plants", plantShader, groundLight), flowerMat = LeafMat("MG_Plants_Flowers", plantShader, groundLight);
             Material cropMat = LeafMat("MG_Plants_Crops", plantShader, groundLight), treeMat = LeafMat("MG_Plants_Trees", plantShader, groundLight);
+            Material leafRare = LeafMat("MG_Plants_Rare", plantShader, groundLight), flowerRare = LeafMat("MG_Plants_Flowers_Rare", plantShader, groundLight);
+            Material cropRare = LeafMat("MG_Plants_Crops_Rare", plantShader, groundLight), nightRare = LeafMat("MG_Plants_Flowers_Rare", plantShader, groundLight, "MG_Plants_Night");
+            nightRare.SetFloat("_NightGlow", 0.8f);     // 밤에 은은하게 빛나요
             // 파일, id, 이름, 소개, 새싹·성장·완성 시간, 씨앗 값, 수확물. 처음에 씨앗을 주는 건 민들레·토마토·묘목뿐이에요
             // (이미 만들어진 식물 파일의 시간·값·글은 덮어쓰지 않아요. 고칠 때는 Assets/Data/Plants 에서)
             PlantData[] plantTypes =
@@ -190,6 +194,31 @@ namespace MindGarden.EditorTools
                 MakePlant(PlantKind.Tree, "Maple", "maple", "단풍나무", "씨앗에 날개가 있어 빙글빙글 날아가요. 이 정원에서는 늘 붉게 물들어 있어요.", 6f, 24f, 48f, 8, "", "", treeMat),
                 MakePlant(PlantKind.Tree, "Cherry", "cherry", "벚나무", "가지마다 분홍 꽃이 구름처럼 피어요. 떨어진 꽃잎도 예뻐요.", 7f, 28f, 60f, 10, "", "", treeMat),
                 MakePlant(PlantKind.Tree, "Apple", "apple", "사과나무", "봄에는 하얀 꽃, 가을에는 빨간 사과. 나무 아래에 한두 알 떨어져 있기도 해요.", 8f, 32f, 72f, 12, "", "", treeMat),
+                // 특별한 식물: 가게에서 팔지 않아요. 짝이 되는 식물과 모델이 같고 그림만 달라요 (RareSeeds.cs)
+                MakeRare(PlantKind.Flower, "Tulip", "tulip", "sky_tulip", "하늘 튤립", "하늘 한 조각이 꽃이 됐나 봐요. 맑은 날에는 어디까지가 하늘인지 헷갈려요.", 0.5f, 2f, 4f, 4, "하늘 튤립 꽃", flowerRare,
+                         RareWhen.Always, "튤립을 거두다 보면\n하늘을 닮은 꽃을 만난대요.", "튤립을 거두다가 찾았어요", "#162860", "#528CF2", "#B2E0FF", "#BFEBFF", 3),
+                MakeRare(PlantKind.Flower, "Dandelion", "dandelion", "pink_dandelion", "분홍 민들레", "수줍어서 볼이 물든 민들레예요. 씨앗은 똑같이 하얗게 날아가요.", 1f, 4f, 8f, 5, "분홍 민들레 꽃", leafRare,
+                         RareWhen.Always, "민들레 가운데에는\n수줍음이 많은 아이도 있대요.", "민들레를 거두다가 찾았어요", "#5C1E42", "#F27AA8", "#FFC7DB", "#FFD6E6", 1),
+                MakeRare(PlantKind.Flower, "Lavender", "lavender", "white_lavender", "하얀 라벤더", "눈이 온 듯 하얀 이삭이에요. 향기는 조금 더 달콤해요.", 2f, 6f, 12f, 7, "하얀 라벤더 다발", flowerRare,
+                         RareWhen.Always, "라벤더가 하얗게 피면\n향이 더 달다던데요?", "라벤더를 거두다가 찾았어요", "#403868", "#B8A8E0", "#FFF2DB", "#FFF7E6", 1),
+                MakeRare(PlantKind.Crop, "Strawberry", "strawberry", "white_strawberry", "하얀 딸기", "덜 익은 게 아니에요. 다 익어도 하얀 딸기랍니다.", 2f, 7f, 16f, 8, "하얀 딸기", cropRare,
+                         RareWhen.Always, "하얘서 안 익은 줄 알았는데\n아주 달콤한 딸기가 있대요.", "딸기를 거두다가 찾았어요", "#68222C", "#F58585", "#FFD6D1", "#FFE6E0", 1),
+                MakeRare(PlantKind.Crop, "Carrot", "carrot", "purple_carrot", "보라 당근", "아주 먼 옛날 당근은 보라색이었대요. 옛날 당근이 놀러 왔어요.", 1f, 5f, 10f, 5, "보라 당근", cropRare,
+                         RareWhen.Always, "옛날 당근은 보라색이었대요.\n지금도 가끔 나온다던데요?", "당근을 거두다가 찾았어요", "#321254", "#9957DB", "#E6BDFF", "#EDD1FF", 1),
+                MakeRare(PlantKind.Crop, "Pumpkin", "pumpkin", "golden_pumpkin", "황금 호박", "햇살을 가장 많이 모은 호박이에요. 두드리면 맑은 소리가 나요.", 4f, 13f, 30f, 16, "황금 호박", cropRare,
+                         RareWhen.Always, "햇살을 아주 많이 모은 호박은\n황금빛이 된대요.", "호박을 거두다가 찾았어요", "#5E3008", "#FAAD33", "#FFE080", "#FFEB9E", 1),
+                MakeRare(PlantKind.Flower, "Rose", "rose", "moon_rose", "달빛 장미", "달빛을 머금고 피어요. 밤이면 꽃잎이 은은하게 빛나요.", 3f, 9f, 20f, 11, "달빛 장미 꽃", nightRare,
+                         RareWhen.Night, "밤에 장미를 거두면\n달빛을 머금은 꽃을 만난대요.", "밤에 핀 장미 사이에서 찾았어요", "#121042", "#7361D9", "#CCD1FF", "#DBE0FF", 2),
+                MakeRare(PlantKind.Flower, "Cosmos", "cosmos", "star_cosmos", "별빛 코스모스", "꽃잎마다 별이 박혀 있어요. 밤하늘을 정원에 옮겨 온 것 같아요.", 1f, 4f, 8f, 5, "별빛 코스모스 꽃", nightRare,
+                         RareWhen.Night, "밤에 코스모스를 거두면\n별이 박힌 꽃이 나온다던데요?", "밤에 핀 코스모스 사이에서 찾았어요", "#0C0E3A", "#4C5CDB", "#B2C2FF", "#CCD6FF", 2),
+                MakeRare(PlantKind.Crop, "Blueberry", "blueberry", "dew_blueberry", "이슬 블루베리", "새벽이슬이 그대로 열매가 됐어요. 입에 넣으면 시원해요.", 3f, 12f, 28f, 14, "이슬 블루베리", cropRare,
+                         RareWhen.Dawn, "새벽에 블루베리를 거두면\n이슬을 닮은 열매가 있대요.", "새벽이슬 맺힌 가지에서 찾았어요", "#12385C", "#57B8EB", "#B2F2FF", "#CCFAFF", 2),
+                MakeRare(PlantKind.Flower, "Hydrangea", "hydrangea", "drop_hydrangea", "물방울 수국", "빗방울을 모아 둔 꽃이에요. 비가 그쳐도 물방울이 맺혀 있어요.", 2f, 7f, 16f, 8, "물방울 수국 꽃", flowerRare,
+                         RareWhen.Rain, "비 오는 날에 수국을 거두면\n빗방울을 닮은 꽃을 만난다던데요?", "비를 맞은 수국에서 찾았어요", "#083454", "#29ADC7", "#8CF2F2", "#B2FFFA", 3),
+                MakeRare(PlantKind.Crop, "Radish", "radish", "snow_radish", "눈꽃 무", "눈 속에서 천천히 자란 무예요. 잎에 하얀 서리가 앉았어요.", 2f, 6f, 14f, 8, "눈꽃 무", cropRare,
+                         RareWhen.Snow, "눈 오는 날에 무를 거두면\n하얀 서리 옷을 입은 무가 있대요.", "눈 내리는 밭에서 찾았어요", "#223A78", "#8CBDFA", "#D9F2FF", "#EBFAFF", 1),
+                MakeRare(PlantKind.Flower, "Sunflower", "sunflower", "sun_sunflower", "햇님 해바라기", "노을처럼 붉은 꽃잎을 둘렀어요. 흐린 날에도 해가 뜬 것 같아요.", 2f, 8f, 18f, 10, "햇님 해바라기 꽃", flowerRare,
+                         RareWhen.Sunny, "맑은 낮에 해바라기를 거두면\n해를 쏙 빼닮은 꽃을 만난대요.", "맑은 낮 해바라기에서 찾았어요", "#6C280A", "#FF9433", "#FFD173", "#FFE699", 1),
             };
             GameObject plotPrefab = MakePlotPrefab(plotMat);
             Material cellMat = LoadOrCreate("MG_CellOverlay", cellShader, out _);
@@ -416,6 +445,13 @@ namespace MindGarden.EditorTools
             Set(actions, "fx", fx);
             Set(touch, "actions", actions);
             Set(touch, "fx", fx);
+            Set(plants_, "fx", fx);
+            RareSeedUI rareUi = new GameObject("RareSeedUI").AddComponent<RareSeedUI>();
+            SetKit(rareUi);
+            Set(rareUi, "plants", plants_);
+            Set(rareUi, "messages", picker);
+            foreach (string part in new[] { "Rays", "Ring", "Glow", "Star" }) Set(rareUi, part.ToLower(), IconSprite("Assets/Art/UI/Rare/MG_Rare_" + part + ".png"));
+            Set(touch, "rare", rareUi);
             ConfirmUI confirm = new GameObject("ConfirmUI").AddComponent<ConfirmUI>();
             SetKit(confirm);
             Set(touch, "confirm", confirm);
@@ -806,6 +842,7 @@ namespace MindGarden.EditorTools
             Set(codex, "plants", plants_);
             Set(codex, "pets", petKeeper);
             Set(codex, "keeper", keeper);
+            Set(codex, "mongiSprite", IconSprite(WalkArt + "MG_Icon_Mongi.png"));
             Set(ui, "codex", codex);
 
             // ---------- 서버 (친구 기능을 켰을 때만 움직여요) ----------
@@ -1208,6 +1245,37 @@ namespace MindGarden.EditorTools
             Set(giftUi, "messages", picker);
             Set(visitUi, "gift", giftUi);
             Set(friendsUi, "book", greetings);
+
+            // ---------- 몽이의 부탁 ----------
+            GameObject wishGo = new GameObject("MongiWishes");
+            MongiWishes wishes = wishGo.AddComponent<MongiWishes>();
+            Set(wishes, "plants", plants_);
+            Set(wishes, "pets", petKeeper);
+            Set(wishes, "keeper", keeper);
+            Set(wishes, "home", home);
+            Set(wishes, "gardenDecor", outdoorEditor);
+            Set(wishes, "avatar", avatarUi);
+            Set(wishes, "book", greetings);
+            Set(wishes, "messages", picker);
+            WishUI wishUi = new GameObject("WishUI").AddComponent<WishUI>();
+            SetKit(wishUi);
+            Set(wishUi, "wishes", wishes);
+            Set(wishUi, "plants", plants_);
+            Set(wishUi, "mongi", follower);
+            Set(wishUi, "talk", talk);
+            Set(wishUi, "home", home);
+            Set(wishUi, "editor", plotEditor);
+            Set(wishUi, "avatar", avatarUi);
+            Set(wishUi, "photo", photo);
+            Set(wishUi, "breathe", breathe);
+            Set(wishUi, "cards", cards);
+            Set(wishUi, "friends", friendsUi);
+            Set(wishUi, "shop", shop);
+            Set(wishUi, "rare", rareUi);
+            Set(wishUi, "bubbleSprite", IconSprite("Assets/Art/UI/Wish/MG_Wish_Bubble.png"));
+            Set(wishUi, "mongiSprite", IconSprite(WalkArt + "MG_Icon_Mongi.png"));
+            Set(wishUi, "sunSprite", IconSprite(GardenArt + "MG_Icon_Sunshine.png"));
+            SetObjects(wishUi, "icons", WishUI.IconNames.Select(n => (Object)IconSprite(n.StartsWith("Hud_") ? "Assets/Art/UI/Hud/MG_" + n + ".png" : "Assets/Art/UI/Stickers/MG_Sticker_" + n + ".png")).ToArray());
             Set(touch, "visit", visit);
             Set(touch, "walk", walk);
             Set(ui, "walk", walk);
@@ -1582,6 +1650,9 @@ namespace MindGarden.EditorTools
             Sfx(lib, SfxId.StepFloor, 0.26f, 0.08f, "step_floor_1", "step_floor_2", "step_floor_3");
             Sfx(lib, SfxId.StepSand, 0.22f, 0.08f, "step_sand_1", "step_sand_2", "step_sand_3");
             Sfx(lib, SfxId.Shutter, 0.8f, 0.02f, "shutter");
+            Sfx(lib, SfxId.RareRise, 0.75f, 0f, "rare_rise");
+            Sfx(lib, SfxId.RareOpen, 0.85f, 0f, "rare_open");
+            Sfx(lib, SfxId.Wish, 0.6f, 0.02f, "wish");
             Sfx(lib, SfxId.StepSnow, 0.22f, 0.08f, "step_snow_1", "step_snow_2", "step_snow_3");
             Sfx(lib, SfxId.Card, 0.8f, 0.02f, "card");
             Sfx(lib, SfxId.Write, 0.7f, 0.05f, "write");
@@ -1688,11 +1759,11 @@ namespace MindGarden.EditorTools
         }
 
         // 잎 재질: 투명한 부분을 잘라내고 바람에 흔들려요
-        private static Material LeafMat(string name, Shader shader, Texture2D groundLight)
+        private static Material LeafMat(string name, Shader shader, Texture2D groundLight, string save = null)
         {
             string tex = PlantArt + name + ".png";
             UseLeafImport(tex);
-            Material m = PlantMat(name, shader, AssetDatabase.LoadAssetAtPath<Texture2D>(tex), groundLight, 1f);
+            Material m = PlantMat(save ?? name, shader, AssetDatabase.LoadAssetAtPath<Texture2D>(tex), groundLight, 1f);
             Holes(m);
             m.SetFloat("_WindAmount", 1f);
             m.SetFloat("_Soft", 1f);
@@ -2155,11 +2226,11 @@ namespace MindGarden.EditorTools
         // 단계별 프리팹 4개를 만들고 식물 파일에 연결해요
         private static PlantData MakePlant(PlantKind kind, string file, string id, string displayName, string description,
                                            float sprout, float growing, float complete, int price,
-                                           string harvestId, string harvestName, Material mat, int starterSeeds = 0)
+                                           string harvestId, string harvestName, Material mat, int starterSeeds = 0, string look = "")
         {
             EnsureFolder("Assets", "Data");
             EnsureFolder("Assets/Data", "Plants");
-            string path = PlantDataFolder + "/Plant_" + file + ".asset";
+            string path = PlantDataFolder + "/Plant_" + file + look + ".asset";
             PlantData d = AssetDatabase.LoadAssetAtPath<PlantData>(path);
             if (d == null)
             {
@@ -2187,13 +2258,34 @@ namespace MindGarden.EditorTools
                     continue;
                 }
                 GameObject go = Place(model + ".fbx", null, "MG_Plant_" + file + "_" + (i + 1), Vector3.zero, 0f, mat);
-                d.stageModels[i] = PrefabUtility.SaveAsPrefabAsset(go, model + ".prefab");
+                d.stageModels[i] = PrefabUtility.SaveAsPrefabAsset(go, model + look + ".prefab");
                 Object.DestroyImmediate(go);
             }
-            d.seedIcon = IconSprite(PlantArt + "MG_Seed_" + file + ".png");
+            d.seedIcon = IconSprite(PlantArt + "MG_Seed_" + file + look + ".png");
             d.seedPicture = IconSprite(PlantArt + "Codex/MG_SeedPic_" + file + ".png");
-            d.stageSprites = Enumerable.Range(1, PlantData.StageCount).Select(n => IconSprite(PlantArt + "Codex/MG_Stage_" + file + "_" + n + ".png")).ToArray();
-            d.harvestIcon = d.IsHarvestable ? IconSprite(PlantArt + "MG_Harvest_" + file + ".png") : null;
+            d.stageSprites = Enumerable.Range(1, PlantData.StageCount).Select(n => IconSprite(PlantArt + "Codex/MG_Stage_" + file + look + "_" + n + ".png")).ToArray();
+            d.harvestIcon = d.IsHarvestable ? IconSprite(PlantArt + "MG_Harvest_" + file + look + ".png") : null;
+            EditorUtility.SetDirty(d);
+            return d;
+        }
+
+        // 특별한 식물: file 식물의 모델에 다른 재질을 입혀요
+        private static PlantData MakeRare(PlantKind kind, string file, string of, string id, string displayName, string description,
+                                          float sprout, float growing, float complete, int sunshine, string harvestName, Material mat,
+                                          RareWhen when, string hint, string found, string deep, string mid, string ray, string glow, int petals)
+        {
+            PlantData d = MakePlant(kind, file, id, displayName, description, sprout, growing, complete, 0, id, harvestName, mat, 0, "_Rare");
+            d.harvestSunshine = sunshine;
+            d.rareOf = of;
+            d.rareWhen = when;
+            d.rareHint = hint;
+            d.rareFound = found;
+            d.rareDeep = Hex(deep);
+            d.rareMid = Hex(mid);
+            d.rareRay = Hex(ray);
+            d.rareGlow = Hex(glow);
+            d.rarePetals = Enumerable.Range(1, petals).Select(n => IconSprite("Assets/Art/UI/Rare/MG_Rare_" + file + "_P" + n + ".png")).ToArray();
+            d.rareWreath = IconSprite("Assets/Art/UI/Rare/MG_Rare_" + file + "_Wreath.png");
             EditorUtility.SetDirty(d);
             return d;
         }

@@ -48,6 +48,17 @@ namespace MindGarden
         public bool taken;      // 주웠는지
     }
 
+    /// <summary>오늘 몽이의 부탁 하나</summary>
+    [Serializable]
+    public class WishSave
+    {
+        public string id;       // WishBook의 id
+        public int say;         // 몽이의 말 번호 (0~2)
+        public int count;       // 지금까지 한 횟수 (또는 초)
+        public bool done;       // 들어주고 햇살을 받았는지
+        public List<string> kinds = new List<string>();     // 서로 다른 것을 세는 부탁에서 이미 센 것
+    }
+
     /// <summary>저장 파일 하나에 들어가는 전체 진행 상황</summary>
     [Serializable]
     public class ProgressData
@@ -77,6 +88,13 @@ namespace MindGarden
         public bool roomTutorialDone;                         // 집 안 안내를 봤는지
         public List<string> takenGifts = new List<string>();  // 받은 정원지기의 선물 번호 (GiftBox). 두 번 받지 않게 남겨 둬요
         public string mongiGiftDay;                           // 몽이가 보답으로 씨앗을 준 날 (yyyy-MM-dd). 하루에 한 번이에요
+        public List<string> metRare = new List<string>();     // 만난 특별한 씨앗 (PlantData.id)
+        public int rareMisses;                                // 특별한 씨앗 없이 거둔 횟수
+        public string wishDay;                                // 아래 부탁을 정한 날 (yyyy-MM-dd)
+        public List<WishSave> wishes = new List<WishSave>();  // 오늘 몽이의 부탁
+        public List<string> wishSeen = new List<string>();    // 요즘 나온 부탁 ("yyyy-MM-dd id"). 일주일이 지나면 지워요
+        public bool wishFresh;                                // 새 부탁을 아직 안 봤는지
+        public int wishSets;                                  // 하루 부탁 셋을 모두 들어준 날 수
         public string findDay;                                // 아래 물건을 놓은 날 (yyyy-MM-dd)
         public List<FindSave> finds = new List<FindSave>();   // 오늘 산책길에 놓인 물건
     }

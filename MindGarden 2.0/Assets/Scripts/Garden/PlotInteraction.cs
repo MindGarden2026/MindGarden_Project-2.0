@@ -32,6 +32,7 @@ namespace MindGarden
         [SerializeField] private MeadowController walk;
         [SerializeField] private VisitController visit;
         [SerializeField] private Mailbox mailbox;
+        [SerializeField] private RareSeedUI rare;
         [Tooltip("나무 아래 벤치")]
         [SerializeField] private WalkRest bench;
         [Tooltip("밭 가운데에서 이만큼 떨어져 서요 (미터)")]
@@ -178,6 +179,7 @@ namespace MindGarden
             List<string> names = new List<string>();
             List<int> amounts = new List<int>();
             int sun = 0, seeds = 0;
+            List<PlantData> found = new List<PlantData>();
             foreach (GardenPlants.HarvestResult r in got)
             {
                 int i = names.IndexOf(r.itemName);
@@ -185,11 +187,14 @@ namespace MindGarden
                 else amounts[i] += r.amount;
                 sun += r.sunshine;
                 seeds += r.seeds;
+                if (r.rare == null) continue;
+                found.Add(r.rare);
+                if (r.rareFirst) rare.Open(r.rare, at[Mathf.Min(found.Count, at.Count) - 1], false, at.Count * step + 0.35f);
             }
             string text = names[0] + " " + amounts[0] + "개";
             if (names.Count == 2) text += ", " + names[1] + " " + amounts[1] + "개";
             else if (names.Count > 2) text = names[0] + " 등 " + names.Count + "가지를";
-            picker.Toast(text + (names.Count > 2 ? " 거뒀어요!" : " 수확!") + "\n햇살 +" + sun + ", 씨앗 +" + seeds);
+            picker.Toast(text + (names.Count > 2 ? " 거뒀어요!" : " 수확!") + "\n햇살 +" + sun + ", 씨앗 +" + seeds + (found.Count == 0 ? "" : found.Count == 1 ? "\n" + found[0].displayName + " 씨앗도 나왔어요!" : "\n특별한 씨앗도 " + found.Count + "개 나왔어요!"));
         }
 
         private void WaterThirsty()
@@ -439,7 +444,10 @@ namespace MindGarden
             if (!plants.TryHarvest(plot, out r)) return;
             Remember(plot, plant);
             fx.Sparkle(center + Vector3.up * 0.45f, 30, new Color(1f, 0.86f, 0.36f, 1f));
-            picker.Toast(r.itemName + " " + r.amount + "개 수확! 햇살 +" + r.sunshine + ", 씨앗 +" + r.seeds + (r.bonusSeed ? " (덤!)" : ""));
+            picker.Toast(r.itemName + " " + r.amount + "개 수확! 햇살 +" + r.sunshine + ", 씨앗 +" + r.seeds + (r.bonusSeed ? " (덤!)" : "") + (r.rare != null ? "\n" + r.rare.displayName + " 씨앗도 나왔어요!" : ""));
+            if (r.rare == null) return;
+            fx.Sparkle(center + Vector3.up * 0.5f, 40, r.rare.rareGlow);
+            if (r.rareFirst) rare.Open(r.rare, center, plant.id == r.rare.rareOf, 0.35f);
         }
     }
 }

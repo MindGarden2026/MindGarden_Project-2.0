@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a1f0c80ff9aff448f178c4d0b313fc, type: 3}
+  m_Name: Plant_Radish_Rare
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PlantData
+  id: snow_radish
+  displayName: "\uB208\uAF43 \uBB34"
+  kind: 1
+  description: "\uB208 \uC18D\uC5D0\uC11C \uCC9C\uCC9C\uD788 \uC790\uB780 \uBB34\uC608\uC694. \uC78E\uC5D0 \uD558\uC580 \uC11C\uB9AC\uAC00 \uC549\uC558\uC5B4\uC694."
+  hoursToSprout: 2
+  hoursToGrowing: 6
+  hoursToComplete: 14
+  stageModels:
+  - {fileID: 3396090009735590789, guid: 7f02f5d51064d2742a63356071033608, type: 3}
+  - {fileID: 923711182715413280, guid: dc0b3acaecdbd0740954ee627e54d90f, type: 3}
+  - {fileID: 9075628825681230200, guid: 3b23af8d540fc944184d6a5f990fe699, type: 3}
+  - {fileID: 5310113825763145025, guid: 60bf51461ab83e64aa3315525e597c3f, type: 3}
+  stageSprites:
+  - {fileID: 21300000, guid: 9963b8e93525ceb4bb82f468e25efb85, type: 3}
+  - {fileID: 21300000, guid: 8289e5850776ce74bb86d492e87f29a9, type: 3}
+  - {fileID: 21300000, guid: 9e1569ccaa1e6084eb91553bac958d99, type: 3}
+  - {fileID: 21300000, guid: e7faa3771b0fcb0479a5343cd1310c25, type: 3}
+  stageScales:
+  - 0.3
+  - 0.5
+  - 0.85
+  - 1.15
+  stageColors:
+  - {r: 0.55, g: 0.4, b: 0.3, a: 1}
+  - {r: 0.65, g: 0.85, b: 0.5, a: 1}
+  - {r: 0.45, g: 0.75, b: 0.4, a: 1}
+  - {r: 1, g: 0.85, b: 0.3, a: 1}
+  seedIcon: {fileID: 21300000, guid: 479d4f38c1cbbf044876c4c4d451afb1, type: 3}
+  seedPicture: {fileID: 21300000, guid: 6504361aa56f49948b930f1228491d95, type: 3}
+  starterSeeds: 0
+  seedsReturned: 1
+  seedPrice: 0
+  harvestItemId: snow_radish
+  harvestItemName: "\uB208\uAF43 \uBB34"
+  harvestIcon: {fileID: 21300000, guid: 650f1295728164b46a0ed71f66bf5949, type: 3}
+  harvestSunshine: 8
+  harvestAmount: 1
+  rareOf: radish
+  rareWhen: 4
+  rareHint: "\uB208 \uC624\uB294 \uB0A0\uC5D0 \uBB34\uB97C \uAC70\uB450\uBA74\n\uD558\uC580 \uC11C\uB9AC \uC637\uC744 \uC785\uC740 \uBB34\uAC00 \uC788\uB300\uC694."
+  rareFound: "\uB208 \uB0B4\uB9AC\uB294 \uBC2D\uC5D0\uC11C \uCC3E\uC558\uC5B4\uC694"
+  rareDeep: {r: 0.13333334, g: 0.22745098, b: 0.47058824, a: 1}
+  rareMid: {r: 0.54901963, g: 0.7411765, b: 0.98039216, a: 1}
+  rareRay: {r: 0.8509804, g: 0.9490196, b: 1, a: 1}
+  rareGlow: {r: 0.92156863, g: 0.98039216, b: 1, a: 1}
+  rarePetals:
+  - {fileID: 21300000, guid: 4197c82bef459ce4b88df524798f0ea7, type: 3}
+  rareWreath: {fileID: 21300000, guid: 54d2f5e4f99abf5419ee6b10df674ece, type: 3}

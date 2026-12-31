@@ -9,6 +9,7 @@ namespace MindGarden
     //  - [친구들] 함께 지내 본 반려동물 종류만 보여요. 호감도는 여기 나오지 않아요.
     //  - [발견] 산책길에서 주워 본 물건만 보여요.
     //  - [물건] 가지고 있는 정원 가구, 방 가구, 꾸미기만 보여요.
+    //  - [특별한 식물] 씨앗을 만난 것만 보여요. 남은 것이 있으면 몽이가 어디서 만날지 귀띔해 줘요.
     //  - "다 모아야 한다"는 부담이 없도록 모은 개수(3/18), 완성 보상, 빈칸은 만들지 않아요. 만나면 조용히 생겨요.
     public class CodexUI : GardenUIBase
     {
@@ -85,29 +86,64 @@ namespace MindGarden
         private void FillPlants()
         {
             List<string> met = ProgressStore.Data.metPlants;
+            FillRare(met.Count > 0);
             for (int k = 0; k < KindNames.Length; k++)
             {
                 List<PlantData> list = new List<PlantData>();
                 foreach (PlantData p in plants.Types)
-                    if (p != null && (int)p.kind == k && met.Contains(p.id)) list.Add(p);
+                    if (p != null && !p.IsRare && (int)p.kind == k && met.Contains(p.id)) list.Add(p);
                 if (list.Count == 0) continue;
                 Header(KindNames[k]);
-                Grid(list.Count, 3, 304f, (i, size) =>
-                {
-                    PlantData p = list[i];
-                    Button b = MakeButton("Plant_" + p.id, page, null, disabledSprite, null, size);
-                    b.onClick.AddListener(() => ShowPlant(p));
-                    Fill(b.transform, p.GetSprite(PlantData.StageCount - 1), p.displayName, 76f, 200f, 38);
-                    return b.GetComponent<RectTransform>();
-                });
+                PlantGrid(list);
             }
+        }
+
+        private void PlantGrid(List<PlantData> list)
+        {
+            Grid(list.Count, 3, 304f, (i, size) =>
+            {
+                PlantData p = list[i];
+                Button b = MakeButton("Plant_" + p.id, page, null, disabledSprite, null, size);
+                b.onClick.AddListener(() => ShowPlant(p));
+                Fill(b.transform, p.GetSprite(PlantData.StageCount - 1), p.displayName, 76f, 200f, 38);
+                return b.GetComponent<RectTransform>();
+            });
+        }
+
+        [SerializeField] private Sprite mongiSprite;
+
+        // 만난 특별한 식물과, 아직 못 만난 것 하나의 귀띔 (날마다 바뀌어요)
+        private void FillRare(bool started)
+        {
+            if (!started) return;
+            List<PlantData> found = new List<PlantData>(), left = new List<PlantData>();
+            foreach (PlantData p in plants.Types) if (p != null && p.IsRare) (RareSeeds.Met(p) ? found : left).Add(p);
+            if (found.Count + left.Count == 0) return;
+            Header("특별한 식물");
+            if (found.Count > 0) PlantGrid(found);
+            if (left.Count == 0) return;
+            y -= found.Count > 0 ? 14f : 0f;
+            RectTransform card = NewRect("Hint", page);
+            TopRow(card, y, 160f, 0f);
+            y += 160f + Gap + 14f;
+            SetSliced(card.gameObject.AddComponent<Image>(), disabledSprite, 1.8f);
+            Image face = MakeImage("Mongi", card);
+            face.sprite = mongiSprite;
+            face.rectTransform.sizeDelta = new Vector2(112f, 112f);
+            Anchor(face.rectTransform, new Vector2(0f, 0.5f), new Vector2(34f, 3f));
+            Text t = MakeText("Text", card, 35, TextAnchor.MiddleLeft);
+            t.text = left[System.DateTime.Now.DayOfYear % left.Count].rareHint;
+            Fill(t.rectTransform);
+            t.rectTransform.offsetMin = new Vector2(172f, 18f);
+            t.rectTransform.offsetMax = new Vector2(-32f, -14f);
+            FitText(t, 24);
         }
 
         private void ShowPlant(PlantData p)
         {
             window.title.text = p.displayName;
             picture.sprite = p.GetSprite(PlantData.StageCount - 1);
-            facts.text = KindNames[(int)p.kind] + " · 자라는 데 약 " + Mathf.Max(1, Mathf.RoundToInt(p.hoursToComplete)) + "시간 · 햇살 " + p.HarvestSunshine;
+            facts.text = (p.IsRare ? "특별한 " : "") + KindNames[(int)p.kind] + " · 자라는 데 약 " + Mathf.Max(1, Mathf.RoundToInt(p.hoursToComplete)) + "시간 · 햇살 " + p.HarvestSunshine;
             about.text = p.description.Replace(". ", ".\n");     // 한 문장씩 줄을 바꿔요
             for (int i = 0; i < stages.Length; i++) stages[i].sprite = p.GetSprite(i);
             seedPicture.sprite = p.seedPicture != null ? p.seedPicture : p.GetSeedSprite();

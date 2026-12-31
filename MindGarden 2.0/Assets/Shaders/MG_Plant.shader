@@ -20,6 +20,7 @@ Shader "MindGarden/Plant"
         _Warm ("따뜻한 반사광 (집과 방)", Range(0, 1)) = 0
         [Enum(None, 0, Lamp, 1, Window, 2)] _GlowKind ("그림의 투명한 자리 (1 밤에 켜지는 등과 창문, 2 하늘이 보이는 방 창문)", Float) = 0
         _SnowTake ("눈이 쌓이는 정도 (캐릭터는 0)", Range(0, 1)) = 0
+        _NightGlow ("밤에 빛나는 푸른 꽃잎 (특별한 식물)", Range(0, 3)) = 0
         _Fade ("비쳐 보이기 (1 = 그대로)", Range(0, 1)) = 1
     }
     SubShader
@@ -49,6 +50,7 @@ Shader "MindGarden/Plant"
             half _Fade;
             half _GlowKind;
             half _SnowTake;
+            half _NightGlow;
         CBUFFER_END
 
         float4 _MG_WindDir;
@@ -152,6 +154,7 @@ Shader "MindGarden/Plant"
                 // 시간대 빛과 등불
                 MGSnow(c, base, n.y, i.positionWS, _SnowTake);
                 c = MGFog(MGDay(c, base, MGLamps(i.positionWS, n)), i.positionWS);
+                c += base * _NightGlow * _MG_Glow * saturate((base.b - base.g) * 4.0h);     // 푸른 꽃잎만. 잎과 줄기는 빛나지 않아요
                 half mark = 1.0h - tex.a;
                 half3 lampFace = half3(1.25, 0.80, 0.27) * (0.8h + 0.5h * dot(base, half3(0.3, 0.59, 0.11)));
                 c = lerp(c, lampFace, mark * _MG_Glow * (_GlowKind > 0.5h && _GlowKind < 1.5h ? 1.0h : 0.0h));

@@ -50,6 +50,9 @@ namespace MindGarden
         public event Action<PlantData> Planted;
         public event Action<int> Watered;
         public event Action<PlantData> Harvested;
+        /// <summary>밭 한 칸을 돌볼 때마다 (여러 칸이면 칸마다). 마지막 값은 처음 심어 보는 식물인지예요</summary>
+        public event Action<Care, PlantData, bool> Cared;
+        public enum Care { Plant, Water, Harvest }
 
         public static GardenPlants Instance { get; private set; }
         public Inventory Seeds { get; private set; }
@@ -219,11 +222,13 @@ namespace MindGarden
             ProgressData d = ProgressStore.Data;
             d.plots.RemoveAll(s => s == null || s.plotIndex == plot.index);
             d.plots.Add(new PlotSave { plotIndex = plot.index, plantId = plant.id });
-            if (!d.metPlants.Contains(plant.id))        // 도감에 처음 올라가요
+            bool first = !d.metPlants.Contains(plant.id);
+            if (first)        // 도감에 처음 올라가요
             {
                 d.metPlants.Add(plant.id);
                 AudioManager.Play(SfxId.Discover, 0.5f);
             }
+            if (Cared != null) Cared(Care.Plant, plant, first);
             return true;
         }
 
@@ -269,6 +274,7 @@ namespace MindGarden
         {
             v.save.nextWaterUnix = now + (long)(waterCooldownMinutes * 60f);
             v.save.growSeconds += waterBonusSeconds;
+            if (Cared != null) Cared(Care.Water, v.plant, false);
         }
 
         /// <summary>여러 밭에 한꺼번에 물을 줘요. 목마른 밭만 받아요. 받은 햇살을 돌려줘요.</summary>
@@ -322,6 +328,8 @@ namespace MindGarden
             public int sunshine;
             public int seeds;       // 돌려받은 씨앗 (덤 포함)
             public bool bonusSeed;
+            public PlantData rare;  // 함께 나온 특별한 씨앗 (없으면 null)
+            public bool rareFirst;  // 처음 만난 씨앗인지
         }
 
         /// <summary>거둬요. 수확물·씨앗·햇살을 받고 밭이 비어요.</summary>
@@ -372,6 +380,9 @@ namespace MindGarden
 
             Seeds.AddItem(p.harvestItemId, p.harvestAmount);
             Seeds.AddSeeds(p.id, result.seeds);
+            result.rare = RareSeeds.Roll(plantTypes, p);
+            if (result.rare != null) result.rareFirst = RareSeeds.Keep(Seeds, result.rare);
+            if (Cared != null) Cared(Care.Harvest, p, false);
 
             views.Remove(plot.index);
             ProgressStore.Data.plots.Remove(v.save);
@@ -489,6 +500,7 @@ namespace MindGarden
         // 누가 밭을 밟고 지나가면 식물이 옆으로 비켜 기울었다가 다시 서요. 상하지는 않아요
         private void LateUpdate()
         {
+            Shine();
             float ease = 1f - Mathf.Exp(-9f * Time.deltaTime);
             foreach (KeyValuePair<int, View> kv in views)
             {
@@ -505,6 +517,29 @@ namespace MindGarden
         }
 
         private const float LeanReach = 0.46f;
+
+        // ---------- 특별한 식물의 반짝임 ----------
+
+        [Tooltip("반짝이")]
+        [SerializeField] private GardenFx fx;
+        private float shineTimer;
+
+        // 다 자란 특별한 식물에서 가끔 작은 빛이 올라와요
+        private void Shine()
+        {
+            shineTimer -= Time.deltaTime;
+            if (shineTimer > 0f || fx == null || Accessibility.ReduceMotion || MeadowController.Active) return;
+            shineTimer = UnityEngine.Random.Range(0.5f, 0.9f);
+            int most = 0;
+            View pick = null;
+            foreach (KeyValuePair<int, View> kv in views)
+            {
+                View v = kv.Value;
+                if (!v.plant.IsRare || v.stage < PlantData.StageCount - 1 || v.root == null) continue;
+                if (UnityEngine.Random.Range(0, ++most) == 0) pick = v;
+            }
+            if (pick != null) fx.Sparkle(pick.root.position + Vector3.up * UnityEngine.Random.Range(0.2f, 0.5f), 3, Color.Lerp(pick.plant.rareGlow, Color.white, 0.4f));
+        }
 
         private void Show(View v, int stage, bool pop)
         {

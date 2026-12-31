@@ -17,6 +17,9 @@ namespace MindGarden
     /// <summary>씨앗 가게·고르기 창·도감에서 나누는 종류 (저장 순서라 가운데에 끼워 넣지 마세요)</summary>
     public enum PlantKind { Flower, Crop, Tree }
 
+    /// <summary>특별한 식물의 씨앗을 만날 수 있는 때 (저장 순서라 가운데에 끼워 넣지 마세요)</summary>
+    public enum RareWhen { Always, Night, Dawn, Rain, Snow, Sunny }
+
     [CreateAssetMenu(fileName = "Plant", menuName = "MindGarden/Plant Data")]
     public class PlantData : ScriptableObject
     {
@@ -67,6 +70,22 @@ namespace MindGarden
         public int harvestSunshine = 0;          // 거둘 때 받는 햇살 (0이면 자라는 시간에 맞춰 저절로: 3시간에 1)
         public int harvestAmount = 1;            // 한 번 수확할 때 얻는 수
 
+        [Header("특별한 식물 (거둘 때 드물게 나오는 씨앗. 보통 식물은 비워 두세요)")]
+        [Tooltip("어떤 식물을 거둘 때 나오는지 (그 식물의 id)")]
+        public string rareOf = "";
+        public RareWhen rareWhen = RareWhen.Always;
+        [TextArea(1, 2), Tooltip("도감에서 몽이가 해 주는 귀띔")]
+        public string rareHint = "";
+        [Tooltip("찾았을 때 이름 아래의 한 줄")]
+        public string rareFound = "";
+        [Tooltip("찾은 화면의 색: 바탕, 가운데 번짐, 빛줄기, 빛")]
+        public Color rareDeep = Color.black, rareMid = Color.gray, rareRay = Color.white, rareGlow = Color.white;
+        public Sprite[] rarePetals = new Sprite[0];
+        public Sprite rareWreath;
+
+        /// <summary>특별한 식물인지. 가게에서 팔지 않고, 거두다가 드물게 씨앗이 나와요</summary>
+        public bool IsRare { get { return !string.IsNullOrEmpty(rareOf); } }
+
         /// <summary>수확할 수 있는 식물인지</summary>
         public bool IsHarvestable { get { return !string.IsNullOrEmpty(harvestItemId); } }
 
@@ -74,7 +93,7 @@ namespace MindGarden
         public int HarvestSunshine { get { return harvestSunshine > 0 ? harvestSunshine : Mathf.Max(2, Mathf.RoundToInt(hoursToComplete / 3f)); } }
 
         /// <summary>수확물 하나를 이웃에게 나눌 때 받는 햇살</summary>
-        public int ShareSunshine { get { return Mathf.Max(1, Mathf.CeilToInt(hoursToComplete / 12f)); } }
+        public int ShareSunshine { get { return Mathf.Max(1, Mathf.CeilToInt(hoursToComplete / 12f)) * (IsRare ? 2 : 1); } }
 
         /// <summary>씨앗 아이콘 (없으면 완성 단계 이미지)</summary>
         public Sprite GetSeedSprite() { return seedIcon != null ? seedIcon : GetSprite(StageCount - 1); }

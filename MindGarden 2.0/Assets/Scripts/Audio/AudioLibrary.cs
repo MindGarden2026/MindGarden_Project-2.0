@@ -57,6 +57,9 @@ namespace MindGarden
         BreathEnd,
         StepSand,   // 발소리: 모래사장
         Shutter,    // 사진을 찍을 때
+        RareRise,   // 특별한 씨앗의 빛이 떠오를 때
+        RareOpen,   // 특별한 씨앗이 나타날 때
+        Wish,       // 몽이의 부탁을 다 들어줬을 때
     }
 
     [Serializable]

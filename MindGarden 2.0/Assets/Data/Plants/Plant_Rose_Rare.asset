@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a1f0c80ff9aff448f178c4d0b313fc, type: 3}
+  m_Name: Plant_Rose_Rare
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PlantData
+  id: moon_rose
+  displayName: "\uB2EC\uBE5B \uC7A5\uBBF8"
+  kind: 0
+  description: "\uB2EC\uBE5B\uC744 \uBA38\uAE08\uACE0 \uD53C\uC5B4\uC694. \uBC24\uC774\uBA74 \uAF43\uC78E\uC774 \uC740\uC740\uD558\uAC8C \uBE5B\uB098\uC694."
+  hoursToSprout: 3
+  hoursToGrowing: 9
+  hoursToComplete: 20
+  stageModels:
+  - {fileID: 4475843658792196239, guid: d60dfeb1e2744954596500970715569c, type: 3}
+  - {fileID: 1406659974341532611, guid: 1b05f6ee11e7f4b489cee6ea9c643c22, type: 3}
+  - {fileID: 4107308688373041247, guid: 4bf16b9072f7f6f4e9815b1ea1b9f0df, type: 3}
+  - {fileID: 4129644751649502523, guid: dc9ab05a548ef264cb18910b6001bab2, type: 3}
+  stageSprites:
+  - {fileID: 21300000, guid: 7a042f39e56399045b9d34265c0e9307, type: 3}
+  - {fileID: 21300000, guid: 34b1f5a4e316459458add9d308fca174, type: 3}
+  - {fileID: 21300000, guid: 71d890db7474ce74e9cb39da5ed4a90b, type: 3}
+  - {fileID: 21300000, guid: bdd1300ef1bc3ae4bb2b5043dd92643f, type: 3}
+  stageScales:
+  - 0.3
+  - 0.5
+  - 0.85
+  - 1.15
+  stageColors:
+  - {r: 0.55, g: 0.4, b: 0.3, a: 1}
+  - {r: 0.65, g: 0.85, b: 0.5, a: 1}
+  - {r: 0.45, g: 0.75, b: 0.4, a: 1}
+  - {r: 1, g: 0.85, b: 0.3, a: 1}
+  seedIcon: {fileID: 21300000, guid: 06c143eb96b676e4e8a67c06e1dcab3e, type: 3}
+  seedPicture: {fileID: 21300000, guid: 03917ddcea4b4184686f8e50699e6dca, type: 3}
+  starterSeeds: 0
+  seedsReturned: 1
+  seedPrice: 0
+  harvestItemId: moon_rose
+  harvestItemName: "\uB2EC\uBE5B \uC7A5\uBBF8 \uAF43"
+  harvestIcon: {fileID: 21300000, guid: d148051bc96d07740bb427f19fc3ec56, type: 3}
+  harvestSunshine: 11
+  harvestAmount: 1
+  rareOf: rose
+  rareWhen: 1
+  rareHint: "\uBC24\uC5D0 \uC7A5\uBBF8\uB97C \uAC70\uB450\uBA74\n\uB2EC\uBE5B\uC744 \uBA38\uAE08\uC740 \uAF43\uC744 \uB9CC\uB09C\uB300\uC694."
+  rareFound: "\uBC24\uC5D0 \uD540 \uC7A5\uBBF8 \uC0AC\uC774\uC5D0\uC11C \uCC3E\uC558\uC5B4\uC694"
+  rareDeep: {r: 0.07058824, g: 0.0627451, b: 0.25882354, a: 1}
+  rareMid: {r: 0.4509804, g: 0.38039216, b: 0.8509804, a: 1}
+  rareRay: {r: 0.8, g: 0.81960785, b: 1, a: 1}
+  rareGlow: {r: 0.85882354, g: 0.8784314, b: 1, a: 1}
+  rarePetals:
+  - {fileID: 21300000, guid: 50c5d6a5401561f4e8d4827d47ac4776, type: 3}
+  - {fileID: 21300000, guid: 30e3bd9cc9d8bcb41a8a6687af401b22, type: 3}
+  rareWreath: {fileID: 21300000, guid: c5ed1d9d91f7191478b3a0b7ffd0de7d, type: 3}

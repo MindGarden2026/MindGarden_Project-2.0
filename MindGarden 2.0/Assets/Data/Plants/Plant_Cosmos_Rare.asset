@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a1f0c80ff9aff448f178c4d0b313fc, type: 3}
+  m_Name: Plant_Cosmos_Rare
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PlantData
+  id: star_cosmos
+  displayName: "\uBCC4\uBE5B \uCF54\uC2A4\uBAA8\uC2A4"
+  kind: 0
+  description: "\uAF43\uC78E\uB9C8\uB2E4 \uBCC4\uC774 \uBC15\uD600 \uC788\uC5B4\uC694. \uBC24\uD558\uB298\uC744 \uC815\uC6D0\uC5D0 \uC62E\uACA8 \uC628 \uAC83 \uAC19\uC544\uC694."
+  hoursToSprout: 1
+  hoursToGrowing: 4
+  hoursToComplete: 8
+  stageModels:
+  - {fileID: 6164437015407976027, guid: f871faf9de7892140ad76086557cac05, type: 3}
+  - {fileID: 7475243937772291303, guid: 6061ee99c38d0824ab30e68ba447a9c8, type: 3}
+  - {fileID: 8292969973703752629, guid: 8bd350eae1711c44e8cfc0e97adc9d1c, type: 3}
+  - {fileID: 1419173223152997745, guid: fe234607cffa4924286db2adc6de33d3, type: 3}
+  stageSprites:
+  - {fileID: 21300000, guid: a5d4d530d6c2536449111eb9d18897e9, type: 3}
+  - {fileID: 21300000, guid: 598f8df5f1d077d4a924b6ae1a58a097, type: 3}
+  - {fileID: 21300000, guid: bf0740e00820f5445bfdee8f2c968197, type: 3}
+  - {fileID: 21300000, guid: 86b24be0b0f6f8940a6ff02dbdf875fa, type: 3}
+  stageScales:
+  - 0.3
+  - 0.5
+  - 0.85
+  - 1.15
+  stageColors:
+  - {r: 0.55, g: 0.4, b: 0.3, a: 1}
+  - {r: 0.65, g: 0.85, b: 0.5, a: 1}
+  - {r: 0.45, g: 0.75, b: 0.4, a: 1}
+  - {r: 1, g: 0.85, b: 0.3, a: 1}
+  seedIcon: {fileID: 21300000, guid: 47ea512956f0c0041a7a57cc0b8fe04c, type: 3}
+  seedPicture: {fileID: 21300000, guid: 1cdafe1d5a8255b44bf84b1034c75e9e, type: 3}
+  starterSeeds: 0
+  seedsReturned: 1
+  seedPrice: 0
+  harvestItemId: star_cosmos
+  harvestItemName: "\uBCC4\uBE5B \uCF54\uC2A4\uBAA8\uC2A4 \uAF43"
+  harvestIcon: {fileID: 21300000, guid: 7e3518ba993c2e54d9b9a32c712640c8, type: 3}
+  harvestSunshine: 5
+  harvestAmount: 1
+  rareOf: cosmos
+  rareWhen: 1
+  rareHint: "\uBC24\uC5D0 \uCF54\uC2A4\uBAA8\uC2A4\uB97C \uAC70\uB450\uBA74\n\uBCC4\uC774 \uBC15\uD78C \uAF43\uC774 \uB098\uC628\uB2E4\uB358\uB370\uC694?"
+  rareFound: "\uBC24\uC5D0 \uD540 \uCF54\uC2A4\uBAA8\uC2A4 \uC0AC\uC774\uC5D0\uC11C \uCC3E\uC558\uC5B4\uC694"
+  rareDeep: {r: 0.047058824, g: 0.05490196, b: 0.22745098, a: 1}
+  rareMid: {r: 0.29803923, g: 0.36078432, b: 0.85882354, a: 1}
+  rareRay: {r: 0.69803923, g: 0.7607843, b: 1, a: 1}
+  rareGlow: {r: 0.8, g: 0.8392157, b: 1, a: 1}
+  rarePetals:
+  - {fileID: 21300000, guid: 0261b07c6f102b5468db099ef315a5c9, type: 3}
+  - {fileID: 21300000, guid: 46ee2d325e52f4e4a8d95559b97a2c37, type: 3}
+  rareWreath: {fileID: 21300000, guid: 0ef9679f3c29d4544a5d03334e5dd27d, type: 3}

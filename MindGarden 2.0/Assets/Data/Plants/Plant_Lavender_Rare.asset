@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a1f0c80ff9aff448f178c4d0b313fc, type: 3}
+  m_Name: Plant_Lavender_Rare
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PlantData
+  id: white_lavender
+  displayName: "\uD558\uC580 \uB77C\uBCA4\uB354"
+  kind: 0
+  description: "\uB208\uC774 \uC628 \uB4EF \uD558\uC580 \uC774\uC0AD\uC774\uC5D0\uC694. \uD5A5\uAE30\uB294 \uC870\uAE08 \uB354 \uB2EC\uCF64\uD574\uC694."
+  hoursToSprout: 2
+  hoursToGrowing: 6
+  hoursToComplete: 12
+  stageModels:
+  - {fileID: 3981275993160511962, guid: 96a2381adca679b4da733b4d0969c1fa, type: 3}
+  - {fileID: 7993205542935948999, guid: 486a7bd1eb18fb24fbbf063b562b45e7, type: 3}
+  - {fileID: 4263970184440044916, guid: 7edf75fd048c2d346872413f83cf344c, type: 3}
+  - {fileID: 6229170701645465161, guid: 99b843f58c6e3aa40b94918f2d54182e, type: 3}
+  stageSprites:
+  - {fileID: 21300000, guid: 7d609450e9cd72046830ee70373f5576, type: 3}
+  - {fileID: 21300000, guid: ddf038ab8f7f570409d1aad720b0182c, type: 3}
+  - {fileID: 21300000, guid: 34671916b8ac45a47ac64514d84f39c9, type: 3}
+  - {fileID: 21300000, guid: e4a24dab4f8e48b4eba596a20941bbc3, type: 3}
+  stageScales:
+  - 0.3
+  - 0.5
+  - 0.85
+  - 1.15
+  stageColors:
+  - {r: 0.55, g: 0.4, b: 0.3, a: 1}
+  - {r: 0.65, g: 0.85, b: 0.5, a: 1}
+  - {r: 0.45, g: 0.75, b: 0.4, a: 1}
+  - {r: 1, g: 0.85, b: 0.3, a: 1}
+  seedIcon: {fileID: 21300000, guid: be3956d5e829a6a45ba15860ada8102f, type: 3}
+  seedPicture: {fileID: 21300000, guid: 4c840e3c1bf7f4549a8c9c1e6e76e0a9, type: 3}
+  starterSeeds: 0
+  seedsReturned: 1
+  seedPrice: 0
+  harvestItemId: white_lavender
+  harvestItemName: "\uD558\uC580 \uB77C\uBCA4\uB354 \uB2E4\uBC1C"
+  harvestIcon: {fileID: 21300000, guid: f2312b8c058537f4e8a7d9a4d9179efc, type: 3}
+  harvestSunshine: 7
+  harvestAmount: 1
+  rareOf: lavender
+  rareWhen: 0
+  rareHint: "\uB77C\uBCA4\uB354\uAC00 \uD558\uC597\uAC8C \uD53C\uBA74\n\uD5A5\uC774 \uB354 \uB2EC\uB2E4\uB358\uB370\uC694?"
+  rareFound: "\uB77C\uBCA4\uB354\uB97C \uAC70\uB450\uB2E4\uAC00 \uCC3E\uC558\uC5B4\uC694"
+  rareDeep: {r: 0.2509804, g: 0.21960784, b: 0.40784314, a: 1}
+  rareMid: {r: 0.72156864, g: 0.65882355, b: 0.8784314, a: 1}
+  rareRay: {r: 1, g: 0.9490196, b: 0.85882354, a: 1}
+  rareGlow: {r: 1, g: 0.96862745, b: 0.9019608, a: 1}
+  rarePetals:
+  - {fileID: 21300000, guid: f9196684218bffd40a6909c7c7bdd12c, type: 3}
+  rareWreath: {fileID: 21300000, guid: 9b63e4c05c37c844e9f454545e8b77b6, type: 3}

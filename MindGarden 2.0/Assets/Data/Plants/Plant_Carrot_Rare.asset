@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a1f0c80ff9aff448f178c4d0b313fc, type: 3}
+  m_Name: Plant_Carrot_Rare
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PlantData
+  id: purple_carrot
+  displayName: "\uBCF4\uB77C \uB2F9\uADFC"
+  kind: 1
+  description: "\uC544\uC8FC \uBA3C \uC61B\uB0A0 \uB2F9\uADFC\uC740 \uBCF4\uB77C\uC0C9\uC774\uC5C8\uB300\uC694. \uC61B\uB0A0 \uB2F9\uADFC\uC774 \uB180\uB7EC \uC654\uC5B4\uC694."
+  hoursToSprout: 1
+  hoursToGrowing: 5
+  hoursToComplete: 10
+  stageModels:
+  - {fileID: 3480470052874434015, guid: 403128c9b303d99428197f45ca753cc0, type: 3}
+  - {fileID: 6196578661238471004, guid: 2d59450ac033ef549a63dd7a4bc2d887, type: 3}
+  - {fileID: 7822316354044634970, guid: 557a2dbf9c65eb648b3bb93b0695b14b, type: 3}
+  - {fileID: 3114129246018764225, guid: fc706817e78abd24283fd136f714401e, type: 3}
+  stageSprites:
+  - {fileID: 21300000, guid: 692d65134fda091499db38935311d896, type: 3}
+  - {fileID: 21300000, guid: 15c385fa11c214d448dddb222b3a35c5, type: 3}
+  - {fileID: 21300000, guid: 6e1377cb1bbf05b429423c236c596efe, type: 3}
+  - {fileID: 21300000, guid: fcd5f2b50022c6d4f8ca5ab3a841e4dd, type: 3}
+  stageScales:
+  - 0.3
+  - 0.5
+  - 0.85
+  - 1.15
+  stageColors:
+  - {r: 0.55, g: 0.4, b: 0.3, a: 1}
+  - {r: 0.65, g: 0.85, b: 0.5, a: 1}
+  - {r: 0.45, g: 0.75, b: 0.4, a: 1}
+  - {r: 1, g: 0.85, b: 0.3, a: 1}
+  seedIcon: {fileID: 21300000, guid: b8a8bb6dd8ac87a4489c89283b28196f, type: 3}
+  seedPicture: {fileID: 21300000, guid: a258d831fd1887b4299ca0c5728ead53, type: 3}
+  starterSeeds: 0
+  seedsReturned: 1
+  seedPrice: 0
+  harvestItemId: purple_carrot
+  harvestItemName: "\uBCF4\uB77C \uB2F9\uADFC"
+  harvestIcon: {fileID: 21300000, guid: a8ca4bdc2f8512c4985f0617f98a40da, type: 3}
+  harvestSunshine: 5
+  harvestAmount: 1
+  rareOf: carrot
+  rareWhen: 0
+  rareHint: "\uC61B\uB0A0 \uB2F9\uADFC\uC740 \uBCF4\uB77C\uC0C9\uC774\uC5C8\uB300\uC694.\n\uC9C0\uAE08\uB3C4 \uAC00\uB054 \uB098\uC628\uB2E4\uB358\uB370\uC694?"
+  rareFound: "\uB2F9\uADFC\uC744 \uAC70\uB450\uB2E4\uAC00 \uCC3E\uC558\uC5B4\uC694"
+  rareDeep: {r: 0.19607843, g: 0.07058824, b: 0.32941177, a: 1}
+  rareMid: {r: 0.6, g: 0.34117648, b: 0.85882354, a: 1}
+  rareRay: {r: 0.9019608, g: 0.7411765, b: 1, a: 1}
+  rareGlow: {r: 0.92941177, g: 0.81960785, b: 1, a: 1}
+  rarePetals:
+  - {fileID: 21300000, guid: 8fadc89159438b742a7c63beb71d036f, type: 3}
+  rareWreath: {fileID: 21300000, guid: 2ac47297b507b1d4488f79f871dacffb, type: 3}

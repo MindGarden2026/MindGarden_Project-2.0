@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a1f0c80ff9aff448f178c4d0b313fc, type: 3}
+  m_Name: Plant_Tulip_Rare
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PlantData
+  id: sky_tulip
+  displayName: "\uD558\uB298 \uD2A4\uB9BD"
+  kind: 0
+  description: "\uD558\uB298 \uD55C \uC870\uAC01\uC774 \uAF43\uC774 \uB410\uB098 \uBD10\uC694. \uB9D1\uC740 \uB0A0\uC5D0\uB294 \uC5B4\uB514\uAE4C\uC9C0\uAC00 \uD558\uB298\uC778\uC9C0 \uD5F7\uAC08\uB824\uC694."
+  hoursToSprout: 0.5
+  hoursToGrowing: 2
+  hoursToComplete: 4
+  stageModels:
+  - {fileID: 8296820275660221661, guid: 558590cd0dbdb3f4581cd69f6a0b0d3e, type: 3}
+  - {fileID: 9209298781179173025, guid: 01d0040c1d20142409cb21cbcbfce2dc, type: 3}
+  - {fileID: 535243911063264575, guid: c6c299bd797068549b94154ce12f69be, type: 3}
+  - {fileID: 7447943576898023730, guid: 1afa9dc45676d90409347656c991ac7c, type: 3}
+  stageSprites:
+  - {fileID: 21300000, guid: c5e9ed694e6a7c148b39c53cfc3a7257, type: 3}
+  - {fileID: 21300000, guid: 00ddd404f9493174d9f468a88fa18ce9, type: 3}
+  - {fileID: 21300000, guid: be78138735a9ac54e95a4f8e95ff6f25, type: 3}
+  - {fileID: 21300000, guid: e1c132fbd8774734cb060be22eb3cc7e, type: 3}
+  stageScales:
+  - 0.3
+  - 0.5
+  - 0.85
+  - 1.15
+  stageColors:
+  - {r: 0.55, g: 0.4, b: 0.3, a: 1}
+  - {r: 0.65, g: 0.85, b: 0.5, a: 1}
+  - {r: 0.45, g: 0.75, b: 0.4, a: 1}
+  - {r: 1, g: 0.85, b: 0.3, a: 1}
+  seedIcon: {fileID: 21300000, guid: e2c6235932bb66c4ea4873d2c0dcfeca, type: 3}
+  seedPicture: {fileID: 21300000, guid: 799d084ac7618be43a83ec979774c745, type: 3}
+  starterSeeds: 0
+  seedsReturned: 1
+  seedPrice: 0
+  harvestItemId: sky_tulip
+  harvestItemName: "\uD558\uB298 \uD2A4\uB9BD \uAF43"
+  harvestIcon: {fileID: 21300000, guid: 526e79518390b2546bc3fcfcd6a53445, type: 3}
+  harvestSunshine: 4
+  harvestAmount: 1
+  rareOf: tulip
+  rareWhen: 0
+  rareHint: "\uD2A4\uB9BD\uC744 \uAC70\uB450\uB2E4 \uBCF4\uBA74\n\uD558\uB298\uC744 \uB2EE\uC740 \uAF43\uC744 \uB9CC\uB09C\uB300\uC694."
+  rareFound: "\uD2A4\uB9BD\uC744 \uAC70\uB450\uB2E4\uAC00 \uCC3E\uC558\uC5B4\uC694"
+  rareDeep: {r: 0.08627451, g: 0.15686275, b: 0.3764706, a: 1}
+  rareMid: {r: 0.32156864, g: 0.54901963, b: 0.9490196, a: 1}
+  rareRay: {r: 0.69803923, g: 0.8784314, b: 1, a: 1}
+  rareGlow: {r: 0.7490196, g: 0.92156863, b: 1, a: 1}
+  rarePetals:
+  - {fileID: 21300000, guid: 117fe13b859135244a9b0659a8de4bb3, type: 3}
+  - {fileID: 21300000, guid: beeed453d09e9b5409a4d86938705f9b, type: 3}
+  - {fileID: 21300000, guid: 7e635c35a8005c9418c8225302754a00, type: 3}
+  rareWreath: {fileID: 21300000, guid: 144e4dcea82166442a2eb84093537a5d, type: 3}

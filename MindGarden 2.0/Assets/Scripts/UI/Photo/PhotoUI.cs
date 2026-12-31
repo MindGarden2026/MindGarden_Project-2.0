@@ -286,6 +286,14 @@ namespace MindGarden
         {
             busy = true;
             AudioManager.Play(SfxId.Shutter);
+            WishNotes.Tell("photo");
+            if (RareSeeds.IsNight) WishNotes.Tell("photo_night");
+            else if (TimeOfDay.Hour >= 17f) WishNotes.Tell("photo_dusk");
+            if (MeadowController.Active)
+            {
+                WishNotes.Tell("photo_walk");
+                if (MeadowController.Instance.SeaDistance < 13f) WishNotes.Tell("photo_sea");
+            }
             flash.color = Light;
             flash.gameObject.SetActive(true);
 

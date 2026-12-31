@@ -163,7 +163,7 @@ namespace MindGarden
             List<PlantData> all = new List<PlantData>(), fresh = new List<PlantData>();
             foreach (PlantData p in plants.Types)
             {
-                if (p == null || !p.IsHarvestable) continue;
+                if (p == null || !p.IsHarvestable || p.IsRare) continue;      // 특별한 씨앗은 거둘 때와 부탁의 답례로만
                 all.Add(p);
                 if (!ProgressStore.Data.metPlants.Contains(p.id)) fresh.Add(p);
             }

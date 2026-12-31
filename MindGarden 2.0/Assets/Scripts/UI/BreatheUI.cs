@@ -269,6 +269,7 @@ namespace MindGarden
                 Wind(0.35f, 1.5f);
                 rising = true;
                 AudioManager.Play(SfxId.BreathEnd);
+                WishNotes.Tell("breathe");
                 float from = flower.alpha;
                 for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 3.8f) { flower.alpha = from * (1f - Mathf.Clamp01(t * 2f)); yield return null; }
             }

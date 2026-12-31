@@ -309,6 +309,7 @@ namespace MindGarden
             p.Entry.treatDay = Today;
             int reward = Closer(p.Entry, Loves(p.Definition.id, itemId) ? catalog.favoriteGain : catalog.treatGain);
             Enjoy(p);
+            WishNotes.Tell("treat");
             return reward;
         }
     }

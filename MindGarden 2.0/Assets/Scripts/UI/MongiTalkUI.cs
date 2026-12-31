@@ -58,6 +58,9 @@ namespace MindGarden
 
         protected override int SortingOrder { get { return 4; } }
 
+        /// <summary>말풍선이 떠 있는지 (부탁 클로버가 비켜 줘요)</summary>
+        public bool Talking { get { return showing != null || fade != null && fade.alpha > 0f; } }
+
         // 창이 열려 있거나 밭을 옮기는 중에는 말하지 않아요
         private bool Quiet { get { return AnyWindowOpen || Hidden || TutorialState.Running || (editor != null && editor.IsBusy) || (home != null && home.Decorating); } }
 

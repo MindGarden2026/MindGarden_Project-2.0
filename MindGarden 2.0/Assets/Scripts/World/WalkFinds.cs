@@ -274,7 +274,7 @@ namespace MindGarden
             if (info.id == Seedbag)
             {
                 List<PlantData> kinds = new List<PlantData>();
-                foreach (PlantData p in plants.Types) if (p != null) kinds.Add(p);
+                foreach (PlantData p in plants.Types) if (p != null && !p.IsRare) kinds.Add(p);
                 if (kinds.Count > 0)
                 {
                     PlantData p = kinds[UnityEngine.Random.Range(0, kinds.Count)];

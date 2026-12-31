@@ -28,6 +28,7 @@ namespace MindGarden
             StopAllCoroutines();
             StartCoroutine(Fade(0f, 1f));
             AudioManager.Play(SfxId.Card);
+            WishNotes.Tell("card");
         }
 
         private void Close()

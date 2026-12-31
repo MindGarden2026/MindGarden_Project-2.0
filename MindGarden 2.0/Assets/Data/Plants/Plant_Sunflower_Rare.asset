@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a1f0c80ff9aff448f178c4d0b313fc, type: 3}
+  m_Name: Plant_Sunflower_Rare
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PlantData
+  id: sun_sunflower
+  displayName: "\uD587\uB2D8 \uD574\uBC14\uB77C\uAE30"
+  kind: 0
+  description: "\uB178\uC744\uCC98\uB7FC \uBD89\uC740 \uAF43\uC78E\uC744 \uB458\uB800\uC5B4\uC694. \uD750\uB9B0 \uB0A0\uC5D0\uB3C4 \uD574\uAC00 \uB72C \uAC83 \uAC19\uC544\uC694."
+  hoursToSprout: 2
+  hoursToGrowing: 8
+  hoursToComplete: 18
+  stageModels:
+  - {fileID: 4478138205149180044, guid: 6b197cbd0e04d8c4ea7023837b32b7f1, type: 3}
+  - {fileID: 1460188469971232898, guid: c4b41d997145c6143b0fadc46c88072f, type: 3}
+  - {fileID: 3418306159876776732, guid: b5539ac6da0610643b23cca19e1d0222, type: 3}
+  - {fileID: 6746276251180698831, guid: b3d12c08f9b88354d98d637e725aa113, type: 3}
+  stageSprites:
+  - {fileID: 21300000, guid: dfd6f16c4cf83b045a4eed96481cbbbd, type: 3}
+  - {fileID: 21300000, guid: d3ab69654b27a4b4c8cf4ec4aced9125, type: 3}
+  - {fileID: 21300000, guid: 96de6bfc9b6143a46832f7b8de10997c, type: 3}
+  - {fileID: 21300000, guid: 66cb6188ea5b2474ca1a3e7e1d9efa7e, type: 3}
+  stageScales:
+  - 0.3
+  - 0.5
+  - 0.85
+  - 1.15
+  stageColors:
+  - {r: 0.55, g: 0.4, b: 0.3, a: 1}
+  - {r: 0.65, g: 0.85, b: 0.5, a: 1}
+  - {r: 0.45, g: 0.75, b: 0.4, a: 1}
+  - {r: 1, g: 0.85, b: 0.3, a: 1}
+  seedIcon: {fileID: 21300000, guid: 20d22d0b99613ef48924efce5c89a3e9, type: 3}
+  seedPicture: {fileID: 21300000, guid: 643ea198be91f6f489045ce61635d249, type: 3}
+  starterSeeds: 0
+  seedsReturned: 1
+  seedPrice: 0
+  harvestItemId: sun_sunflower
+  harvestItemName: "\uD587\uB2D8 \uD574\uBC14\uB77C\uAE30 \uAF43"
+  harvestIcon: {fileID: 21300000, guid: e191d0b9c47815c4b91a8ea0a396f9fc, type: 3}
+  harvestSunshine: 10
+  harvestAmount: 1
+  rareOf: sunflower
+  rareWhen: 5
+  rareHint: "\uB9D1\uC740 \uB0AE\uC5D0 \uD574\uBC14\uB77C\uAE30\uB97C \uAC70\uB450\uBA74\n\uD574\uB97C \uC3D9 \uBE7C\uB2EE\uC740 \uAF43\uC744 \uB9CC\uB09C\uB300\uC694."
+  rareFound: "\uB9D1\uC740 \uB0AE \uD574\uBC14\uB77C\uAE30\uC5D0\uC11C \uCC3E\uC558\uC5B4\uC694"
+  rareDeep: {r: 0.42352942, g: 0.15686275, b: 0.039215688, a: 1}
+  rareMid: {r: 1, g: 0.5803922, b: 0.2, a: 1}
+  rareRay: {r: 1, g: 0.81960785, b: 0.4509804, a: 1}
+  rareGlow: {r: 1, g: 0.9019608, b: 0.6, a: 1}
+  rarePetals:
+  - {fileID: 21300000, guid: 428611d797c0ea4458e1b4774cc37c6a, type: 3}
+  rareWreath: {fileID: 21300000, guid: 8c9ce1e2d32817148a3a892c67c26d3e, type: 3}

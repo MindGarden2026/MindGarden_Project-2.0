@@ -125,6 +125,7 @@ namespace MindGarden
                     AudioManager.Play(SfxId.Send);
                     messages.Toast(KoreanJosa.Fill("{name:을를} 우편함에 넣었어요.", p.harvestItemName + " " + n + "개"));
                     if (VisitController.Active) book.TellPosted();
+                    WishNotes.Tell("gift");
                     break;
                 case GuestbookServer.GiftAnswer.Pending: Say("앞에 준 선물이 아직 우편함에 있어요. 친구가 받으면 또 줄 수 있어요."); break;
                 case GuestbookServer.GiftAnswer.Closed: Say("지금은 선물을 받지 않고 있어요."); break;
