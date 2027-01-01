@@ -62,8 +62,10 @@ namespace MindGarden
         private RectTransform smallMarker, bigMarker;
         [Tooltip("온실 자리의 팻말과 다 지은 온실")]
         [SerializeField] private Sprite greenSignSprite, greenHouseSprite;
-        private readonly Image[] teaMarks = new Image[2], greenMarks = new Image[2];       // 작은 지도, 큰 지도
-        private RectTransform teaLabel, greenLabel;
+        [Tooltip("선착장의 말뚝과 다 지은 선착장")]
+        [SerializeField] private Sprite pierSignSprite, pierSprite;
+        private readonly Image[] teaMarks = new Image[2], greenMarks = new Image[2], pierMarks = new Image[2];       // 작은 지도, 큰 지도
+        private RectTransform teaLabel, greenLabel, pierLabel;
         private Window mapWindow;
         private Action<Pet> onGo;
         private int chosen;         // 0 = 몽이랑만, 1부터는 반려동물 순서
@@ -200,6 +202,8 @@ namespace MindGarden
             teaMarks[0].rectTransform.anchoredPosition = OnMap(6.9f, -12.0f, SmallMap);
             greenMarks[0] = PicturePart("Green", small, greenSignSprite, 62f).GetComponent<Image>();
             greenMarks[0].rectTransform.anchoredPosition = OnMap(9.2f, -0.6f, SmallMap);
+            pierMarks[0] = PicturePart("Pier", small, pierSignSprite, 62f).GetComponent<Image>();
+            pierMarks[0].rectTransform.anchoredPosition = OnMap(7.2f, 29.8f, SmallMap);
             smallMarker = PicturePart("Me", small, markerSprite, 86f);
             map = small.gameObject;
             map.SetActive(false);
@@ -229,7 +233,7 @@ namespace MindGarden
             RectTransform big = PicturePart("BigMap", mapWindow.panel, mapSprite, BigMap);
             Anchor(big, new Vector2(0.5f, 0f), new Vector2(0f, 132f));
             MapLabel(big, "큰 나무 언덕", 8.6f, 12.9f);
-            MapLabel(big, "모래사장", 6.5f, 23.2f);
+            MapLabel(big, "모래사장", 0.5f, 19.2f);
             MapLabel(big, "등대 쪽", -13.5f, 20.6f);
             MapLabel(big, "연못", -8.2f, -8.2f);
             MapLabel(big, "정원으로 가는 문", 0f, -22.2f);
@@ -239,6 +243,9 @@ namespace MindGarden
             greenMarks[1] = PicturePart("Green", big, greenSignSprite, 128f).GetComponent<Image>();
             greenMarks[1].rectTransform.anchoredPosition = OnMap(9.2f, -0.6f, BigMap);
             greenLabel = MapLabel(big, "온실", 10.2f, 4.9f);
+            pierMarks[1] = PicturePart("Pier", big, pierSignSprite, 128f).GetComponent<Image>();
+            pierMarks[1].rectTransform.anchoredPosition = OnMap(7.2f, 29.8f, BigMap);
+            pierLabel = MapLabel(big, "선착장", 7.5f, 23.6f);
             bigMarker = PicturePart("Me", big, markerSprite, 156f);
             Text tip = MakeText("Tip", mapWindow.panel, 34, TextAnchor.MiddleCenter);
             tip.text = "빨간 표시가 나예요. 뾰족한 쪽이 지금 보고 있는 쪽이에요.";
@@ -246,12 +253,13 @@ namespace MindGarden
             FitText(tip, 24);
         }
 
-        // 찻집과 온실 자리: 수첩을 찾기 전에는 보이지 않아요
+        // 찻집, 온실, 선착장 자리: 수첩을 찾기 전에는 보이지 않아요
         private void MarkDreams()
         {
-            if (teaLabel == null || greenLabel == null) return;
+            if (teaLabel == null || greenLabel == null || pierLabel == null) return;
             Mark(DreamBook.Tea, teaMarks, teaLabel, teaSignSprite, teaHouseSprite, "찻집 자리", "짓고 있는 찻집");
             Mark(DreamBook.Green, greenMarks, greenLabel, greenSignSprite, greenHouseSprite, "온실 자리", "짓고 있는 온실");
+            Mark(DreamBook.Pier, pierMarks, pierLabel, pierSignSprite, pierSprite, "선착장 자리", "짓고 있는 선착장");
         }
 
         private static void Mark(string id, Image[] marks, RectTransform label, Sprite sign, Sprite house, string empty, string rising)

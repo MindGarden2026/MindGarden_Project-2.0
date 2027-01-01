@@ -6,14 +6,14 @@ namespace MindGarden
 {
     // 앉아서 쉬기 (산책 초원과 정원의 나무 아래 벤치가 하나씩 써요)
     //  - 초원의 벤치, 큰 나무 아래, 모래사장의 통나무에 앉을 수 있어요. 누르거나, 가까이 가면 나오는 [앉아서 쉬기]로 앉아요.
-    //  - 연못을 되살리면 데크 끝에도 앉을 수 있어요 (PondDream).
+    //  - 연못을 되살리면 데크 끝에도, 선착장을 지으면 바다 위의 끝자리에도 앉을 수 있어요 (PondDream, PierDream).
     //  - 정원에서는 벤치를 누르면 앉아요. 앉아 있는 동안 식물은 계속 자라요.
     //  - 앉으면 화면을 비우고 카메라가 천천히 물러나요. 시간 제한도 보상도 없어요.
     //  - 화면을 누르면 [일어나기]가 보여요. 둘러보기와 확대·축소는 앉아서도 할 수 있어요.
     //  - 앉는 자세는 대기 동작 위에 다리와 팔을 더 움직여서 만들어요 (PlayerActions와 같은 방법).
     public class WalkRest : MonoBehaviour
     {
-        public enum Place { Bench, Tree, Log, GardenBench, Deck, Tea }
+        public enum Place { Bench, Tree, Log, GardenBench, Deck, Tea, Pier }
 
         private class Seat
         {
@@ -23,6 +23,7 @@ namespace MindGarden
             public float yaw, mongiYaw;
             public float cameraYaw, cameraDistance;
             public bool ground;                         // 땅바닥에 다리를 뻗고 앉아요
+            public bool edge;                           // 마루 끝에 걸터앉아요. 종아리가 마루를 뚫지 않게 끝에서 3cm 안쪽에 앉아요
         }
 
         // 자리는 초원 모델과 함께 정했어요. 모델을 바꾸면 높이도 다시 맞춰야 해요
@@ -49,14 +50,20 @@ namespace MindGarden
             new Seat
             {
                 place = Place.Deck, middle = new Vector3(-7.45f, 0.25f, -3.3f), size = new Vector3(1.2f, 0.6f, 2.1f),
-                player = new Vector3(-7.86f, -0.145f, -3.62f), mongi = new Vector3(-7.80f, 0.04f, -2.98f), pet = new Vector3(-7.05f, 0f, -2.60f), stand = new Vector3(-7.45f, 0f, -3.62f),
-                yaw = -90f, mongiYaw = -90f, cameraYaw = -66f, cameraDistance = 3.9f,
+                player = new Vector3(-8.04f, -0.145f, -3.62f), mongi = new Vector3(-7.80f, 0.04f, -2.98f), pet = new Vector3(-7.05f, 0f, -2.60f), stand = new Vector3(-7.45f, 0f, -3.62f),
+                yaw = -90f, mongiYaw = -90f, cameraYaw = -66f, cameraDistance = 3.9f, edge = true,
             },
             new Seat
             {
                 place = Place.Tea, middle = TeaHouse.At(-0.62f, 0.45f, -1.72f), size = new Vector3(1.25f, 0.8f, 1.25f),
                 player = TeaHouse.At(-1.10f, TeaHouse.Floor + 0.115f, -1.84f), mongi = TeaHouse.At(-0.13f, TeaHouse.Floor + 0.27f, -1.84f), pet = TeaHouse.At(0.25f, 0f, -2.15f), stand = TeaHouse.At(-0.62f, 0f, -2.30f),
                 yaw = TeaHouse.Yaw + 114f, mongiYaw = TeaHouse.Yaw - 118f, cameraYaw = TeaHouse.Yaw, cameraDistance = 4f,
+            },
+            new Seat
+            {
+                place = Place.Pier, middle = PierDream.At(0f, 0.65f, 7.0f), size = new Vector3(2.2f, 0.6f, 1.0f),
+                player = PierDream.At(-0.34f, PierDream.Top - 0.215f, 7.462f), mongi = PierDream.At(0.30f, PierDream.Top - 0.03f, 7.23f), pet = PierDream.At(0.95f, 0f, 6.75f), stand = PierDream.At(-0.34f, 0f, 6.85f),
+                yaw = 0f, mongiYaw = 0f, cameraYaw = 46f, cameraDistance = 4.2f, edge = true,
             },
         };
 
@@ -91,7 +98,7 @@ namespace MindGarden
         /// <summary>앉아 있는 자리</summary>
         public Place At { get { return seat != null ? seat.place : Place.Bench; } }
 
-        private static bool Ready(Seat s) { return s.place == Place.Deck ? PondDream.HasDeck : s.place != Place.Tea || TeaHouse.Open; }
+        private static bool Ready(Seat s) { return s.place == Place.Deck ? PondDream.HasDeck : s.place == Place.Pier ? PierDream.Open : s.place != Place.Tea || TeaHouse.Open; }
 
         /// <summary>걸어가지 않고 바로 앉아요 (화면이 가려진 동안 불러 주세요)</summary>
         public void SitNow(Place place)
@@ -269,7 +276,7 @@ namespace MindGarden
             float k = Mathf.SmoothStep(0f, 1f, blend);
             // 다리를 번갈아 살랑살랑 흔들어요. 땅에 앉으면 뻗은 채로 가만히 있어요
             float swing = seat.ground || Accessibility.ReduceMotion ? 0f : Mathf.Sin(Time.time * 1.5f) * 9f * Mathf.Clamp01(blend * 2f - 1f);
-            float thigh = seat.ground ? -86f : -84f, shin = seat.ground ? 6f : 74f;
+            float thigh = seat.ground ? -86f : -84f, shin = seat.ground ? 6f : seat.edge ? 60f : 74f;
             Bend(legL, thigh * k);
             Bend(legR, (thigh + (seat.ground ? 4f : 0f)) * k);
             Bend(shinL, (shin + swing) * k);

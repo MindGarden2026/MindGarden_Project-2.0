@@ -123,6 +123,7 @@ namespace MindGarden.EditorTools
                 MongiWearArt + "MG_Mongi_Wear.fbx", MongiWearArt + "MG_Mongi_Wear.png", MongiWearArt + "Icons/MG_Icon_Mongi_Hat_Straw.png", MongiWearArt + "Icons/MG_Icon_Mongi_Neck_Scarf.png",
                 LetterArt + "MG_Letter_Env_1.png", LetterArt + "MG_Letter_Env_4.png",
                 DreamArt + "MG_Party.png", DreamArt + "MG_Party_Table.fbx", DreamArt + "MG_Party_Three.fbx", DreamArt + "MG_Party_Birth.fbx", DreamArt + "MG_Party_Flame.fbx", DreamArt + "MG_Small_1.png", DreamArt + "MG_Small_15.png", DreamArt + "MG_Birth_Cake.png", DreamArt + "MG_Party_Draw.png",
+                DreamArt + "MG_Pier.png", DreamArt + "MG_Pier_0.fbx", DreamArt + "MG_Pier_1.fbx", DreamArt + "MG_Pier_Base.fbx", DreamArt + "MG_Pier_2.fbx", DreamArt + "MG_Pier_3.fbx", DreamArt + "MG_Pier_Boat.fbx", DreamArt + "MG_Dream_Pier.png", DreamArt + "MG_Dream_Pier_1.png", WalkArt + "MG_Walk_Mark_Pier.png", WalkArt + "MG_Walk_Mark_PierSign.png",
                 DreamArt + "MG_Green.png", DreamArt + "MG_Green_0.fbx", DreamArt + "MG_Green_Base.fbx", DreamArt + "MG_Green_1.fbx", DreamArt + "MG_Green_Frame.fbx", DreamArt + "MG_Green_2.fbx", DreamArt + "MG_Green_3.fbx", DreamArt + "MG_Green_Glass.fbx", DreamArt + "MG_Green_Plants.fbx", DreamArt + "MG_Dream_Green_1.png", PlantArt + "MG_Plants_Flowers_Mix.png", WalkArt + "MG_Walk_Mark_Green.png", WalkArt + "MG_Walk_Mark_GreenSign.png",
                 DreamArt + "MG_Tea.png", DreamArt + "MG_Tea_0.fbx", DreamArt + "MG_Tea_Base.fbx", DreamArt + "MG_Tea_1.fbx", DreamArt + "MG_Tea_2.fbx", DreamArt + "MG_Tea_3.fbx", DreamArt + "MG_Dish_1.png", DreamArt + "MG_Dish_14.png", DreamArt + "MG_Dream_Tea_1.png",
                 DreamArt + "MG_Pond.png", DreamArt + "MG_Pond_0.fbx", DreamArt + "MG_Pond_1.fbx", DreamArt + "MG_Pond_2.fbx", DreamArt + "MG_Pond_3.fbx", DreamArt + "MG_Pond_Old.fbx", DreamArt + "MG_Fish.png", DreamArt + "MG_Fish_Gold.fbx", DreamArt + "MG_Fish_Moon.fbx", DreamArt + "MG_Dream_Note.fbx", DreamArt + "MG_Dream_Book.png", DreamArt + "MG_Dream_Pond.png", DreamArt + "MG_Icon_Dream.png",
@@ -1252,6 +1253,8 @@ namespace MindGarden.EditorTools
             Set(walkUi, "teaHouseSprite", IconSprite(WalkArt + "MG_Walk_Mark_Tea.png"));
             Set(walkUi, "greenSignSprite", IconSprite(WalkArt + "MG_Walk_Mark_GreenSign.png"));
             Set(walkUi, "greenHouseSprite", IconSprite(WalkArt + "MG_Walk_Mark_Green.png"));
+            Set(walkUi, "pierSignSprite", IconSprite(WalkArt + "MG_Walk_Mark_PierSign.png"));
+            Set(walkUi, "pierSprite", IconSprite(WalkArt + "MG_Walk_Mark_Pier.png"));
             Set(walkUi, "mongiIcon", IconSprite(WalkArt + "MG_Icon_Mongi.png"));
             Set(walkUi, "stickBase", IconSprite(WalkArt + "MG_Walk_Stick_Base.png"));
             Set(walkUi, "stickKnob", IconSprite(WalkArt + "MG_Walk_Stick_Knob.png"));
@@ -1532,7 +1535,7 @@ namespace MindGarden.EditorTools
             Set(dreamUi, "flowerSprite", IconSprite("Assets/Art/UI/Stickers/MG_Sticker_Flower.png"));
             Set(dreamUi, "cropSprite", IconSprite(hud + "Basket.png"));
             Set(dreamUi, "cardSprite", BorderSprite(WalkArt + "MG_Walk_Card.png", 34f));
-            SetObjects(dreamUi, "drawings", new[] { "Pond", "Tea", "Green" }.Select(n => (Object)IconSprite(DreamArt + "MG_Dream_" + n + ".png")).ToArray());
+            SetObjects(dreamUi, "drawings", new[] { "Pond", "Tea", "Green", "Pier" }.Select(n => (Object)IconSprite(DreamArt + "MG_Dream_" + n + ".png")).ToArray());
             SetObjects(dreamUi, "pondStages", new[] { 1, 2, 3 }.Select(n => (Object)IconSprite(DreamArt + "MG_Dream_Pond_" + n + ".png")).ToArray());
 
             DreamStory dreamStory = new GameObject("DreamStory").AddComponent<DreamStory>();
@@ -1676,6 +1679,42 @@ namespace MindGarden.EditorTools
             NoShadow(greenParts[6]);
             SetObjects(greenHouse, "parts", greenParts.Cast<Object>().ToArray());
             Set(walk, "green", greenHouse);
+
+            // ---------- 몽이의 꿈: 작은 선착장 ----------
+            Material pierMat = PlantMat("MG_Pier", plantShader, BakedTexture(DreamArt + "MG_Pier.png"), groundLight, 0f);
+            pierMat.SetFloat("_GlowKind", 1f);      // 밤에 등불이 켜져요
+            pierMat.SetFloat("_SnowTake", 0.6f);
+            pierMat.SetFloat("_Warm", 0.3f);
+            pierMat.SetFloat("_Receive", 0.8f);
+            EditorUtility.SetDirty(pierMat);
+            SetObjects(dreamUi, "pierStages", new[] { 1, 2, 3 }.Select(n => (Object)IconSprite(DreamArt + "MG_Dream_Pier_" + n + ".png")).ToArray());
+            PierDream pierDream = walkRoot.AddComponent<PierDream>();
+            Set(pierDream, "nav", walkRoot.GetComponent<MeadowNav>());
+            Set(pierDream, "story", dreamStory);
+            Set(pierDream, "book", dreamUi);
+            Set(pierDream, "curtain", homeUi);
+            Set(pierDream, "mover", mover);
+            Set(pierDream, "mongi", follower);
+            Set(pierDream, "rig", rig);
+            Set(pierDream, "cam", cam);
+            Set(pierDream, "fx", fx);
+            Set(pierDream, "ui", walkUi);
+            GameObject[] pierParts = new[] { "0", "1", "Base", "2", "3" }.Select(n => Place(DreamArt + "MG_Pier_" + n + ".fbx", walkRoot.transform, "Pier_" + n, Vector3.zero, HomeYaw, pierMat)).ToArray();
+            foreach (Vector4 q in new[] { new Vector4(0f, 1.225f, 1.36f, 8.35f), new Vector4(0f, 6.45f, 2.9f, 2.1f) })       // 마루를 눌러 걸어갈 수 있게
+            {
+                GameObject floor = new GameObject("PierFloor");
+                floor.transform.SetParent(walkRoot.transform, false);
+                floor.transform.localPosition = PierDream.At(q.x, PierDream.Top - 0.05f, q.y);
+                floor.AddComponent<BoxCollider>().size = new Vector3(q.z, 0.1f, q.w);
+                floor.transform.SetParent(pierParts[2].transform, true);
+            }
+            GameObject pierBoat = new GameObject("PierBoat");       // 물결에 흔들리는 축
+            pierBoat.transform.SetParent(walkRoot.transform, false);
+            pierBoat.transform.localPosition = PierDream.At(1.62f, -0.17f, 3.05f);
+            Place(DreamArt + "MG_Pier_Boat.fbx", pierBoat.transform, "Boat", Vector3.zero, HomeYaw, pierMat);
+            SetObjects(pierDream, "parts", pierParts.Cast<Object>().ToArray());
+            Set(pierDream, "boat", pierBoat.transform);
+            Set(walk, "pier", pierDream);
 
             // ---------- 몽이의 꿈: 작은 꿈, 초원 잔치, 생일 파티 ----------
             Sprite partyPaper = BorderSprite(WalkArt + "MG_Walk_Card.png", 34f), partyTape = IconSprite("Assets/Art/UI/Diary/MG_Tape_plain.png"), cakeDrawing = IconSprite(DreamArt + "MG_Birth_Cake.png");

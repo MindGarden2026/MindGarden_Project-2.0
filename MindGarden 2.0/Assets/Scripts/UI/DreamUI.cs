@@ -21,7 +21,7 @@ namespace MindGarden
         [Tooltip("DreamBook.Big과 같은 순서의 몽이 그림")]
         [SerializeField] private Sprite[] drawings = new Sprite[0];
         [Tooltip("연못, 찻집, 온실의 1~3단계 모습")]
-        [SerializeField] private Sprite[] pondStages = new Sprite[0], teaStages = new Sprite[0], greenStages = new Sprite[0];
+        [SerializeField] private Sprite[] pondStages = new Sprite[0], teaStages = new Sprite[0], greenStages = new Sprite[0], pierStages = new Sprite[0];
 
         [SerializeField] private SmallDreamUI small;
         [SerializeField] private Sprite mongiSprite, cakeSprite, tapeSprite;
@@ -94,7 +94,7 @@ namespace MindGarden
             if (near.activeSelf != show) near.SetActive(show);
         }
 
-        private Sprite[] Stages { get { return dream.id == DreamBook.Tea ? teaStages : dream.id == DreamBook.Green ? greenStages : pondStages; } }
+        private Sprite[] Stages { get { return dream.id == DreamBook.Tea ? teaStages : dream.id == DreamBook.Green ? greenStages : dream.id == DreamBook.Pier ? pierStages : pondStages; } }
 
         // ---------- 그리기 ----------
 
@@ -127,23 +127,23 @@ namespace MindGarden
         {
             Words("우리의 꿈", 62, 84f, 88f, TitleColor, TextAnchor.MiddleLeft, 260f);
             Words("하나씩, 천천히. 안 해도 괜찮아요.", 34, 174f, 52f, TextSoft, TextAnchor.MiddleLeft);
-            float[] turns = { 2.5f, -2f, 1.6f };
+            float[] turns = { 2.5f, -2f, 1.6f, -1.8f };
             for (int i = 0; i < DreamBook.Big.Length; i++)
             {
                 DreamInfo d = DreamBook.Big[i];
-                float top = 250f + i * 440f;
-                Image pic = Picture(drawings[i], new Vector2(470f, 380f), new Vector2(Side - 36f, -top));
-                pic.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -turns[i]);
-                const float left = Side + 452f;
-                Left(Words(d.name, 46, top + 62f, 66f, TextDark, TextAnchor.MiddleLeft), left);
-                Left(Words(d.about, 33, top + 130f, 106f, TextSoft, TextAnchor.UpperLeft), left);
+                float top = 240f + i * 345f;
+                Image pic = Picture(drawings[i], new Vector2(400f, 323f), new Vector2(Side - 16f, -top));
+                pic.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -turns[i % turns.Length]);
+                const float left = Side + 430f;
+                Left(Words(d.name, 46, top + 30f, 66f, TextDark, TextAnchor.MiddleLeft), left);
+                Left(Words(d.about, 33, top + 98f, 106f, TextSoft, TextAnchor.UpperLeft), left);
                 string state = !d.ready ? "아직은 그림만 있어요" : MongiDreams.Done(d) ? "이룬 꿈 보기" : MongiDreams.Started(d) ? "돌보는 중" : "골라 보기";
                 if (!d.ready)
                 {
-                    Left(Words(state, 31, top + 250f, 60f, TextSoft, TextAnchor.MiddleLeft), left);
+                    Left(Words(state, 31, top + 214f, 60f, TextSoft, TextAnchor.MiddleLeft), left);
                     continue;
                 }
-                Button b = Push(state, new Vector2(300f, 92f), new Vector2(0f, 1f), new Vector2(left, -top - 246f), MongiDreams.Started(d) ? buttonSprite : disabledSprite, 34);
+                Button b = Push(state, new Vector2(300f, 92f), new Vector2(0f, 1f), new Vector2(left, -top - 212f), MongiDreams.Started(d) ? buttonSprite : disabledSprite, 34);
                 b.onClick.AddListener(() => OpenDream(d.id));
                 Button whole = pic.gameObject.AddComponent<Button>();       // 그림을 눌러도 열려요
                 whole.transition = Selectable.Transition.None;
@@ -230,6 +230,7 @@ namespace MindGarden
                 {
                     if (dream.id == DreamBook.Tea) { if (TeaHouse.Instance != null) TeaHouse.Instance.Tend(); }
                     else if (dream.id == DreamBook.Green) { if (GreenHouse.Instance != null) GreenHouse.Instance.Tend(); }
+                    else if (dream.id == DreamBook.Pier) { if (PierDream.Instance != null) PierDream.Instance.Tend(); }
                     else if (PondDream.Instance != null) PondDream.Instance.Tend();
                 }
                 else if (home.Inside) messages.Toast("정원으로 나가면 산책을 갈 수 있어요.");

@@ -92,7 +92,7 @@ namespace MindGarden
             if (now == step) return;
             step = now;
             if (mover.CurrentSpeed < 0.35f || home.IsMoving || (MeadowController.Instance != null && MeadowController.Instance.IsMoving) || (VisitController.Instance != null && VisitController.Instance.IsMoving)) return;
-            SfxId id = home.Inside ? SfxId.StepFloor : GardenWeather.Snow > 0.4f ? SfxId.StepSnow : MeadowController.Active && MeadowController.Instance.Nav.OnSand(mover.transform.position) ? SfxId.StepSand : SfxId.StepGrass;
+            SfxId id = home.Inside || (MeadowController.Active && MeadowController.Instance.Nav.OnPier(mover.transform.position)) ? SfxId.StepFloor : GardenWeather.Snow > 0.4f ? SfxId.StepSnow : MeadowController.Active && MeadowController.Instance.Nav.OnSand(mover.transform.position) ? SfxId.StepSand : SfxId.StepGrass;
             AudioManager.Play(id, 0f, mover.IsRunning ? 1f : 0.7f);
         }
     }

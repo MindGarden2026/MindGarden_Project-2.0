@@ -46,6 +46,7 @@ namespace MindGarden
         [SerializeField] private PondDream pond;
         [SerializeField] private TeaHouse tea;
         [SerializeField] private GreenHouse green;
+        [SerializeField] private PierDream pier;
         [SerializeField] private MeadowParty party;
 
         // 초원 가운데에서 본 자리
@@ -110,6 +111,7 @@ namespace MindGarden
                 if (pond.OnTap(ray)) return true;
                 if (tea.OnTap(ray)) return true;
                 if (green.OnTap(ray)) return true;
+                if (pier.OnTap(ray)) return true;
                 if (party.OnTap(ray)) return true;
                 Vector3 at = nav.Ground(meadow.transform.position + GateAt);
                 if (!new Bounds(at + Vector3.up * 0.95f, new Vector3(2.2f, 2.1f, 0.8f)).IntersectRay(ray, out d) || d > nearest) return false;

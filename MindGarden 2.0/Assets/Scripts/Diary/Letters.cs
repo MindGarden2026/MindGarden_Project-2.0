@@ -319,6 +319,7 @@ namespace MindGarden
                 case WalkRest.Place.Log: return "바닷가 통나무에서";
                 case WalkRest.Place.Deck: return "연못 데크에서";
                 case WalkRest.Place.Tea: return "몽이네 찻집에서";
+                case WalkRest.Place.Pier: return "선착장 끝에서";
                 default: return "정원 벤치에서";
             }
         }

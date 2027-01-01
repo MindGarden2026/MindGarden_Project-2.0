@@ -24,7 +24,7 @@ namespace MindGarden
         private const float StepTop = -0.05f;
         private bool[] plain = new bool[0];     // 아무것도 짓지 않았을 때의 막힌 자리
         private bool deck;
-        private int tea, green, party;
+        private int tea, green, party, pier;
 
         /// <summary>데크가 생기면 그 위를 걸을 수 있게 해요</summary>
         public void SetDeck(bool on)
@@ -65,6 +65,15 @@ namespace MindGarden
             return true;
         }
 
+        /// <summary>선착장의 단계에 맞춰 길을 막고 열어요. 마루가 깔리면 바다 위를 걸을 수 있어요</summary>
+        public void SetPier(int stage)
+        {
+            Load();
+            if (pier == stage) return;
+            pier = stage;
+            Rebuild();
+        }
+
         private void Rebuild()
         {
             if (plain.Length == 0) plain = (bool[])block.Clone();
@@ -76,6 +85,7 @@ namespace MindGarden
                 if (tea > 0) shut |= TeaShut(TeaHouse.Local(c.x, c.z));
                 if (green > 0) shut |= GreenShut(GreenHouse.Local(c.x, c.z));
                 if (party > 0) shut |= PartyShut(MeadowParty.Local(c.x, c.z));
+                if (pier > 0) shut = PierShut(PierDream.Local(c.x, c.z), shut);
                 block[i] = shut;
             }
         }
@@ -159,6 +169,37 @@ namespace MindGarden
             return p.y < -1f && Mathf.Abs(p.x - 0.16f * Mathf.Sin(p.y * 1.3f)) < 0.36f;
         }
 
+        // ---------- 작은 선착장. 자리는 모델과 함께 정했어요 (PierDream의 u, v) ----------
+
+        private const float PierStart = -2.95f, PierWide = 5.4f, PierEnd = 7.5f;
+
+        private bool PierShut(Vector2 p, bool shut)
+        {
+            float side = Mathf.Abs(p.x);
+            if (pier == 1)
+                return shut || (side < 0.9f && p.y > -2.7f) || (p.x > -3.3f && p.x < -1.65f && p.y > -2.25f && p.y < -1.0f) || Near(p, -1.75f, -2.75f, 0.36f) || Near(p, 0.2f, -3.35f, 0.3f);      // 말뚝, 나무 더미, 연장통, 밧줄
+            if (side < 0.45f && p.y > PierStart - 0.3f && p.y < PierWide + 0.4f) return false;              // 긴 마루
+            if (side < 1.15f && p.y >= PierWide + 0.3f && p.y < PierEnd - 0.3f) return pier >= 3 && Near(p, 1.06f, 5.74f, 0.46f);      // 넓은 끝자리와 과일 상자
+            if (side < 0.95f && p.y > -2.55f) return true;                                                  // 난간
+            if (pier == 2)
+            {
+                for (int i = -2; i <= 2; i++) if (Near(p, -2.75f - 0.366f * i, -1.75f + 0.262f * i, 0.66f)) return true;      // 짓고 있는 배
+                return shut || Near(p, -1.45f, -2.55f, 0.24f);
+            }
+            return shut || (Mathf.Abs(p.x + 1.45f) < 0.6f && Mathf.Abs(p.y + 2.35f) < 0.26f) || Near(p, 0.98f, -2.90f, 0.34f);      // 팻말과 꽃통
+        }
+
+        /// <summary>선착장 마루 위인지 (x, z는 초원 가운데에서 본 자리)</summary>
+        private bool PierAt(float x, float z)
+        {
+            if (pier < 2) return false;
+            Vector2 p = PierDream.Local(x, z);
+            return p.y > PierStart && p.y < PierEnd && Mathf.Abs(p.x) < (p.y < PierWide ? 0.68f : 1.45f);
+        }
+
+        /// <summary>나무 마루 위인지 (발소리)</summary>
+        public bool OnPier(Vector3 p) { return PierAt(p.x - Origin.x, p.z - Origin.z); }
+
         // ---------- 잔칫상. 자리는 모델과 함께 정했어요 (MeadowParty의 u, v) ----------
 
         private static bool PartyShut(Vector2 p)
@@ -188,6 +229,8 @@ namespace MindGarden
             return x >= -4.45f && x < -4.11f && Mathf.Abs(z + 3.3f) < 0.52f ? StepTop : -9f;
         }
 
+        private const int Margin = 28;      // 넓히는 칸 수
+
         private void Awake() { Load(); }
 
         private void Load()
@@ -205,9 +248,15 @@ namespace MindGarden
             int cells = BitConverter.ToInt32(b, at);
             float size = BitConverter.ToSingle(b, at + 4);
             at += 8;
-            Init(cells, size, Origin - new Vector3(cells * size * 0.5f, 0f, cells * size * 0.5f));
-            for (int i = 0; i < block.Length; i++) block[i] = (b[at + (i >> 3)] & (1 << (i & 7))) != 0;
-            at += (block.Length + 7) / 8;
+            // 선착장 끝까지 걸을 수 있게 둘레를 7미터씩 넓혀요. 넓힌 자리는 처음에 모두 막혀 있어요
+            int wide = cells + Margin * 2;
+            Init(wide, size, Origin - new Vector3(wide * size * 0.5f, 0f, wide * size * 0.5f));
+            for (int i = 0; i < block.Length; i++)
+            {
+                int x = i % wide - Margin, z = i / wide - Margin, k = z * cells + x;
+                block[i] = x < 0 || z < 0 || x >= cells || z >= cells || (b[at + (k >> 3)] & (1 << (k & 7))) != 0;
+            }
+            at += (cells * cells + 7) / 8;
 
             grassSide = BitConverter.ToInt32(b, at);
             at += 4;
@@ -229,7 +278,8 @@ namespace MindGarden
             if (deck) land = Mathf.Max(land, DeckAt(p.x - Origin.x, p.z - Origin.z));
             if (tea >= 3) land = Mathf.Max(land, TeaHeight(p.x - Origin.x, p.z - Origin.z));
             if (green >= 3) land = Mathf.Max(land, GreenHeight(p.x - Origin.x, p.z - Origin.z));
-            return Origin.y + land;
+            if (PierAt(p.x - Origin.x, p.z - Origin.z)) land = Mathf.Max(land, PierDream.Sea + PierDream.Top);
+            return Origin.y + Mathf.Max(land, PierDream.Sea);      // 바다 위에서는 물 높이예요
         }
 
         /// <summary>이 자리에 풀이 자라는 정도 (0이면 길이나 물가). x, z는 초원 가운데에서 본 자리예요.</summary>
@@ -251,11 +301,23 @@ namespace MindGarden
         }
 
         /// <summary>모래사장 위인지</summary>
-        public bool OnSand(Vector3 p) { return ToSea(p) < 7.8f; }
+        public bool OnSand(Vector3 p) { return ToSea(p) < 7.8f && !OnPier(p); }
 
         public override Vector3 Clamp(Vector3 p)
         {
-            Vector2 flat = Vector2.ClampMagnitude(new Vector2(p.x - Origin.x, p.z - Origin.z), walkRadius);
+            Vector2 want = new Vector2(p.x - Origin.x, p.z - Origin.z), flat = Vector2.ClampMagnitude(want, walkRadius);
+            if (pier >= 2 && flat != want)
+            {
+                // 초원의 둘레 밖이라도 선착장 위는 갈 수 있어요. 둘 중 가까운 쪽으로 옮겨요
+                Vector2 q1 = PierDream.Local(want.x, want.y), q2 = q1;
+                q1 = new Vector2(Mathf.Clamp(q1.x, -0.62f, 0.62f), Mathf.Clamp(q1.y, PierStart, PierWide + 0.2f));
+                q2 = new Vector2(Mathf.Clamp(q2.x, -1.3f, 1.3f), Mathf.Clamp(q2.y, PierWide, PierEnd - 0.1f));
+                foreach (Vector2 deckAt in new[] { q1, q2 })
+                {
+                    Vector2 on = deckAt + new Vector2(PierDream.X, PierDream.Z);
+                    if ((on - want).sqrMagnitude < (flat - want).sqrMagnitude) flat = on;
+                }
+            }
             Vector3 q = new Vector3(Origin.x + flat.x, 0f, Origin.z + flat.y);
             q.y = HeightAt(q);
             return q;

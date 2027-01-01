@@ -37,7 +37,7 @@ namespace MindGarden
     // ※ 이야기 글은 AI가 쓴 초안이에요. 출시 전에 사람이 꼭 검수해 주세요
     public static class DreamBook
     {
-        public const string Pond = "pond", Tea = "tea", Green = "green";
+        public const string Pond = "pond", Tea = "tea", Green = "green", Pier = "pier";
 
         public const string FoundTitle = "수첩을 찾은 날";
         public static readonly string[] Found =
@@ -101,6 +101,24 @@ namespace MindGarden
                     "\"꽃이 시들면 정원지기님은\n자기 탓을 했어요.\"",
                     "\"저는 땅속에 사니까 알아요.\n꽃은 진 게 아니라\n뿌리에서 쉬고 있었어요.\"",
                     "\"그때 이 말을 못 해 줬는데,\n이제야 하네요.\"",
+                },
+            },
+            new DreamInfo
+            {
+                id = Pier, name = "작은 선착장", about = "물 위에 앉아서\n먼 바다 바라보기", place = "언덕 너머 바닷가", ready = true,
+                steps = new[]
+                {
+                    new DreamStep { name = "말뚝 세우기", now = "낡은 말뚝만 남았어요. 먼저 튼튼한 말뚝을 세워 볼까요?", sun = 90, after = "\"바다까지 말뚝이 섰어요!\n파도가 와도 끄떡없어요.\"" },
+                    new DreamStep { name = "마루 깔기", now = "말뚝이 튼튼해요. 다음은 마루 깔기예요.", sun = 130, flower = 10, after = "\"바다 위를 걸을 수 있어요!\n저기서는 배도 만들고 있어요.\"" },
+                    new DreamStep { name = "작은 선착장", now = "마루까지 깔았어요. 이제 배를 띄울 차례예요.", sun = 160, flower = 10, crop = 10 },
+                },
+                done = "끝까지 걸어가면 걸터앉아 쉴 수 있어요.\n밤에는 등불이 켜지고 배가 살랑살랑 흔들려요.",
+                storyTitle = "바다가 가까워진 날",
+                story = new[]
+                {
+                    "\"정원지기님은 바다를 좋아했어요.\n늘 '다음에 가자'고 했고요.\"",
+                    "\"그 '다음'이 오늘인가 봐요.\n바다가 이렇게 가까웠네요.\"",
+                    "\"빨리 안 가도 되는 배예요.\n물결이 미는 만큼만\n가면 되거든요.\"",
                 },
             },
         };

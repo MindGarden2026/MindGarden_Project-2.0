@@ -183,7 +183,7 @@ namespace MindGarden
 
         // ---------- 이야기 장면 (튜토리얼) ----------
 
-        private struct Shot { public Vector3 look; public float yaw, pitch, distance, lift, view; }
+        private struct Shot { public Vector3 look; public float yaw, pitch, distance, lift, view, floor; }
         private Shot shot, shotNow;
         private bool filming;
         private float filmBlend;        // 1 = 이야기 장면, 0 = 평소 카메라
@@ -192,10 +192,10 @@ namespace MindGarden
 
         /// <summary>look을 yaw·pitch 방향에서 distance만큼 떨어져 비춰요. 매 프레임 불러 주세요. 장면이 바뀌면 부드럽게 옮겨 가요.
         /// lift: 비추는 것을 화면 위로 올리는 정도 (0보다 작으면 아래로). gently면 지금 보던 곳에서 부드럽게 옮겨 가요.
-        /// view: 산책 중에 쓰는 화각 (0이면 정원과 같아요)</summary>
-        public void Film(Vector3 look, float yaw, float pitch, float distance, float lift = 0.1f, bool gently = false, float view = 0f)
+        /// view: 산책 중에 쓰는 화각 (0이면 정원과 같아요). floor: 그 자리의 땅이나 물 높이. 카메라가 이보다 조금 위에 있어요</summary>
+        public void Film(Vector3 look, float yaw, float pitch, float distance, float lift = 0.1f, bool gently = false, float view = 0f, float floor = 0.1f)
         {
-            shot = new Shot { look = look, yaw = yaw, pitch = pitch, distance = distance, lift = lift, view = view > 0f ? view : fieldOfView };
+            shot = new Shot { look = look, yaw = yaw, pitch = pitch, distance = distance, lift = lift, view = view > 0f ? view : fieldOfView, floor = floor };
             if (filming) return;
             filming = true;
             if (!gently) filmBlend = 1f;
@@ -214,6 +214,7 @@ namespace MindGarden
             shotNow.distance = Mathf.Lerp(shotNow.distance, shot.distance, s);
             shotNow.lift = Mathf.Lerp(shotNow.lift, shot.lift, s);
             shotNow.view = Mathf.Lerp(shotNow.view, shot.view, s);
+            shotNow.floor = Mathf.Lerp(shotNow.floor, shot.floor, s);
         }
 
         // 글이 화면 아래를 가려서, 비추는 것이 조금 위에 오게 해요
@@ -221,7 +222,7 @@ namespace MindGarden
         {
             rot = Quaternion.Euler(shotNow.pitch, shotNow.yaw, 0f);
             at = shotNow.look - rot * Vector3.up * (shotNow.distance * shotNow.lift) - rot * Vector3.forward * shotNow.distance;
-            at.y = Mathf.Max(at.y, 0.45f);
+            at.y = Mathf.Max(at.y, shotNow.floor + 0.35f);
         }
 
         // ---------- 산책 ----------
