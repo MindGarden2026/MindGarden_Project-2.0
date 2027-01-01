@@ -137,6 +137,14 @@ namespace MindGarden
             return p;
         }
 
+        /// <summary>내 반려동물과 똑같은 모습을 하나 더 만들어요 (초원의 생일상). 저장하지 않아요</summary>
+        public Pet Copy(PetEntry e)
+        {
+            Pet p = Make(new PetEntry { defId = e.defId, color = e.color });
+            if (p != null) p.Visitor = true;
+            return p;
+        }
+
         private Pet Make(PetEntry e) { return Make(e, catalog.Find(e.defId)); }
 
         private Pet Make(PetEntry e, PetDefinition def)

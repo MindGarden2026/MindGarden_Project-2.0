@@ -62,11 +62,63 @@ namespace MindGarden
             Debug.Log("[몽이의 꿈] 재료를 채웠어요. 초원의 그 자리에서 [꿈 수첩]을 열고 [함께 돌보기]를 눌러 보세요.");
         }
 
+        private const string Party = "MindGarden/몽이의 꿈 보기/잔치와 생일/";
+
+        [MenuItem(Party + "오늘을 내 생일로 하기 (카드가 와요)", false, 1)] private static void BirthToday() { Birth(0); }
+        [MenuItem(Party + "사흘 전을 내 생일로 하기 (늦은 카드가 와요)", false, 2)] private static void BirthLate() { Birth(3); }
+
+        private static void Birth(int ago)
+        {
+            if (!Application.isPlaying) { Ready(null); return; }
+            Birthday.Clear();
+            System.DateTime d = System.DateTime.Now.AddDays(-ago);
+            Birthday.Set(d.Month, d.Day);
+            if (MeadowParty.Instance != null) MeadowParty.Instance.Show();
+            Debug.Log("[몽이의 꿈] 창을 모두 닫고 정원이나 초원에서 몇 초 기다리면 카드가 와요.");
+        }
+
+        [MenuItem(Party + "몽이가 생일을 다시 물어보게 하기", false, 3)]
+        private static void BirthAsk()
+        {
+            if (!Application.isPlaying) { Ready(null); return; }
+            Birthday.Clear();
+            Debug.Log("[몽이의 꿈] 생일 기록을 지웠어요. 정원에서 창을 닫고 45초쯤 있으면 물어봐요.");
+        }
+
+        [MenuItem(Party + "초원 잔치 다시 열기 (큰 꿈 셋을 이룬 것으로 해요)", false, 20)]
+        private static void Three()
+        {
+            if (!Application.isPlaying) { Ready(null); return; }
+            if (!EditorUtility.DisplayDialog("몽이의 꿈", "연못, 찻집, 온실을 모두 이룬 것으로 저장하고\n잔치를 아직 안 한 것으로 되돌려요.", "하기", "취소")) return;
+            foreach (string id in new[] { DreamBook.Pond, DreamBook.Tea, DreamBook.Green })
+            {
+                DreamSave s = MongiDreams.Of(id);
+                if (s.stage >= 3) continue;
+                s.stage = 3;
+                s.day = System.DateTime.Now.ToString("yyyy-MM-dd");
+            }
+            ProgressStore.Data.dreamFound = true;
+            MeadowParty.Forget();
+            PlayerPrefs.Save();
+            ProgressStore.Save();
+            MongiDreams.Tell();
+            Debug.Log("[몽이의 꿈] 창을 모두 닫고 몇 초 기다리면 초대장이 와요. 초원에 있었다면 정원에 다녀와야 찻집과 온실이 보여요.");
+        }
+
+        [MenuItem(Party + "작은 꿈 모두 처음으로", false, 21)]
+        private static void SmallClear()
+        {
+            if (!Application.isPlaying) { Ready(null); return; }
+            SmallDreams.Clear();
+            ProgressStore.Save();
+            Debug.Log("[몽이의 꿈] 작은 꿈을 처음으로 되돌렸어요. 기록으로 알 수 있는 일은 곧 다시 들어와요.");
+        }
+
         [MenuItem(Root + "처음부터 다시 (꿈 기록을 지워요)", false, 40)]
         private static void Clear()
         {
             if (!Application.isPlaying) { Ready(null); return; }
-            if (!EditorUtility.DisplayDialog("몽이의 꿈", "수첩과 연못, 찻집, 온실, 만난 물고기와 차, 온실 꽃 기록을 처음으로 되돌려요.\n담은 재료는 돌아오지 않아요.", "되돌리기", "취소")) return;
+            if (!EditorUtility.DisplayDialog("몽이의 꿈", "수첩과 연못, 찻집, 온실, 만난 물고기와 차, 온실 꽃, 작은 꿈과 잔치 기록을 처음으로 되돌려요.\n담은 재료는 돌아오지 않아요.", "되돌리기", "취소")) return;
             ProgressData d = ProgressStore.Data;
             d.dreamFound = false;
             d.dreams = new List<DreamSave>();
@@ -74,6 +126,8 @@ namespace MindGarden
             d.metDishes = new List<string>();
             d.green = new GreenSave();
             d.metMix = new List<MixSave>();
+            SmallDreams.Clear();
+            MeadowParty.Forget();
             foreach (DreamInfo i in DreamBook.Big) if (System.IO.File.Exists(MongiDreams.PhotoPath(i.id))) System.IO.File.Delete(MongiDreams.PhotoPath(i.id));
             ProgressStore.Save();
             MongiDreams.Tell();

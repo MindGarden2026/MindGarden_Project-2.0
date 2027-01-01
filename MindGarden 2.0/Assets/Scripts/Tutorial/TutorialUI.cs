@@ -53,7 +53,11 @@ namespace MindGarden
         }
 
         /// <summary>튜토리얼 말고 다른 화면 중에 남겨 둘 것만 보여 줘요</summary>
-        public void ShowOnly(Func<GardenUIBase, bool> keep) { ShowOthersIf(keep); }
+        public void ShowOnly(Func<GardenUIBase, bool> keep)
+        {
+            ShowSelf();         // 잔치처럼 화면을 비운 채로 이야기가 시작되기도 해요
+            ShowOthersIf(keep);
+        }
 
         public void Story(string text, string next, string progress)
         {

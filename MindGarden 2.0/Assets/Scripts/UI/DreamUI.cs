@@ -8,7 +8,8 @@ namespace MindGarden
 {
     // 꿈 수첩
     //  - [큰 꿈]: 이루고 싶은 꿈을 고르고, 원할 때 재료를 조금씩 담아요. 남은 양을 막대로 재촉하지 않아요.
-    //  - [이야기]: 지난 이야기를 다시 읽어요.
+    //  - [작은 꿈]: 지내다 보면 이뤄지는 추억. 몽이가 요즘 바라는 것과, 이뤄진 꿈만 보여요. 몇 가지인지는 적지 않아요.
+    //  - [이야기]: 지난 이야기와 초원 잔치, 해마다 받은 생일 카드를 다시 봐요.
     //  - 여는 길: 몽이의 부탁 창, 초원의 연못, 찻집, 온실 자리 (누르거나 가까이 가면 나오는 [꿈 수첩]).
     //  - 데크에서 만난 물고기를 알려 주는 작은 칸도 여기서 그려요.
     public class DreamUI : GardenUIBase
@@ -22,15 +23,21 @@ namespace MindGarden
         [Tooltip("연못, 찻집, 온실의 1~3단계 모습")]
         [SerializeField] private Sprite[] pondStages = new Sprite[0], teaStages = new Sprite[0], greenStages = new Sprite[0];
 
+        [SerializeField] private SmallDreamUI small;
+        [SerializeField] private Sprite mongiSprite, cakeSprite, tapeSprite;
+
         private const float Height = 1800f, Width = 1012f, Side = 92f;
         private static readonly Color TitleColor = new Color(0.41f, 0.26f, 0.16f);
         private static readonly Color Green = new Color(0.31f, 0.45f, 0.14f);
 
-        private enum Page { List, Dream, Pick, Story, Read }
+        private enum Page { List, Dream, Pick, Story, Read, Small, One, Card }
 
         private Window window;
         private RectTransform body;
-        private readonly Image[] tabs = new Image[2];
+        private readonly Image[] tabs = new Image[3];
+        private SmallInfo one;
+        private int cardYear;
+        private string readPhoto;
         private Page now;
         private DreamInfo dream;
         private PlantKind picking;
@@ -45,6 +52,7 @@ namespace MindGarden
         private float fishTime;
 
         protected override int SortingOrder { get { return 13; } }
+        protected override int RestingOrder { get { return 7; } }        // 초원의 단추는 산책 지도 아래에
 
         private void OnDestroy() { if (photo != null) Destroy(photo); }
 
@@ -100,9 +108,8 @@ namespace MindGarden
             body = NewRect("Page", window.panel);
             Fill(body);
             body.SetSiblingIndex(1);
-            bool story = now == Page.Story || now == Page.Read;
-            SetSliced(tabs[0], story ? disabledSprite : buttonSprite, 2.2f);
-            SetSliced(tabs[1], story ? buttonSprite : disabledSprite, 2.2f);
+            int tab = now == Page.Story || now == Page.Read || now == Page.Card ? 2 : now == Page.Small || now == Page.One ? 1 : 0;
+            for (int i = 0; i < tabs.Length; i++) SetSliced(tabs[i], i == tab ? buttonSprite : disabledSprite, 2.2f);
             switch (now)
             {
                 case Page.List: DrawList(); break;
@@ -110,6 +117,9 @@ namespace MindGarden
                 case Page.Pick: DrawPick(); break;
                 case Page.Story: DrawStories(); break;
                 case Page.Read: DrawRead(); break;
+                case Page.Small: DrawSmall(); break;
+                case Page.One: DrawOne(); break;
+                case Page.Card: DrawCard(); break;
             }
         }
 
@@ -241,39 +251,38 @@ namespace MindGarden
             if (DateTime.TryParse(day, out when)) Words(when.Year + "년 " + when.Month + "월 " + when.Day + "일에 이룬 꿈", 35, 276f, 56f, TextSoft, TextAnchor.MiddleCenter);
 
             // 기념사진. 다른 휴대폰으로 옮겨 왔으면 사진 대신 그림을 붙여요
-            LoadPhoto();
-            if (photo != null)
-            {
-                RectTransform paper = NewRect("Photo", body);
-                paper.sizeDelta = new Vector2(780f, 548f);
-                Anchor(paper, new Vector2(0.5f, 1f), new Vector2(0f, -380f));
-                paper.localRotation = Quaternion.Euler(0f, 0f, -1.4f);
-                SetSliced(paper.gameObject.AddComponent<Image>(), cardSprite, 2.6f);
-                RawImage shot = NewRect("Picture", paper).gameObject.AddComponent<RawImage>();
-                Fill(shot.rectTransform);
-                shot.rectTransform.offsetMin = Vector2.one * 24f;
-                shot.rectTransform.offsetMax = Vector2.one * -24f;
-                shot.texture = photo;
-                shot.raycastTarget = false;
-            }
-            else if (Stages.Length > 0) Middle(Picture(Stages[Stages.Length - 1], new Vector2(740f, 546f), Vector2.zero), 380f, 1.4f);
+            if (!Photo(dream.id, 380f, 1f, -1.4f) && Stages.Length > 0) Middle(Picture(Stages[Stages.Length - 1], new Vector2(740f, 546f), Vector2.zero), 380f, 1.4f);
 
             Words(dream.done, 36, 980f, 120f, TextDark, TextAnchor.MiddleCenter);
-            Push("그날 이야기 읽기", new Vector2(460f, 124f), new Vector2(0.5f, 1f), new Vector2(0f, -1150f), buttonSprite, 40).onClick.AddListener(() => Read(dream.storyTitle, dream.story));
+            Push("그날 이야기 읽기", new Vector2(460f, 124f), new Vector2(0.5f, 1f), new Vector2(0f, -1150f), buttonSprite, 40).onClick.AddListener(() => Read(dream.storyTitle, dream.story, null));
         }
 
-        private void LoadPhoto()
+        // 이 기기에 남은 기념사진을 붙여요. 없으면 false
+        private bool Photo(string id, float top, float size, float turn)
         {
             if (photo != null) Destroy(photo);
             photo = null;
-            string path = MongiDreams.PhotoPath(dream.id);
-            if (!File.Exists(path)) return;
+            string path = MongiDreams.PhotoPath(id);
+            if (!File.Exists(path)) return false;
             try
             {
                 photo = new Texture2D(2, 2, TextureFormat.RGB24, false);
                 if (!photo.LoadImage(File.ReadAllBytes(path))) { Destroy(photo); photo = null; }
             }
             catch (Exception) { photo = null; }
+            if (photo == null) return false;
+            RectTransform paper = NewRect("Photo", body);
+            paper.sizeDelta = new Vector2(780f, 548f) * size;
+            Anchor(paper, new Vector2(0.5f, 1f), new Vector2(0f, -top));
+            paper.localRotation = Quaternion.Euler(0f, 0f, turn);
+            SetSliced(paper.gameObject.AddComponent<Image>(), cardSprite, 2.6f);
+            RawImage shot = NewRect("Picture", paper).gameObject.AddComponent<RawImage>();
+            Fill(shot.rectTransform);
+            shot.rectTransform.offsetMin = Vector2.one * 24f * size;
+            shot.rectTransform.offsetMax = Vector2.one * -24f * size;
+            shot.texture = photo;
+            shot.raycastTarget = false;
+            return true;
         }
 
         // ---------- 꽃 고르기 ----------
@@ -353,21 +362,180 @@ namespace MindGarden
         {
             Words("우리의 이야기", 62, 84f, 88f, TitleColor, TextAnchor.MiddleLeft, 260f);
             Words("지나온 이야기를 다시 읽어요.", 34, 174f, 52f, TextSoft, TextAnchor.MiddleLeft);
-            float top = 270f;
-            StoryRow(ref top, DreamBook.FoundTitle, DreamBook.Found);
+            bool party = !string.IsNullOrEmpty(ProgressStore.Data.partyDay);
+            List<int> cards = Birthday.Cards;
+            int count = 1 + (party ? 1 : 0) + cards.Count;
+            foreach (DreamInfo d in DreamBook.Big) if (MongiDreams.Done(d)) count++;
+            RectTransform page = ScrollPage(200f, 1320f, count * 150f);
+            float top = 0f;
+            StoryRow(page, ref top, DreamBook.FoundTitle, () => Read(DreamBook.FoundTitle, DreamBook.Found, null));
             foreach (DreamInfo d in DreamBook.Big)
-                if (MongiDreams.Done(d)) StoryRow(ref top, d.storyTitle, d.story);
+            {
+                DreamInfo it = d;
+                if (MongiDreams.Done(it)) StoryRow(page, ref top, it.storyTitle, () => Read(it.storyTitle, it.story, null));
+            }
+            if (party) StoryRow(page, ref top, MeadowParty.StoryTitle, () => Read(MeadowParty.StoryTitle, MeadowParty.Story, MeadowParty.PhotoId));
+            foreach (int y in cards)
+            {
+                int year = y;
+                StoryRow(page, ref top, year + "년 생일 카드", () => { cardYear = year; Turn(Page.Card); });
+            }
         }
 
-        private void StoryRow(ref float top, string title, string[] text)
+        // 책장 안에서 위아래로 넘기는 자리
+        private RectTransform ScrollPage(float bottom, float height, float content)
         {
-            Button b = Push(title, new Vector2(Width - Side * 2f, 130f), new Vector2(0.5f, 1f), new Vector2(0f, -top), disabledSprite, 40);
-            b.onClick.AddListener(() => Read(title, text));
+            ScrollRect scroll = MakeItemList(body, bottom, height);
+            RectTransform view = scroll.viewport;
+            view.offsetMin = new Vector2(Side - 20f, view.offsetMin.y);
+            view.offsetMax = new Vector2(-Side + 20f, view.offsetMax.y);
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            RectTransform page = NewRect("Content", view);
+            page.anchorMin = new Vector2(0f, 1f);
+            page.anchorMax = Vector2.one;
+            page.pivot = new Vector2(0.5f, 1f);
+            page.sizeDelta = new Vector2(0f, content);
+            page.anchoredPosition = Vector2.zero;
+            scroll.content = page;
+            return page;
+        }
+
+        private void StoryRow(RectTransform page, ref float top, string title, UnityEngine.Events.UnityAction open)
+        {
+            Button b = MakeButton("Story", page, title, disabledSprite, null, new Vector2(Width - Side * 2f, 130f));
+            SetSliced(b.GetComponent<Image>(), disabledSprite, 2f);
+            Text t = b.GetComponentInChildren<Text>();
+            FontLook.Size(t, 40);
+            FitText(t, 24);
+            Anchor(b.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0f, -top));
+            b.onClick.AddListener(open);
             top += 150f;
         }
 
-        private void Read(string title, string[] text)
+        // ---------- 생일 카드 ----------
+
+        private void DrawCard()
         {
+            BackTo(Page.Story);
+            bool shot = Photo(Birthday.PhotoId(cardYear), 1040f, 0.72f, 1.6f);
+            Sheet(cakeSprite, new Vector2(700f, 500f), 200f, -1.5f);
+            Words(cardYear + "년 생일", 52, 736f, 76f, TitleColor, TextAnchor.MiddleCenter);
+            Words("\"태어나 줘서 고마워요.\"", 40, 820f, 62f, TextDark, TextAnchor.MiddleCenter);
+            Words(shot ? "그날의 사진" : "몽이가 준 카드예요.", 33, shot ? 966f : 896f, 52f, TextSoft, TextAnchor.MiddleCenter);
+        }
+
+        // 몽이 그림 한 장을 테이프로 붙여요
+        private void Sheet(Sprite drawing, Vector2 size, float top, float turn)
+        {
+            RectTransform paper = NewRect("Sheet", body);
+            paper.sizeDelta = size;
+            Anchor(paper, new Vector2(0.5f, 1f), new Vector2(0f, -top));
+            paper.localRotation = Quaternion.Euler(0f, 0f, -turn);
+            Image back = paper.gameObject.AddComponent<Image>();
+            SetSliced(back, cardSprite, 2.6f);
+            back.raycastTarget = false;
+            Put(paper, drawing, new Vector2(size.x - 60f, size.y - 56f), new Vector2(0.5f, 0.5f), Vector2.zero);
+            Put(paper, tapeSprite, new Vector2(150f, 52f), new Vector2(0.5f, 1f), new Vector2(0f, 22f));
+        }
+
+        private static Image Put(RectTransform parent, Sprite s, Vector2 size, Vector2 corner, Vector2 at)
+        {
+            Image img = NewRect("Picture", parent).gameObject.AddComponent<Image>();
+            img.sprite = s;
+            img.enabled = s != null;
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            img.rectTransform.sizeDelta = size;
+            Anchor(img.rectTransform, corner, at);
+            return img;
+        }
+
+        // ---------- 작은 꿈 ----------
+
+        private void DrawSmall()
+        {
+            Words("작은 꿈", 62, 84f, 88f, TitleColor, TextAnchor.MiddleLeft, 260f);
+            Words("지내다 보면 하나씩 이뤄져요.", 34, 174f, 52f, TextSoft, TextAnchor.MiddleLeft);
+
+            RectTransform memo = NewRect("Hopes", body);
+            TopRow(memo, 254f, 350f, Side);
+            Image back = memo.gameObject.AddComponent<Image>();
+            SetSliced(back, cardSprite, 2.6f);
+            back.color = new Color(1f, 0.955f, 0.78f);
+            back.raycastTarget = false;
+            Put(memo, mongiSprite, new Vector2(140f, 140f), new Vector2(0f, 1f), new Vector2(22f, -60f));
+            List<SmallInfo> hopes = SmallDreams.Hopes(3);
+            for (int i = 0; i < Mathf.Max(2, hopes.Count + 1); i++)
+            {
+                Text t = MakeText("Hope", memo, i == 0 ? 40 : 37, TextAnchor.MiddleLeft);
+                t.text = i == 0 ? "몽이가 요즘 바라는 것" : hopes.Count == 0 ? "그냥 이렇게 같이 있는 거래요." : hopes[i - 1].name;
+                t.color = i == 0 ? TextDark : TextSoft;
+                TopRow(t.rectTransform, i == 0 ? 26f : 26f + i * 76f, 62f, 0f);
+                t.rectTransform.offsetMin = new Vector2(184f, t.rectTransform.offsetMin.y);
+                t.rectTransform.offsetMax = new Vector2(-30f, t.rectTransform.offsetMax.y);
+                FitText(t, 24);
+            }
+
+            List<SmallInfo> kept = SmallDreams.Kept();
+            if (kept.Count == 0)
+            {
+                Words("아직 이뤄진 꿈이 없어요.\n서두르지 않아도 괜찮아요.", 36, 900f, 130f, TextSoft, TextAnchor.MiddleCenter);
+                return;
+            }
+            Words("이뤄진 작은 꿈", 42, 628f, 62f, TextDark, TextAnchor.MiddleLeft);
+            const float tall = 436f, wide = 434f;
+            RectTransform page = ScrollPage(200f, 900f, Mathf.Ceil(kept.Count / 2f) * tall);
+            float[] turns = { 1.6f, -1.4f, -1.2f, 1.8f };
+            for (int i = 0; i < kept.Count; i++)
+            {
+                SmallInfo s = kept[i];
+                RectTransform cell = NewRect("Small_" + s.id, page);
+                cell.sizeDelta = new Vector2(wide - 14f, tall - 16f);
+                Anchor(cell, new Vector2(0f, 1f), new Vector2(i % 2 * wide, -(i / 2) * tall));
+                cell.gameObject.AddComponent<Image>().color = Color.clear;
+                Button b = cell.gameObject.AddComponent<Button>();
+                b.transition = Selectable.Transition.None;
+                b.onClick.AddListener(() => { one = s; Turn(Page.One); });
+                RectTransform paper = NewRect("Sheet", cell);
+                paper.sizeDelta = new Vector2(370f, 282f);
+                Anchor(paper, new Vector2(0.5f, 1f), new Vector2(0f, -10f));
+                paper.localRotation = Quaternion.Euler(0f, 0f, turns[i % 4]);
+                Image sheet = paper.gameObject.AddComponent<Image>();
+                SetSliced(sheet, cardSprite, 3f);
+                sheet.raycastTarget = false;
+                Put(paper, small.DrawingOf(s), new Vector2(330f, 246f), new Vector2(0.5f, 0.5f), Vector2.zero);
+                Text name = MakeText("Name", cell, 34, TextAnchor.MiddleCenter), day = MakeText("Day", cell, 28, TextAnchor.MiddleCenter);
+                name.text = s.name;
+                day.text = DayText(SmallDreams.DayOf(s), false);
+                day.color = TextSoft;
+                TopRow(name.rectTransform, 306f, 54f, 0f);
+                TopRow(day.rectTransform, 358f, 44f, 0f);
+                FitText(name, 20);
+            }
+        }
+
+        private static string DayText(string day, bool whole)
+        {
+            DateTime d;
+            if (!DateTime.TryParse(day, out d)) return whole ? "예전에 이뤄진 꿈" : "예전에";
+            return whole ? d.Year + "년 " + d.Month + "월 " + d.Day + "일에 이뤄진 꿈" : d.Month + "월 " + d.Day + "일";
+        }
+
+        private void DrawOne()
+        {
+            BackTo(Page.Small);
+            Sheet(small.DrawingOf(one), new Vector2(740f, 560f), 210f, -1.5f);
+            FitText(Words(one.name, 56, 830f, 86f, TitleColor, TextAnchor.MiddleCenter), 32);
+            Words(DayText(SmallDreams.DayOf(one), true), 34, 918f, 54f, TextSoft, TextAnchor.MiddleCenter);
+            Image m = Picture(mongiSprite, new Vector2(190f, 190f), Vector2.zero);
+            Middle(m, 1040f, 0f);
+            Words("\"" + one.say + "\"", 44, 1260f, 150f, TextDark, TextAnchor.MiddleCenter);
+        }
+
+        private void Read(string title, string[] text, string photoId)
+        {
+            readPhoto = photoId;
             readTitle = title;
             readText = text;
             Turn(Page.Read);
@@ -377,7 +545,8 @@ namespace MindGarden
         {
             BackTo(Page.Story);
             Words(readTitle, 54, 210f, 80f, TitleColor, TextAnchor.MiddleCenter);
-            Text t = Words(string.Join("\n\n", readText), 41, 330f, 1150f, TextDark, TextAnchor.MiddleCenter);
+            bool shot = readPhoto != null && Photo(readPhoto, 1060f, 0.72f, -1.4f);
+            Text t = Words(string.Join("\n\n", readText), 41, 310f, shot ? 720f : 1170f, TextDark, TextAnchor.MiddleCenter);
             FontLook.Lines(t, 1.2f);
             FitText(t, 28);
         }
@@ -460,7 +629,7 @@ namespace MindGarden
         private void BackTo(Page page)
         {
             Button b = Push("목록", new Vector2(156f, 88f), new Vector2(0f, 1f), new Vector2(Side - 20f, -74f), disabledSprite, 34);
-            if (page == Page.Dream) b.GetComponentInChildren<Text>().text = "뒤로";
+            if (page == Page.Dream || page == Page.Small) b.GetComponentInChildren<Text>().text = "뒤로";
             b.onClick.AddListener(() => Turn(page));
         }
 
@@ -483,12 +652,12 @@ namespace MindGarden
             book.sprite = bookSprite;
             book.raycastTarget = false;
 
-            string[] names = { "큰 꿈", "이야기" };
+            string[] names = { "큰 꿈", "작은 꿈", "이야기" };
             for (int i = 0; i < tabs.Length; i++)
             {
-                Page to = i == 0 ? Page.List : Page.Story;
-                Button b = MakeButton("Tab_" + i, p, names[i], disabledSprite, null, new Vector2(330f, 100f));
-                Anchor(b.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(Side - 8f + i * 344f, 68f));
+                Page to = i == 0 ? Page.List : i == 1 ? Page.Small : Page.Story;
+                Button b = MakeButton("Tab_" + i, p, names[i], disabledSprite, null, new Vector2(226f, 100f));
+                Anchor(b.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(Side - 16f + i * 236f, 68f));
                 b.transition = Selectable.Transition.None;
                 FontLook.Size(b.GetComponentInChildren<Text>(), 38);
                 b.onClick.AddListener(() => Turn(to));

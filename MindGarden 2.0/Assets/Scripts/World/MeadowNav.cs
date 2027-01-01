@@ -24,7 +24,7 @@ namespace MindGarden
         private const float StepTop = -0.05f;
         private bool[] plain = new bool[0];     // 아무것도 짓지 않았을 때의 막힌 자리
         private bool deck;
-        private int tea, green;
+        private int tea, green, party;
 
         /// <summary>데크가 생기면 그 위를 걸을 수 있게 해요</summary>
         public void SetDeck(bool on)
@@ -55,6 +55,16 @@ namespace MindGarden
             return true;
         }
 
+        /// <summary>초원의 잔칫상에 맞춰 길을 막고 열어요 (0 없음, 1 상, 2 생일상). 바뀌었으면 true</summary>
+        public bool SetParty(int kind)
+        {
+            Load();
+            if (party == kind) return false;
+            party = kind;
+            Rebuild();
+            return true;
+        }
+
         private void Rebuild()
         {
             if (plain.Length == 0) plain = (bool[])block.Clone();
@@ -65,6 +75,7 @@ namespace MindGarden
                 if (deck && ((c.x > -6.7f && c.x < -3.8f && Mathf.Abs(c.z + 3.3f) < 0.44f) || (c.x > -7.9f && c.x < -6.45f && c.z > -4.28f && c.z < -2.32f))) shut = false;
                 if (tea > 0) shut |= TeaShut(TeaHouse.Local(c.x, c.z));
                 if (green > 0) shut |= GreenShut(GreenHouse.Local(c.x, c.z));
+                if (party > 0) shut |= PartyShut(MeadowParty.Local(c.x, c.z));
                 block[i] = shut;
             }
         }
@@ -148,6 +159,25 @@ namespace MindGarden
             return p.y < -1f && Mathf.Abs(p.x - 0.16f * Mathf.Sin(p.y * 1.3f)) < 0.36f;
         }
 
+        // ---------- 잔칫상. 자리는 모델과 함께 정했어요 (MeadowParty의 u, v) ----------
+
+        private static bool PartyShut(Vector2 p)
+        {
+            float side = Mathf.Abs(p.x);
+            if (side < 1.20f && Mathf.Abs(p.y) < 0.56f) return true;            // 상
+            if (side < 1.32f && p.y >= 0.5f && p.y < 1.0f) return true;         // 그루터기
+            return (Mathf.Abs(side - 1.55f) < 0.2f && Mathf.Abs(p.y - 1.25f) < 0.2f) || (Mathf.Abs(side - 1.75f) < 0.2f && Mathf.Abs(p.y + 1.35f) < 0.2f);     // 기둥
+        }
+
+        // 상 둘레의 풀은 짧게 깎아 둬요
+        private float PartyGrass(float x, float z)
+        {
+            if (party == 0) return 1f;
+            Vector2 p = MeadowParty.Local(x, z);
+            float u = p.x / 1.9f, v = (p.y + 0.15f) / 1.6f;
+            return u * u * u * u + v * v * v * v < 1f ? 0.36f : 1f;
+        }
+
         /// <summary>이 자리가 데크 위인지</summary>
         public bool OnDeck(Vector3 p) { return deck && DeckAt(p.x - Origin.x, p.z - Origin.z) > -1f; }
 
@@ -210,7 +240,7 @@ namespace MindGarden
             if (TeaBare(x, z) || GreenBare(x, z)) return 0f;
             int gx = (int)((x + half) / (half * 2f) * grassSide), gz = (int)((z + half) / (half * 2f) * grassSide);
             if (gx < 0 || gz < 0 || gx >= grassSide || gz >= grassSide) return 0f;
-            return grass[gz * grassSide + gx] / 255f * 1.2f;
+            return grass[gz * grassSide + gx] / 255f * 1.2f * PartyGrass(x, z);
         }
 
         /// <summary>물가까지 남은 거리 (미터). 바다에 들어가면 음수예요. 초원 모델의 물가와 같은 식이에요.</summary>

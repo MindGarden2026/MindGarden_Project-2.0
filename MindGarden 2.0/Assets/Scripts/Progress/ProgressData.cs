@@ -88,6 +88,14 @@ namespace MindGarden
         public string a, b;
     }
 
+    /// <summary>이뤄진 작은 꿈 하나</summary>
+    [Serializable]
+    public class SmallSave
+    {
+        public string id;       // SmallBook의 id
+        public string day;      // 이룬 날 (yyyy-MM-dd). 수첩을 찾기 전부터 해 온 일이면 비어 있어요
+    }
+
     /// <summary>저장 파일 하나에 들어가는 전체 진행 상황</summary>
     [Serializable]
     public class ProgressData
@@ -139,5 +147,8 @@ namespace MindGarden
         public List<string> metDishes = new List<string>();   // 도감: 찻집에서 만들어 본 차와 간식 (TeaBook.Menu의 id)
         public GreenSave green = new GreenSave();             // 온실에 나란히 심어 둔 꽃
         public List<MixSave> metMix = new List<MixSave>();    // 도감: 온실에서 만난 꽃
+        public List<SmallSave> smallDreams = new List<SmallSave>();    // 이뤄진 작은 꿈. 일기와 이어진 꿈은 휴대폰에만 적어서 여기 없어요 (SmallDreams)
+        public bool smallSeeded;                              // 수첩을 찾기 전부터 해 온 일을 작은 꿈에 옮겼는지
+        public string partyDay;                               // 초원 잔치를 한 날 (yyyy-MM-dd)
     }
 }

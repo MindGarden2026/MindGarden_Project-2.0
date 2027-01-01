@@ -118,6 +118,7 @@ namespace MindGarden.EditorTools
                 PetArt + "MG_Pet_Cat.fbx", PetArt + "MG_Pet_Dog.fbx", PetArt + "MG_Pet_Rabbit.fbx", PetArt + "MG_Pet_Duck.fbx", PetArt + "MG_Pet_Hedgehog.fbx", PetArt + "MG_Pet_Squirrel.fbx", PetArt + "MG_Pet_Bluebird.fbx", PetArt + "MG_Pet_Frog.fbx", PetArt + "MG_Pet_Fox.fbx", PetArt + "MG_Pet_Fox_1.png", PetArt + "Icons/MG_Icon_Pet_Fox_1.png",
                 GardenArt + "Memory/MG_MemoryTree.bytes", GardenArt + "Memory/MG_MemoryTree.png", GardenArt + "Memory/MG_MemorySign.fbx", PetArt + "Icons/MG_Pet_Heart.png", PetArt + "Icons/MG_Pet_Bowl.png",
                 GardenArt + "Butterflies/MG_Butterfly.png", GardenArt + "Butterflies/MG_Butterfly_1.fbx",
+                DreamArt + "MG_Party.png", DreamArt + "MG_Party_Table.fbx", DreamArt + "MG_Party_Three.fbx", DreamArt + "MG_Party_Birth.fbx", DreamArt + "MG_Party_Flame.fbx", DreamArt + "MG_Small_1.png", DreamArt + "MG_Small_15.png", DreamArt + "MG_Birth_Cake.png", DreamArt + "MG_Party_Draw.png",
                 DreamArt + "MG_Green.png", DreamArt + "MG_Green_0.fbx", DreamArt + "MG_Green_Base.fbx", DreamArt + "MG_Green_1.fbx", DreamArt + "MG_Green_Frame.fbx", DreamArt + "MG_Green_2.fbx", DreamArt + "MG_Green_3.fbx", DreamArt + "MG_Green_Glass.fbx", DreamArt + "MG_Green_Plants.fbx", DreamArt + "MG_Dream_Green_1.png", PlantArt + "MG_Plants_Flowers_Mix.png", WalkArt + "MG_Walk_Mark_Green.png", WalkArt + "MG_Walk_Mark_GreenSign.png",
                 DreamArt + "MG_Tea.png", DreamArt + "MG_Tea_0.fbx", DreamArt + "MG_Tea_Base.fbx", DreamArt + "MG_Tea_1.fbx", DreamArt + "MG_Tea_2.fbx", DreamArt + "MG_Tea_3.fbx", DreamArt + "MG_Dish_1.png", DreamArt + "MG_Dish_14.png", DreamArt + "MG_Dream_Tea_1.png",
                 DreamArt + "MG_Pond.png", DreamArt + "MG_Pond_0.fbx", DreamArt + "MG_Pond_1.fbx", DreamArt + "MG_Pond_2.fbx", DreamArt + "MG_Pond_3.fbx", DreamArt + "MG_Pond_Old.fbx", DreamArt + "MG_Fish.png", DreamArt + "MG_Fish_Gold.fbx", DreamArt + "MG_Fish_Moon.fbx", DreamArt + "MG_Dream_Note.fbx", DreamArt + "MG_Dream_Book.png", DreamArt + "MG_Dream_Pond.png", DreamArt + "MG_Icon_Dream.png",
@@ -1593,6 +1594,60 @@ namespace MindGarden.EditorTools
             NoShadow(greenParts[6]);
             SetObjects(greenHouse, "parts", greenParts.Cast<Object>().ToArray());
             Set(walk, "green", greenHouse);
+
+            // ---------- 몽이의 꿈: 작은 꿈, 초원 잔치, 생일 파티 ----------
+            Sprite partyPaper = BorderSprite(WalkArt + "MG_Walk_Card.png", 34f), partyTape = IconSprite("Assets/Art/UI/Diary/MG_Tape_plain.png"), cakeDrawing = IconSprite(DreamArt + "MG_Birth_Cake.png");
+            SmallDreamUI smallUi = new GameObject("SmallDreamUI").AddComponent<SmallDreamUI>();
+            SetKit(smallUi);
+            Set(smallUi, "cardSprite", partyPaper);
+            SetObjects(smallUi, "drawings", Enumerable.Range(1, SmallBook.All.Length).Select(n => (Object)IconSprite(DreamArt + "MG_Small_" + n + ".png")).ToArray());
+            SmallDreams smallDreams = new GameObject("SmallDreams").AddComponent<SmallDreams>();
+            Set(smallDreams, "home", home);
+            Set(smallDreams, "pets", petKeeper);
+            Set(smallDreams, "tree", memory);
+            Set(smallDreams, "note", smallUi);
+            Set(dreamUi, "small", smallUi);
+            Set(dreamUi, "mongiSprite", IconSprite(WalkArt + "MG_Icon_Mongi.png"));
+            Set(dreamUi, "cakeSprite", cakeDrawing);
+            Set(dreamUi, "tapeSprite", partyTape);
+
+            Material partyMat = PlantMat("MG_Party", plantShader, BakedTexture(DreamArt + "MG_Party.png"), groundLight, 0f);
+            partyMat.SetFloat("_GlowKind", 1f);     // 밤에 전구와 촛불이 켜져요
+            partyMat.SetFloat("_SnowTake", 0f);
+            partyMat.SetFloat("_Warm", 0.45f);
+            partyMat.SetFloat("_Receive", 0.8f);
+            EditorUtility.SetDirty(partyMat);
+            PartyUI partyUi = new GameObject("PartyUI").AddComponent<PartyUI>();
+            SetKit(partyUi);
+            Set(partyUi, "home", home);
+            Set(partyUi, "messages", picker);
+            Set(partyUi, "confirm", confirm);
+            Set(partyUi, "walk", walk);
+            Set(partyUi, "mongiSprite", IconSprite(WalkArt + "MG_Icon_Mongi.png"));
+            Set(partyUi, "cardSprite", partyPaper);
+            Set(partyUi, "tapeSprite", partyTape);
+            Set(partyUi, "cakeSprite", cakeDrawing);
+            Set(partyUi, "partySprite", IconSprite(DreamArt + "MG_Party_Draw.png"));
+            MeadowParty party = walkRoot.AddComponent<MeadowParty>();
+            Set(party, "nav", walkRoot.GetComponent<MeadowNav>());
+            Set(party, "grass", walkRoot.GetComponent<MeadowGrass>());
+            Set(party, "story", dreamStory);
+            Set(party, "ui", partyUi);
+            Set(party, "curtain", homeUi);
+            Set(party, "mover", mover);
+            Set(party, "mongi", follower);
+            Set(party, "pets", petKeeper);
+            Set(party, "guests", guests);
+            Set(party, "rig", rig);
+            Set(party, "cam", cam);
+            Set(party, "fx", fx);
+            Set(party, "petalMaterial", AssetDatabase.LoadAssetAtPath<Material>(MatFolder + "/MG_Weather_petal.mat"));
+            GameObject[] partyParts = new[] { "Table", "Three", "Birth", "Flame" }.Select(n => Place(DreamArt + "MG_Party_" + n + ".fbx", walkRoot.transform, "Party_" + n, Vector3.zero, HomeYaw, partyMat)).ToArray();
+            NoShadow(partyParts[3]);
+            SetObjects(party, "parts", partyParts.Cast<Object>().ToArray());
+            Set(partyUi, "party", party);
+            Set(walk, "party", party);
+            Set(settingsUi, "party", partyUi);
             Set(wishUi, "dreams", dreamUi);
             Set(wishUi, "dreamStory", dreamStory);
             Set(wishUi, "noteSprite", IconSprite(DreamArt + "MG_Icon_Dream.png"));

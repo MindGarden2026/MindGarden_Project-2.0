@@ -110,9 +110,11 @@ namespace MindGarden
         // ---------- 기념사진 (이 기기에만 있어요) ----------
 
         /// <summary>완성한 날의 기념사진. 화면이 가려진 동안 한 번만 찍어서 이 기기에 남겨요</summary>
-        public static IEnumerator Snap(Camera cam, string id)
+        /// <param name="size">크게 찍기 (앨범에도 저장할 사진은 2)</param>
+        /// <param name="give">찍은 사진과, 수첩에 잘 남았는지를 알려 줘요</param>
+        public static IEnumerator Snap(Camera cam, string id, int size = 1, Action<byte[], bool> give = null)
         {
-            RenderTexture rt = new RenderTexture(924, 628, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            RenderTexture rt = new RenderTexture(924 * size, 628 * size, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             rt.antiAliasing = 4;
             cam.targetTexture = rt;
             yield return new WaitForEndOfFrame();
@@ -125,9 +127,16 @@ namespace MindGarden
             RenderTexture.active = before;
             rt.Release();
             UnityEngine.Object.Destroy(rt);
-            try { System.IO.File.WriteAllBytes(PhotoPath(id), t.EncodeToJPG(88)); }
+            byte[] jpg = t.EncodeToJPG(90);
+            bool kept = false;
+            try
+            {
+                System.IO.File.WriteAllBytes(PhotoPath(id), jpg);
+                kept = true;
+            }
             catch (Exception e) { Debug.LogWarning("[몽이의 꿈] 기념사진을 남기지 못했어요: " + e.Message); }
             UnityEngine.Object.Destroy(t);
+            if (give != null) give(jpg, kept);
         }
 
         public static string PhotoPath(string id) { return System.IO.Path.Combine(Application.persistentDataPath, "dream_" + id + ".jpg"); }

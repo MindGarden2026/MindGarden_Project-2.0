@@ -336,6 +336,7 @@ namespace MindGarden
             busy = true;
             AudioManager.Play(SfxId.Shutter);
             WishNotes.Tell("photo");
+            if (guest != null && guest.Visitor) WishNotes.Tell("photo_guest");
             if (RareSeeds.IsNight) WishNotes.Tell("photo_night");
             else if (TimeOfDay.Hour >= 17f) WishNotes.Tell("photo_dusk");
             if (MeadowController.Active)

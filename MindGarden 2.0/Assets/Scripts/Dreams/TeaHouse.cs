@@ -250,7 +250,11 @@ namespace MindGarden
                 fx.Sparkle(mongi.Body.center + Vector3.up * 0.2f, 8, new Color(1f, 0.90f, 0.55f, 1f));
                 book.ShowNote(mongiSprite, "몽이가" + did, TeaBook.MongiLine, 7f);
             }
-            else book.ShowNote(counter.IconOf(dish.id), dish.name, TeaBook.MyLine, 7f);
+            else
+            {
+                book.ShowNote(counter.IconOf(dish.id), dish.name, TeaBook.MyLine, 7f);
+                WishNotes.Tell("tea_me");
+            }
         }
 
         /// <summary>테이블을 바라봐요 (WalkRest가 앉아 있는 동안 불러요)</summary>

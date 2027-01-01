@@ -32,6 +32,8 @@ namespace MindGarden
         protected abstract void Build(RectTransform canvas);
 
         protected virtual int SortingOrder { get { return 0; } }
+        /// <summary>내 창이 닫혀 있을 때의 차례. 늘 떠 있는 표시가 다른 창 위로 올라오지 않게 낮춰요</summary>
+        protected virtual int RestingOrder { get { return SortingOrder; } }
         /// <summary>다른 화면이 화면을 비워도 감추지 않아요 (잠금 화면)</summary>
         protected virtual bool AlwaysShown { get { return false; } }
 
@@ -50,7 +52,7 @@ namespace MindGarden
             Canvas canvas = go.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             screen = canvas;
-            canvas.sortingOrder = SortingOrder;
+            canvas.sortingOrder = RestingOrder;
             CanvasScaler scaler = go.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1080f, 1920f);
@@ -65,6 +67,21 @@ namespace MindGarden
         {
             if (Screen.safeArea != lastSafe) FitSafeArea();
             if (writing != null) FollowKeyboard();
+            if (RestingOrder != SortingOrder)
+            {
+                int order = OwnWindowOpen ? SortingOrder : RestingOrder;
+                if (screen.sortingOrder != order) screen.sortingOrder = order;
+            }
+        }
+
+        private bool OwnWindowOpen
+        {
+            get
+            {
+                foreach (OpenWindow w in windows)
+                    if (w.owner == this && w.root != null && w.root.activeInHierarchy) return true;
+                return false;
+            }
         }
 
         // ---------- 자판 ----------
@@ -144,6 +161,9 @@ namespace MindGarden
             foreach (GardenUIBase ui in FindObjectsByType<GardenUIBase>(FindObjectsInactive.Exclude))
                 if (ui != this && ui.screen != null && !ui.AlwaysShown) ui.screen.enabled = visible;
         }
+
+        /// <summary>다른 화면이 나를 감춰 두었어도 다시 보이게 해요</summary>
+        protected void ShowSelf() { if (screen != null) screen.enabled = true; }
 
         /// <summary>나를 뺀 다른 정원 화면 중에 show가 참인 것만 보여 줘요 (튜토리얼)</summary>
         protected void ShowOthersIf(System.Func<GardenUIBase, bool> show)
@@ -323,6 +343,7 @@ namespace MindGarden
         protected void ShowWindow(Window w)
         {
             w.root.SetActive(true);
+            screen.sortingOrder = SortingOrder;
             FitWindow(w);
         }
 

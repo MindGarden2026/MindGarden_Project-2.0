@@ -27,6 +27,7 @@ namespace MindGarden
         [SerializeField] private AgeUI age;
 
         protected override int SortingOrder { get { return 14; } }
+        protected override int RestingOrder { get { return 0; } }        // 왼쪽 위 표시는 다른 창 아래에
 
         private void OnEnable()
         {

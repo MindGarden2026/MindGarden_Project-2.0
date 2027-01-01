@@ -27,6 +27,7 @@ namespace MindGarden
         private float scrolled;
 
         protected override int SortingOrder { get { return 13; } }
+        protected override int RestingOrder { get { return 7; } }        // 초원의 단추는 산책 지도 아래에
 
         public Sprite IconOf(string id)
         {

@@ -7,7 +7,7 @@ namespace MindGarden
     // 설정 창
     //  - [화면과 소리] 소리 크기, 그래픽 품질, 낮과 밤, 움직임 줄이기, 쉬어 가기
     //  - [알림] 식물이 다 자랐을 때, 몽이의 안부와 받을 시간
-    //  - [내 기록] 잠금, 몽이가 부르는 이름, 마음 기록 백업과 불러오기, 모두 지우기
+    //  - [내 기록] 잠금, 몽이가 부르는 이름, 내 생일, 마음 기록 백업과 불러오기, 모두 지우기
     //  - [안내] 버전과 업데이트, 도움받을 곳(상담 전화), 무엇이 어디에 저장되는지, 개인정보 처리방침, 정원 소식, 문의, 만든 사람들
     //  - 친구, 닉네임, 서버 정보는 [친구] 창에, 동네 날씨는 날씨 표시에 있어요.
     public class SettingsUI : ListWindowUI
@@ -30,6 +30,7 @@ namespace MindGarden
         [SerializeField] private GardenNotices notices;
         [SerializeField] private LockUI locker;
         [SerializeField] private NewsUI news;
+        [SerializeField] private PartyUI party;
 
         private Window window;
         private readonly Image[] tabs = new Image[TabNames.Length];
@@ -44,6 +45,7 @@ namespace MindGarden
             EmotionRecords.Changed += OnChanged;
             if (notices != null) notices.Changed += OnChanged;
             AppLock.Changed += OnChanged;
+            if (party != null) party.Changed += OnChanged;
         }
 
         private void OnDisable()
@@ -53,6 +55,7 @@ namespace MindGarden
             EmotionRecords.Changed -= OnChanged;
             if (notices != null) notices.Changed -= OnChanged;
             AppLock.Changed -= OnChanged;
+            if (party != null) party.Changed -= OnChanged;
         }
 
         private void OnChanged() { if (window != null && window.root.activeSelf) Redraw(); }
@@ -238,6 +241,12 @@ namespace MindGarden
             Line(name, PlayerProfile.HasMyName ? PlayerProfile.MyName : "아직 정하지 않았어요", 38, 26f, 60f, 40f, 260f, TextAnchor.MiddleLeft);
             Small(name, PlayerProfile.HasMyName ? "바꾸기" : "정하기", new Vector2(190f, 80f), new Vector2(1f, 0.5f), new Vector2(-24f, 3f)).onClick.AddListener(() => mongi.AskName());
 
+            Header("내 생일");
+            RectTransform birth = Card(156f);
+            Line(birth, Birthday.Has ? Birthday.Month + "월 " + Birthday.Day + "일" : "아직 적지 않았어요", 38, 20f, 62f, 40f, 260f, TextAnchor.MiddleLeft);
+            Line(birth, "월과 일만 이 휴대폰에 적어 둬요.", 30, 84f, 48f, 40f, 260f, TextAnchor.MiddleLeft).color = TextSoft;
+            Small(birth, Birthday.Has ? "바꾸기" : "적기", new Vector2(190f, 80f), new Vector2(1f, 0.5f), new Vector2(-24f, 3f)).onClick.AddListener(() => party.OpenMine());
+
             Header("정원 지키기");
             bool linked = CloudSave.On && (account.Cloud.Now != CloudSave.State.Off || AccountService.Linked);
             if (linked)
@@ -282,6 +291,7 @@ namespace MindGarden
                 confirm.Open("정말 모두 지울까요?", "지우면 되돌릴 수 없어요.\n남기고 싶으면 먼저 백업을 만들어 주세요.", "모두 지우기", "그대로 두기", () =>
                 {
                     EmotionRecords.Clear();
+                    SmallDreams.ForgetMind();
                     messages.Toast("마음 기록을 모두 지웠어요.");
                 }));
         }
@@ -304,10 +314,10 @@ namespace MindGarden
             Note("힘든 말이 있는지는 이 휴대폰 안에서만 살펴봐요.\n어디에도 적거나 보내지 않아요.", 112f);
 
             Header("무엇이 어디에 저장되나요");
-            Note("이 기기에만\n · 마음 기록과 일기, 일기에 붙인 사진 (잠가서 저장해요)\n · 일기에 적히는 그날의 날씨와 거둔 것, 산책\n · 몽이가 부르는 이름, 친구 메모, 고른 날씨 지역\n · 잠금 비밀번호 (알아볼 수 없게 바꿔서 저장해요)\n\n"
-                + "구글 계정을 연결했을 때만 서버에 (나만 볼 수 있어요)\n · 구글 메일 주소와 이름, 프로필 사진 주소\n · 밭과 식물, 햇살, 씨앗과 수확물, 가구, 옷, 도감\n · 반려동물과 집, 방에 지어 준 이름\n\n"
+            Note("이 기기에만\n · 마음 기록과 일기, 일기에 붙인 사진 (잠가서 저장해요)\n · 일기에 적히는 그날의 날씨와 거둔 것, 산책\n · 몽이가 부르는 이름, 생일의 월과 일, 친구 메모\n · 몽이의 꿈과 생일의 기념사진, 고른 날씨 지역\n · 잠금 비밀번호 (알아볼 수 없게 바꿔서 저장해요)\n\n"
+                + "구글 계정을 연결했을 때만 서버에 (나만 볼 수 있어요)\n · 구글 메일 주소와 이름, 프로필 사진 주소\n · 밭과 식물, 햇살, 씨앗과 수확물, 가구, 옷, 도감, 이룬 꿈\n · 반려동물과 집, 방에 지어 준 이름\n\n"
                 + "친구 기능을 켰을 때만 서버에\n · 닉네임과 친구 코드, 옷차림\n · 정원의 가구와 집, 나무, 반려동물의 종류와 색\n · 친구 목록, 정해진 문구로 남긴 인사, 주고받은 선물\n · 친구 소식 알림을 켰을 때만, 알림을 받을 주소\n\n"
-                + "동네 날씨를 켜면 고른 지역의 칸 번호로 날씨를 물어봐요.\n휴대폰의 위치는 쓰지 않아요.\n\n정원 소식은 누구인지 보내지 않고 읽기만 해요.\n\n휴대폰의 구글 백업을 켜 두면 정원만 본인의 구글 계정에\n백업돼요. 마음 기록과 일기, 사진, 이름, 메모는 빠져요.", 1250f);
+                + "동네 날씨를 켜면 고른 지역의 칸 번호로 날씨를 물어봐요.\n휴대폰의 위치는 쓰지 않아요.\n\n정원 소식은 누구인지 보내지 않고 읽기만 해요.\n\n휴대폰의 구글 백업을 켜 두면 정원만 본인의 구글 계정에\n백업돼요. 마음 기록과 일기, 사진, 이름, 생일, 메모는 빠져요.", 1310f);
 
             Small(Card(130f), "개인정보 처리방침", new Vector2(560f, 90f), new Vector2(0.5f, 0.5f), new Vector2(0f, 3f), disabledSprite).onClick.AddListener(AgeUI.OpenPolicy);
 

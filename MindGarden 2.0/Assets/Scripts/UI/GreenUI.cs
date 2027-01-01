@@ -25,6 +25,7 @@ namespace MindGarden
         private float scrolled;
 
         protected override int SortingOrder { get { return 13; } }
+        protected override int RestingOrder { get { return 7; } }        // 초원의 단추는 산책 지도 아래에
 
         /// <summary>꽃을 고르거나 씨앗을 받는 중인지. 그동안은 심는 자리의 꽃을 바꾸지 않아요</summary>
         public bool Choosing { get { return window.root.activeSelf || got.root.activeSelf; } }
@@ -210,6 +211,7 @@ namespace MindGarden
             RectTransform root = NewRect("Wait", canvas);
             Fill(root);
             wait = root.gameObject;
+            root.gameObject.AddComponent<Image>().color = Color.clear;      // 뒤의 초원이 눌리지 않게
             waitHolder = NewRect("Safe", root);
             KeepSafe(waitHolder);
             RectTransform card = NewRect("Card", waitHolder);
