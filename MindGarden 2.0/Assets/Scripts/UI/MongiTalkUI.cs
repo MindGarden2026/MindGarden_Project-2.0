@@ -166,8 +166,8 @@ namespace MindGarden
             bool has = PlayerProfile.HasMyName;
             note.Open(new NoteUI.Request
             {
-                title = "뭐라고 부르면 좋을까요?",
-                note = "몽이만 부르는 이름이에요. 이 기기에만 저장돼요.",
+                title = "제가 뭐라고 불러 드리면 될까요?",
+                note = "몽이가 나를 부를 때 쓰는 이름이에요. 이 기기에만 저장돼요.",
                 placeholder = "예: 지수",
                 text = PlayerProfile.MyName,
                 maxLength = PlayerProfile.MyNameMaxLength,
@@ -191,7 +191,7 @@ namespace MindGarden
         private void AskNameOnce()
         {
             if (PlayerProfile.HasMyName || PlayerProfile.NamePrompted) return;
-            lines.Enqueue(new Line { text = "그런데, 제가 뭐라고 부르면 좋을까요? 저를 눌러서 알려 주세요.", onTap = AskName, wait = 0.8f });
+            lines.Enqueue(new Line { text = "그런데, 제가 뭐라고 불러 드리면 될까요? 저를 눌러서 알려 주세요.", onTap = AskName, wait = 0.8f });
         }
 
         // ---------- 정원에서 일어난 일 ----------

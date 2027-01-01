@@ -52,6 +52,8 @@ namespace MindGarden
         private GameObject leave, stick, map, sit, shoot;
         private CanvasGroup rise;
         private GameObject waterButton;
+        [Tooltip("앉아서 쓰는 일기와 편지")]
+        [SerializeField] private LetterUI letters;
         private Text waterText;
         private float riseTime;
         [SerializeField] private WalkRest rest;
@@ -116,16 +118,16 @@ namespace MindGarden
         {
             Refresh();
             // 정원에서는 메뉴를 잠깐 치워요 (몽이의 말과 안내는 보여요)
-            if (!MeadowController.Active) ShowOthersIf(u => !on || u is MongiTalkUI || u == messages);
+            if (!MeadowController.Active) ShowOthersIf(u => !on || u is MongiTalkUI || u == messages || u is LetterUI || u is DiaryWriteUI || u is DiaryEditUI || u is NoteUI || u is ConfirmUI || u is HelpUI);
             if (!on) return;
             bool deck = WalkRest.Current != null && WalkRest.Current.At == WalkRest.Place.Deck;
             ShowWaterButton(deck, false);
             riseTime = deck ? 5f : 0f;       // 데크에서는 [물속 보기]가 있다는 걸 처음에 보여 줘요
             rise.alpha = 0f;
             rise.blocksRaycasts = false;
-            if (PlayerPrefs.GetInt("walk_hint_rest", 0) == 1) return;
-            PlayerPrefs.SetInt("walk_hint_rest", 1);
-            messages.Toast("쉬고 싶은 만큼 쉬어요.\n화면을 누르면 일어날 수 있어요.");
+            if (PlayerPrefs.GetInt("walk_hint_write", 0) == 1) return;
+            PlayerPrefs.SetInt("walk_hint_write", 1);
+            messages.Toast("쉬고 싶은 만큼 쉬어요.\n화면을 누르면 일기나 편지를 쓸 수 있어요.");
         }
 
         public void Say(string text) { messages.Toast(text); }
@@ -138,8 +140,18 @@ namespace MindGarden
             if (looking) riseTime = Mathf.Max(riseTime, 3f);
         }
 
-        /// <summary>[일어나기]를 잠깐 보여 줘요. 누르지 않으면 다시 사라져요</summary>
-        public void ShowRise() { riseTime = 4f; }
+        /// <summary>[일기 쓰기], [편지 쓰기], [일어나기]를 잠깐 보여 줘요. 누르지 않으면 다시 사라져요</summary>
+        public void ShowRise() { riseTime = 5f; }
+
+        // 쓰러 가면 단추를 바로 치워요
+        private void Write(bool letter)
+        {
+            if (!WalkRest.Resting || TeaHouse.Busy || DreamStory.Running) return;
+            riseTime = 0f;
+            rise.alpha = 0f;
+            rise.blocksRaycasts = false;
+            if (letter) letters.OpenWrite(); else letters.OpenDiary();
+        }
 
         protected override void Update()
         {
@@ -378,11 +390,21 @@ namespace MindGarden
             up.onClick.AddListener(() => { if (WalkRest.Current != null) WalkRest.Current.Rise(); });
             rise = up.gameObject.AddComponent<CanvasGroup>();
             up.gameObject.SetActive(false);
+            for (int i = 0; i < 2; i++)
+            {
+                bool letter = i == 1;
+                Button pen = MakeButton(letter ? "Letter" : "Diary", up.transform, letter ? "편지 쓰기" : "일기 쓰기", buttonSprite, null, new Vector2(344f, 132f));
+                RectTransform r = pen.GetComponent<RectTransform>();
+                r.anchorMin = r.anchorMax = new Vector2(0.5f, 1f);
+                r.pivot = new Vector2(0.5f, 0f);
+                r.anchoredPosition = new Vector2(letter ? 182f : -182f, 20f);
+                pen.onClick.AddListener(() => Write(letter));
+            }
             Button water = MakeButton("Water", up.transform, "물속 보기", buttonSprite, null, new Vector2(340f, 132f));
             RectTransform w = water.GetComponent<RectTransform>();
             w.anchorMin = w.anchorMax = new Vector2(0.5f, 1f);
             w.pivot = new Vector2(0.5f, 0f);
-            w.anchoredPosition = new Vector2(0f, 20f);
+            w.anchoredPosition = new Vector2(0f, 168f);
             water.onClick.AddListener(() => { if (PondDream.Instance != null) PondDream.Instance.ToggleLook(); });
             waterText = water.GetComponentInChildren<Text>();
             waterButton = water.gameObject;

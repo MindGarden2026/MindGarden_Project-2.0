@@ -65,6 +65,7 @@ namespace MindGarden.EditorTools
         private const string AudioArt = "Assets/Audio/";
         private const string WalkArt = "Assets/Art/Walk/";
         private const string DreamArt = "Assets/Art/Dream/";
+        private const string LetterArt = "Assets/Art/UI/Letter/";
         private const string PhotoArt = "Assets/Art/UI/Photo/";
         private const float HomeYaw = 180f;     // Unity가 이 모델들을 읽을 때 반 바퀴 돌려 놓아서, 문이 앞을 보게 다시 돌려요
         private const float GrassRadius = 7.7f;
@@ -118,6 +119,7 @@ namespace MindGarden.EditorTools
                 PetArt + "MG_Pet_Cat.fbx", PetArt + "MG_Pet_Dog.fbx", PetArt + "MG_Pet_Rabbit.fbx", PetArt + "MG_Pet_Duck.fbx", PetArt + "MG_Pet_Hedgehog.fbx", PetArt + "MG_Pet_Squirrel.fbx", PetArt + "MG_Pet_Bluebird.fbx", PetArt + "MG_Pet_Frog.fbx", PetArt + "MG_Pet_Fox.fbx", PetArt + "MG_Pet_Fox_1.png", PetArt + "Icons/MG_Icon_Pet_Fox_1.png",
                 GardenArt + "Memory/MG_MemoryTree.bytes", GardenArt + "Memory/MG_MemoryTree.png", GardenArt + "Memory/MG_MemorySign.fbx", PetArt + "Icons/MG_Pet_Heart.png", PetArt + "Icons/MG_Pet_Bowl.png",
                 GardenArt + "Butterflies/MG_Butterfly.png", GardenArt + "Butterflies/MG_Butterfly_1.fbx",
+                LetterArt + "MG_Letter_Env_1.png", LetterArt + "MG_Letter_Env_4.png",
                 DreamArt + "MG_Party.png", DreamArt + "MG_Party_Table.fbx", DreamArt + "MG_Party_Three.fbx", DreamArt + "MG_Party_Birth.fbx", DreamArt + "MG_Party_Flame.fbx", DreamArt + "MG_Small_1.png", DreamArt + "MG_Small_15.png", DreamArt + "MG_Birth_Cake.png", DreamArt + "MG_Party_Draw.png",
                 DreamArt + "MG_Green.png", DreamArt + "MG_Green_0.fbx", DreamArt + "MG_Green_Base.fbx", DreamArt + "MG_Green_1.fbx", DreamArt + "MG_Green_Frame.fbx", DreamArt + "MG_Green_2.fbx", DreamArt + "MG_Green_3.fbx", DreamArt + "MG_Green_Glass.fbx", DreamArt + "MG_Green_Plants.fbx", DreamArt + "MG_Dream_Green_1.png", PlantArt + "MG_Plants_Flowers_Mix.png", WalkArt + "MG_Walk_Mark_Green.png", WalkArt + "MG_Walk_Mark_GreenSign.png",
                 DreamArt + "MG_Tea.png", DreamArt + "MG_Tea_0.fbx", DreamArt + "MG_Tea_Base.fbx", DreamArt + "MG_Tea_1.fbx", DreamArt + "MG_Tea_2.fbx", DreamArt + "MG_Tea_3.fbx", DreamArt + "MG_Dish_1.png", DreamArt + "MG_Dish_14.png", DreamArt + "MG_Dream_Tea_1.png",
@@ -1355,6 +1357,24 @@ namespace MindGarden.EditorTools
             Set(greetings, "confirm", confirm);
             Set(greetings, "messages", picker);
             Set(greetings, "news", newsUi);
+
+            // ---------- 나중의 나에게 쓰는 편지 ----------
+            LetterUI letterUi = new GameObject("LetterUI").AddComponent<LetterUI>();
+            SetKit(letterUi);
+            SetObjects(letterUi, "stickers", new[] { "Flower", "Cloud", "Moon", "Leaf" }.Select(n => (Object)IconSprite("Assets/Art/UI/Stickers/MG_Sticker_" + n + ".png")).ToArray());
+            SetObjects(letterUi, "envelopes", Enumerable.Range(1, Letters.Papers).Select(i => (Object)IconSprite(LetterArt + "MG_Letter_Env_" + i + ".png")).ToArray());
+            SetObjects(letterUi, "whenIcons", new[] { "Clover", "Moon", "Flower", "Sun", "Leaf", "Cloud", "Heart", "Star" }.Select(n => (Object)IconSprite("Assets/Art/UI/Stickers/MG_Sticker_" + n + ".png"))
+                .Concat(new[] { (Object)IconSprite(WalkArt + "MG_Icon_Mongi.png") }).ToArray());
+            Set(letterUi, "cardSprite", BorderSprite(WalkArt + "MG_Walk_Card.png", 34f));
+            Set(letterUi, "mongiSprite", IconSprite(WalkArt + "MG_Icon_Mongi.png"));
+            Set(letterUi, "confirm", confirm);
+            Set(letterUi, "messages", picker);
+            Set(letterUi, "help", help);
+            Set(letterUi, "locker", locker);
+            Set(letterUi, "diary", diaryWrite);
+            Set(locker, "letters", letterUi);
+            Set(greetings, "letters", letterUi);
+            Set(walkUi, "letters", letterUi);
             Material mailMat = PlantMat("MG_Mailbox", plantShader, BakedTexture(GardenArt + "Mailbox/MG_Mailbox.png"), groundLight, 0f);
             mailMat.SetFloat("_Warm", 0.45f);
             mailMat.SetFloat("_SnowTake", 0.9f);

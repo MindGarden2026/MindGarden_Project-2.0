@@ -16,6 +16,7 @@ namespace MindGarden
 
         [SerializeField] private JournalUI journal;
         [SerializeField] private MemoryTreeUI memory;
+        [SerializeField] private LetterUI letters;
 
         private const float Height = 1500f, AwaySeconds = 60f;
         private const string Self = "LockUI";
@@ -86,6 +87,7 @@ namespace MindGarden
             AppLock.Unlocked = false;
             if (AppLock.WholeGame) AskGame();
             else if (journal.IsOpen) Ask("일기장을 이어서 볼까요?", null, () => journal.CloseAll(), true, false);
+            else if (letters != null && letters.IsOpen) Ask("편지를 이어서 볼까요?", null, () => letters.Shut(), true, false);
             else if (memory != null && memory.IsOpen) Ask("추억 나무를 이어서 볼까요?", null, () => { journal.CloseAll(); memory.Shut(); }, true, false);
         }
 

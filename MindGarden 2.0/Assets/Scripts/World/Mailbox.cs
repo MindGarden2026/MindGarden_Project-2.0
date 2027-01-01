@@ -52,8 +52,8 @@ namespace MindGarden
             if (!VisitController.Active) CheckSoon();
         }
 
-        /// <summary>깃발이 올라가 있는지 (읽지 않은 인사나 소식이 있거나, 친구 정원에서 인사를 남긴 뒤)</summary>
-        public bool Raised { get { return VisitController.Active ? posted : GuestbookServer.Instance.HasNew || NewsBoard.HasNew; } }
+        /// <summary>깃발이 올라가 있는지 (읽지 않은 인사나 소식, 내 편지가 있거나, 친구 정원에서 인사를 남긴 뒤)</summary>
+        public bool Raised { get { return VisitController.Active ? posted : GuestbookServer.Instance.HasNew || NewsBoard.HasNew || Letters.HasNew; } }
 
         private void Update()
         {

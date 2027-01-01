@@ -10,6 +10,7 @@ namespace MindGarden
     //  - 우편함 (내 정원): 받은 인사와 수확물 선물을 새것부터. 선물은 [받기]를 누르면 바구니로 가요. 하나씩 또는 읽은 것을 모두 지우거나, 불편하면 차단하고 신고할 수 있어요.
     //  - 정원지기가 나에게 보낸 선물은 맨 위에 보여요.
     //  - 우편함의 [정원 소식]에서는 업데이트와 점검 소식을 읽어요 (NewsUI.cs). 친구 기능이 꺼져 있어도 볼 수 있어요.
+    //  - [내 편지]에는 예전의 내가 쓴 편지가 도착해요 (LetterUI.cs).
     //  - 답장을 재촉하거나 몇 장을 받았는지 세어 보여 주지 않아요.
     public class GuestbookUI : GardenUIBase
     {
@@ -21,8 +22,10 @@ namespace MindGarden
         [SerializeField] private ConfirmUI confirm;
         [SerializeField] private SeedPickerUI messages;
         [SerializeField] private NewsUI news;
+        [SerializeField] private LetterUI letters;
 
-        private static readonly string[] TabNames = { "받은 인사", "정원 소식" };
+        private static readonly string[] TabNames = { "받은 인사", "정원 소식", "내 편지" };
+        private static readonly float[] TabAt = { -1f, 1f, 0f };        // 놓는 차례: 받은 인사, 내 편지, 정원 소식
         private const float RowHeight = 92f, RowGap = 10f, Gap = 14f;
 
         private Window write, read, menu;
@@ -34,7 +37,7 @@ namespace MindGarden
         private Button send, wipe;
         private Text status, readNote;
         private readonly Image[] tabs = new Image[TabNames.Length];
-        private int tab;                // 0 받은 인사, 1 정원 소식
+        private int tab;                // 0 받은 인사, 1 정원 소식, 2 내 편지
         private int phrase = -1, sticker = -1;
         private bool working;
         private string taking;          // 지금 받는 중인 선물을 보낸 사람
@@ -45,10 +48,12 @@ namespace MindGarden
 
         protected override int SortingOrder { get { return 13; } }
 
-        private void OnEnable() { GuestbookServer.Instance.Changed += OnChanged; NewsBoard.Changed += OnNews; }
-        private void OnDisable() { GuestbookServer.Instance.Changed -= OnChanged; NewsBoard.Changed -= OnNews; }
+        private void OnEnable() { GuestbookServer.Instance.Changed += OnChanged; NewsBoard.Changed += OnNews; Letters.Changed += OnLetters; }
+        private void OnDisable() { GuestbookServer.Instance.Changed -= OnChanged; NewsBoard.Changed -= OnNews; Letters.Changed -= OnLetters; }
 
         private void OnChanged() { if (read != null && read.root.activeSelf) Redraw(); }
+
+        private void OnLetters() { if (tab == 2) OnChanged(); }
 
         private void OnNews()
         {
@@ -112,11 +117,11 @@ namespace MindGarden
 
         // ---------- 받은 인사 ----------
 
-        /// <summary>우편함을 열어요. 새 인사가 없는데 새 소식이 있거나, 친구 기능이 꺼져 있으면 소식부터 보여 줘요</summary>
+        /// <summary>우편함을 열어요. 내 편지가 도착했으면 편지부터, 새 인사가 없는데 새 소식이 있거나, 친구 기능이 꺼져 있으면 소식부터 보여 줘요</summary>
         public void OpenRead()
         {
             bool mail = GuestbookServer.Instance.HasNew;
-            Open(!mail && (NewsBoard.HasNew || (!ServerConfig.UseServer && NewsBoard.Items.Count > 0)) ? 1 : 0);
+            Open(Letters.HasNew ? 2 : !mail && (NewsBoard.HasNew || (!ServerConfig.UseServer && NewsBoard.Items.Count > 0)) ? 1 : 0);
         }
 
         /// <summary>받은 인사부터 열어요</summary>
@@ -135,6 +140,7 @@ namespace MindGarden
             Redraw();
             page.anchoredPosition = Vector2.zero;
             if (tab == 1) NewsBoard.MarkSeen();
+            else if (tab == 2) Letters.MarkSeen();
             else if (GuestbookServer.Instance.Loaded) GuestbookServer.Instance.MarkSeen();
         }
 
@@ -157,13 +163,22 @@ namespace MindGarden
             page = Content(readScroll);
             readScroll.content = page;
             float y = 0f;
-            wipe.GetComponentInChildren<Text>().text = tab == 1 ? "읽은 소식 모두 지우기" : "읽은 인사 모두 지우기";
-            NewsUI.FitList(readScroll, wipe, tab == 1 ? NewsBoard.AnyDone : ServerConfig.UseServer && server.AnyDone, 1500f - PanelTop - 220f);
+            wipe.GetComponentInChildren<Text>().text = tab == 2 ? "몽이에게 맡긴 편지" : tab == 1 ? "읽은 소식 모두 지우기" : "읽은 인사 모두 지우기";
+            NewsUI.FitList(readScroll, wipe, tab == 2 ? Letters.AnyHeld : tab == 1 ? NewsBoard.AnyDone : ServerConfig.UseServer && server.AnyDone, 1500f - PanelTop - 220f);
             for (int i = 0; i < tabs.Length; i++)
             {
                 SetSliced(tabs[i], i == tab ? buttonSprite : disabledSprite, 2.4f);
-                bool fresh = i != tab && (i == 0 ? server.HasNew : NewsBoard.HasNew);
+                bool fresh = i != tab && (i == 0 ? server.HasNew : i == 1 ? NewsBoard.HasNew : Letters.HasNew);
                 tabs[i].GetComponentInChildren<Text>().text = TabNames[i] + (fresh ? " •" : "");
+            }
+            if (tab == 2)
+            {
+                y = letters.Draw(page);
+                page.sizeDelta = new Vector2(0f, y);
+                page.anchoredPosition = at;
+                readNote.gameObject.SetActive(y <= 0f);
+                readNote.text = "아직 도착한 편지가 없어요.\n산책하다 의자에 앉으면\n나중의 나에게 편지를 쓸 수 있어요.";
+                return;
             }
             if (tab == 1)
             {
@@ -352,7 +367,8 @@ namespace MindGarden
 
         private void AskWipe()
         {
-            if (tab == 1) confirm.Open(NewsUI.WipeTitle, NewsUI.WipeText, "지우기", "그대로 두기", NewsBoard.DeleteDone);
+            if (tab == 2) letters.OpenHeld();
+            else if (tab == 1) confirm.Open(NewsUI.WipeTitle, NewsUI.WipeText, "지우기", "그대로 두기", NewsBoard.DeleteDone);
             else confirm.Open("읽은 인사를 모두 지울까요?", "되돌릴 수 없어요. 상대에게는 알리지 않아요.\n받지 않은 선물은 남겨 둬요.", "지우기", "그대로 두기", () => GuestbookServer.Instance.DeleteDone());
         }
 
@@ -468,10 +484,11 @@ namespace MindGarden
             for (int i = 0; i < tabs.Length; i++)
             {
                 int index = i;
-                Button t = MakeButton("Tab_" + i, read.panel, TabNames[i], disabledSprite, null, new Vector2(428f, 90f));
-                Anchor(t.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2((i - 0.5f) * 440f, -PanelTop - 104f));
+                Button t = MakeButton("Tab_" + i, read.panel, TabNames[i], disabledSprite, null, new Vector2(290f, 90f));
+                Anchor(t.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(TabAt[i] * 302f, -PanelTop - 104f));
                 t.transition = Selectable.Transition.None;
                 FontLook.Size(t.GetComponentInChildren<Text>(), 36);
+                FitText(t.GetComponentInChildren<Text>(), 24);
                 t.onClick.AddListener(() => SelectTab(index));
                 tabs[i] = t.GetComponent<Image>();
             }

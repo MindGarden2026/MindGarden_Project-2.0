@@ -7,7 +7,7 @@ using UnityEngine;
 namespace MindGarden
 {
     // 꾸민 일기와 사진을 이 휴대폰에만 저장해요. 마음 기록과 같은 열쇠로 잠가요.
-    //  - diary.mge: 꾸민 쪽과 그날의 정원 / diary_photos: 사진 한 장이 파일 하나
+    //  - diary.mge: 꾸민 쪽과 그날의 정원, 나중의 나에게 쓴 편지 / diary_photos: 사진 한 장이 파일 하나
     //  - 서버와 구글 백업에는 들어가지 않아요 (KeepEmotionsOnDevice). 휴대폰을 바꿀 때는 백업 파일을 만들어요.
     //  - 열쇠가 잠깐 열리지 않으면(Ready가 false) 읽지도 쓰지도 않아요. 파일은 그대로 있어요.
     public static class DiaryStore
@@ -123,6 +123,7 @@ namespace MindGarden
             if (d.pages == null) d.pages = new List<DiaryPage>();
             if (d.notes == null) d.notes = new List<DiaryNote>();
             if (d.drafts == null) d.drafts = new List<DiaryDraft>();
+            Letters.Fix(d);
             d.drafts.RemoveAll(w => w == null || string.IsNullOrEmpty(w.day));
             foreach (DiaryDraft w in d.drafts) { w.text = Short(w.text, EncryptedEmotionStore.MaxMemoLength); w.ask = Short(w.ask, 60); }
             d.pages.RemoveAll(p => p == null || string.IsNullOrEmpty(p.day) || p.day.Length != 10);
@@ -164,7 +165,7 @@ namespace MindGarden
 
         // ---------- 꾸민 쪽 ----------
 
-        public static bool HasAny { get { return Log.pages.Count > 0; } }
+        public static bool HasAny { get { return Log.pages.Count > 0 || Log.letters.Count > 0; } }
         public static DiaryLog All { get { return Log; } }
 
         public static DiaryPage PageOf(DateTime day)
@@ -200,8 +201,10 @@ namespace MindGarden
                 if (!Log.pages.Exists(q => q.day == p.day)) { Log.pages.Add(p); added++; }
             foreach (DiaryNote n in other.notes)
                 if (!Log.notes.Exists(q => q.day == n.day)) Log.notes.Add(n);
+            added += Letters.Merge(Log.letters, other.letters);
             Save();
             if (Changed != null) Changed();
+            Letters.Tell();
             return added;
         }
 
@@ -219,6 +222,7 @@ namespace MindGarden
             }
             catch (Exception e) { Debug.LogWarning("[일기 꾸미기] 지우지 못한 파일이 있어요: " + e.Message); }
             if (Changed != null) Changed();
+            Letters.Tell();
         }
 
         // ---------- 쓰다 만 일기 ----------
@@ -250,6 +254,9 @@ namespace MindGarden
         }
 
         public static void SaveNotes() { Save(); }
+
+        /// <summary>편지를 바꾼 뒤에 (Letters). 저장하지 못하면 false</summary>
+        public static bool SaveLetters() { return Save(); }
 
         /// <summary>"맑음, 3도  ·  튤립을 거뒀어요" 같은 한 줄. 적을 것이 없으면 빈 글</summary>
         public static string LineOf(DateTime day)

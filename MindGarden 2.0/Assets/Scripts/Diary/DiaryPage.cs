@@ -124,5 +124,7 @@ namespace MindGarden
         public List<DiaryPage> pages = new List<DiaryPage>();
         public List<DiaryNote> notes = new List<DiaryNote>();
         public List<DiaryDraft> drafts = new List<DiaryDraft>();
+        public List<LetterSave> letters = new List<LetterSave>();     // 나중의 나에게 쓴 편지 (Letters)
+        public LetterDraft letterDraft = new LetterDraft();
     }
 }

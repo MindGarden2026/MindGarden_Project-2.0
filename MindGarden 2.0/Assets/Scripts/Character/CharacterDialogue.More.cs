@@ -437,7 +437,7 @@ namespace MindGarden
         public static readonly string[] IdleNoName =
         {
             "저를 꾹 누르면 이름을 알려 줄 수 있어요. 안 알려 줘도 괜찮고요.",
-            "뭐라고 부르면 좋을지 생각나면, 저를 꾹 눌러 알려 주세요."
+            "불리고 싶은 이름이 생각나면, 저를 꾹 눌러 알려 주세요."
         };
 
         public static readonly string[] IdleNoPlants =
