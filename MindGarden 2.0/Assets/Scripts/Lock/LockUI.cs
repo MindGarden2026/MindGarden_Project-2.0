@@ -15,6 +15,7 @@ namespace MindGarden
         private enum Step { Enter, New, Again, Forgot }
 
         [SerializeField] private JournalUI journal;
+        [SerializeField] private MemoryTreeUI memory;
 
         private const float Height = 1500f, AwaySeconds = 60f;
         private const string Self = "LockUI";
@@ -85,6 +86,7 @@ namespace MindGarden
             AppLock.Unlocked = false;
             if (AppLock.WholeGame) AskGame();
             else if (journal.IsOpen) Ask("일기장을 이어서 볼까요?", null, () => journal.CloseAll(), true, false);
+            else if (memory != null && memory.IsOpen) Ask("추억 나무를 이어서 볼까요?", null, () => { journal.CloseAll(); memory.Shut(); }, true, false);
         }
 
         // ---------- 물어보기 ----------

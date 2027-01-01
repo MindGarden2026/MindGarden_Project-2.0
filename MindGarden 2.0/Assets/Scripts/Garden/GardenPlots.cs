@@ -40,6 +40,8 @@ namespace MindGarden
         /// <summary>나무처럼 밭이 아닌 것이 칸을 차지하고 있는지 (GardenTrees가 알려 줘요)</summary>
         public Func<Vector2Int, bool> Occupied { get; set; }
 
+        /// <summary>추억 나무와 표지판이 칸을 차지하고 있는지 (MemoryTree가 알려 줘요)</summary>
+        public Func<Vector2Int, bool> MemoryAt { get; set; }
         /// <summary>집이 칸을 차지하고 있는지 (GardenHouse가 알려 줘요)</summary>
         public Func<Vector2Int, bool> HouseAt { get; set; }
 
@@ -117,7 +119,7 @@ namespace MindGarden
         /// <summary>밭도 나무도 없는 빈 땅인지 (집과 가구는 따지지 않아요. 집과 가구를 옮길 때 써요)</summary>
         public bool IsEmptyGround(Vector2Int c)
         {
-            return IsOpenLand(c) && At(c) == null && (Occupied == null || !Occupied(c));
+            return IsOpenLand(c) && At(c) == null && (Occupied == null || !Occupied(c)) && (MemoryAt == null || !MemoryAt(c));
         }
 
         /// <summary>돌길·바위·고정 나무가 없고 섬 안쪽인 땅인지 (놓인 것은 따지지 않아요)</summary>

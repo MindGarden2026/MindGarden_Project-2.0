@@ -121,12 +121,14 @@ namespace MindGarden
             bool planted = selected && p.HasPlant(editor.Selected);
             bool tree = editor.IsTreeSelected;
             // 아무것도 고르지 않았을 때 왼쪽 버튼은 [밭 늘리기]
-            bool nothing = !tree && !selected && !editor.HouseSelected;
+            bool fixedOne = editor.HouseSelected || editor.MemorySelected;      // 옮길 수만 있는 것
+            bool nothing = !tree && !selected && !fixedOne;
             removeButton.interactable = tree || (selected && !planted) || (nothing && p.CanBuy);
-            removeText.text = tree ? "없애기" : selected || editor.HouseSelected ? "거두기" : p.CanBuy ? "밭 늘리기" : "모두 늘렸어요";
+            removeText.text = tree ? "없애기" : selected || fixedOne ? "거두기" : p.CanBuy ? "밭 늘리기" : "모두 늘렸어요";
 
             if (say != null) hint.text = say;
             else if (editor.HouseSelected) hint.text = "집을 골랐어요. 밝은 칸을 누르면\n그 칸을 가운데로 집을 옮겨요.";
+            else if (editor.MemorySelected) hint.text = "추억 나무를 골랐어요. 밝은 칸을 누르면\n그리로 옮겨요. 표지판은 오른쪽 칸에 서요.";
             else if (editor.SelectedTree != null) hint.text = "나무를 골랐어요.\n옮길 칸을 누르거나 없앨 수 있어요.";
             else if (tree) hint.text = "어린 나무가 자라는 밭이에요.\n옮길 칸을 누르거나 나무를 없앨 수 있어요.";
             else if (planted) hint.text = "식물이 자라는 밭이에요. 수확한 뒤에 옮길 수 있어요.";

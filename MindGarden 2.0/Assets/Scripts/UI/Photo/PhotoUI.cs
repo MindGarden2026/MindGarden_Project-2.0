@@ -103,6 +103,28 @@ namespace MindGarden
             Aim(1f);
         }
 
+        private Pet guest;          // 같이 찍는 정원 손님
+
+        /// <summary>정원 손님과 같이 찍어요. 손님이 내 옆에 앉아요</summary>
+        public void OpenWith(Pet with)
+        {
+            Open();
+            if (!open) return;
+            guest = with;
+            guest.Hold(GuestSpot, startYaw + 180f);
+            Aim(1f);
+        }
+
+        private Vector3 GuestSpot
+        {
+            get
+            {
+                Vector3 p = mover.transform.position + Quaternion.Euler(0f, startYaw, 0f) * new Vector3(-0.50f * side, 0f, -0.10f);
+                p.y = WalkMap.Current != null ? WalkMap.Current.HeightAt(p) : 0f;
+                return p;
+            }
+        }
+
         private System.Action<byte[]> taken;        // 일기장에 붙이려고 찍는 중이면, 찍은 사진을 받을 곳
 
         /// <summary>일기장에 붙일 사진을 찍어요. 그만두면 null을 줘요. 지금 찍을 수 없으면 false</summary>
@@ -133,6 +155,8 @@ namespace MindGarden
             root.SetActive(false);
             cam.rect = camRect;
             pose.End();
+            if (guest != null) guest.LetGo();
+            guest = null;
             if (VisitController.Active) visit.Friend.Pose(null, 0f);
             rig.EndPhoto();
             mover.InputLocked = false;
@@ -193,7 +217,8 @@ namespace MindGarden
         private Vector3 LookPoint()
         {
             Vector3 p = mover.transform.position + Vector3.up * Mathf.Lerp(0.44f, 0.31f, pose.Sitting);
-            if (withMongi && !VisitController.Active) p += Quaternion.Euler(0f, startYaw, 0f) * new Vector3(0.28f * side, 0f, 0f);
+            if (guest != null) p += Quaternion.Euler(0f, startYaw, 0f) * new Vector3((withMongi ? 0.04f : -0.25f) * side, 0f, 0f);
+            else if (withMongi && !VisitController.Active) p += Quaternion.Euler(0f, startYaw, 0f) * new Vector3(0.28f * side, 0f, 0f);
             return p;
         }
 

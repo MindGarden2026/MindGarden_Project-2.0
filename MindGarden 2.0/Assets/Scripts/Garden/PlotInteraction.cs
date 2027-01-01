@@ -33,6 +33,8 @@ namespace MindGarden
         [SerializeField] private VisitController visit;
         [SerializeField] private Mailbox mailbox;
         [SerializeField] private RareSeedUI rare;
+        [SerializeField] private GuestUI guests;
+        [SerializeField] private MemoryTreeUI memory;
         [Tooltip("나무 아래 벤치")]
         [SerializeField] private WalkRest bench;
         [Tooltip("밭 가운데에서 이만큼 떨어져 서요 (미터)")]
@@ -334,9 +336,14 @@ namespace MindGarden
             if (WalkRest.Resting && bench != null) return OnMongi(ray, float.MaxValue) ? PokeMongi() : bench.OnTap(ray);      // 앉아 쉬는 중: 몽이를 누르거나 일어나기만 해요
             GardenPlots.Plot hit = FindPlot(ray, out far);
             Pet pet = pets.Hit(ray, out petFar);
+            bool outside = home != null && !home.Inside;
+            if (outside && guests != null && !OnMongi(ray, Mathf.Min(far, petFar)) && guests.OnTap(ray, Mathf.Min(far, petFar))) return true;
             if (pet != null && petFar < far && !OnMongi(ray, petFar)) { petUi.OpenProfile(pet); return true; }
             if (OnMongi(ray, far)) { mongi.Poke(); return true; }
             if (home != null && !home.Inside && mailbox.OnTap(ray, far)) return true;
+            float houseFar = float.MaxValue;
+            if (outside) home.House.Hit(ray, out houseFar);
+            if (outside && memory != null && memory.OnTap(ray, Mathf.Min(far, houseFar))) return true;
             if (home != null && home.OnTap(ray, far)) return true;
             if (walk != null && walk.OnTap(ray, far)) return true;
             if (bench != null && home != null && !home.Inside && bench.OnTap(ray, far)) return true;

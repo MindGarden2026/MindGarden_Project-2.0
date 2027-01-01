@@ -99,5 +99,10 @@ namespace MindGarden
         public bool hasPressed;                               // 예전 정원의 꽃을 위 목록에 옮겼는지
         public string findDay;                                // 아래 물건을 놓은 날 (yyyy-MM-dd)
         public List<FindSave> finds = new List<FindSave>();   // 오늘 산책길에 놓인 물건
+        public bool hasMemoryCell;                            // 추억 나무가 선 칸을 정했는지
+        public int memoryGx;                                  // 추억 나무가 선 칸 (표지판은 오른쪽 칸). 쓴 날수는 여기 적지 않아요
+        public int memoryGy;
+        public bool memoryNarrow;                             // 빈 땅이 모자라 한 칸에 표지판까지 선 때
+        public List<string> metGuests = new List<string>();   // 도감: 정원에 들른 손님 (GardenGuests.Book의 id)
     }
 }

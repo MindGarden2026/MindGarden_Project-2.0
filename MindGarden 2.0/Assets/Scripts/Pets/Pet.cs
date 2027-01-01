@@ -33,12 +33,18 @@ namespace MindGarden
         private FurnitureField.Piece spot;          // 자고 있는 침대나 갖고 노는 공
         private Vector3 spotAt;
         private bool facing;                        // 프로필을 보는 동안 이쪽을 봐요
+        private System.Action gone;                 // 손님이 떠나는 중이면, 다 걸어갔을 때 부를 것
+        private Vector3 yard;                       // 손님이 머무는 자리와 벗어나지 않는 거리
+        private float yardSize = 1f;
+        private bool held;                          // 같이 사진을 찍는 동안
         private bool strolling, chasing;            // 산책에 따라나선 동안 / 따라잡는 중
         private float still, repath;
 
         public PetDefinition Definition { get; private set; }
         public PetEntry Entry { get { return entry; } }
         public FurnitureField.Piece Spot { get { return spot; } }
+        /// <summary>잠깐 들른 정원 손님인지. 정해진 자리 둘레에서만 지내고, 배고파하지 않아요</summary>
+        public bool Visitor { get; set; }
 
         public void Init(PetKeeper owner, PetDefinition def, PetEntry e, Sprite bowlSprite)
         {
@@ -68,6 +74,35 @@ namespace MindGarden
             speed = 0f;
             transform.SetPositionAndRotation(point, Quaternion.Euler(0f, yaw, 0f));
             Rest(Random.Range(1f, 4f));
+        }
+
+        /// <summary>손님: 이 자리로 걸어와서 둘레에 머물러요</summary>
+        public void Stay(Vector3 at, float size)
+        {
+            yard = at;
+            yardSize = size;
+            Begin(keeper.Map, at, State.Sit, 60f);
+        }
+
+        /// <summary>손님: 이 자리까지 걸어간 뒤 done을 불러요. 길이 없으면 바로 불러요</summary>
+        public void Depart(Vector3 to, System.Action done)
+        {
+            if (Begin(keeper.Map, to, State.Sit, 60f)) gone = done; else done();
+        }
+
+        /// <summary>사진을 찍는 동안 이 자리에 앉아 앞을 봐요</summary>
+        public void Hold(Vector3 at, float yaw)
+        {
+            if (!held) Warp(at, yaw);
+            held = true;
+            transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+        }
+
+        public void LetGo()
+        {
+            if (!held) return;
+            held = false;
+            Rest(4f);
         }
 
         /// <summary>산책에 따라나서거나(true) 돌아와서 다시 스스로 지내요(false)</summary>
@@ -133,6 +168,13 @@ namespace MindGarden
         {
             float dt = Time.deltaTime;
             WalkMap map = keeper.Map;
+            if (held)
+            {
+                rig.SetPose(PetRig.Pose.Sit);
+                rig.LookToward(0f, -6f);
+                rig.Tick(dt, 0f, false);
+                return;
+            }
             if (strolling) { Follow(map, dt); return; }
             bool busy = keeper.Quiet;       // 가구나 밭을 놓는 동안에는 가만히 있어요
             float want = 0f;
@@ -235,6 +277,11 @@ namespace MindGarden
             if (spot != null) { LeaveSpot(true); return; }      // 침대에서 일어났어요
             float r = Random.value;
             if (map == null) { Rest(Random.Range(3f, 8f)); return; }
+            if (Visitor)
+            {
+                if (r > 0.55f || !WanderOff(map)) Rest(Random.Range(5f, 12f));
+                return;
+            }
 
             Vector3 door;
             if (keeper.NeedsShelter(out door))
@@ -272,9 +319,9 @@ namespace MindGarden
         {
             for (int i = 0; i < 12; i++)
             {
-                Vector2 c = Random.insideUnitCircle * Wander;
-                Vector3 goal = map.Clamp(transform.position + new Vector3(c.x, 0f, c.y));
-                if (Flat(goal - transform.position).magnitude < 0.5f || !map.CanRest(goal)) continue;
+                Vector2 c = Random.insideUnitCircle * (Visitor ? yardSize : Wander);
+                Vector3 goal = map.Clamp((Visitor ? yard : transform.position) + new Vector3(c.x, 0f, c.y));
+                if (Flat(goal - transform.position).magnitude < (Visitor ? 0.3f : 0.5f) || !map.CanRest(goal)) continue;
                 if (Begin(map, goal, State.Sit, Wander * 2.2f)) return true;
             }
             return false;
@@ -344,6 +391,14 @@ namespace MindGarden
 
         private void Arrive()
         {
+            if (gone != null)
+            {
+                System.Action done = gone;
+                gone = null;
+                Rest(60f);
+                done();
+                return;
+            }
             if (next == State.Sleep && spot != null && spot.view != null) { JumpTo(spot.view.position + Vector3.up * spot.item.petHeight, State.Sleep); return; }
             if (next == State.Play && spot != null) { state = State.Play; timer = Random.Range(4f, 7f); return; }
             Rest(Random.Range(3f, 8f));
@@ -445,7 +500,7 @@ namespace MindGarden
 
         private void ShowBowl()
         {
-            bool show = keeper.ShowsHunger(entry);
+            bool show = !Visitor && keeper.ShowsHunger(entry);
             if (bowl.gameObject.activeSelf != show) bowl.gameObject.SetActive(show);
             if (!show) return;
             float bob = Accessibility.ReduceMotion ? 0f : Mathf.Sin(Time.time * 2.5f) * 0.012f;

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89c6b8dd98363b04aaeefc312b62b1c3, type: 3}
+  m_Name: Pet_bluebird
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PetDefinition
+  id: bluebird
+  displayName: "\uD30C\uB791\uC0C8"
+  adoptPrice: 90
+  profileText: "\uB192\uC740 \uAF43 \uC704\uC5D0\uC11C \uB178\uB798\uB97C \uBD88\uB7EC\uC694"
+  model: {fileID: 3432195655495637030, guid: b372d2372c5b9e94e956ab3a21ff830d, type: 3}
+  coats:
+  - {fileID: 2100000, guid: 13dd023e855c8614db0a3897b4056bbd, type: 2}
+  coatNames:
+  - "\uD558\uB298\uC0C9"
+  icons:
+  - {fileID: 21300000, guid: edb884bfc8beb0a44a55dda0cc48d3d5, type: 3}
+  gait: 1
+  walkSpeed: 0.45
+  tailSpeed: 5
+  tailSwing: 9

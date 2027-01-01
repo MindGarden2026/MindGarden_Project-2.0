@@ -24,6 +24,7 @@ namespace MindGarden
         private const float Height = 1560f;
 
         [SerializeField] private TutorialGuide guide;
+        [SerializeField] private MemoryTreeUI memory;
         [SerializeField] private AccountUI account;
         [SerializeField] private HelpUI help;
         [SerializeField] private GardenNotices notices;
@@ -318,6 +319,11 @@ namespace MindGarden
             RectTransform again = Card(130f);
             Small(again, "튜토리얼", new Vector2(400f, 90f), new Vector2(0.5f, 0.5f), new Vector2(-212f, 3f), disabledSprite).onClick.AddListener(() => { Close(); guide.Replay(false); });
             Small(again, "이야기", new Vector2(400f, 90f), new Vector2(0.5f, 0.5f), new Vector2(212f, 3f), disabledSprite).onClick.AddListener(() => { Close(); guide.Replay(true); });
+            Small(Card(130f), "추억 나무 안내", new Vector2(560f, 90f), new Vector2(0.5f, 0.5f), new Vector2(0f, 3f), disabledSprite).onClick.AddListener(() =>
+            {
+                Close();
+                if (memory.Tree.InGarden) memory.Open(true); else messages.Toast("정원으로 나가면 볼 수 있어요.");
+            });
 
             Header("도움");
             RectTransform card = Card(130f);

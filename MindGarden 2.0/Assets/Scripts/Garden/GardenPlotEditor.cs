@@ -9,7 +9,7 @@ namespace MindGarden
     //  - 밝은 칸을 톡 누르면 밭이 놓여요.
     //  - 놓인 밭을 톡 누르면 골라지고, 다른 밝은 칸을 누르면 그리로 옮겨요.
     //  - 옮겨 심은 나무와 밭에서 자라는 묘목도 옮기거나 없앨 수 있어요.
-    //  - 집을 누르면 골라지고, 밝은 칸을 누르면 그 칸을 가운데로 옮겨요.
+    //  - 집을 누르면 골라지고, 밝은 칸을 누르면 그 칸을 가운데로 옮겨요. 추억 나무도 같아요.
     //  - 다 자란 묘목을 정원으로 옮겨 심을 때도 이 화면을 써요 (BeginTransplant).
     //  - 한 손가락으로 끌면 화면이 움직이고, 두 손가락으로 확대·축소해요.
     //  - 가꾸는 동안 풀은 납작하게 눕고, 내 캐릭터는 움직이지 않아요.
@@ -19,6 +19,7 @@ namespace MindGarden
         [SerializeField] private GardenPlants plants;
         [SerializeField] private GardenTrees trees;
         [SerializeField] private GardenHouse house;
+        [SerializeField] private MemoryTree memory;
         [SerializeField] private PlayerMover3D mover;
         [SerializeField] private PortraitCameraRig rig;
         [SerializeField] private Camera cam;
@@ -50,6 +51,8 @@ namespace MindGarden
         public GardenTrees.Tree SelectedTree { get; private set; }
         /// <summary>집을 골랐는지</summary>
         public bool HouseSelected { get; private set; }
+        /// <summary>추억 나무를 골랐는지</summary>
+        public bool MemorySelected { get; private set; }
         /// <summary>옮겨 심는 중인 나무가 자라던 밭. 아니면 null.</summary>
         public GardenPlots.Plot Transplanting { get; private set; }
         /// <summary>옮겨 심기를 마쳤을 때 (받은 햇살·씨앗, 심은 자리)</summary>
@@ -118,6 +121,7 @@ namespace MindGarden
             Selected = null;
             SelectedTree = null;
             HouseSelected = false;
+            MemorySelected = false;
             Transplanting = null;
         }
 
@@ -247,6 +251,14 @@ namespace MindGarden
                 Refresh();
                 return;
             }
+            if (MemorySelected)
+            {
+                MemorySelected = false;
+                memory.TryMove(cell);
+                Refresh();
+                return;
+            }
+
             if (SelectedTree != null)
             {
                 GardenTrees.Tree moving = SelectedTree;
@@ -269,6 +281,12 @@ namespace MindGarden
             GardenPlots.Plot hit = plots.At(cell);
             if (hit == null && Selected == null && only == Part.All)
             {
+                if (memory != null && (memory.Occupies(cell) || memory.Hit(cam.ScreenPointToRay(screenPos), out far)) && !plots.CanPlace(cell))
+                {
+                    MemorySelected = true;
+                    Refresh();
+                    return;
+                }
                 SelectedTree = trees.Hit(cam.ScreenPointToRay(screenPos));
                 if (SelectedTree != null) { Refresh(); return; }
             }
@@ -331,7 +349,18 @@ namespace MindGarden
                 for (int x = -1; x <= 1; x++)
                     for (int z = -1; z <= 1; z++) Quad(v, uv, col, tris, house.Cell + new Vector2Int(x, z), 0.5f, 0.1f, selectedColor);
             }
-            bool showFree = !HouseSelected && only != Part.House && (Transplanting != null || SelectedTree != null || (Selected != null ? !locked : plots.Count < plots.MaxPlots));
+            if (MemorySelected)
+            {
+                for (int x = -GardenPlots.HalfCells; x < GardenPlots.HalfCells; x++)
+                    for (int z = -GardenPlots.HalfCells; z < GardenPlots.HalfCells; z++)
+                    {
+                        Vector2Int c = new Vector2Int(x, z);
+                        if (c != memory.Cell && memory.CanMoveTo(c)) Quad(v, uv, col, tris, c, 0.46f, 0.08f, freeColor);
+                    }
+                Quad(v, uv, col, tris, memory.Cell, 0.62f, 0.1f, selectedColor);
+            }
+
+            bool showFree = !HouseSelected && !MemorySelected && only != Part.House && (Transplanting != null || SelectedTree != null || (Selected != null ? !locked : plots.Count < plots.MaxPlots));
             if (showFree)
                 for (int x = -GardenPlots.HalfCells; x < GardenPlots.HalfCells; x++)
                     for (int z = -GardenPlots.HalfCells; z < GardenPlots.HalfCells; z++)

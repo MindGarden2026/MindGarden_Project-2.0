@@ -16,6 +16,9 @@ namespace MindGarden
         public string pass;             // 왼쪽 버튼 글자 (없으면 숨겨요)
         public string[] spots;          // 밝게 비출 화면 조각 (GardenUIBase.Spots의 이름)
         public Func<GardenPlots.Plot> plot;     // 테두리를 두를 밭
+        public Func<Rect?> area;        // 테두리를 두를 화면 자리 (픽셀). 추억 나무 안내가 써요
+        public bool through;            // 어둡게 하되, 뒤의 것을 누를 수 있게
+        public bool plain;              // [건너뛰기] 없이
     }
 
     // 튜토리얼 화면. 무엇을 보여 줄지는 TutorialGuide가 정해요.
@@ -29,7 +32,8 @@ namespace MindGarden
 
         private RectTransform canvasRect, bubble, ring;
         private readonly RectTransform[] shades = new RectTransform[4];
-        private GameObject blocker, story;
+        private GameObject blocker, story, skip;
+        private Image blockerImage;
         private Text body, count, nextText, passText, storyText, storyCount, storyNext;
         private GameObject nextButton, passButton;
         private Image ringImage;
@@ -70,6 +74,8 @@ namespace MindGarden
             passButton.SetActive(v.pass != null);
             passText.text = v.pass;
             blocker.SetActive(v.dim);
+            blockerImage.raycastTarget = !v.through;
+            skip.SetActive(!v.plain);
             bubble.gameObject.SetActive(true);
             body.text = "";
             SetText(v.text);
@@ -112,7 +118,7 @@ namespace MindGarden
         private void Place()
         {
             Rect r;
-            bool on = view.spots != null && view.spots.Length > 0 ? FindSpots(out r) : FindPlot(out r);
+            bool on = view.area != null ? FindArea(out r) : view.spots != null && view.spots.Length > 0 ? FindSpots(out r) : FindPlot(out r);
             ring.gameObject.SetActive(on);
             if (on)
             {
@@ -157,6 +163,23 @@ namespace MindGarden
             return any;
         }
 
+        private bool FindArea(out Rect area)
+        {
+            area = new Rect();
+            Rect? px = view.area();
+            if (!px.HasValue) return false;
+            bool any = false;
+            foreach (Vector2 c in new[] { px.Value.min, px.Value.max })
+            {
+                Vector2 local;
+                if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, c, null, out local)) return false;
+                Grow(ref area, local, ref any);
+            }
+            Rect all = canvasRect.rect;
+            area = Rect.MinMaxRect(Mathf.Max(area.xMin, all.xMin + 24f), Mathf.Max(area.yMin, all.yMin + 24f), Mathf.Min(area.xMax, all.xMax - 24f), Mathf.Min(area.yMax, all.yMax - 24f));
+            return true;
+        }
+
         private bool FindPlot(out Rect area)
         {
             area = new Rect();
@@ -191,7 +214,8 @@ namespace MindGarden
             RectTransform cover = NewRect("Blocker", canvas);
             cover.SetAsFirstSibling();
             Fill(cover);
-            cover.gameObject.AddComponent<Image>().color = Color.clear;
+            blockerImage = cover.gameObject.AddComponent<Image>();
+            blockerImage.color = Color.clear;
             blocker = cover.gameObject;
             for (int i = 0; i < shades.Length; i++)
             {
@@ -234,7 +258,7 @@ namespace MindGarden
             count.color = TextSoft;
             TopRow(count.rectTransform, 42f, 60f, 0f);
             count.rectTransform.offsetMin = new Vector2(246f, count.rectTransform.offsetMin.y);
-            MakeSkip(bubble, new Vector2(-32f, -32f));
+            skip = MakeSkip(bubble, new Vector2(-32f, -32f));
 
             body = MakeText("Body", bubble, 40, TextAnchor.UpperLeft);
             FontLook.Lines(body, 1.12f);
@@ -283,13 +307,14 @@ namespace MindGarden
             n.onClick.AddListener(() => { if (Next != null) Next(); });
         }
 
-        private void MakeSkip(RectTransform parent, Vector2 offset)
+        private GameObject MakeSkip(RectTransform parent, Vector2 offset)
         {
             Button b = MakeButton("Skip", parent, "건너뛰기", pillSprite, null, new Vector2(214f, 80f));
             SetSliced(b.GetComponent<Image>(), pillSprite, 2.6f);
             Anchor(b.GetComponent<RectTransform>(), new Vector2(1f, 1f), offset);
             FontLook.Size(b.GetComponentInChildren<Text>(), 32);
             b.onClick.AddListener(() => { if (Skip != null) Skip(); });
+            return b.gameObject;
         }
 
         // 모서리가 둥근 따뜻한 빛 테두리

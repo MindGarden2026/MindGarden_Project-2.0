@@ -6,7 +6,7 @@ namespace MindGarden
 {
     // 도감 (1.0과 같은 규칙)
     //  - [식물] 심어 본 식물만 보여요. 누르면 소개, 자라는 모습 4단계, 씨앗과 수확물을 볼 수 있어요.
-    //  - [친구들] 함께 지내 본 반려동물 종류만 보여요. 호감도는 여기 나오지 않아요.
+    //  - [친구들] 함께 지내 본 반려동물 종류와 정원에 들른 손님만 보여요. 호감도는 여기 나오지 않아요.
     //  - [발견] 산책길에서 주워 본 물건만 보여요.
     //  - [물건] 가지고 있는 정원 가구, 방 가구, 꾸미기만 보여요.
     //  - [특별한 식물] 씨앗을 만난 것만 보여요. 남은 것이 있으면 몽이가 어디서 만날지 귀띔해 줘요.
@@ -17,6 +17,7 @@ namespace MindGarden
         [SerializeField] private PetKeeper pets;
         [SerializeField] private ShopKeeper keeper;
         [SerializeField] private WalkFinds finds;
+        [SerializeField] private GardenGuests guests;
 
         private static readonly string[] TabNames = { "식물", "친구들", "발견", "물건" };
         private static readonly string[] KindNames = { "꽃", "채소·열매", "나무" };     // PlantKind 순서
@@ -24,7 +25,7 @@ namespace MindGarden
         private static readonly string[] EmptyTexts =
         {
             "아직 도감이 비어 있어요.\n씨앗을 심으면 이곳에 천천히 채워져요.",
-            "아직 함께 지낸 친구가 없어요.\n[반려동물]에서 만나 볼 수 있어요.",
+            "아직 만난 친구가 없어요.\n[반려동물]에서 만나거나, 정원에 놀러 오기도 해요.",
             "아직 주운 것이 없어요.\n산책길에서 반짝이는 것을 만나 보세요.",
             "아직 가진 물건이 없어요.",
         };
@@ -174,9 +175,13 @@ namespace MindGarden
         private void FillPets()
         {
             List<string> met = ProgressStore.Data.metPets;
+            List<PetDefinition> came = guests.Met();
+            bool titled = came.Count == 0;          // 손님이 없으면 나눌 것이 없어서 제목도 없어요
             foreach (PetDefinition d in pets.Catalog.pets)
             {
                 if (d == null || !met.Contains(d.id)) continue;
+                if (!titled) Header("함께 지낸 친구");
+                titled = true;
                 List<string> names = new List<string>();
                 int color = 0;
                 foreach (PetEntry e in keeper.Shop.Data.pets)
@@ -186,19 +191,28 @@ namespace MindGarden
                     names.Add(pets.NameOf(e));
                 }
 
-                RectTransform card = NewRect("Pet_" + d.id, page);
-                TopRow(card, y, 264f, 0f);
-                y += 264f + Gap;
-                SetSliced(card.gameObject.AddComponent<Image>(), disabledSprite, 1.8f);
-                Image icon = MakeImage("Icon", card);
-                icon.sprite = d.IconOf(color);
-                RectTransform r = icon.rectTransform;
-                r.sizeDelta = new Vector2(208f, 208f);
-                Anchor(r, new Vector2(0f, 0.5f), new Vector2(32f, 4f));
-                CardLine(card, d.displayName, 44, 34f, 62f);
-                CardLine(card, d.profileText, 34, 100f, 56f);
-                if (names.Count > 0) CardLine(card, "함께 지내는 친구: " + string.Join(", ", names), 30, 162f, 60f);
+                FriendCard(d, color, names.Count > 0 ? "함께 지내는 친구: " + string.Join(", ", names) : "");
             }
+            if (came.Count == 0) return;
+            if (y > 0f) y += 14f;
+            Header("정원에 들른 손님");
+            foreach (PetDefinition d in came) FriendCard(d, 0, GardenGuests.InfoOf(d.id).likes);
+        }
+
+        private void FriendCard(PetDefinition d, int color, string more)
+        {
+            RectTransform card = NewRect("Pet_" + d.id, page);
+            TopRow(card, y, 264f, 0f);
+            y += 264f + Gap;
+            SetSliced(card.gameObject.AddComponent<Image>(), disabledSprite, 1.8f);
+            Image icon = MakeImage("Icon", card);
+            icon.sprite = d.IconOf(color);
+            RectTransform r = icon.rectTransform;
+            r.sizeDelta = new Vector2(208f, 208f);
+            Anchor(r, new Vector2(0f, 0.5f), new Vector2(32f, 4f));
+            CardLine(card, d.displayName, 44, 34f, 62f);
+            CardLine(card, d.profileText, 34, 100f, 56f);
+            if (more.Length > 0) CardLine(card, more, 30, 162f, 60f);
         }
 
         private void CardLine(Transform card, string text, int size, float top, float height)

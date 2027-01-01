@@ -114,7 +114,8 @@ namespace MindGarden.EditorTools
                 HomeArt + "MG_Room_Plant.fbx", HomeArt + "MG_Room_CoffeeTable.fbx", HomeArt + "MG_Room_Armchair.fbx",
                 HomeArt + "MG_Room_Dresser.fbx", HomeArt + "MG_Room_Sofa.fbx", HomeArt + "MG_Room_Bookcase.fbx", HomeArt + "MG_Room_More.png",
                 HomeArt + "MG_Room_PetBed.fbx", HomeArt + "MG_Room_PetCushion.fbx", HomeArt + "MG_Room_PetBall.fbx",
-                PetArt + "MG_Pet_Cat.fbx", PetArt + "MG_Pet_Dog.fbx", PetArt + "MG_Pet_Rabbit.fbx", PetArt + "MG_Pet_Duck.fbx", PetArt + "Icons/MG_Pet_Heart.png", PetArt + "Icons/MG_Pet_Bowl.png",
+                PetArt + "MG_Pet_Cat.fbx", PetArt + "MG_Pet_Dog.fbx", PetArt + "MG_Pet_Rabbit.fbx", PetArt + "MG_Pet_Duck.fbx", PetArt + "MG_Pet_Hedgehog.fbx", PetArt + "MG_Pet_Squirrel.fbx", PetArt + "MG_Pet_Bluebird.fbx", PetArt + "MG_Pet_Frog.fbx", PetArt + "MG_Pet_Fox.fbx", PetArt + "MG_Pet_Fox_1.png", PetArt + "Icons/MG_Icon_Pet_Fox_1.png",
+                GardenArt + "Memory/MG_MemoryTree.bytes", GardenArt + "Memory/MG_MemoryTree.png", GardenArt + "Memory/MG_MemorySign.fbx", PetArt + "Icons/MG_Pet_Heart.png", PetArt + "Icons/MG_Pet_Bowl.png",
                 GardenArt + "Butterflies/MG_Butterfly.png", GardenArt + "Butterflies/MG_Butterfly_1.fbx",
                 WalkArt + "MG_Walk_Ground.fbx", WalkArt + "MG_Walk_Trees.fbx", WalkArt + "MG_Walk_Gate.fbx", WalkArt + "MG_Walk_Map.bytes", WalkArt + "MG_Walk_Sea.fbx", WalkArt + "MG_Walk_Beach.fbx", WalkArt + "MG_Walk_Beach.png", WalkArt + "MG_Walk_Lighthouse.fbx", AudioArt + "Ambient/amb_waves.ogg", AudioArt + "Main/bgm_walk_day.ogg", AudioArt + "Main/bgm_walk_night.ogg", WalkArt + "Finds/MG_Walk_Finds.png", WalkArt + "Finds/MG_Find_Sparkle.png", WalkArt + "Finds/MG_Find_Acorn.fbx", WalkArt + "MG_Walk_Clouds.png", WalkArt + "MG_Icon_Mongi.png", WalkArt + "MG_Walk_Stick_Base.png", WalkArt + "MG_Walk_Stick_Knob.png", WalkArt + "MG_Walk_Card.png", WalkArt + "MG_Walk_Minimap.png", WalkArt + "MG_Walk_Marker.png", WalkArt + "MG_Walk_Props.png",
                 AudioArt + "Main/bgm_main_1.ogg", AudioArt + "Ambient/amb_night.ogg", AudioArt + "Sfx/sfx_tap.wav", GardenArt + "Mailbox/MG_Mailbox.fbx", GardenArt + "Mailbox/MG_Mailbox.png", "Assets/Art/UI/Stickers/MG_Sticker_Heart.png",
@@ -789,6 +790,35 @@ namespace MindGarden.EditorTools
             Set(nav, "furniture", outdoor);
             GardenDecorEditor outdoorEditor = gardenGo.AddComponent<GardenDecorEditor>();
             Set(outdoorEditor, "furniture", outdoor);
+
+            // ---------- 추억 나무 ----------
+            const string memoryArt = GardenArt + "Memory/";
+            Texture2D memoryTex = BakedTexture(memoryArt + "MG_MemoryTree.png");
+            Material memoryMat = PlantMat("MG_MemoryTree", plantShader, memoryTex, groundLight, 1f);
+            memoryMat.SetFloat("_WindAmount", 0.8f);
+            memoryMat.SetFloat("_Soft", 0.75f);
+            memoryMat.SetFloat("_SnowTake", 0.5f);
+            Material signMat = PlantMat("MG_MemorySign", plantShader, memoryTex, groundLight, 0f);       // 나무 그늘에 서 있어도 글이 잘 읽히게, 바닥의 그늘을 받지 않아요
+            signMat.SetFloat("_Receive", 0.15f);
+            signMat.SetFloat("_Warm", 0.6f);
+            signMat.SetColor("_BaseColor", new Color(1.12f, 1.10f, 1.06f, 1f));
+            signMat.SetFloat("_SnowTake", 0.3f);
+            GameObject signGo = Place(memoryArt + "MG_MemorySign.fbx", null, "MG_MemorySign", Vector3.zero, 180f, signMat);      // 글이 적히는 면이 앞(-Z)을 보게
+            GameObject signPrefab = PrefabUtility.SaveAsPrefabAsset(signGo, memoryArt + "MG_MemorySign.prefab");
+            Object.DestroyImmediate(signGo);
+            MemoryTree memory = new GameObject("MemoryTree").AddComponent<MemoryTree>();
+            Set(memory, "skeleton", AssetDatabase.LoadAssetAtPath<TextAsset>(memoryArt + "MG_MemoryTree.bytes"));
+            Set(memory, "material", memoryMat);
+            Set(memory, "signPrefab", signPrefab);
+            Set(memory, "font", MainFont);
+            Set(memory, "plots", plots);
+            Set(memory, "house", house);
+            Set(memory, "trees", trees);
+            Set(memory, "player", player.transform);
+            Set(memory, "fx", fx);
+            Set(memory, "messages", picker);
+            Set(nav, "memory", memory);
+            Set(plotEditor, "memory", memory);
             Set(outdoorEditor, "mover", mover);
             Set(outdoorEditor, "mongi", follower);
             Set(outdoorEditor, "rig", rig);
@@ -1013,6 +1043,26 @@ namespace MindGarden.EditorTools
             Set(guide, "pets", petKeeper);
             Set(settingsUi, "guide", guide);
 
+            // ---------- 추억 나무 들여다보기와 첫 안내 ----------
+            MemoryTreeUI memoryUi = new GameObject("MemoryTreeUI").AddComponent<MemoryTreeUI>();
+            SetKit(memoryUi);
+            MemoryTreeGuide memoryGuide = memoryUi.gameObject.AddComponent<MemoryTreeGuide>();
+            Set(memoryGuide, "bubble", tutorialUi);
+            Set(memoryGuide, "ui", memoryUi);
+            Set(memory, "home", home);
+            Set(memoryUi, "tree", memory);
+            Set(memoryUi, "guide", memoryGuide);
+            Set(memoryUi, "rig", rig);
+            Set(memoryUi, "cam", cam);
+            Set(memoryUi, "mover", mover);
+            Set(memoryUi, "locker", locker);
+            Set(memoryUi, "book", book);
+            Set(memoryUi, "write", diaryWrite);
+            Set(memoryUi, "leafSprite", IconSprite("Assets/Art/UI/Stickers/MG_Sticker_Leaf.png"));
+            Set(touch, "memory", memoryUi);
+            Set(locker, "memory", memoryUi);
+            Set(settingsUi, "memory", memoryUi);
+
             // ---------- 시작 화면 ----------
             AgeUI ageUi = new GameObject("AgeUI").AddComponent<AgeUI>();
             SetKit(ageUi);
@@ -1184,6 +1234,30 @@ namespace MindGarden.EditorTools
             Set(walkUi, "photoIcon", IconSprite(hud + "Photo.png"));
             Set(walkUi, "badgeSprite", IconSprite(hud + "Badge.png"));
             Set(walkUi, "rest", rest);
+
+            // ---------- 정원 손님 ----------
+            GardenGuests guests = new GameObject("GardenGuests").AddComponent<GardenGuests>();
+            SetObjects(guests, "kinds", new Object[]
+            {
+                MakePet("hedgehog", "고슴도치", "떨어진 열매 냄새를 잘 맡아요", "Hedgehog", PetGait.Walk, 0.34f, 4f, 6f, plantShader, groundLight, "갈색"),
+                MakePet("squirrel", "다람쥐", "볼에 무언가를 자꾸 숨겨요", "Squirrel", PetGait.Walk, 0.7f, 3f, 8f, plantShader, groundLight, "밤색"),
+                MakePet("bluebird", "파랑새", "높은 꽃 위에서 노래를 불러요", "Bluebird", PetGait.Hop, 0.45f, 5f, 9f, plantShader, groundLight, "하늘색"),
+                MakePet("frog", "개구리", "잎 모자를 쓰고 다녀요", "Frog", PetGait.Hop, 0.5f, 3f, 6f, plantShader, groundLight, "초록"),
+                MakePet("fox", "여우", "조심스럽지만 향기로운 것을 좋아해요", "Fox", PetGait.Walk, 0.55f, 2f, 14f, plantShader, groundLight, "주황"),
+            });
+            Set(guests, "pets", petKeeper);
+            Set(guests, "plots", plots);
+            Set(guests, "plants", plants_);
+            Set(guests, "trees", trees);
+            Set(guests, "home", home);
+            Set(guests, "map", nav);
+            Set(guests, "messages", picker);
+            GuestUI guestUi = new GameObject("GuestUI").AddComponent<GuestUI>();
+            SetKit(guestUi);
+            Set(guestUi, "guests", guests);
+            Set(guestUi, "photo", photo);
+            Set(touch, "guests", guestUi);
+            Set(codex, "guests", guests);
 
             // 산책길의 작은 발견
             FindUI findUi = new GameObject("FindUI").AddComponent<FindUI>();

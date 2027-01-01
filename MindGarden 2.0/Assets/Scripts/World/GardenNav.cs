@@ -20,6 +20,7 @@ namespace MindGarden
         [SerializeField] private GardenTrees trees;
         [SerializeField] private GardenHouse house;
         [SerializeField] private GardenFurniture furniture;
+        [SerializeField] private MemoryTree memory;
 
         private readonly bool[] solid = new bool[N * N];    // 고정 장애물
 
@@ -36,6 +37,7 @@ namespace MindGarden
             if (trees != null) trees.Changed += Rebuild;
             if (house != null) house.Changed += Rebuild;
             if (furniture != null) furniture.Changed += Rebuild;
+            if (memory != null) memory.Changed += Rebuild;
         }
 
         private void OnDisable()
@@ -44,6 +46,7 @@ namespace MindGarden
             if (trees != null) trees.Changed -= Rebuild;
             if (house != null) house.Changed -= Rebuild;
             if (furniture != null) furniture.Changed -= Rebuild;
+            if (memory != null) memory.Changed -= Rebuild;
         }
 
         // 둥근 섬: 가운데에서 walkRadius보다 멀리 못 가요
@@ -130,6 +133,9 @@ namespace MindGarden
             if (furniture != null)
                 for (int i = 0; i < block.Length; i++)
                     if (!block[i] && furniture.Blocks(Center(i), bodyRadius)) block[i] = true;
+            if (memory != null && memory.Placed)
+                for (int i = 0; i < block.Length; i++)
+                    if (!block[i] && memory.Blocks(Center(i), bodyRadius)) block[i] = true;
         }
     }
 }

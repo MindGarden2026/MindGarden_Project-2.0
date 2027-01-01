@@ -129,9 +129,18 @@ namespace MindGarden
             return p;
         }
 
-        private Pet Make(PetEntry e)
+        /// <summary>정원 손님 한 마리를 만들어요 (GardenGuests). 내 반려동물이 아니라서 저장하지 않아요</summary>
+        public Pet Host(PetDefinition def)
         {
-            PetDefinition def = catalog.Find(e.defId);
+            Pet p = Make(new PetEntry { defId = def.id }, def);
+            if (p != null) p.Visitor = true;
+            return p;
+        }
+
+        private Pet Make(PetEntry e) { return Make(e, catalog.Find(e.defId)); }
+
+        private Pet Make(PetEntry e, PetDefinition def)
+        {
             if (def == null || def.model == null) return null;      // 목록에서 빠진 종류는 건너뛰어요 (저장은 그대로 남아요)
             Pet p = new GameObject("Pet_" + e.defId).AddComponent<Pet>();
             p.transform.SetParent(transform, false);

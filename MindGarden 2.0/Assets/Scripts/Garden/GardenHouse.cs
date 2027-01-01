@@ -88,6 +88,11 @@ namespace MindGarden
             HashSet<Vector2Int> used = new HashSet<Vector2Int>();
             foreach (PlotCellSave s in d.plotCells) if (s != null) used.Add(new Vector2Int(s.gx, s.gy));
             foreach (TreeSave s in d.trees) if (s != null) used.Add(new Vector2Int(s.gx, s.gy));
+            if (d.hasMemoryCell)
+            {
+                used.Add(new Vector2Int(d.memoryGx, d.memoryGy));
+                if (!d.memoryNarrow) used.Add(new Vector2Int(d.memoryGx + 1, d.memoryGy));
+            }
 
             Vector2Int want = d.hasHouseCell ? new Vector2Int(d.houseGx, d.houseGy) : firstCell;
             int best = int.MaxValue;

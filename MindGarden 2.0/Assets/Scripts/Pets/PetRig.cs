@@ -208,7 +208,7 @@ namespace MindGarden
                 phase += dt * Mathf.LerpUnclamped(7.5f, 9.5f, speed);
                 float s = Mathf.Sin(phase), air = Mathf.Max(0f, s);
                 Air = air;
-                Shift("Body", 0f, air * (calm ? 0.018f : 0.052f) * w, 0f);
+                Lift(air * (calm ? 0.018f : 0.052f) * w);
                 float pitch = -Mathf.Cos(phase) * 11f * (s > 0f ? 1f : 0.35f) * w;
                 Turn("Body", pitch, 0f, 0f);
                 Turn("Head", -pitch * 0.7f, 0f, 0f);
@@ -337,6 +337,30 @@ namespace MindGarden
                 return;
             }
 
+            if (!bones.ContainsKey("FrontL"))       // 새와 개구리: 몸을 낮춰 웅크려요
+            {
+                bool legs = bones.ContainsKey("LegL");
+                float low = legs ? -0.031f : -0.004f;
+                sit["Body"] = M(0, 0, 0, 0, low, 0, 1.04f, 0.96f, 1.03f);
+                sleep["Body"] = M(0, 0, 0, 0, low, 0, 1.06f, 0.93f, 1.04f);
+                sleep["Head"] = M(8, -6, 4, 0, -0.010f, 0);
+                if (legs)
+                {
+                    sit["LegL"] = sit["LegR"] = M(0, 0, 0, 0, -0.002f, 0, 1f, 0.45f, 1f);
+                    sleep["LegL"] = sleep["LegR"] = M(0, 0, 0, 0, -0.004f, 0, 1f, 0.35f, 1f);
+                }
+                return;
+            }
+            if (def.id == "hedgehog")               // 다리가 짧아서 세우지 않고 배를 깔고 앉아요
+            {
+                sit["Body"] = M(-2, 0, 0, 0, -0.012f, 0, 1.03f, 0.98f, 1.02f);
+                sit["Head"] = M(2, 0, 0, 0, -0.012f, 0);
+                sit["FrontL"] = sit["FrontR"] = sit["BackL"] = sit["BackR"] = M(0, 0, 0, 0, 0.003f, 0, 1f, 0.85f, 1f);
+                sleep["Body"] = M(0, 0, 0, 0, -0.016f, 0, 1.05f, 0.96f, 1.02f);
+                sleep["Head"] = M(10, 0, 0, 0, -0.020f, 0);
+                sleep["FrontL"] = sleep["FrontR"] = sleep["BackL"] = sleep["BackR"] = M(0, 0, 0, 0, 0.004f, 0, 1f, 0.8f, 1f);
+                return;
+            }
             sit["Body"] = M(-34, 0, 0, 0, -0.036f, -0.004f);
             sit["Head"] = M(34, 0, 0, 0, 0.002f, -0.006f);
             sit["FrontL"] = sit["FrontR"] = M(34, 0, 0, 0, 0.006f, 0, 1f, 1.12f, 1f);
@@ -356,6 +380,18 @@ namespace MindGarden
                 sit["EarR"] = M(-16, 0, -10);
                 sleep["EarL"] = M(-70, 6, 0, 0, 0.002f, -0.004f);
                 sleep["EarR"] = M(-70, -6, 0, 0, 0.002f, -0.004f);
+            }
+            else if (def.id == "squirrel")           // 꼬리는 늘 등 뒤로 세워요
+            {
+                sit["Tail1"] = M(30, 0, 0);
+                sleep["Tail1"] = M(10, 0, 0, 0, -0.030f, 0);
+            }
+            else if (def.id == "fox")
+            {
+                sit["Tail1"] = M(14, -34, 0, 0, -0.012f, 0);
+                sit["Tail2"] = M(0, -26, 0);
+                sleep["Tail1"] = M(20, -60, 0, 0, -0.030f, 0);
+                sleep["Tail2"] = M(6, -45, 0);
             }
             else if (def.id == "dog")
             {
