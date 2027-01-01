@@ -26,6 +26,8 @@ namespace MindGarden
             Data = data ?? new ShopData();
             if (Data.owned == null) Data.owned = new System.Collections.Generic.List<string>();
             if (Data.equipped == null) Data.equipped = new System.Collections.Generic.List<EquippedEntry>();
+            if (Data.mongiWear == null) Data.mongiWear = new System.Collections.Generic.List<EquippedEntry>();
+            if (Data.looks == null) Data.looks = new System.Collections.Generic.List<SavedLook>();
             if (Data.furniture == null) Data.furniture = new System.Collections.Generic.List<FurnitureCount>();
             if (Data.placed == null) Data.placed = new System.Collections.Generic.List<PlacedFurniture>();
             if (Data.roomPlaced == null) Data.roomPlaced = new System.Collections.Generic.List<PlacedFurniture>();
@@ -100,6 +102,141 @@ namespace MindGarden
             int removed = Data.equipped.RemoveAll(e => e.slot == (int)slot);
             if (removed > 0) Changed?.Invoke();
             return removed > 0;
+        }
+
+        // =========================================================
+        // 몽이 꾸미기: 부위마다 하나씩. 모두 벗을 수 있어요
+        // =========================================================
+        public static readonly MongiSlot[] MongiSlots = { MongiSlot.Hat, MongiSlot.Face, MongiSlot.Neck, MongiSlot.Top, MongiSlot.Back, MongiSlot.Hand };
+
+        /// <summary>몽이가 그 부위에 입고 있는 것 (없으면 null)</summary>
+        public ShopItem GetMongi(MongiSlot slot)
+        {
+            foreach (EquippedEntry e in Data.mongiWear)
+                if (e.slot == (int)slot)
+                {
+                    ShopItem item = Catalog_Find(e.id);
+                    return item != null && item.kind == ShopItemKind.Mongi && IsOwned(item.id) ? item : null;
+                }
+            return null;
+        }
+
+        public bool IsMongiOn(ShopItem item) { return item != null && GetMongi(item.mongiSlot) == item; }
+
+        /// <summary>몽이에게 입혀요. 같은 부위에 있던 것은 저절로 벗어요</summary>
+        public bool DressMongi(ShopItem item)
+        {
+            if (item == null || item.kind != ShopItemKind.Mongi || !IsOwned(item.id)) return false;
+            PutOnMongi(item);
+            Changed?.Invoke();
+            return true;
+        }
+
+        public bool UndressMongi(MongiSlot slot)
+        {
+            bool any = Data.mongiWear.RemoveAll(e => e.slot == (int)slot) > 0;
+            if (any) Changed?.Invoke();
+            return any;
+        }
+
+        /// <summary>처음 모습으로: 노란 스카프만 둘러요</summary>
+        public void ResetMongi()
+        {
+            Data.mongiWear.Clear();
+            FirstMongi();
+            Changed?.Invoke();
+        }
+
+        /// <summary>가진 것 중에서 아무렇게나 골라 입혀요. 지금과 다른 모습이 되게 몇 번 다시 골라요</summary>
+        public void ShuffleMongi()
+        {
+            string before = MongiOutfit;
+            for (int tries = 0; tries < 8; tries++)
+            {
+                Data.mongiWear.Clear();
+                foreach (MongiSlot slot in MongiSlots)
+                {
+                    List<ShopItem> mine = catalog != null ? catalog.GetMongiItems(slot).FindAll(i => IsOwned(i.id)) : new List<ShopItem>();
+                    // 너무 많이 걸치지 않게 가끔은 비워 둬요
+                    if (mine.Count == 0 || UnityEngine.Random.value < (slot == MongiSlot.Neck ? 0.15f : 0.35f)) continue;
+                    PutOnMongi(mine[UnityEngine.Random.Range(0, mine.Count)]);
+                }
+                if (MongiOutfit != before) break;
+            }
+            Changed?.Invoke();
+        }
+
+        /// <summary>몽이가 입은 것을 한 줄로 (바뀌었는지 견주는 데만 써요)</summary>
+        public string MongiOutfit
+        {
+            get
+            {
+                string s = "";
+                foreach (MongiSlot slot in MongiSlots)
+                {
+                    ShopItem item = GetMongi(slot);
+                    s += (item != null ? item.id : "-") + "/";
+                }
+                return s;
+            }
+        }
+
+        private void PutOnMongi(ShopItem item)
+        {
+            Data.mongiWear.RemoveAll(e => e.slot == (int)item.mongiSlot);
+            Data.mongiWear.Add(new EquippedEntry { slot = (int)item.mongiSlot, id = item.id });
+        }
+
+        private void FirstMongi()
+        {
+            if (catalog == null || catalog.items == null) return;
+            foreach (ShopItem item in catalog.items)
+                if (item != null && item.kind == ShopItemKind.Mongi && item.equipAtStart && IsOwned(item.id)) PutOnMongi(item);
+        }
+
+        // =========================================================
+        // 담아 둔 모습: 나와 몽이가 네 칸씩
+        // =========================================================
+        public const int LookPlaces = 4;
+
+        public SavedLook LookAt(int who, int place) { return Data.looks.Find(l => l != null && l.who == who && l.place == place); }
+
+        public void KeepLook(int who, int place, List<EquippedEntry> wear)
+        {
+            ForgetLook(who, place);
+            Data.looks.Add(new SavedLook { who = who, place = place, wear = wear });
+        }
+
+        public void ForgetLook(int who, int place) { Data.looks.RemoveAll(l => l == null || (l.who == who && l.place == place)); }
+
+        /// <summary>담아 둔 모습으로 갈아입어요. 아직 없는 것은 입지 않고 돌려줘요</summary>
+        public List<ShopItem> WearLook(SavedLook look)
+        {
+            List<ShopItem> missing = new List<ShopItem>();
+            bool mongi = look.who == 1;
+            List<EquippedEntry> now = mongi ? Data.mongiWear : Data.equipped;
+            now.RemoveAll(e => mongi || !IsRequired((AvatarSlot)e.slot));       // 벗을 수 있는 곳은 먼저 비워요
+            foreach (EquippedEntry e in look.wear)
+            {
+                ShopItem item = e != null ? Catalog_Find(e.id) : null;
+                if (item == null || item.kind != (mongi ? ShopItemKind.Mongi : ShopItemKind.Avatar)) continue;
+                if (!IsOwned(item.id)) missing.Add(item);
+                else if (mongi) PutOnMongi(item);
+                else SetEquipped(item.slot, item.id);
+            }
+            Changed?.Invoke();
+            return missing;
+        }
+
+        /// <summary>여러 가지를 한꺼번에 내 것으로 하고 바로 입어요 (햇살은 ShopKeeper가 써요)</summary>
+        public void AddAndWear(List<ShopItem> items)
+        {
+            foreach (ShopItem item in items)
+            {
+                if (!IsOwned(item.id)) Data.owned.Add(item.id);
+                if (item.kind == ShopItemKind.Mongi) PutOnMongi(item); else SetEquipped(item.slot, item.id);
+            }
+            Changed?.Invoke();
         }
 
         // =========================================================
@@ -345,6 +482,20 @@ namespace MindGarden
             }
 
             if (hasAvatar) Data.starterGranted = true;
+
+            // 몽이의 처음 물건. 예전 정원에서도 노란 스카프를 두르고 시작해요
+            bool hasMongi = false;
+            foreach (ShopItem item in catalog.items)
+            {
+                if (item == null || item.kind != ShopItemKind.Mongi || string.IsNullOrEmpty(item.id)) continue;
+                hasMongi = true;
+                if (item.freeAtStart && !IsOwned(item.id)) Data.owned.Add(item.id);
+            }
+            if (hasMongi && !Data.mongiStarterGranted)
+            {
+                FirstMongi();
+                Data.mongiStarterGranted = true;
+            }
 
             // 처음 지급 가구 (딱 한 번, 1개씩)
             if (Data.furnitureStarterIds == null) Data.furnitureStarterIds = new List<string>();

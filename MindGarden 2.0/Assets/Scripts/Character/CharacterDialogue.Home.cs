@@ -57,6 +57,17 @@ namespace MindGarden
             "편한 옷이 제일 좋은 옷이래요. 편하죠?",
         };
 
+        // 몽이를 꾸며 주고 왔을 때
+        public static readonly string[] MongiDressed =
+        {
+            "저 어때요? 한 바퀴 돌아볼게요!",
+            "우와, 이거 정말 제 거예요? 고마워요.",
+            "꼬리까지 기분이 좋아졌어요.",
+            "물웅덩이에 비춰 봐야겠어요. 금방 올게요!",
+            "이렇게 입으니까 산책 가고 싶어요.",
+            "골라 줘서 고마워요. 마음에 쏙 들어요.",
+        };
+
         // 새 반려동물이 왔을 때
         public static readonly string[] PetArrived =
         {

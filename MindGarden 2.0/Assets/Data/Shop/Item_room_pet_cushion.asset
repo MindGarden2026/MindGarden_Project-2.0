@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: "\uBC18\uB824\uB3D9\uBB3C \uBC29\uC11D"
   kind: 2
   slot: 0
+  mongiSlot: 0
   price: 12
   sortOrder: 11
   icon: {fileID: 21300000, guid: 8ed9488781b17c54f831c3453b41199a, type: 3}

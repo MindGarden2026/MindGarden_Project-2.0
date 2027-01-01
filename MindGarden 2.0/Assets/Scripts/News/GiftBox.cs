@@ -99,7 +99,7 @@ namespace MindGarden
                 }
                 else if (keeper.Shop.AddOwned(s))
                 {
-                    if (s.kind == ShopItemKind.Avatar) wear = true; else inside = true;
+                    if (s.kind == ShopItemKind.Avatar || s.kind == ShopItemKind.Mongi) wear = true; else inside = true;
                 }
                 else
                 {

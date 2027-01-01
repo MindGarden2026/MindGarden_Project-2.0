@@ -23,6 +23,7 @@ namespace MindGarden
         RoomFurniture = 2, // 집 안(방)에 놓는 가구
         Wallpaper = 3,   // 방 벽지
         Floor = 4,       // 방 바닥
+        Mongi = 5,       // 몽이 꾸미기
     }
 
     /// <summary>방 가구 중 반려동물이 쓰는 물건의 종류</summary>
@@ -45,6 +46,17 @@ namespace MindGarden
         HairColor = 6,  // 머리 색 (필수, 2.0)
     }
 
+    /// <summary>몽이 꾸미기 부위. 이름은 모델 조각의 앞부분과 같아요 ("Hat_Straw")</summary>
+    public enum MongiSlot
+    {
+        Hat = 0,
+        Face = 1,
+        Neck = 2,
+        Top = 3,
+        Back = 4,
+        Hand = 5,
+    }
+
     [CreateAssetMenu(menuName = "MindGarden/상점 아이템", fileName = "Item_")]
     public class ShopItem : ScriptableObject
     {
@@ -53,6 +65,7 @@ namespace MindGarden
         public string displayName;        // 화면에 보이는 이름
         public ShopItemKind kind = ShopItemKind.Avatar;
         public AvatarSlot slot;           // (캐릭터 아이템) 어느 부위인지
+        public MongiSlot mongiSlot;       // (몽이 아이템) 어느 부위인지
         public int price;                 // 햇살 가격 (0이면 공짜)
         public int sortOrder;             // 목록에서의 순서 (작을수록 앞)
 

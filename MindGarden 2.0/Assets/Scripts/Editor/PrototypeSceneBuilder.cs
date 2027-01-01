@@ -65,6 +65,7 @@ namespace MindGarden.EditorTools
         private const string AudioArt = "Assets/Audio/";
         private const string WalkArt = "Assets/Art/Walk/";
         private const string DreamArt = "Assets/Art/Dream/";
+        private const string MongiWearArt = "Assets/Art/Characters/MongiWear/";
         private const string LetterArt = "Assets/Art/UI/Letter/";
         private const string PhotoArt = "Assets/Art/UI/Photo/";
         private const float HomeYaw = 180f;     // Unity가 이 모델들을 읽을 때 반 바퀴 돌려 놓아서, 문이 앞을 보게 다시 돌려요
@@ -119,6 +120,7 @@ namespace MindGarden.EditorTools
                 PetArt + "MG_Pet_Cat.fbx", PetArt + "MG_Pet_Dog.fbx", PetArt + "MG_Pet_Rabbit.fbx", PetArt + "MG_Pet_Duck.fbx", PetArt + "MG_Pet_Hedgehog.fbx", PetArt + "MG_Pet_Squirrel.fbx", PetArt + "MG_Pet_Bluebird.fbx", PetArt + "MG_Pet_Frog.fbx", PetArt + "MG_Pet_Fox.fbx", PetArt + "MG_Pet_Fox_1.png", PetArt + "Icons/MG_Icon_Pet_Fox_1.png",
                 GardenArt + "Memory/MG_MemoryTree.bytes", GardenArt + "Memory/MG_MemoryTree.png", GardenArt + "Memory/MG_MemorySign.fbx", PetArt + "Icons/MG_Pet_Heart.png", PetArt + "Icons/MG_Pet_Bowl.png",
                 GardenArt + "Butterflies/MG_Butterfly.png", GardenArt + "Butterflies/MG_Butterfly_1.fbx",
+                MongiWearArt + "MG_Mongi_Wear.fbx", MongiWearArt + "MG_Mongi_Wear.png", MongiWearArt + "Icons/MG_Icon_Mongi_Hat_Straw.png", MongiWearArt + "Icons/MG_Icon_Mongi_Neck_Scarf.png",
                 LetterArt + "MG_Letter_Env_1.png", LetterArt + "MG_Letter_Env_4.png",
                 DreamArt + "MG_Party.png", DreamArt + "MG_Party_Table.fbx", DreamArt + "MG_Party_Three.fbx", DreamArt + "MG_Party_Birth.fbx", DreamArt + "MG_Party_Flame.fbx", DreamArt + "MG_Small_1.png", DreamArt + "MG_Small_15.png", DreamArt + "MG_Birth_Cake.png", DreamArt + "MG_Party_Draw.png",
                 DreamArt + "MG_Green.png", DreamArt + "MG_Green_0.fbx", DreamArt + "MG_Green_Base.fbx", DreamArt + "MG_Green_1.fbx", DreamArt + "MG_Green_Frame.fbx", DreamArt + "MG_Green_2.fbx", DreamArt + "MG_Green_3.fbx", DreamArt + "MG_Green_Glass.fbx", DreamArt + "MG_Green_Plants.fbx", DreamArt + "MG_Dream_Green_1.png", PlantArt + "MG_Plants_Flowers_Mix.png", WalkArt + "MG_Walk_Mark_Green.png", WalkArt + "MG_Walk_Mark_GreenSign.png",
@@ -163,6 +165,8 @@ namespace MindGarden.EditorTools
             playerMat.SetFloat("_Receive", 0f);
             playerMat.SetFloat("_Warm", 0.5f);      // 해를 등져도 얼굴이 잿빛이 되지 않게
             mongiMat.SetFloat("_Receive", 0f);
+            Material mongiWearMat = PlantMat("MG_Mongi_Wear", plantShader, BakedTexture(MongiWearArt + "MG_Mongi_Wear.png"), groundLight, 0f);
+            mongiWearMat.SetFloat("_Receive", 0f);
             Material marker = LitMat("MG_TapMarker", litShader, "#FFFFFF");
 
             // 밭: Astra 땅과 같은 셰이더라 나무 그늘이 밭 위에도 이어져요
@@ -372,6 +376,8 @@ namespace MindGarden.EditorTools
             GameObject mongi = new GameObject("Mongi");
             mongi.transform.position = new Vector3(0.48f, 0f, -1.26f);
             GameObject mModel = Place(Art + "Characters/MG_Pet_Mongi.fbx", mongi.transform, "Visual", Vector3.zero, 0f, mongiMat);
+            DressMongi(mModel, mongiWearMat);
+            MongiLook mongiLook = mongi.AddComponent<MongiLook>();
             Animator mAnim = SetupAnimator(mModel, mongiAnim);
 
             CompanionFollower follower = mongi.AddComponent<CompanionFollower>();
@@ -771,6 +777,54 @@ namespace MindGarden.EditorTools
                 KidColor("skin_2", "보통 피부", AvatarSlot.Skin, skinMats, 1),
                 KidColor("skin_3", "짙은 피부", AvatarSlot.Skin, skinMats, 2));
 
+            // 몽이 꾸미기
+            catalog = MakeCatalog(
+                MongiItem("Sprout", "새싹", MongiSlot.Hat, 0, 0),
+                MongiItem("Ribbon", "빨간 리본", MongiSlot.Hat, 15, 1),
+                MongiItem("Straw", "밀짚모자", MongiSlot.Hat, 25, 2),
+                MongiItem("Flower", "꽃 화관", MongiSlot.Hat, 30, 3),
+                MongiItem("Beret", "산호 베레모", MongiSlot.Hat, 25, 4),
+                MongiItem("Beanie", "방울 털모자", MongiSlot.Hat, 25, 5),
+                MongiItem("Party", "고깔모자", MongiSlot.Hat, 20, 6),
+                MongiItem("Frog", "개구리 모자", MongiSlot.Hat, 35, 7),
+                MongiItem("Mushroom", "버섯 모자", MongiSlot.Hat, 35, 8),
+                MongiItem("Night", "별 잠옷 모자", MongiSlot.Hat, 30, 9),
+                MongiItem("Sailor", "선원 모자", MongiSlot.Hat, 35, 10),
+                MongiItem("Chef", "요리사 모자", MongiSlot.Hat, 35, 11),
+                MongiItem("Round", "동그란 안경", MongiSlot.Face, 20, 0),
+                MongiItem("Gold", "금빛 안경", MongiSlot.Face, 25, 1),
+                MongiItem("Sun", "까만 선글라스", MongiSlot.Face, 25, 2),
+                MongiItem("Heart", "하트 안경", MongiSlot.Face, 30, 3),
+                MongiItem("Star", "별 스티커", MongiSlot.Face, 15, 4),
+                MongiItem("Mustache", "멋쟁이 수염", MongiSlot.Face, 20, 5),
+                MongiItem("Scarf", "노란 스카프", MongiSlot.Neck, 0, 0, true),
+                MongiItem("Check", "딸기 체크 스카프", MongiSlot.Neck, 15, 1),
+                MongiItem("Stripe", "하늘 줄무늬 스카프", MongiSlot.Neck, 15, 2),
+                MongiItem("Forest", "숲 물방울 스카프", MongiSlot.Neck, 15, 3),
+                MongiItem("Lavender", "라벤더 물방울 스카프", MongiSlot.Neck, 15, 4),
+                MongiItem("Knit", "뜨개 목도리", MongiSlot.Neck, 20, 5),
+                MongiItem("Bow", "나비넥타이", MongiSlot.Neck, 20, 6),
+                MongiItem("Bell", "방울 목걸이", MongiSlot.Neck, 20, 7),
+                MongiItem("Lei", "꽃 목걸이", MongiSlot.Neck, 30, 8),
+                MongiItem("Pearl", "조개 구슬 목걸이", MongiSlot.Neck, 30, 9),
+                MongiItem("Vest", "하트 조끼", MongiSlot.Top, 35, 0),
+                MongiItem("Apron", "민트 앞치마", MongiSlot.Top, 35, 1),
+                MongiItem("Rain", "노란 우비", MongiSlot.Top, 35, 2),
+                MongiItem("Hanbok", "분홍 배자", MongiSlot.Top, 40, 3),
+                MongiItem("Sailor", "세일러 깃", MongiSlot.Top, 30, 4),
+                MongiItem("Pack", "작은 배낭", MongiSlot.Back, 35, 0),
+                MongiItem("Butterfly", "나비 날개", MongiSlot.Back, 45, 1),
+                MongiItem("Bee", "꿀벌 날개", MongiSlot.Back, 35, 2),
+                MongiItem("Angel", "하얀 날개", MongiSlot.Back, 45, 3),
+                MongiItem("Turtle", "거북이 등딱지", MongiSlot.Back, 35, 4),
+                MongiItem("Cape", "빨간 망토", MongiSlot.Back, 35, 5),
+                MongiItem("Flower", "해바라기", MongiSlot.Hand, 15, 0),
+                MongiItem("Balloon", "산호 풍선", MongiSlot.Hand, 20, 1),
+                MongiItem("Lolly", "막대 사탕", MongiSlot.Hand, 15, 2),
+                MongiItem("Pinwheel", "바람개비", MongiSlot.Hand, 20, 3),
+                MongiItem("Leaf", "잎 우산", MongiSlot.Hand, 30, 4),
+                MongiItem("Star", "별 지팡이", MongiSlot.Hand, 30, 5));
+
             GameObject homeGo = new GameObject("Home");
             ShopKeeper keeper = homeGo.AddComponent<ShopKeeper>();
             Set(keeper, "catalog", catalog);
@@ -875,6 +929,8 @@ namespace MindGarden.EditorTools
             Set(look, "keeper", keeper);
             Set(actions, "look", look);
 
+            Set(mongiLook, "keeper", keeper);
+
             // 옷방: 방 모양을 빌려 쓰고, 꾸미는 동안에만 켜요
             GameObject dressing = new GameObject("DressingRoom");
             dressing.transform.position = new Vector3(260f, 0f, 0f);
@@ -898,7 +954,12 @@ namespace MindGarden.EditorTools
             friend.transform.SetParent(dressing.transform, false);
             friend.transform.localPosition = new Vector3(0.28f, 0f, 0.36f);
             friend.transform.localRotation = Quaternion.Euler(0f, 150f, 0f);
-            SetupAnimator(Place(Art + "Characters/MG_Pet_Mongi.fbx", friend.transform, "Visual", Vector3.zero, 0f, mongiMat), mongiAnim);
+            GameObject friendModel = Place(Art + "Characters/MG_Pet_Mongi.fbx", friend.transform, "Visual", Vector3.zero, 0f, mongiMat);
+            DressMongi(friendModel, mongiWearMat);
+            SetupAnimator(friendModel, mongiAnim);
+            MongiLook mongiDoll = friend.AddComponent<MongiLook>();
+            Set(mongiDoll, "keeper", keeper);
+            SetBool(mongiDoll, "followShop", false);
             dressing.SetActive(false);
 
             AvatarUI avatarUi = new GameObject("AvatarUI").AddComponent<AvatarUI>();
@@ -910,6 +971,7 @@ namespace MindGarden.EditorTools
             Set(avatarUi, "home", homeUi);
             Set(avatarUi, "stage", dressing);
             Set(avatarUi, "doll", doll);
+            Set(avatarUi, "mongiDoll", mongiDoll);
             Set(avatarUi, "sun", sun);
             Set(avatarUi, "sunSprite", IconSprite(GardenArt + "MG_Icon_Sunshine.png"));
             Set(ui, "avatar", avatarUi);
@@ -2290,6 +2352,53 @@ namespace MindGarden.EditorTools
             item.icon = IconSprite(KidArt + "Icons/MG_Icon_Kid_" + part + ".png");
             EditorUtility.SetDirty(item);
             return item;
+        }
+
+        // 몽이의 모자나 옷 하나. 값이 0이면 처음부터 가지고 있고, wear면 처음에 입고 시작해요
+        private static ShopItem MongiItem(string file, string displayName, MongiSlot slot, int price, int order, bool wear = false)
+        {
+            string part = slot + "_" + file;
+            ShopItem item = MakeItem("mongi_" + part.ToLowerInvariant(), displayName, price, order);
+            item.kind = ShopItemKind.Mongi;
+            item.mongiSlot = slot;
+            item.modelPart = part;
+            item.freeAtStart = price == 0;
+            item.equipAtStart = wear;
+            item.icon = IconSprite(MongiWearArt + "Icons/MG_Icon_Mongi_" + part + ".png");
+            EditorUtility.SetDirty(item);
+            return item;
+        }
+
+        // 몽이의 옷장을 뼈대에 붙여요. 모자와 안경은 머리, 손에 든 것은 왼팔, 나머지는 몸을 따라 움직여요.
+        // 모델이 어떤 자세로 들어와도 맞게, 처음 자세(bindpose)를 기준으로 자리를 계산해요
+        private static void DressMongi(GameObject model, Material mat)
+        {
+            SkinnedMeshRenderer[] skins = model.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            GameObject wear = Place(MongiWearArt + "MG_Mongi_Wear.fbx", model.transform.parent, "Wear", model.transform.localPosition, 0f, mat);
+            PrefabUtility.UnpackPrefabInstance(wear, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            foreach (MeshRenderer r in wear.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                string n = r.gameObject.name;
+                string bone = n.EndsWith("__Knot") ? "Knot" : n.StartsWith("Hat_") || n.StartsWith("Face_") ? "Head" : n.StartsWith("Hand_") ? "ArmL" : "Body";
+                bool found = false;
+                foreach (SkinnedMeshRenderer s in skins)
+                {
+                    Transform[] bones = s.bones;
+                    int i = System.Array.FindIndex(bones, b => b != null && b.name == bone);
+                    if (i < 0) continue;
+                    Matrix4x4 m = s.sharedMesh.bindposes[i] * s.transform.worldToLocalMatrix * r.transform.localToWorldMatrix;
+                    Transform t = r.transform;
+                    t.SetParent(bones[i], false);
+                    t.localPosition = m.GetColumn(3);
+                    t.localRotation = m.rotation;
+                    t.localScale = m.lossyScale;
+                    found = true;
+                    break;
+                }
+                if (!found) Debug.LogWarning("[몽이 옷장] " + n + "을 붙일 뼈(" + bone + ")를 찾지 못했어요.");
+                r.gameObject.SetActive(false);
+            }
+            Object.DestroyImmediate(wear);
         }
 
         // 피부색·머리 색 하나 (모두 무료)

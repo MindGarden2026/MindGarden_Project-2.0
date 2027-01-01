@@ -73,6 +73,52 @@ namespace MindGarden
             AudioManager.Play(SfxId.Equip);
         }
 
+        // ---------- 섞어 입은 모습 ----------
+
+        /// <summary>입어 본 것을 한꺼번에 사서 입어요. 햇살이 모자라면 아무것도 줄지 않고 false.</summary>
+        public bool TryBuyAll(System.Collections.Generic.List<ShopItem> items)
+        {
+            int sum = 0;
+            foreach (ShopItem i in items) if (!Shop.IsOwned(i.id)) sum += i.price;
+            if (items.Count == 0 || (sum > 0 && !Sunshine.TrySpend(sum))) return false;
+            Shop.AddAndWear(items);
+            AudioManager.Play(SfxId.Buy);
+            ProgressStore.Save();
+            return true;
+        }
+
+        public void KeepLook(int who, int place, System.Collections.Generic.List<EquippedEntry> wear)
+        {
+            Shop.KeepLook(who, place, wear);
+            ProgressStore.Save();
+        }
+
+        public void ForgetLook(int who, int place)
+        {
+            Shop.ForgetLook(who, place);
+            ProgressStore.Save();
+        }
+
+        public System.Collections.Generic.List<ShopItem> WearLook(SavedLook look)
+        {
+            System.Collections.Generic.List<ShopItem> missing = Shop.WearLook(look);
+            Dressed();
+            return missing;
+        }
+
+        // ---------- 몽이 ----------
+
+        public void DressMongi(ShopItem item) { if (Shop.DressMongi(item)) Dressed(); }
+        public void UndressMongi(MongiSlot slot) { if (Shop.UndressMongi(slot)) Dressed(); }
+        public void ResetMongi() { Shop.ResetMongi(); Dressed(); }
+        public void ShuffleMongi() { Shop.ShuffleMongi(); Dressed(); }
+
+        private static void Dressed()
+        {
+            ProgressStore.Save();
+            AudioManager.Play(SfxId.Equip);
+        }
+
         /// <summary>벗어요 (얼굴·모자·손에 든 것만)</summary>
         public void TakeOff(AvatarSlot slot)
         {

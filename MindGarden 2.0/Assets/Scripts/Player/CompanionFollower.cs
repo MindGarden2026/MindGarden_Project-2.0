@@ -50,7 +50,7 @@ namespace MindGarden
         {
             get
             {
-                if (body == null) body = (visualRoot != null ? visualRoot : transform).GetComponentInChildren<Renderer>();
+                if (body == null) body = (visualRoot != null ? visualRoot : transform).GetComponentInChildren<SkinnedMeshRenderer>();      // 모자나 풍선이 아니라 몽이의 몸
                 return body != null ? body.bounds : new Bounds(transform.position + Vector3.up * 0.25f, Vector3.one * 0.5f);
             }
         }

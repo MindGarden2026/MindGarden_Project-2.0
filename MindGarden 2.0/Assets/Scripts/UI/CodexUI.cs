@@ -317,7 +317,7 @@ namespace MindGarden
         private void FillItems()
         {
             PlayerShop shop = keeper.Shop;
-            List<ShopItem> garden = new List<ShopItem>(), room = new List<ShopItem>(), covers = new List<ShopItem>(), wear = new List<ShopItem>();
+            List<ShopItem> garden = new List<ShopItem>(), room = new List<ShopItem>(), covers = new List<ShopItem>(), wear = new List<ShopItem>(), mongi = new List<ShopItem>();
             foreach (ShopItem item in keeper.Catalog.items)
             {
                 if (item == null || string.IsNullOrEmpty(item.id)) continue;
@@ -325,6 +325,10 @@ namespace MindGarden
                 {
                     // 피부색과 머리 색은 물건이 아니라서 빼요
                     if (item.slot != AvatarSlot.Skin && item.slot != AvatarSlot.HairColor && shop.IsOwned(item.id)) wear.Add(item);
+                }
+                else if (item.kind == ShopItemKind.Mongi)
+                {
+                    if (shop.IsOwned(item.id)) mongi.Add(item);
                 }
                 else if (item.kind == ShopItemKind.Wallpaper || item.kind == ShopItemKind.Floor)
                 {
@@ -337,10 +341,12 @@ namespace MindGarden
             room.Sort((a, b) => a.sortOrder.CompareTo(b.sortOrder));
             covers.Sort((a, b) => a.kind != b.kind ? a.kind.CompareTo(b.kind) : a.sortOrder.CompareTo(b.sortOrder));
             wear.Sort((a, b) => a.slot != b.slot ? a.slot.CompareTo(b.slot) : a.sortOrder.CompareTo(b.sortOrder));
+            mongi.Sort((a, b) => a.mongiSlot != b.mongiSlot ? a.mongiSlot.CompareTo(b.mongiSlot) : a.sortOrder.CompareTo(b.sortOrder));
             Section("정원 가구", garden);
             Section("방 가구", room);
             Section("벽지와 바닥", covers);
             Section("꾸미기", wear);
+            Section("몽이 꾸미기", mongi);
         }
 
         private void Section(string title, List<ShopItem> list)

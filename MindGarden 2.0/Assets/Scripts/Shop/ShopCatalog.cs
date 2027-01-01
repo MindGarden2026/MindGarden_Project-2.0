@@ -34,6 +34,19 @@ namespace MindGarden
             return list;
         }
 
+        /// <summary>한 부위의 몽이 아이템들을 순서대로 돌려줍니다.</summary>
+        public List<ShopItem> GetMongiItems(MongiSlot slot)
+        {
+            List<ShopItem> list = new List<ShopItem>();
+            if (items == null) return list;
+
+            foreach (ShopItem item in items)
+                if (item != null && item.kind == ShopItemKind.Mongi && item.mongiSlot == slot) list.Add(item);
+
+            list.Sort((a, b) => a.sortOrder.CompareTo(b.sortOrder));
+            return list;
+        }
+
         /// <summary>방(집 안) 가구 아이템들을 순서대로 돌려줍니다.</summary>
         public List<ShopItem> GetRoomFurniture()
         {

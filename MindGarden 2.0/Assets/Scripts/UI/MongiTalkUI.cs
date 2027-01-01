@@ -82,7 +82,7 @@ namespace MindGarden
             WalkFinds.Picked += OnPicked;
             if (home != null && home.Decor != null) home.Decor.Finished += OnDecorated;
             if (gardenDecor != null) gardenDecor.Finished += OnGardenDecorated;
-            if (avatar != null) avatar.Closed += OnDressed;
+            if (avatar != null) { avatar.Closed += OnDressed; avatar.MongiDressed += OnMongiDressed; }
             if (pets != null) pets.Adopted += OnAdopted;
         }
 
@@ -104,7 +104,7 @@ namespace MindGarden
             WalkFinds.Picked -= OnPicked;
             if (home != null && home.Decor != null) home.Decor.Finished -= OnDecorated;
             if (gardenDecor != null) gardenDecor.Finished -= OnGardenDecorated;
-            if (avatar != null) avatar.Closed -= OnDressed;
+            if (avatar != null) { avatar.Closed -= OnDressed; avatar.MongiDressed -= OnMongiDressed; }
             if (pets != null) pets.Adopted -= OnAdopted;
         }
 
@@ -282,6 +282,12 @@ namespace MindGarden
         private void OnDressed(bool changed)
         {
             if (changed) Say(Pick("dressed", CharacterDialogue.Dressed));
+        }
+
+        private void OnMongiDressed()
+        {
+            mongi.Hop();
+            Say(Pick("mongi_dressed", CharacterDialogue.MongiDressed));
         }
 
         // ---------- 혼잣말 고르기 ----------
