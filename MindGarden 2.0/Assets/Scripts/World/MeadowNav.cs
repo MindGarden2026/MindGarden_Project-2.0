@@ -18,6 +18,42 @@ namespace MindGarden
 
         private Vector3 Origin { get { return transform.position; } }
 
+        // ---------- 연못의 나무 데크 (PondDream). 자리와 높이는 데크 모델과 함께 정했어요 ----------
+
+        public const float DeckTop = 0.07f;
+        private const float StepTop = -0.05f;
+        private readonly System.Collections.Generic.List<int> opened = new System.Collections.Generic.List<int>();
+        private bool deck;
+
+        /// <summary>데크가 생기면 그 위를 걸을 수 있게 해요</summary>
+        public void SetDeck(bool on)
+        {
+            Load();
+            if (deck == on) return;
+            deck = on;
+            foreach (int i in opened) block[i] = true;
+            opened.Clear();
+            if (!on) return;
+            for (int i = 0; i < block.Length; i++)
+            {
+                Vector3 c = Center(i) - Origin;
+                bool walk = (c.x > -6.7f && c.x < -3.8f && Mathf.Abs(c.z + 3.3f) < 0.44f) || (c.x > -7.9f && c.x < -6.45f && c.z > -4.28f && c.z < -2.32f);
+                if (!walk || !block[i]) continue;
+                block[i] = false;
+                opened.Add(i);
+            }
+        }
+
+        /// <summary>이 자리가 데크 위인지</summary>
+        public bool OnDeck(Vector3 p) { return deck && DeckAt(p.x - Origin.x, p.z - Origin.z) > -1f; }
+
+        private static float DeckAt(float x, float z)
+        {
+            if (x > -8.07f && x < -6.35f) return z > -4.47f && z < -2.13f ? DeckTop : -9f;
+            if (x >= -6.35f && x < -4.45f) return Mathf.Abs(z + 3.3f) < 0.62f ? DeckTop : -9f;
+            return x >= -4.45f && x < -4.11f && Mathf.Abs(z + 3.3f) < 0.52f ? StepTop : -9f;
+        }
+
         private void Awake() { Load(); }
 
         private void Load()
@@ -55,13 +91,16 @@ namespace MindGarden
             u -= x;
             v -= z;
             float a = heights[i], b = heights[i + 1], c = heights[i + side + 1], d = heights[i + side];
-            return Origin.y + (u >= v ? a + (b - a) * u + (c - b) * v : a + (c - d) * u + (d - a) * v);
+            float land = u >= v ? a + (b - a) * u + (c - b) * v : a + (c - d) * u + (d - a) * v;
+            if (deck) land = Mathf.Max(land, DeckAt(p.x - Origin.x, p.z - Origin.z));
+            return Origin.y + land;
         }
 
         /// <summary>이 자리에 풀이 자라는 정도 (0이면 길이나 물가). x, z는 초원 가운데에서 본 자리예요.</summary>
         public float GrassAt(float x, float z)
         {
             if (grass.Length == 0) return 0f;
+            if (x > -7.6f && x < -3.9f && Mathf.Abs(z + 3.3f) < 0.95f) return 0f;      // 연못 데크로 가는 길
             int gx = (int)((x + half) / (half * 2f) * grassSide), gz = (int)((z + half) / (half * 2f) * grassSide);
             if (gx < 0 || gz < 0 || gx >= grassSide || gz >= grassSide) return 0f;
             return grass[gz * grassSide + gx] / 255f * 1.2f;

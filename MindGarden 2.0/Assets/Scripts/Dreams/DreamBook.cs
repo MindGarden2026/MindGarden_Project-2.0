@@ -1,0 +1,105 @@
+using System;
+
+namespace MindGarden
+{
+    /// <summary>큰 꿈의 한 단계</summary>
+    public class DreamStep
+    {
+        public string name;         // "나무 데크"
+        public string now;          // 이 단계를 시작하기 전의 모습
+        public int sun, flower, crop;
+        public string after;        // 이 단계를 마쳤을 때 몽이의 말
+    }
+
+    /// <summary>큰 꿈 하나</summary>
+    public class DreamInfo
+    {
+        public string id, name, about, place;
+        public bool ready;          // 이번에 지을 수 있는지. false면 그림만 보여요
+        public DreamStep[] steps = new DreamStep[0];
+        public string storyTitle;
+        public string[] story = new string[0];
+    }
+
+    /// <summary>연못의 물고기 한 가지</summary>
+    public class FishInfo
+    {
+        public string id, name, about;
+        public FishWhen when;
+    }
+
+    public enum FishWhen { Always, Morning, Day, Evening, Rain, Night, ClearNight }
+
+    // 꿈 수첩에 담긴 이야기와 재료, 연못의 물고기
+    //  - 재료의 수를 바꾸려면 sun·flower·crop을 고치면 돼요. 이미 담은 것은 그대로 남아요.
+    //  - 그림은 장면 만들기에서 같은 순서로 넣어요 (MG_Dream_*.png, MG_Fish_*.fbx).
+    // ※ 이야기 글은 AI가 쓴 초안이에요. 출시 전에 사람이 꼭 검수해 주세요
+    public static class DreamBook
+    {
+        public const string Pond = "pond";
+
+        public const string FoundTitle = "수첩을 찾은 날";
+        public static readonly string[] Found =
+        {
+            "\"땅을 파다가 이걸 찾았어요.\n정원지기님이랑 같이 쓰던\n꿈 수첩이에요.\"",
+            "\"하고 싶은 게 참 많았는데,\n한 번에 다 하려다가\n그만 지쳐 버렸어요.\"",
+            "\"이번에는 하나씩,\n천천히 해 볼까요?\n안 해도 괜찮고요.\"",
+        };
+
+        public static readonly DreamInfo[] Big =
+        {
+            new DreamInfo
+            {
+                id = Pond, name = "반딧불 연못", about = "잊힌 물가를 되살려서\n가만히 앉아 있기", place = "초원의 연못", ready = true,
+                steps = new[]
+                {
+                    new DreamStep { name = "물가 치우기", now = "풀이 우거진 물가예요. 먼저 말끔히 치워 볼까요?", sun = 30, after = "\"와, 물이 다시 반짝여요!\n물고기들도 한결 편해 보여요.\"" },
+                    new DreamStep { name = "나무 데크", now = "물가를 말끔히 치웠어요. 다음은 나무 데크예요.", sun = 50, flower = 6, after = "\"이제 물 위에 앉을 수 있어요.\n삐걱 소리도 정겨워요.\"" },
+                    new DreamStep { name = "연꽃과 등불", now = "나무 데크가 생겼어요. 다음은 연꽃과 등불이에요.", sun = 70, flower = 10 },
+                },
+                storyTitle = "연못을 되살린 날",
+                story = new[]
+                {
+                    "\"정원지기님은 이 물가를\n늘 뛰어서 지나갔어요.\n앉아 보고 싶다고 적어만 두고요.\"",
+                    "\"그런데 오늘은 우리가 앉아 있네요.\n아무것도 안 하고요.\"",
+                    "\"이것도 꿈을 이룬 거예요.\"",
+                },
+            },
+            new DreamInfo { id = "tea", name = "몽이네 찻집", about = "거둔 것으로 차를 끓여\n손님에게 내주기" },
+            new DreamInfo { id = "green", name = "유리 온실", about = "꽃 두 송이를 나란히 심어\n새로운 색 만나기" },
+        };
+
+        /// <summary>순서는 장면 만들기의 물고기 모델·그림 순서와 같아요</summary>
+        public static readonly FishInfo[] Fish =
+        {
+            new FishInfo { id = "Gold", name = "금붕어", when = FishWhen.Always, about = "꼬리를 살랑거리며 제일 먼저 나와요.\n반가운 걸 숨기지 못해요." },
+            new FishInfo { id = "Koi", name = "비단잉어", when = FishWhen.Always, about = "무늬가 물 위에 번진 물감 같아요.\n서두르는 법이 없어요." },
+            new FishInfo { id = "Medaka", name = "송사리", when = FishWhen.Morning, about = "아침 물가에서 반짝이는 작은 친구예요.\n작아도 제 갈 길을 알아요." },
+            new FishInfo { id = "Gaksi", name = "각시붕어", when = FishWhen.Day, about = "햇살이 들면 몸빛이 무지개 같아요.\n한낮의 물가를 좋아해요." },
+            new FishInfo { id = "Paradise", name = "버들붕어", when = FishWhen.Evening, about = "해가 기울 무렵 지느러미를 활짝 펴요.\n노을을 닮은 색이에요." },
+            new FishInfo { id = "Loach", name = "미꾸라지", when = FishWhen.Rain, about = "비 오는 날이면 신이 나서 올라와요.\n흐린 날에도 좋은 일은 있어요." },
+            new FishInfo { id = "Catfish", name = "아기 메기", when = FishWhen.Night, about = "밤이 되면 수염을 쓰다듬으며 나와요.\n어두워도 무섭지 않대요." },
+            new FishInfo { id = "Moon", name = "달빛 물고기", when = FishWhen.ClearNight, about = "맑은 밤, 달이 물에 비칠 때 만나요.\n몸에 별이 몇 개 묻어 있어요." },
+        };
+
+        public static DreamInfo Find(string id) { return Array.Find(Big, d => d.id == id); }
+
+        /// <summary>이 물고기가 지금 나올 수 있는지</summary>
+        public static bool Out(FishInfo f)
+        {
+            float h = TimeOfDay.Hour;
+            bool night = h >= 20f || h < 5f;
+            switch (f.when)
+            {
+                case FishWhen.Morning: return h >= 5f && h < 10f;
+                case FishWhen.Day: return h >= 10f && h < 16f;
+                case FishWhen.Evening: return h >= 16f && h < 20f;
+                // 동네 날씨를 켜지 않은 정원에서는 비를 만나기 어려워서, 저녁에도 나와요
+                case FishWhen.Rain: return GardenWeather.Raining || (!WeatherSettings.Enabled && h >= 17f && h < 21f);
+                case FishWhen.Night: return night;
+                case FishWhen.ClearNight: return night && !GardenWeather.Falling;
+                default: return true;
+            }
+        }
+    }
+}

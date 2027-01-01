@@ -191,13 +191,13 @@ namespace MindGarden
         public Vector3 CameraPosition { get { return cam.transform.position; } }
 
         /// <summary>look을 yaw·pitch 방향에서 distance만큼 떨어져 비춰요. 매 프레임 불러 주세요. 장면이 바뀌면 부드럽게 옮겨 가요.
-        /// lift: 비추는 것을 화면 위로 올리는 정도 (0보다 작으면 아래로)</summary>
-        public void Film(Vector3 look, float yaw, float pitch, float distance, float lift = 0.1f)
+        /// lift: 비추는 것을 화면 위로 올리는 정도 (0보다 작으면 아래로). gently면 지금 보던 곳에서 부드럽게 옮겨 가요</summary>
+        public void Film(Vector3 look, float yaw, float pitch, float distance, float lift = 0.1f, bool gently = false)
         {
             shot = new Shot { look = look, yaw = yaw, pitch = pitch, distance = distance, lift = lift };
             if (filming) return;
             filming = true;
-            filmBlend = 1f;
+            if (!gently) filmBlend = 1f;
             shotNow = shot;
         }
 
@@ -228,6 +228,8 @@ namespace MindGarden
         public void BeginWalk(float yaw)
         {
             walking = true;
+            filming = false;
+            filmBlend = 0f;
             walkYaw = yaw;
             walkTilt = 0f;
             walkZoom = walkDistance;
@@ -245,6 +247,8 @@ namespace MindGarden
         public void EndWalk()
         {
             walking = false;
+            filming = false;
+            filmBlend = 0f;
             if (walker != null) walker.DragHandler = null;
             Snap();
         }
@@ -397,6 +401,7 @@ namespace MindGarden
             {
                 IsPinching = false;
                 pinchPrev = -1f;
+                filmBlend = Mathf.MoveTowards(filmBlend, 1f, Time.unscaledDeltaTime * 0.9f);
                 MoveShot();
                 Apply();
                 return;
@@ -444,7 +449,18 @@ namespace MindGarden
                 cam.transform.SetPositionAndRotation(photoAt, photoTurn);
                 return;
             }
-            if (walking) { ApplyWalk(); return; }
+            if (walking)
+            {
+                ApplyWalk();
+                if (filmBlend <= 0f) return;
+                Vector3 shotAt;
+                Quaternion shotTurn;
+                FilmPose(out shotAt, out shotTurn);
+                float s = Mathf.SmoothStep(0f, 1f, filmBlend);
+                cam.fieldOfView = Mathf.Lerp(walkFieldOfView, fieldOfView, s);
+                cam.transform.SetPositionAndRotation(Vector3.Lerp(cam.transform.position, shotAt, s), Quaternion.Slerp(cam.transform.rotation, shotTurn, s));
+                return;
+            }
             cam.fieldOfView = fieldOfView;
             if (portrait)
             {

@@ -6,13 +6,14 @@ namespace MindGarden
 {
     // 앉아서 쉬기 (산책 초원과 정원의 나무 아래 벤치가 하나씩 써요)
     //  - 초원의 벤치, 큰 나무 아래, 모래사장의 통나무에 앉을 수 있어요. 누르거나, 가까이 가면 나오는 [앉아서 쉬기]로 앉아요.
+    //  - 연못을 되살리면 데크 끝에도 앉을 수 있어요 (PondDream).
     //  - 정원에서는 벤치를 누르면 앉아요. 앉아 있는 동안 식물은 계속 자라요.
     //  - 앉으면 화면을 비우고 카메라가 천천히 물러나요. 시간 제한도 보상도 없어요.
     //  - 화면을 누르면 [일어나기]가 보여요. 둘러보기와 확대·축소는 앉아서도 할 수 있어요.
     //  - 앉는 자세는 대기 동작 위에 다리와 팔을 더 움직여서 만들어요 (PlayerActions와 같은 방법).
     public class WalkRest : MonoBehaviour
     {
-        public enum Place { Bench, Tree, Log, GardenBench }
+        public enum Place { Bench, Tree, Log, GardenBench, Deck }
 
         private class Seat
         {
@@ -45,6 +46,12 @@ namespace MindGarden
                 player = new Vector3(-0.515f, -0.555f, 22.515f), mongi = new Vector3(0.07f, -0.457f, 22.67f), pet = new Vector3(-1.18f, 0f, 22.77f), stand = new Vector3(-0.47f, 0f, 23.26f),
                 yaw = -21.3f, mongiYaw = -21.3f, cameraYaw = -14f, cameraDistance = 5.4f,
             },
+            new Seat
+            {
+                place = Place.Deck, middle = new Vector3(-7.45f, 0.25f, -3.3f), size = new Vector3(1.2f, 0.6f, 2.1f),
+                player = new Vector3(-7.86f, -0.145f, -3.62f), mongi = new Vector3(-7.80f, 0.04f, -2.98f), pet = new Vector3(-7.05f, 0f, -2.60f), stand = new Vector3(-7.45f, 0f, -3.62f),
+                yaw = -90f, mongiYaw = -90f, cameraYaw = -66f, cameraDistance = 3.9f,
+            },
         };
 
         // 정원 벤치. 자리는 벤치 가운데에서 본 것이고, 장면 만들기의 벤치 크기(BenchSize)와 함께 정했어요
@@ -74,6 +81,22 @@ namespace MindGarden
         [SerializeField] private Animator animator;
 
         private Seat[] Mine { get { return garden ? GardenSeats : Seats; } }
+
+        /// <summary>앉아 있는 자리</summary>
+        public Place At { get { return seat != null ? seat.place : Place.Bench; } }
+
+        private static bool Ready(Seat s) { return s.place != Place.Deck || PondDream.HasDeck; }
+
+        /// <summary>걸어가지 않고 바로 앉아요 (화면이 가려진 동안 불러 주세요)</summary>
+        public void SitNow(Place place)
+        {
+            Seat s = Array.Find(Mine, x => x.place == place);
+            if (s == null || Resting) return;
+            Vector3 o = transform.position, back = Quaternion.Euler(0f, s.yaw, 0f) * new Vector3(0f, 0f, -0.4f);
+            mover.Warp(nav.Ground(o + s.stand), s.yaw);
+            mongi.Warp(nav.Ground(o + s.mongi + back), s.mongiYaw);
+            Sit(s);
+        }
 
         private bool on;                // 내 자리에 앉아 있는지 (앉거나 일어나는 동안도 포함)
         private Seat seat;              // 앉아 있거나 앉으러 가는 자리
@@ -122,6 +145,7 @@ namespace MindGarden
             foreach (Seat s in Mine)
             {
                 float d;
+                if (!Ready(s)) continue;
                 if (!new Bounds(transform.position + s.middle, s.size).IntersectRay(ray, out d) || d > far) continue;
                 Go(s);
                 return true;
@@ -155,6 +179,7 @@ namespace MindGarden
             float best = NearDistance;
             foreach (Seat s in Mine)
             {
+                if (!Ready(s)) continue;
                 float d = new Vector2(me.x - s.player.x, me.z - s.player.z).magnitude;
                 if (d < best) { best = d; found = s; }
             }

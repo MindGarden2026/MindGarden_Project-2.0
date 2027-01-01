@@ -48,6 +48,8 @@ namespace MindGarden
         private Text note;
         private GameObject leave, stick, map, sit, shoot;
         private CanvasGroup rise;
+        private GameObject waterButton;
+        private Text waterText;
         private float riseTime;
         [SerializeField] private WalkRest rest;
         [SerializeField] private WalkFinds finds;
@@ -98,7 +100,9 @@ namespace MindGarden
             // 정원에서는 메뉴를 잠깐 치워요 (몽이의 말과 안내는 보여요)
             if (!MeadowController.Active) ShowOthersIf(u => !on || u is MongiTalkUI || u == messages);
             if (!on) return;
-            riseTime = 0f;
+            bool deck = WalkRest.Current != null && WalkRest.Current.At == WalkRest.Place.Deck;
+            ShowWaterButton(deck, false);
+            riseTime = deck ? 5f : 0f;       // 데크에서는 [물속 보기]가 있다는 걸 처음에 보여 줘요
             rise.alpha = 0f;
             rise.blocksRaycasts = false;
             if (PlayerPrefs.GetInt("walk_hint_rest", 0) == 1) return;
@@ -107,6 +111,14 @@ namespace MindGarden
         }
 
         public void Say(string text) { messages.Toast(text); }
+
+        /// <summary>연못 데크에 앉았을 때의 [물속 보기]</summary>
+        public void ShowWaterButton(bool on, bool looking)
+        {
+            waterButton.SetActive(on);
+            waterText.text = looking ? "풍경 보기" : "물속 보기";
+            if (looking) riseTime = Mathf.Max(riseTime, 3f);
+        }
 
         /// <summary>[일어나기]를 잠깐 보여 줘요. 누르지 않으면 다시 사라져요</summary>
         public void ShowRise() { riseTime = 4f; }
@@ -314,6 +326,15 @@ namespace MindGarden
             up.onClick.AddListener(() => { if (WalkRest.Current != null) WalkRest.Current.Rise(); });
             rise = up.gameObject.AddComponent<CanvasGroup>();
             up.gameObject.SetActive(false);
+            Button water = MakeButton("Water", up.transform, "물속 보기", buttonSprite, null, new Vector2(340f, 132f));
+            RectTransform w = water.GetComponent<RectTransform>();
+            w.anchorMin = w.anchorMax = new Vector2(0.5f, 1f);
+            w.pivot = new Vector2(0.5f, 0f);
+            w.anchoredPosition = new Vector2(0f, 20f);
+            water.onClick.AddListener(() => { if (PondDream.Instance != null) PondDream.Instance.ToggleLook(); });
+            waterText = water.GetComponentInChildren<Text>();
+            waterButton = water.gameObject;
+            waterButton.SetActive(false);
 
             // 조이스틱: 왼쪽 아래의 넓은 자리 어디를 눌러도 돼요
             RectTransform area = NewRect("Stick", Safe);

@@ -6,6 +6,7 @@ namespace MindGarden
 {
     // 몽이의 부탁 창과, 몽이 머리 위에 뜨는 클로버 말풍선
     //  - 새 부탁이 왔거나 다 들어준 부탁이 있으면 클로버가 살랑거려요. 하는 중이면 작게 떠 있어요. 다 들어주면 사라져요.
+    //  - 맨 위 칸에서 꿈 수첩을 펼쳐요 (DreamUI).
     //  - 정원에서만 보여요. 몽이가 말하는 중이거나 창이 열려 있으면 비켜 줘요. [쉬어 가기]를 켜면 뜨지 않아요.
     public class WishUI : ListWindowUI
     {
@@ -22,6 +23,9 @@ namespace MindGarden
         [SerializeField] private FriendsUI friends;
         [SerializeField] private SeedShopUI shop;
         [SerializeField] private RareSeedUI rare;
+        [SerializeField] private DreamUI dreams;
+        [SerializeField] private DreamStory dreamStory;
+        [SerializeField] private Sprite noteSprite;
         [SerializeField] private Sprite bubbleSprite, mongiSprite, sunSprite;
         [SerializeField] private Sprite[] icons = new Sprite[0];
 
@@ -74,6 +78,7 @@ namespace MindGarden
         protected override void Redraw()
         {
             BeginPage();
+            if (MongiDreams.Waiting || MongiDreams.Found) DreamCard();
             foreach (WishSave w in wishes.Today)
             {
                 WishInfo i = WishBook.Find(w.id);
@@ -95,6 +100,21 @@ namespace MindGarden
             TopRow(t.rectTransform, y + 4f, 50f, 20f);
             y += 60f;
             EndPage();
+        }
+
+        // 꿈 수첩: 처음에는 몽이가 찾아낸 이야기로, 그다음부터는 수첩을 펼쳐요
+        private void DreamCard()
+        {
+            bool found = MongiDreams.Found;
+            RectTransform c = Card(178f);
+            Pic(c, noteSprite, 136f, new Vector2(0f, 0.5f), new Vector2(36f, 3f));
+            Line(c, found ? "꿈 수첩" : "몽이가 무언가 찾았대요!", 39, 32f, 58f, 196f, 300f, TextAnchor.MiddleLeft);
+            Line(c, found ? "하나씩, 천천히 이뤄요" : "땅속에서 나왔어요", 31, 92f, 50f, 196f, 300f, TextAnchor.MiddleLeft).color = TextSoft;
+            Small(c, found ? "펼쳐 보기" : "보러 가기", new Vector2(250f, 96f), new Vector2(1f, 0.5f), new Vector2(-28f, 3f), buttonSprite).onClick.AddListener(() =>
+            {
+                Close();
+                if (MongiDreams.Found) dreams.Open(); else dreamStory.PlayFound();
+            });
         }
 
         private void DoneCard(WishInfo i)
@@ -227,7 +247,7 @@ namespace MindGarden
             if (look <= 0f)
             {
                 look = 0.25f;
-                alert = wishes.Fresh || wishes.AnyReady;
+                alert = wishes.Fresh || wishes.AnyReady || MongiDreams.Waiting;
                 any = alert || wishes.AnyLeft;
             }
             bool want = cam != null && wishes.CanTalk && !RestMode.On && any && !AnyWindowOpen && !Hidden && !talk.Talking

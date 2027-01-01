@@ -223,6 +223,8 @@ namespace MindGarden
                     lamps.Add(At(t.position + Vector3.up * 1.55f, 5.2f));
                     Halos.Add(At(t.position + Vector3.up * 1.55f, 1.5f));
                 }
+                lamps.AddRange(PondDream.Lamps);        // 연못의 등불
+                Halos.AddRange(PondDream.Halos);
                 if (MeadowController.Instance.Beacon != null) Halos.Add(At(MeadowController.Instance.Beacon.position, 8f));     // 멀리 있는 등대
             }
             else if (inside)

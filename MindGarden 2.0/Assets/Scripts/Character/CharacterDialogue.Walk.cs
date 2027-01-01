@@ -48,6 +48,7 @@ namespace MindGarden
         public static string[] SatAt(WalkRest.Place place)
         {
             if (place == WalkRest.Place.GardenBench) return SatGarden;
+            if (place == WalkRest.Place.Deck) return SatDeck;
             return place == WalkRest.Place.Bench ? SatBench : place == WalkRest.Place.Tree ? SatTree : SatLog;
         }
 
@@ -56,6 +57,13 @@ namespace MindGarden
             "우리 정원이 한눈에 보여요.",
             "나무 그늘 아래가 제일 편해요.",
             "잠깐 쉬어도 식물들은 잘 자라고 있어요.",
+        };
+
+        private static readonly string[] SatDeck =
+        {
+            "발밑에 물이 있으니까 마음도 찰랑찰랑해요.",
+            "가만히 있으면 물고기가 먼저 인사하러 와요.",
+            "여기 앉으려고 그렇게 애썼나 봐요. 좋다.",
         };
 
         private static readonly string[] SatBench =

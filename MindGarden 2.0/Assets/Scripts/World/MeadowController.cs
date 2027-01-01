@@ -43,6 +43,7 @@ namespace MindGarden
         [SerializeField] private ConfirmUI confirm;
         [SerializeField] private WalkRest rest;
         [SerializeField] private WalkFinds finds;
+        [SerializeField] private PondDream pond;
 
         // 초원 가운데에서 본 자리
         private static readonly Vector3 GateAt = new Vector3(0f, 0f, -19f), Entrance = new Vector3(0.9f, 0f, -14.4f), MongiEntrance = new Vector3(1.35f, 0f, -15.0f);
@@ -103,6 +104,7 @@ namespace MindGarden
             {
                 if (!WalkRest.Resting && finds.OnTap(ray)) return true;
                 if (rest.OnTap(ray)) return true;
+                if (pond.OnTap(ray)) return true;
                 Vector3 at = nav.Ground(meadow.transform.position + GateAt);
                 if (!new Bounds(at + Vector3.up * 0.95f, new Vector3(2.2f, 2.1f, 0.8f)).IntersectRay(ray, out d) || d > nearest) return false;
                 mover.WalkTo(meadow.transform.position + new Vector3(0f, 0f, -18.1f), at, AskLeave);

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace MindGarden
 {
     // 정원의 작은 움직임 (1.0과 같은 규칙)
-    //  - 반딧불: 어두워지면 깜빡이며 떠다녀요. '반딧불 숲' 날씨에는 두 배로 나와요.
+    //  - 반딧불: 어두워지면 깜빡이며 떠다녀요. '반딧불 숲' 날씨와 되살린 연못 가까이에서는 두 배로 나와요.
     //  - 꽃가루: 낮에 햇빛 속에서 반짝여요. 비나 눈이 오거나 안개가 끼면 쉬어요.
     //  - 불빛 번짐: 켜진 등과 창문 둘레가 은은하게 번져요.
     // 그래픽 품질이 낮음이면 모두 꺼요. 밤낮이 바뀌면 부드럽게 나타나고 사라져요.
@@ -105,7 +105,7 @@ namespace MindGarden
             float clear = GardenWeather.Falling ? 0f : 1f - Mathf.Clamp01(GardenWeather.Now.fog * 1.5f);
             day = Mathf.MoveTowards(day, (1f - Mathf.Clamp01(night * 2f)) * clear, dt * 0.5f);
             dark = Mathf.MoveTowards(dark, GardenWeather.Falling ? 0f : Mathf.Clamp01((night - 0.25f) * 2f), dt * 0.5f);
-            forest = Mathf.MoveTowards(forest, GardenWeather.Id == EnvironmentId.FireflyForest ? 1f : 0f, dt * 0.5f);
+            forest = Mathf.MoveTowards(forest, GardenWeather.Id == EnvironmentId.FireflyForest || PondDream.Near ? 1f : 0f, dt * 0.5f);
 
             int n = 0;
             if (!hidden && !inside)
@@ -114,7 +114,7 @@ namespace MindGarden
                 if (dark > 0.01f)
                     for (int i = 0; i < flies.Count; i++)
                     {
-                        float shown = i < flies.Count / 2 ? 1f : forest;      // 뒤쪽 절반은 반딧불 숲에서만
+                        float shown = i < flies.Count / 2 ? 1f : forest;      // 뒤쪽 절반은 반딧불 숲과 연못에서만
                         if (shown < 0.01f) continue;
                         Mote m = flies[i];
                         Step(m, dt * calm);

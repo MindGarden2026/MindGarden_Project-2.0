@@ -29,6 +29,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Clear: 0
     - _Ripple: 0.07
     m_Colors:
     - _Deep: {r: 0.18399996, g: 0.561, b: 0.6589999, a: 1}

@@ -44,7 +44,7 @@ namespace MindGarden
             if (LoadingScreen.Covering) return;
             if (GardenUIBase.CloseTopWindow()) return;
             if (TitleUI.Showing) { Leave(); return; }
-            if (TutorialState.Running) return;
+            if (TutorialState.Running || DreamStory.Running) return;
             if (breathe.Running) { breathe.Stop(); return; }
 
             MeadowController walk = MeadowController.Instance;

@@ -59,6 +59,18 @@ namespace MindGarden
         public List<string> kinds = new List<string>();     // 서로 다른 것을 세는 부탁에서 이미 센 것
     }
 
+    /// <summary>몽이의 큰 꿈 하나</summary>
+    [Serializable]
+    public class DreamSave
+    {
+        public string id;       // DreamBook.Big의 id
+        public int stage;       // 마친 단계 수
+        public int sun;         // 지금 단계에 담은 햇살
+        public int flower;      // 지금 단계에 담은 꽃
+        public int crop;        // 지금 단계에 담은 채소·열매
+        public string day;      // 다 이룬 날 (yyyy-MM-dd)
+    }
+
     /// <summary>저장 파일 하나에 들어가는 전체 진행 상황</summary>
     [Serializable]
     public class ProgressData
@@ -104,5 +116,8 @@ namespace MindGarden
         public int memoryGy;
         public bool memoryNarrow;                             // 빈 땅이 모자라 한 칸에 표지판까지 선 때
         public List<string> metGuests = new List<string>();   // 도감: 정원에 들른 손님 (GardenGuests.Book의 id)
+        public bool dreamFound;                               // 몽이와 꿈 수첩을 찾았는지
+        public List<DreamSave> dreams = new List<DreamSave>();    // 큰 꿈을 어디까지 이뤘는지
+        public List<string> metFish = new List<string>();     // 도감: 연못에서 만난 물고기 (DreamBook.Fish의 id)
     }
 }

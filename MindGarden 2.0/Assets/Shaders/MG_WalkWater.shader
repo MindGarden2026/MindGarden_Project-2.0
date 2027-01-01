@@ -7,6 +7,7 @@ Shader "MindGarden/WalkWater"
         _Deep ("깊은 곳", Color) = (0.184, 0.561, 0.659, 1)
         _Shallow ("얕은 곳", Color) = (0.388, 0.749, 0.722, 1)
         _Ripple ("물결 세기", Range(0, 0.3)) = 0.07
+        _Clear ("맑은 정도 (연못을 돌보면 물속이 비쳐요)", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -30,6 +31,7 @@ Shader "MindGarden/WalkWater"
                 half4 _Deep;
                 half4 _Shallow;
                 half _Ripple;
+                half _Clear;
             CBUFFER_END
             float _MG_WindStrength;
 
@@ -66,7 +68,7 @@ Shader "MindGarden/WalkWater"
                 half fresnel = 0.06 + 0.94 * pow(1.0 - saturate(dot(view, n)), 3.0);
                 half3 c = lerp(body, sky, saturate(fresnel * 0.9));
                 c = MGFog(c, i.positionWS);
-                half a = lerp(0.90, 0.55, smoothstep(0.80, 1.0, i.edge));
+                half a = lerp(0.90, 0.55, smoothstep(0.80, 1.0, i.edge)) * (1.0 - _Clear);
                 return half4(c, max(a, fresnel));
             }
             ENDHLSL

@@ -64,6 +64,7 @@ namespace MindGarden.EditorTools
         private const string PetArt = "Assets/Art/Pets/";
         private const string AudioArt = "Assets/Audio/";
         private const string WalkArt = "Assets/Art/Walk/";
+        private const string DreamArt = "Assets/Art/Dream/";
         private const string PhotoArt = "Assets/Art/UI/Photo/";
         private const float HomeYaw = 180f;     // Unity가 이 모델들을 읽을 때 반 바퀴 돌려 놓아서, 문이 앞을 보게 다시 돌려요
         private const float GrassRadius = 7.7f;
@@ -117,6 +118,7 @@ namespace MindGarden.EditorTools
                 PetArt + "MG_Pet_Cat.fbx", PetArt + "MG_Pet_Dog.fbx", PetArt + "MG_Pet_Rabbit.fbx", PetArt + "MG_Pet_Duck.fbx", PetArt + "MG_Pet_Hedgehog.fbx", PetArt + "MG_Pet_Squirrel.fbx", PetArt + "MG_Pet_Bluebird.fbx", PetArt + "MG_Pet_Frog.fbx", PetArt + "MG_Pet_Fox.fbx", PetArt + "MG_Pet_Fox_1.png", PetArt + "Icons/MG_Icon_Pet_Fox_1.png",
                 GardenArt + "Memory/MG_MemoryTree.bytes", GardenArt + "Memory/MG_MemoryTree.png", GardenArt + "Memory/MG_MemorySign.fbx", PetArt + "Icons/MG_Pet_Heart.png", PetArt + "Icons/MG_Pet_Bowl.png",
                 GardenArt + "Butterflies/MG_Butterfly.png", GardenArt + "Butterflies/MG_Butterfly_1.fbx",
+                DreamArt + "MG_Pond.png", DreamArt + "MG_Pond_0.fbx", DreamArt + "MG_Pond_1.fbx", DreamArt + "MG_Pond_2.fbx", DreamArt + "MG_Pond_3.fbx", DreamArt + "MG_Pond_Old.fbx", DreamArt + "MG_Fish.png", DreamArt + "MG_Fish_Gold.fbx", DreamArt + "MG_Fish_Moon.fbx", DreamArt + "MG_Dream_Note.fbx", DreamArt + "MG_Dream_Book.png", DreamArt + "MG_Dream_Pond.png", DreamArt + "MG_Icon_Dream.png",
                 WalkArt + "MG_Walk_Ground.fbx", WalkArt + "MG_Walk_Trees.fbx", WalkArt + "MG_Walk_Gate.fbx", WalkArt + "MG_Walk_Map.bytes", WalkArt + "MG_Walk_Sea.fbx", WalkArt + "MG_Walk_Beach.fbx", WalkArt + "MG_Walk_Beach.png", WalkArt + "MG_Walk_Lighthouse.fbx", AudioArt + "Ambient/amb_waves.ogg", AudioArt + "Main/bgm_walk_day.ogg", AudioArt + "Main/bgm_walk_night.ogg", WalkArt + "Finds/MG_Walk_Finds.png", WalkArt + "Finds/MG_Find_Sparkle.png", WalkArt + "Finds/MG_Find_Acorn.fbx", WalkArt + "MG_Walk_Clouds.png", WalkArt + "MG_Icon_Mongi.png", WalkArt + "MG_Walk_Stick_Base.png", WalkArt + "MG_Walk_Stick_Knob.png", WalkArt + "MG_Walk_Card.png", WalkArt + "MG_Walk_Minimap.png", WalkArt + "MG_Walk_Marker.png", WalkArt + "MG_Walk_Props.png",
                 AudioArt + "Main/bgm_main_1.ogg", AudioArt + "Ambient/amb_night.ogg", AudioArt + "Sfx/sfx_tap.wav", GardenArt + "Mailbox/MG_Mailbox.fbx", GardenArt + "Mailbox/MG_Mailbox.png", "Assets/Art/UI/Stickers/MG_Sticker_Heart.png",
                 GardenArt + "Furniture/MG_Garden_Furniture.png", GardenArt + "Furniture/MG_Garden_StreetLamp.fbx", GardenArt + "Furniture/MG_Garden_Pond.fbx",
@@ -1410,6 +1412,89 @@ namespace MindGarden.EditorTools
             SetObjects(wishUi, "icons", WishUI.IconNames.Select(n => (Object)IconSprite(n.StartsWith("Hud_") ? "Assets/Art/UI/Hud/MG_" + n + ".png" : "Assets/Art/UI/Stickers/MG_Sticker_" + n + ".png")).ToArray());
             Set(touch, "visit", visit);
             Set(touch, "walk", walk);
+
+            // ---------- 몽이의 꿈: 꿈 수첩과 연못 ----------
+            Material pondMat = PlantMat("MG_Pond", plantShader, BakedTexture(DreamArt + "MG_Pond.png"), groundLight, 0f);
+            pondMat.SetFloat("_GlowKind", 1f);      // 밤에 등불이 켜져요
+            pondMat.SetFloat("_SnowTake", 0.7f);
+            pondMat.SetFloat("_Warm", 0.3f);
+            Material fishMat = PlantMat("MG_Fish", plantShader, BakedTexture(DreamArt + "MG_Fish.png"), groundLight, 0f);
+            fishMat.SetFloat("_Receive", 0.3f);
+            fishMat.SetFloat("_Warm", 0.5f);
+            EditorUtility.SetDirty(pondMat);
+            EditorUtility.SetDirty(fishMat);
+            Material walkProps = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Prototype/MG_WalkProps.mat");
+
+            DreamUI dreamUi = new GameObject("DreamUI").AddComponent<DreamUI>();
+            SetKit(dreamUi);
+            Set(dreamUi, "plants", plants_);
+            Set(dreamUi, "home", home);
+            Set(dreamUi, "messages", picker);
+            Set(dreamUi, "bookSprite", IconSprite(DreamArt + "MG_Dream_Book.png"));
+            Set(dreamUi, "sunSprite", IconSprite(GardenArt + "MG_Icon_Sunshine.png"));
+            Set(dreamUi, "flowerSprite", IconSprite("Assets/Art/UI/Stickers/MG_Sticker_Flower.png"));
+            Set(dreamUi, "cropSprite", IconSprite(hud + "Basket.png"));
+            Set(dreamUi, "cardSprite", BorderSprite(WalkArt + "MG_Walk_Card.png", 34f));
+            SetObjects(dreamUi, "drawings", new[] { "Pond", "Tea", "Green" }.Select(n => (Object)IconSprite(DreamArt + "MG_Dream_" + n + ".png")).ToArray());
+            SetObjects(dreamUi, "pondStages", new[] { 1, 2, 3 }.Select(n => (Object)IconSprite(DreamArt + "MG_Dream_Pond_" + n + ".png")).ToArray());
+
+            DreamStory dreamStory = new GameObject("DreamStory").AddComponent<DreamStory>();
+            Set(dreamStory, "paper", tutorialUi);
+            Set(dreamStory, "curtain", homeUi);
+            Set(dreamStory, "home", home);
+            Set(dreamStory, "mover", mover);
+            Set(dreamStory, "mongi", follower);
+            Set(dreamStory, "rig", rig);
+            Set(dreamStory, "fx", fx);
+            Set(dreamStory, "book", dreamUi);
+            GameObject noteHolder = new GameObject("DreamNote");
+            Place(DreamArt + "MG_Dream_Note.fbx", noteHolder.transform, "Note", Vector3.zero, HomeYaw, pondMat);
+            Set(dreamStory, "note", noteHolder);
+
+            PondFish pondFish = walkRoot.AddComponent<PondFish>();
+            Set(pondFish, "ui", dreamUi);
+            SetObjects(pondFish, "icons", DreamBook.Fish.Select(f => (Object)IconSprite(DreamArt + "MG_Icon_Fish_" + f.id + ".png")).ToArray());
+            SetObjects(pondFish, "models", DreamBook.Fish.Select(f =>
+            {
+                string path = DreamArt + "MG_Fish_" + f.id;
+                GameObject fishHolder = new GameObject("MG_Fish_" + f.id);
+                NoShadow(Place(path + ".fbx", fishHolder.transform, "Model", Vector3.zero, 0f, fishMat));
+                Object saved = PrefabUtility.SaveAsPrefabAsset(fishHolder, path + ".prefab");
+                Object.DestroyImmediate(fishHolder);
+                return saved;
+            }).ToArray());
+            Set(codex, "fish", pondFish);
+
+            PondDream pond = walkRoot.AddComponent<PondDream>();
+            Set(pond, "nav", walkRoot.GetComponent<MeadowNav>());
+            Set(pond, "rest", rest);
+            Set(pond, "fish", pondFish);
+            Set(pond, "story", dreamStory);
+            Set(pond, "book", dreamUi);
+            Set(pond, "curtain", homeUi);
+            Set(pond, "mover", mover);
+            Set(pond, "mongi", follower);
+            Set(pond, "rig", rig);
+            Set(pond, "cam", cam);
+            Set(pond, "fx", fx);
+            Set(pond, "ui", walkUi);
+            GameObject[] pondParts = new[] { 0, 1, 2, 3 }.Select(n => Place(DreamArt + "MG_Pond_" + n + ".fbx", walkRoot.transform, "Pond_" + n, Vector3.zero, HomeYaw, pondMat)).ToArray();
+            // 데크를 눌러 걸어갈 수 있게. 자리는 MeadowNav.DeckAt과 같아요
+            foreach (Vector4 b in new[] { new Vector4(-7.21f, -3.3f, 1.72f, 2.34f), new Vector4(-5.4f, -3.3f, 1.9f, 1.24f) })
+            {
+                GameObject floor = new GameObject("Floor");
+                floor.transform.SetParent(walkRoot.transform, false);
+                floor.transform.localPosition = new Vector3(b.x, MeadowNav.DeckTop - 0.05f, b.y);
+                floor.AddComponent<BoxCollider>().size = new Vector3(b.z, 0.1f, b.w);
+                floor.transform.SetParent(pondParts[2].transform, true);
+            }
+            SetObjects(pond, "stages", pondParts.Cast<Object>().ToArray());
+            Set(pond, "old", Place(DreamArt + "MG_Pond_Old.fbx", walkRoot.transform, "PondPlants_Old", Vector3.zero, HomeYaw, walkProps));
+            Set(pond, "water", walkRoot.transform.Find("Water").GetComponentInChildren<Renderer>());
+            Set(walk, "pond", pond);
+            Set(wishUi, "dreams", dreamUi);
+            Set(wishUi, "dreamStory", dreamStory);
+            Set(wishUi, "noteSprite", IconSprite(DreamArt + "MG_Icon_Dream.png"));
             Set(ui, "walk", walk);
 
             GardenPostFx post = new GameObject("GardenPostFx").AddComponent<GardenPostFx>();
