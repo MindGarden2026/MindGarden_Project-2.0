@@ -7,7 +7,7 @@ namespace MindGarden
     // 도감 (1.0과 같은 규칙)
     //  - [식물] 심어 본 식물만 보여요. 누르면 소개, 자라는 모습 4단계, 씨앗과 수확물을 볼 수 있어요.
     //  - [친구들] 함께 지내 본 반려동물 종류와 정원에 들른 손님만 보여요. 호감도는 여기 나오지 않아요.
-    //  - [발견] 산책길에서 주워 본 물건과 연못에서 만난 물고기만 보여요.
+    //  - [발견] 산책길에서 주워 본 물건과 연못에서 만난 물고기, 찻집에서 만들어 본 차와 간식만 보여요.
     //  - [물건] 가지고 있는 정원 가구, 방 가구, 꾸미기만 보여요.
     //  - [특별한 식물] 씨앗을 만난 것만 보여요. 남은 것이 있으면 몽이가 어디서 만날지 귀띔해 줘요.
     //  - "다 모아야 한다"는 부담이 없도록 모은 개수(3/18), 완성 보상, 빈칸은 만들지 않아요. 만나면 조용히 생겨요.
@@ -19,6 +19,7 @@ namespace MindGarden
         [SerializeField] private WalkFinds finds;
         [SerializeField] private GardenGuests guests;
         [SerializeField] private PondFish fish;
+        [SerializeField] private TeaUI tea;
 
         private static readonly string[] TabNames = { "식물", "친구들", "발견", "물건" };
         private static readonly string[] KindNames = { "꽃", "채소·열매", "나무" };     // PlantKind 순서
@@ -240,6 +241,15 @@ namespace MindGarden
                 if (!titled) Header("연못에서");
                 titled = true;
                 FindCard("Fish_" + f.id, fish.IconOf(i), f.name, f.about);
+            }
+            if (titled) y += 14f;
+            titled = false;
+            foreach (Dish d in TeaBook.Menu)
+            {
+                if (!ProgressStore.Data.metDishes.Contains(d.id)) continue;
+                if (!titled) Header("찻집에서");
+                titled = true;
+                FindCard(d.id, tea.IconOf(d.id), d.name, d.about);
             }
         }
 

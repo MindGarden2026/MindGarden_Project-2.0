@@ -73,6 +73,13 @@ namespace MindGarden
                 if (Gap(i, p.x, p.z) < 26f && chunks[i] == null) chunks[i] = Build(i);
         }
 
+        /// <summary>풀이 나는 자리가 바뀌었을 때 (찻집을 지었을 때) 다시 심어요</summary>
+        public void Replant(Vector3 around)
+        {
+            System.Array.Clear(chunks, 0, chunks.Length);
+            Prepare(around);
+        }
+
         // ---------- 그리기 ----------
 
         // 순번(0~1)이 r인 포기가 보이는 거리의 반대: 이 거리에서 보이는 포기의 비율

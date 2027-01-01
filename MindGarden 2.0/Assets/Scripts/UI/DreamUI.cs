@@ -9,7 +9,7 @@ namespace MindGarden
     // 꿈 수첩
     //  - [큰 꿈]: 이루고 싶은 꿈을 고르고, 원할 때 재료를 조금씩 담아요. 남은 양을 막대로 재촉하지 않아요.
     //  - [이야기]: 지난 이야기를 다시 읽어요.
-    //  - 여는 길: 몽이의 부탁 창, 초원의 연못 (누르거나 가까이 가면 나오는 [꿈 수첩]).
+    //  - 여는 길: 몽이의 부탁 창, 초원의 연못과 찻집 자리 (누르거나 가까이 가면 나오는 [꿈 수첩]).
     //  - 데크에서 만난 물고기를 알려 주는 작은 칸도 여기서 그려요.
     public class DreamUI : GardenUIBase
     {
@@ -19,8 +19,8 @@ namespace MindGarden
         [SerializeField] private Sprite bookSprite, sunSprite, flowerSprite, cropSprite, cardSprite;
         [Tooltip("DreamBook.Big과 같은 순서의 몽이 그림")]
         [SerializeField] private Sprite[] drawings = new Sprite[0];
-        [Tooltip("연못 1~3단계의 모습")]
-        [SerializeField] private Sprite[] pondStages = new Sprite[0];
+        [Tooltip("연못과 찻집의 1~3단계 모습")]
+        [SerializeField] private Sprite[] pondStages = new Sprite[0], teaStages = new Sprite[0];
 
         private const float Height = 1800f, Width = 1012f, Side = 92f;
         private static readonly Color TitleColor = new Color(0.41f, 0.26f, 0.16f);
@@ -75,8 +75,18 @@ namespace MindGarden
             AudioManager.Play(SfxId.BookClose, 0f, 0.6f);
         }
 
-        /// <summary>연못 가까이에서 [꿈 수첩]을 보여 줘요</summary>
-        public void ShowNear(bool on) { if (near.activeSelf != on) near.SetActive(on); }
+        private string nearId;
+
+        /// <summary>꿈을 이루는 자리 가까이에서 [꿈 수첩]을 보여 줘요</summary>
+        public void ShowNear(string id, bool on)
+        {
+            if (on) nearId = id;
+            else if (nearId == id) nearId = null;
+            bool show = nearId != null;
+            if (near.activeSelf != show) near.SetActive(show);
+        }
+
+        private Sprite[] Stages { get { return dream.id == DreamBook.Tea ? teaStages : pondStages; } }
 
         // ---------- 그리기 ----------
 
@@ -150,11 +160,11 @@ namespace MindGarden
             if (step.flower > 0) Need(ref top, flowerSprite, "아무 꽃", s.flower, step.flower, "꽃 고르기", () => Choose(PlantKind.Flower));
             if (step.crop > 0) Need(ref top, cropSprite, "채소나 열매", s.crop, step.crop, "골라 담기", () => Choose(PlantKind.Crop));
             Words("천천히 담아도 돼요. 담은 것은 그대로 있어요.", 33, top + 4f, 54f, TextSoft, TextAnchor.MiddleCenter);
-            if (s.stage < pondStages.Length)
+            if (s.stage < Stages.Length)
             {
                 float space = 1610f - top - 70f;
                 float k = Mathf.Min(1f, (space - 60f) / 388f);
-                Middle(Picture(pondStages[s.stage], new Vector2(526f, 388f) * k, Vector2.zero), top + 74f, -1.5f);
+                Middle(Picture(Stages[s.stage], new Vector2(526f, 388f) * k, Vector2.zero), top + 74f, -1.5f);
                 Words("다음에 생길 " + step.name, 32, top + 74f + 388f * k, 50f, TextSoft, TextAnchor.MiddleCenter);
             }
         }
@@ -206,14 +216,14 @@ namespace MindGarden
             Push(here ? "함께 돌보기" : "산책 가기", new Vector2(460f, 132f), new Vector2(0.5f, 1f), new Vector2(0f, -764f), buttonSprite, 44).onClick.AddListener(() =>
             {
                 Close();
-                if (MeadowController.Active) { if (PondDream.Instance != null) PondDream.Instance.Tend(); }
+                if (MeadowController.Active) { if (dream.id == DreamBook.Tea) { if (TeaHouse.Instance != null) TeaHouse.Instance.Tend(); } else if (PondDream.Instance != null) PondDream.Instance.Tend(); }
                 else if (home.Inside) messages.Toast("정원으로 나가면 산책을 갈 수 있어요.");
                 else MeadowController.Instance.AskGo();
             });
             int s = MongiDreams.Of(dream.id).stage;
-            if (s < pondStages.Length)
+            if (s < Stages.Length)
             {
-                Middle(Picture(pondStages[s], new Vector2(700f, 516f), Vector2.zero), 950f, -1.5f);
+                Middle(Picture(Stages[s], new Vector2(700f, 516f), Vector2.zero), 950f, -1.5f);
                 Words("다음에 생길 " + step.name, 32, 1470f, 50f, TextSoft, TextAnchor.MiddleCenter);
             }
         }
@@ -241,9 +251,9 @@ namespace MindGarden
                 shot.texture = photo;
                 shot.raycastTarget = false;
             }
-            else if (pondStages.Length > 0) Middle(Picture(pondStages[pondStages.Length - 1], new Vector2(740f, 546f), Vector2.zero), 380f, 1.4f);
+            else if (Stages.Length > 0) Middle(Picture(Stages[Stages.Length - 1], new Vector2(740f, 546f), Vector2.zero), 380f, 1.4f);
 
-            Words("데크에 앉으면 물고기가 다가와요.\n밤에는 등불이 켜지고 반딧불이 떠요.", 36, 980f, 120f, TextDark, TextAnchor.MiddleCenter);
+            Words(dream.done, 36, 980f, 120f, TextDark, TextAnchor.MiddleCenter);
             Push("그날 이야기 읽기", new Vector2(460f, 124f), new Vector2(0.5f, 1f), new Vector2(0f, -1150f), buttonSprite, 40).onClick.AddListener(() => Read(dream.storyTitle, dream.story));
         }
 
@@ -372,10 +382,16 @@ namespace MindGarden
         /// <summary>다가온 물고기를 잠깐 알려 줘요</summary>
         public void ShowFish(Sprite icon, string name, bool first)
         {
+            ShowNote(icon, KoreanJosa.Fill("{name:이가} 다가왔어요.", name), first ? "도감 [발견]에 담았어요." : "가만히 바라봐요.", first ? 6f : 4f);
+        }
+
+        /// <summary>앉아 쉬는 동안 화면 위에 잠깐 보여 주는 칸 (물고기, 찻집)</summary>
+        public void ShowNote(Sprite icon, string title, string text, float seconds)
+        {
             fishIcon.sprite = icon;
-            fishName.text = KoreanJosa.Fill("{name:이가} 다가왔어요.", name);
-            fishNote.text = first ? "도감 [발견]에 담았어요." : "가만히 바라봐요.";
-            fishTime = first ? 6f : 4f;
+            fishName.text = title;
+            fishNote.text = text;
+            fishTime = seconds;
             fishCard.gameObject.SetActive(true);
         }
 
@@ -480,7 +496,7 @@ namespace MindGarden
             // 연못 가까이에서 나오는 단추 ([앉아서 쉬기]와 같은 자리)
             Button open = MakeButton("Near", Safe, "꿈 수첩", buttonSprite, null, new Vector2(340f, 132f));
             Anchor(open.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 364f));
-            open.onClick.AddListener(() => OpenDream(DreamBook.Pond));
+            open.onClick.AddListener(() => { if (nearId != null) OpenDream(nearId); });
             near = open.gameObject;
             near.transform.SetAsFirstSibling();
             near.SetActive(false);

@@ -17,6 +17,7 @@ namespace MindGarden
         [SerializeField] private VisitController visit;
         [SerializeField] private PetKeeper pets;
         [SerializeField] private GardenPlants plants;
+        [SerializeField] private TeaUI tea;
         [SerializeField] private ConfirmUI confirm;
         [SerializeField] private SeedPickerUI messages;
         [SerializeField] private NewsUI news;
@@ -283,18 +284,20 @@ namespace MindGarden
             TopRow(card, y, 200f, 0f);
             SetSliced(card.gameObject.AddComponent<Image>(), disabledSprite, 1.8f);
             PlantData p = plants.TypeOfItem(g.itemId);
-            if (p != null) Picture(card, p.GetHarvestSprite(), 148f, new Vector2(0f, 0.5f), new Vector2(26f, 2f));
+            Dish dish = TeaBook.Find(g.itemId);          // 찻집의 차와 간식은 받으면 바로 마셔요
+            bool known = p != null || dish != null;
+            if (known) Picture(card, dish != null ? tea.IconOf(dish.id) : p.GetHarvestSprite(), 148f, new Vector2(0f, 0.5f), new Vector2(26f, 2f));
 
             Text words = MakeText("Words", card, 38, TextAnchor.MiddleLeft);
-            words.text = p != null ? KoreanJosa.Fill("{name:을를} 선물로 받았어요.", p.harvestItemName + " " + g.count + "개") : "게임을 새로 받으면 열 수 있는 선물이에요.";
-            Put(words, 26f, 96f, p != null ? 194f : 44f, 190f);
+            words.text = known ? KoreanJosa.Fill("{name:을를} 선물로 받았어요.", (dish != null ? dish.name : p.harvestItemName) + " " + g.count + "개") : "게임을 새로 받으면 열 수 있는 선물이에요.";
+            Put(words, 26f, 96f, known ? 194f : 44f, 190f);
             Text from = MakeText("From", card, 29, TextAnchor.MiddleLeft);
             from.text = FriendMemoStore.Display(g.fromId, g.fromName) + " · " + DayOf(g.createdUnix);
             from.color = TextSoft;
-            Put(from, 128f, 44f, p != null ? 194f : 44f, 190f);
-            if (p != null)
+            Put(from, 128f, 44f, known ? 194f : 44f, 190f);
+            if (known)
             {
-                Button take = MakeButton("Take", card, taking == g.fromId ? "받는 중" : "받기", buttonSprite, null, new Vector2(150f, 84f));
+                Button take = MakeButton("Take", card, taking == g.fromId ? "받는 중" : dish == null ? "받기" : dish.snack ? "먹기" : "마시기", buttonSprite, null, new Vector2(150f, 84f));
                 SetSliced(take.GetComponent<Image>(), buttonSprite, 2.4f);
                 Text t = take.GetComponentInChildren<Text>();
                 FontLook.Size(t, 34);
@@ -318,6 +321,17 @@ namespace MindGarden
             if (got != null)
             {
                 // 화면을 열어 둔 사이에 새 선물로 바뀌었을 수도 있어서, 꺼낸 것을 그대로 넣어요
+                Dish dish = TeaBook.Find(got.itemId);
+                if (dish != null)
+                {
+                    if (!ProgressStore.Data.metDishes.Contains(dish.id)) ProgressStore.Data.metDishes.Add(dish.id);
+                    ProgressStore.Save();
+                    if (this == null) return;
+                    AudioManager.Play(SfxId.Success);
+                    messages.Toast(dish.name + "\n" + (dish.snack ? "맛있게 먹었어요. " : "따뜻하게 마셨어요. ") + "마음이 폭신해졌어요.");
+                    if (read.root.activeSelf) Redraw();
+                    return;
+                }
                 PlantData real = plants != null ? plants.TypeOfItem(got.itemId) : null;
                 if (plants != null) plants.Seeds.AddItem(got.itemId, got.count);
                 ProgressStore.Save();

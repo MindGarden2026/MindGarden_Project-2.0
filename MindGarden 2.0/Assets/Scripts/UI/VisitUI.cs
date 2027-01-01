@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace MindGarden
 {
-    // 친구 정원 화면: 위에 누구의 정원인지, 친구 머리 위에 이름, 오른쪽 아래에 [사진 찍기], [수확물 선물], [인사 남기기], [내 정원으로]
+    // 친구 정원 화면: 위에 누구의 정원인지, 친구 머리 위에 이름, 오른쪽 아래에 [사진 찍기], [선물하기], [인사 남기기], [내 정원으로]
     public class VisitUI : GardenUIBase
     {
         [SerializeField] private VisitController visit;
@@ -87,7 +87,7 @@ namespace MindGarden
             hello.onClick.AddListener(() => book.OpenWrite());
             greet = hello.gameObject;
 
-            Button present = MakeButton("Gift", Safe, "수확물 선물", buttonSprite, null, new Vector2(340f, 132f));
+            Button present = MakeButton("Gift", Safe, "선물하기", buttonSprite, null, new Vector2(340f, 132f));
             Anchor(present.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 356f));
             present.onClick.AddListener(() => gift.Open());
             give = present.gameObject;

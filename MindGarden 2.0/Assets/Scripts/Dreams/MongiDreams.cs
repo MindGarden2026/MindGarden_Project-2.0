@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -107,6 +108,27 @@ namespace MindGarden
         }
 
         // ---------- 기념사진 (이 기기에만 있어요) ----------
+
+        /// <summary>완성한 날의 기념사진. 화면이 가려진 동안 한 번만 찍어서 이 기기에 남겨요</summary>
+        public static IEnumerator Snap(Camera cam, string id)
+        {
+            RenderTexture rt = new RenderTexture(924, 628, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            rt.antiAliasing = 4;
+            cam.targetTexture = rt;
+            yield return new WaitForEndOfFrame();
+            cam.targetTexture = null;
+            RenderTexture before = RenderTexture.active;
+            RenderTexture.active = rt;
+            Texture2D t = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+            t.ReadPixels(new Rect(0f, 0f, rt.width, rt.height), 0, 0);
+            t.Apply(false);
+            RenderTexture.active = before;
+            rt.Release();
+            UnityEngine.Object.Destroy(rt);
+            try { System.IO.File.WriteAllBytes(PhotoPath(id), t.EncodeToJPG(88)); }
+            catch (Exception e) { Debug.LogWarning("[몽이의 꿈] 기념사진을 남기지 못했어요: " + e.Message); }
+            UnityEngine.Object.Destroy(t);
+        }
 
         public static string PhotoPath(string id) { return System.IO.Path.Combine(Application.persistentDataPath, "dream_" + id + ".jpg"); }
     }

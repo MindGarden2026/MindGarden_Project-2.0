@@ -9,6 +9,7 @@ namespace MindGarden
     //  - 나가기 전: 같이 갈 반려동물을 한 마리 골라요. 몽이랑만 가도 괜찮아요. 지난번에 같이 간 친구가 골라져 있어요.
     //  - 산책 중: 화면을 비우고 왼쪽 아래에 조이스틱, 오른쪽 아래에 [정원으로], 오른쪽 위에 작은 지도만 보여요.
     //  - 지도: 빨간 표시가 나예요. 뾰족한 쪽이 지금 보고 있는 쪽이에요. 누르면 크게 볼 수 있어요.
+    //  - 꿈 수첩을 찾으면 찻집을 지을 자리가 팻말로, 다 지으면 찻집 그림으로 지도에 보여요.
     public class WalkUI : GardenUIBase
     {
         [SerializeField] private MeadowController walk;
@@ -24,6 +25,8 @@ namespace MindGarden
         [SerializeField] private Transform player;
         [SerializeField] private Camera cam;
         [SerializeField] private Sprite mapSprite, markerSprite;
+        [Tooltip("찻집 자리의 팻말과 다 지은 찻집")]
+        [SerializeField] private Sprite teaSignSprite, teaHouseSprite;
         [Tooltip("지도 그림이 담은 넓이의 절반 (미터)과 그 가운데 (초원 가운데에서 본 자리). 그림을 바꾸면 같이 바꿔 주세요.")]
         [SerializeField] private float mapHalf = 31f;
         [SerializeField] private Vector2 mapCenter = new Vector2(0f, 6.5f);
@@ -55,14 +58,26 @@ namespace MindGarden
         [SerializeField] private WalkFinds finds;
         private GameObject pick;
         private RectTransform smallMarker, bigMarker;
+        private readonly Image[] teaMarks = new Image[2];       // 작은 지도, 큰 지도
+        private RectTransform teaLabel;
         private Window mapWindow;
         private Action<Pet> onGo;
         private int chosen;         // 0 = 몽이랑만, 1부터는 반려동물 순서
 
         protected override int SortingOrder { get { return 8; } }
 
-        private void OnEnable() { MeadowController.Changed += Refresh; }
-        private void OnDisable() { MeadowController.Changed -= Refresh; }
+        private void OnEnable()
+        {
+            MeadowController.Changed += Refresh;
+            MongiDreams.Changed += MarkTea;
+        }
+
+        private void OnDisable()
+        {
+            MeadowController.Changed -= Refresh;
+            MongiDreams.Changed -= MarkTea;
+        }
+
         private void Start() { Refresh(); }
 
         private void Refresh()
@@ -75,6 +90,7 @@ namespace MindGarden
             if (sit != null && !show) sit.SetActive(false);
             if (pick != null && !show) pick.SetActive(false);
             if (rise != null) rise.gameObject.SetActive(WalkRest.Resting);
+            MarkTea();
             if (mapWindow != null && !MeadowController.Active) mapWindow.root.SetActive(false);
         }
 
@@ -166,6 +182,8 @@ namespace MindGarden
             open.targetGraphic = face;
             open.onClick.AddListener(AudioManager.Tap);
             open.onClick.AddListener(() => ShowWindow(mapWindow));
+            teaMarks[0] = PicturePart("Tea", small, teaSignSprite, 62f).GetComponent<Image>();
+            teaMarks[0].rectTransform.anchoredPosition = OnMap(6.9f, -12.0f, SmallMap);
             smallMarker = PicturePart("Me", small, markerSprite, 86f);
             map = small.gameObject;
             map.SetActive(false);
@@ -199,6 +217,9 @@ namespace MindGarden
             MapLabel(big, "등대 쪽", -13.5f, 20.6f);
             MapLabel(big, "연못", -8.2f, -8.2f);
             MapLabel(big, "정원으로 가는 문", 0f, -22.2f);
+            teaMarks[1] = PicturePart("Tea", big, teaSignSprite, 128f).GetComponent<Image>();
+            teaMarks[1].rectTransform.anchoredPosition = OnMap(6.9f, -12.0f, BigMap);
+            teaLabel = MapLabel(big, "찻집", 8.2f, -6.7f);
             bigMarker = PicturePart("Me", big, markerSprite, 156f);
             Text tip = MakeText("Tip", mapWindow.panel, 34, TextAnchor.MiddleCenter);
             tip.text = "빨간 표시가 나예요. 뾰족한 쪽이 지금 보고 있는 쪽이에요.";
@@ -206,7 +227,23 @@ namespace MindGarden
             FitText(tip, 24);
         }
 
-        private void MapLabel(RectTransform big, string text, float x, float z)
+        // 찻집 자리: 수첩을 찾기 전에는 보이지 않아요
+        private void MarkTea()
+        {
+            if (teaLabel == null) return;
+            bool show = MongiDreams.Found, done = show && MongiDreams.Done(DreamBook.Find(DreamBook.Tea));
+            foreach (Image m in teaMarks)
+            {
+                m.gameObject.SetActive(show);
+                m.sprite = done ? teaHouseSprite : teaSignSprite;
+            }
+            teaLabel.gameObject.SetActive(show);
+            string name = done ? "몽이네 찻집" : show && MongiDreams.Of(DreamBook.Tea).stage > 0 ? "짓고 있는 찻집" : "찻집 자리";
+            teaLabel.GetComponentsInChildren<Text>(true)[0].text = name;
+            teaLabel.sizeDelta = new Vector2(name.Length * 34f + 44f, 58f);
+        }
+
+        private RectTransform MapLabel(RectTransform big, string text, float x, float z)
         {
             RectTransform r = NewRect("Label_" + text, big);
             r.sizeDelta = new Vector2(text.Length * 34f + 44f, 58f);
@@ -218,6 +255,7 @@ namespace MindGarden
             t.text = text;
             Fill(t.rectTransform);
             FitText(t, 22);
+            return r;
         }
 
         public void OpenChoose(Action<Pet> go)

@@ -183,7 +183,7 @@ namespace MindGarden
 
         // ---------- 이야기 장면 (튜토리얼) ----------
 
-        private struct Shot { public Vector3 look; public float yaw, pitch, distance, lift; }
+        private struct Shot { public Vector3 look; public float yaw, pitch, distance, lift, view; }
         private Shot shot, shotNow;
         private bool filming;
         private float filmBlend;        // 1 = 이야기 장면, 0 = 평소 카메라
@@ -191,10 +191,11 @@ namespace MindGarden
         public Vector3 CameraPosition { get { return cam.transform.position; } }
 
         /// <summary>look을 yaw·pitch 방향에서 distance만큼 떨어져 비춰요. 매 프레임 불러 주세요. 장면이 바뀌면 부드럽게 옮겨 가요.
-        /// lift: 비추는 것을 화면 위로 올리는 정도 (0보다 작으면 아래로). gently면 지금 보던 곳에서 부드럽게 옮겨 가요</summary>
-        public void Film(Vector3 look, float yaw, float pitch, float distance, float lift = 0.1f, bool gently = false)
+        /// lift: 비추는 것을 화면 위로 올리는 정도 (0보다 작으면 아래로). gently면 지금 보던 곳에서 부드럽게 옮겨 가요.
+        /// view: 산책 중에 쓰는 화각 (0이면 정원과 같아요)</summary>
+        public void Film(Vector3 look, float yaw, float pitch, float distance, float lift = 0.1f, bool gently = false, float view = 0f)
         {
-            shot = new Shot { look = look, yaw = yaw, pitch = pitch, distance = distance, lift = lift };
+            shot = new Shot { look = look, yaw = yaw, pitch = pitch, distance = distance, lift = lift, view = view > 0f ? view : fieldOfView };
             if (filming) return;
             filming = true;
             if (!gently) filmBlend = 1f;
@@ -212,6 +213,7 @@ namespace MindGarden
             shotNow.pitch = Mathf.Lerp(shotNow.pitch, shot.pitch, s);
             shotNow.distance = Mathf.Lerp(shotNow.distance, shot.distance, s);
             shotNow.lift = Mathf.Lerp(shotNow.lift, shot.lift, s);
+            shotNow.view = Mathf.Lerp(shotNow.view, shot.view, s);
         }
 
         // 글이 화면 아래를 가려서, 비추는 것이 조금 위에 오게 해요
@@ -457,7 +459,7 @@ namespace MindGarden
                 Quaternion shotTurn;
                 FilmPose(out shotAt, out shotTurn);
                 float s = Mathf.SmoothStep(0f, 1f, filmBlend);
-                cam.fieldOfView = Mathf.Lerp(walkFieldOfView, fieldOfView, s);
+                cam.fieldOfView = Mathf.Lerp(walkFieldOfView, shotNow.view, s);
                 cam.transform.SetPositionAndRotation(Vector3.Lerp(cam.transform.position, shotAt, s), Quaternion.Slerp(cam.transform.rotation, shotTurn, s));
                 return;
             }

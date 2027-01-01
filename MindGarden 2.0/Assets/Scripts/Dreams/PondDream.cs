@@ -73,7 +73,7 @@ namespace MindGarden
         {
             if (looking) rig.EndFilm();
             looking = building = Near = false;
-            if (book != null) book.ShowNear(false);
+            if (book != null) book.ShowNear(DreamBook.Pond, false);
             Lamps.Clear();
             Halos.Clear();
             if (Instance == this) Instance = null;
@@ -104,7 +104,7 @@ namespace MindGarden
             to.y = 0f;
             float far = to.magnitude;
             Near = Stage >= 3 && far < 7f;
-            book.ShowNear(MongiDreams.Found && !building && !DreamStory.Running && !WalkRest.Resting && preview < 0 && Stage < 3 && far < 5.6f && !MeadowController.Instance.IsMoving);
+            book.ShowNear(DreamBook.Pond, MongiDreams.Found && !building && !DreamStory.Running && !WalkRest.Resting && preview < 0 && Stage < 3 && far < 5.6f && !MeadowController.Instance.IsMoving);
 
             if (looking && !Seated) SetLook(false);
             if (looking) rig.Film(transform.position + new Vector3(-9.15f, Middle.y, -3.3f), -90f, 55f, 3.0f, 0f, true);
@@ -177,7 +177,7 @@ namespace MindGarden
                 // 연못 쪽에서 나란히 앉은 둘을 바라봐요
                 rig.Film(o + new Vector3(-7.75f, 0.38f, -3.30f), 68f, 9f, 3.7f, 0.13f);
                 yield return new WaitForSecondsRealtime(1.3f);      // 가려진 동안 자리에 앉아요
-                yield return Snap(info.id);
+                yield return MongiDreams.Snap(cam, info.id);
             }
             else
             {
@@ -214,27 +214,6 @@ namespace MindGarden
                 fx.Sparkle(transform.position + p, 7, new Color(1f, 0.92f, 0.55f, 1f));
                 yield return new WaitForSecondsRealtime(0.14f);
             }
-        }
-
-        // 완성한 날의 기념사진. 화면이 가려진 동안 한 번만 찍어서 이 기기에 남겨요
-        private IEnumerator Snap(string id)
-        {
-            RenderTexture rt = new RenderTexture(924, 628, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-            rt.antiAliasing = 4;
-            cam.targetTexture = rt;
-            yield return new WaitForEndOfFrame();
-            cam.targetTexture = null;
-            RenderTexture before = RenderTexture.active;
-            RenderTexture.active = rt;
-            Texture2D t = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
-            t.ReadPixels(new Rect(0f, 0f, rt.width, rt.height), 0, 0);
-            t.Apply(false);
-            RenderTexture.active = before;
-            rt.Release();
-            Destroy(rt);
-            try { System.IO.File.WriteAllBytes(MongiDreams.PhotoPath(id), t.EncodeToJPG(88)); }
-            catch (System.Exception e) { Debug.LogWarning("[몽이의 꿈] 기념사진을 남기지 못했어요: " + e.Message); }
-            Destroy(t);
         }
 
         // ---------- 시험 ----------

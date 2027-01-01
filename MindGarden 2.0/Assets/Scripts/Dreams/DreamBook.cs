@@ -17,6 +17,7 @@ namespace MindGarden
         public string id, name, about, place;
         public bool ready;          // 이번에 지을 수 있는지. false면 그림만 보여요
         public DreamStep[] steps = new DreamStep[0];
+        public string done;         // 다 이룬 뒤 수첩에 적히는 글
         public string storyTitle;
         public string[] story = new string[0];
     }
@@ -36,7 +37,7 @@ namespace MindGarden
     // ※ 이야기 글은 AI가 쓴 초안이에요. 출시 전에 사람이 꼭 검수해 주세요
     public static class DreamBook
     {
-        public const string Pond = "pond";
+        public const string Pond = "pond", Tea = "tea";
 
         public const string FoundTitle = "수첩을 찾은 날";
         public static readonly string[] Found =
@@ -57,6 +58,7 @@ namespace MindGarden
                     new DreamStep { name = "나무 데크", now = "물가를 말끔히 치웠어요. 다음은 나무 데크예요.", sun = 50, flower = 6, after = "\"이제 물 위에 앉을 수 있어요.\n삐걱 소리도 정겨워요.\"" },
                     new DreamStep { name = "연꽃과 등불", now = "나무 데크가 생겼어요. 다음은 연꽃과 등불이에요.", sun = 70, flower = 10 },
                 },
+                done = "데크에 앉으면 물고기가 다가와요.\n밤에는 등불이 켜지고 반딧불이 떠요.",
                 storyTitle = "연못을 되살린 날",
                 story = new[]
                 {
@@ -65,7 +67,24 @@ namespace MindGarden
                     "\"이것도 꿈을 이룬 거예요.\"",
                 },
             },
-            new DreamInfo { id = "tea", name = "몽이네 찻집", about = "거둔 것으로 차를 끓여\n손님에게 내주기" },
+            new DreamInfo
+            {
+                id = Tea, name = "몽이네 찻집", about = "거둔 것으로 차를 끓여\n손님에게 내주기", place = "초원 입구의 풀밭", ready = true,
+                steps = new[]
+                {
+                    new DreamStep { name = "터 닦기", now = "아직은 빈 풀밭이에요. 먼저 터를 닦아 볼까요?", sun = 50, after = "\"여기가 창구, 여기가 테이블!\n벌써 다 보이는 것 같아요.\"" },
+                    new DreamStep { name = "뼈대 세우기", now = "반듯한 터가 생겼어요. 다음은 뼈대 세우기예요.", sun = 80, crop = 8, after = "\"지붕 모양이 생겼어요!\n비 오는 날에도 앉을 수 있겠어요.\"" },
+                    new DreamStep { name = "몽이네 찻집", now = "뼈대가 튼튼해요. 이제 찻집을 완성할 차례예요.", sun = 110, crop = 12 },
+                },
+                done = "창구에서 두 가지를 고르면 차를 끓여요.\n친구나 손님과 나란히 앉아 쉬어 가요.",
+                storyTitle = "찻집 문을 연 날",
+                story = new[]
+                {
+                    "\"정원지기님은 손님 차만 챙기느라,\n자기 잔은 늘 식어 있었어요.\"",
+                    "\"그래서 첫 잔은\n손님 말고\n당신 거예요.\"",
+                    "\"식기 전에 마셔요.\n제가 옆에 있을게요.\"",
+                },
+            },
             new DreamInfo { id = "green", name = "유리 온실", about = "꽃 두 송이를 나란히 심어\n새로운 색 만나기" },
         };
 

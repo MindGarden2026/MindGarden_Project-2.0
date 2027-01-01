@@ -13,7 +13,7 @@ namespace MindGarden
     //  - 앉는 자세는 대기 동작 위에 다리와 팔을 더 움직여서 만들어요 (PlayerActions와 같은 방법).
     public class WalkRest : MonoBehaviour
     {
-        public enum Place { Bench, Tree, Log, GardenBench, Deck }
+        public enum Place { Bench, Tree, Log, GardenBench, Deck, Tea }
 
         private class Seat
         {
@@ -52,6 +52,12 @@ namespace MindGarden
                 player = new Vector3(-7.86f, -0.145f, -3.62f), mongi = new Vector3(-7.80f, 0.04f, -2.98f), pet = new Vector3(-7.05f, 0f, -2.60f), stand = new Vector3(-7.45f, 0f, -3.62f),
                 yaw = -90f, mongiYaw = -90f, cameraYaw = -66f, cameraDistance = 3.9f,
             },
+            new Seat
+            {
+                place = Place.Tea, middle = TeaHouse.At(-0.62f, 0.45f, -1.72f), size = new Vector3(1.25f, 0.8f, 1.25f),
+                player = TeaHouse.At(-1.10f, TeaHouse.Floor + 0.115f, -1.84f), mongi = TeaHouse.At(-0.13f, TeaHouse.Floor + 0.27f, -1.84f), pet = TeaHouse.At(0.25f, 0f, -2.15f), stand = TeaHouse.At(-0.62f, 0f, -2.30f),
+                yaw = TeaHouse.Yaw + 114f, mongiYaw = TeaHouse.Yaw - 118f, cameraYaw = TeaHouse.Yaw, cameraDistance = 4f,
+            },
         };
 
         // 정원 벤치. 자리는 벤치 가운데에서 본 것이고, 장면 만들기의 벤치 크기(BenchSize)와 함께 정했어요
@@ -85,7 +91,7 @@ namespace MindGarden
         /// <summary>앉아 있는 자리</summary>
         public Place At { get { return seat != null ? seat.place : Place.Bench; } }
 
-        private static bool Ready(Seat s) { return s.place != Place.Deck || PondDream.HasDeck; }
+        private static bool Ready(Seat s) { return s.place == Place.Deck ? PondDream.HasDeck : s.place != Place.Tea || TeaHouse.Open; }
 
         /// <summary>걸어가지 않고 바로 앉아요 (화면이 가려진 동안 불러 주세요)</summary>
         public void SitNow(Place place)
@@ -237,6 +243,7 @@ namespace MindGarden
         private void EndView()
         {
             if (garden) { rig.EndFilm(); return; }
+            if (seat != null && seat.place == Place.Tea) rig.EndFilm();
             pets.RestSpot = null;
             rig.EndRest();
         }
@@ -252,6 +259,7 @@ namespace MindGarden
             p.y += Mathf.Sin(k * Mathf.PI) * (seat.ground ? 0.02f : 0.07f);        // 엉덩이를 살짝 들어 올려 앉아요
             t.SetPositionAndRotation(p, goal > 0f ? Quaternion.Slerp(fromTurn, Quaternion.Euler(0f, seat.yaw, 0f), k) : Quaternion.Euler(0f, seat.yaw, 0f));
             if (garden && goal > 0f) rig.Film(transform.position + new Vector3(0f, 0.45f, 0f), seat.cameraYaw, 20f, seat.cameraDistance, 0f);     // 벤치 앞에서 낮게 바라봐요
+            if (seat.place == Place.Tea && goal > 0f && !DreamStory.Running && !TeaHouse.Busy && TeaHouse.Instance != null) TeaHouse.Instance.FilmTable(true);     // 테이블이 다 보이는 앞쪽에서
             if (goal <= 0f && blend <= 0f) Finish();
         }
 

@@ -118,8 +118,9 @@ namespace MindGarden.EditorTools
                 PetArt + "MG_Pet_Cat.fbx", PetArt + "MG_Pet_Dog.fbx", PetArt + "MG_Pet_Rabbit.fbx", PetArt + "MG_Pet_Duck.fbx", PetArt + "MG_Pet_Hedgehog.fbx", PetArt + "MG_Pet_Squirrel.fbx", PetArt + "MG_Pet_Bluebird.fbx", PetArt + "MG_Pet_Frog.fbx", PetArt + "MG_Pet_Fox.fbx", PetArt + "MG_Pet_Fox_1.png", PetArt + "Icons/MG_Icon_Pet_Fox_1.png",
                 GardenArt + "Memory/MG_MemoryTree.bytes", GardenArt + "Memory/MG_MemoryTree.png", GardenArt + "Memory/MG_MemorySign.fbx", PetArt + "Icons/MG_Pet_Heart.png", PetArt + "Icons/MG_Pet_Bowl.png",
                 GardenArt + "Butterflies/MG_Butterfly.png", GardenArt + "Butterflies/MG_Butterfly_1.fbx",
+                DreamArt + "MG_Tea.png", DreamArt + "MG_Tea_0.fbx", DreamArt + "MG_Tea_Base.fbx", DreamArt + "MG_Tea_1.fbx", DreamArt + "MG_Tea_2.fbx", DreamArt + "MG_Tea_3.fbx", DreamArt + "MG_Dish_1.png", DreamArt + "MG_Dish_14.png", DreamArt + "MG_Dream_Tea_1.png",
                 DreamArt + "MG_Pond.png", DreamArt + "MG_Pond_0.fbx", DreamArt + "MG_Pond_1.fbx", DreamArt + "MG_Pond_2.fbx", DreamArt + "MG_Pond_3.fbx", DreamArt + "MG_Pond_Old.fbx", DreamArt + "MG_Fish.png", DreamArt + "MG_Fish_Gold.fbx", DreamArt + "MG_Fish_Moon.fbx", DreamArt + "MG_Dream_Note.fbx", DreamArt + "MG_Dream_Book.png", DreamArt + "MG_Dream_Pond.png", DreamArt + "MG_Icon_Dream.png",
-                WalkArt + "MG_Walk_Ground.fbx", WalkArt + "MG_Walk_Trees.fbx", WalkArt + "MG_Walk_Gate.fbx", WalkArt + "MG_Walk_Map.bytes", WalkArt + "MG_Walk_Sea.fbx", WalkArt + "MG_Walk_Beach.fbx", WalkArt + "MG_Walk_Beach.png", WalkArt + "MG_Walk_Lighthouse.fbx", AudioArt + "Ambient/amb_waves.ogg", AudioArt + "Main/bgm_walk_day.ogg", AudioArt + "Main/bgm_walk_night.ogg", WalkArt + "Finds/MG_Walk_Finds.png", WalkArt + "Finds/MG_Find_Sparkle.png", WalkArt + "Finds/MG_Find_Acorn.fbx", WalkArt + "MG_Walk_Clouds.png", WalkArt + "MG_Icon_Mongi.png", WalkArt + "MG_Walk_Stick_Base.png", WalkArt + "MG_Walk_Stick_Knob.png", WalkArt + "MG_Walk_Card.png", WalkArt + "MG_Walk_Minimap.png", WalkArt + "MG_Walk_Marker.png", WalkArt + "MG_Walk_Props.png",
+                WalkArt + "MG_Walk_Ground.fbx", WalkArt + "MG_Walk_Trees.fbx", WalkArt + "MG_Walk_Gate.fbx", WalkArt + "MG_Walk_Map.bytes", WalkArt + "MG_Walk_Sea.fbx", WalkArt + "MG_Walk_Beach.fbx", WalkArt + "MG_Walk_Beach.png", WalkArt + "MG_Walk_Lighthouse.fbx", AudioArt + "Ambient/amb_waves.ogg", AudioArt + "Main/bgm_walk_day.ogg", AudioArt + "Main/bgm_walk_night.ogg", WalkArt + "Finds/MG_Walk_Finds.png", WalkArt + "Finds/MG_Find_Sparkle.png", WalkArt + "Finds/MG_Find_Acorn.fbx", WalkArt + "MG_Walk_Clouds.png", WalkArt + "MG_Icon_Mongi.png", WalkArt + "MG_Walk_Stick_Base.png", WalkArt + "MG_Walk_Stick_Knob.png", WalkArt + "MG_Walk_Card.png", WalkArt + "MG_Walk_Minimap.png", WalkArt + "MG_Walk_Marker.png", WalkArt + "MG_Walk_Mark_Tea.png", WalkArt + "MG_Walk_Mark_TeaSign.png", WalkArt + "MG_Walk_Props.png",
                 AudioArt + "Main/bgm_main_1.ogg", AudioArt + "Ambient/amb_night.ogg", AudioArt + "Sfx/sfx_tap.wav", GardenArt + "Mailbox/MG_Mailbox.fbx", GardenArt + "Mailbox/MG_Mailbox.png", "Assets/Art/UI/Stickers/MG_Sticker_Heart.png",
                 GardenArt + "Furniture/MG_Garden_Furniture.png", GardenArt + "Furniture/MG_Garden_StreetLamp.fbx", GardenArt + "Furniture/MG_Garden_Pond.fbx",
             };
@@ -1173,6 +1174,8 @@ namespace MindGarden.EditorTools
             Set(walkUi, "cam", cam);
             Set(walkUi, "mapSprite", IconSprite(WalkArt + "MG_Walk_Minimap.png"));
             Set(walkUi, "markerSprite", IconSprite(WalkArt + "MG_Walk_Marker.png"));
+            Set(walkUi, "teaSignSprite", IconSprite(WalkArt + "MG_Walk_Mark_TeaSign.png"));
+            Set(walkUi, "teaHouseSprite", IconSprite(WalkArt + "MG_Walk_Mark_Tea.png"));
             Set(walkUi, "mongiIcon", IconSprite(WalkArt + "MG_Icon_Mongi.png"));
             Set(walkUi, "stickBase", IconSprite(WalkArt + "MG_Walk_Stick_Base.png"));
             Set(walkUi, "stickKnob", IconSprite(WalkArt + "MG_Walk_Stick_Knob.png"));
@@ -1492,6 +1495,53 @@ namespace MindGarden.EditorTools
             Set(pond, "old", Place(DreamArt + "MG_Pond_Old.fbx", walkRoot.transform, "PondPlants_Old", Vector3.zero, HomeYaw, walkProps));
             Set(pond, "water", walkRoot.transform.Find("Water").GetComponentInChildren<Renderer>());
             Set(walk, "pond", pond);
+
+            // ---------- 몽이의 꿈: 몽이네 찻집 ----------
+            Material teaMat = PlantMat("MG_Tea", plantShader, BakedTexture(DreamArt + "MG_Tea.png"), groundLight, 0f);
+            teaMat.SetFloat("_GlowKind", 1f);       // 밤에 전등과 창문이 켜져요
+            teaMat.SetFloat("_SnowTake", 0.7f);
+            teaMat.SetFloat("_Warm", 0.45f);
+            teaMat.SetFloat("_Receive", 0.8f);
+            EditorUtility.SetDirty(teaMat);
+            TeaUI teaUi = new GameObject("TeaUI").AddComponent<TeaUI>();
+            SetKit(teaUi);
+            Set(teaUi, "plants", plants_);
+            Set(teaUi, "mongiSprite", IconSprite(WalkArt + "MG_Icon_Mongi.png"));
+            Set(teaUi, "letterSprite", IconSprite("Assets/Art/UI/Stickers/MG_Sticker_Letter.png"));
+            SetObjects(teaUi, "icons", Enumerable.Range(1, TeaBook.Menu.Length).Select(n => (Object)IconSprite(DreamArt + "MG_Dish_" + n + ".png")).ToArray());
+            SetObjects(dreamUi, "teaStages", new[] { 1, 2, 3 }.Select(n => (Object)IconSprite(DreamArt + "MG_Dream_Tea_" + n + ".png")).ToArray());
+            Set(codex, "tea", teaUi);
+            Set(giftUi, "tea", teaUi);
+            Set(greetings, "tea", teaUi);
+
+            TeaHouse teaHouse = walkRoot.AddComponent<TeaHouse>();
+            Set(teaHouse, "nav", walkRoot.GetComponent<MeadowNav>());
+            Set(teaHouse, "grass", walkRoot.GetComponent<MeadowGrass>());
+            Set(teaHouse, "rest", rest);
+            Set(teaHouse, "story", dreamStory);
+            Set(teaHouse, "book", dreamUi);
+            Set(teaHouse, "counter", teaUi);
+            Set(teaHouse, "curtain", homeUi);
+            Set(teaHouse, "mover", mover);
+            Set(teaHouse, "mongi", follower);
+            Set(teaHouse, "pets", petKeeper);
+            Set(teaHouse, "guests", guests);
+            Set(teaHouse, "plants", plants_);
+            Set(teaHouse, "rig", rig);
+            Set(teaHouse, "cam", cam);
+            Set(teaHouse, "fx", fx);
+            Set(teaHouse, "ui", walkUi);
+            Set(teaHouse, "mongiSprite", IconSprite(WalkArt + "MG_Icon_Mongi.png"));
+            Set(teaHouse, "steamMaterial", haloMat);
+            GameObject[] teaParts = new[] { "0", "Base", "1", "2", "3" }.Select(n => Place(DreamArt + "MG_Tea_" + n + ".fbx", walkRoot.transform, "Tea_" + n, Vector3.zero, HomeYaw, teaMat)).ToArray();
+            GameObject teaFloor = new GameObject("TeaFloor");       // 마루를 눌러 걸어갈 수 있게
+            teaFloor.transform.SetParent(walkRoot.transform, false);
+            teaFloor.transform.localPosition = TeaHouse.At(0f, TeaHouse.Floor - 0.05f, -1.73f);
+            teaFloor.transform.localRotation = Quaternion.Euler(0f, TeaHouse.Yaw, 0f);
+            teaFloor.AddComponent<BoxCollider>().size = new Vector3(3f, 0.1f, 1.66f);
+            teaFloor.transform.SetParent(teaParts[4].transform, true);
+            SetObjects(teaHouse, "parts", teaParts.Cast<Object>().ToArray());
+            Set(walk, "tea", teaHouse);
             Set(wishUi, "dreams", dreamUi);
             Set(wishUi, "dreamStory", dreamStory);
             Set(wishUi, "noteSprite", IconSprite(DreamArt + "MG_Icon_Dream.png"));

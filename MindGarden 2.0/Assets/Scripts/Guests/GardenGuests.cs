@@ -80,6 +80,23 @@ namespace MindGarden
             return list;
         }
 
+        private const string DayKey = "guest_day", WhoKey = "guest_who";
+
+        /// <summary>찻집에 부를 손님: 오늘 정원에 들른 손님. 없으면 만난 적 있는 손님 가운데 날마다 하나, 아무도 못 만났으면 null</summary>
+        public PetDefinition ForTea()
+        {
+            List<PetDefinition> met = Met();
+            if (met.Count == 0) return null;
+            if (PlayerPrefs.GetString(DayKey, "") == DateTime.Now.ToString("yyyy-MM-dd"))
+            {
+                PetDefinition d = met.Find(x => x.id == PlayerPrefs.GetString(WhoKey, ""));
+                if (d != null) return d;
+            }
+            return met[DateTime.Now.DayOfYear % met.Count];
+        }
+
+        public PetDefinition DefinitionOf(string id) { return Array.Find(kinds, k => k != null && k.id == id); }
+
         private void Start() { clock = UnityEngine.Random.Range(firstWait.x, firstWait.y); }
 
         private bool InGarden { get { return !home.Inside && !MeadowController.Active && !VisitController.Active; } }
@@ -166,6 +183,8 @@ namespace MindGarden
             guest = p;
             now = call.info;
             last = now.id;
+            PlayerPrefs.SetString(DayKey, DateTime.Now.ToString("yyyy-MM-dd"));
+            PlayerPrefs.SetString(WhoKey, now.id);
             p.Warp(from, Yaw(near - from));
             p.Stay(near, 1.1f);
             StartCoroutine(Appear(p, true));

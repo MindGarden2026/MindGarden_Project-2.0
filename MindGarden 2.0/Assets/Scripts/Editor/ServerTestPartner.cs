@@ -121,7 +121,7 @@ namespace MindGarden
             {
                 DocumentReference place = p.db.Collection("gifts").Document(p.uid).Collection("entries").Document(me);
                 DocumentSnapshot d = await place.GetSnapshotAsync(Source.Server);
-                if (!d.Exists) throw new Explain("내가 넣은 선물이 없어요. 시험 상대의 정원에서 [수확물 선물]을 먼저 해 주세요.");
+                if (!d.Exists) throw new Explain("내가 넣은 선물이 없어요. 시험 상대의 정원에서 [선물하기]를 먼저 해 주세요.");
                 Debug.Log("[서버 시험] 받은 선물: " + d.GetValue<string>("itemId") + " " + d.GetValue<int>("count") + "개");
                 await place.DeleteAsync();
             }, "내 선물을 받았어요");

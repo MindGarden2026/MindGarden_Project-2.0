@@ -119,5 +119,6 @@ namespace MindGarden
         public bool dreamFound;                               // 몽이와 꿈 수첩을 찾았는지
         public List<DreamSave> dreams = new List<DreamSave>();    // 큰 꿈을 어디까지 이뤘는지
         public List<string> metFish = new List<string>();     // 도감: 연못에서 만난 물고기 (DreamBook.Fish의 id)
+        public List<string> metDishes = new List<string>();   // 도감: 찻집에서 만들어 본 차와 간식 (TeaBook.Menu의 id)
     }
 }
