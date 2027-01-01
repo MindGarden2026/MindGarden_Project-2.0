@@ -9,6 +9,7 @@ namespace MindGarden
     //  - 몽이에게: 고맙다고 인사해요. 하루에 한 번은 보답으로 씨앗을 줘요 (아직 못 만난 식물이 더 잘 나와요).
     //  - 반려동물에게: 채소·열매만. 친구마다 하루 한 번, 조금 더 친해져요. 아주 좋아하는 간식도 있어요.
     //  - 이웃에게 나누기: 햇살을 받아요.
+    //  - 바다에서 담아 온 물고기도 뒤에 이어서 보여요. 이웃에게만 나눌 수 있어요.
     // 나누지 않아도 괜찮아요. 수확물은 상하지 않고 그대로 있어요.
     public class BasketUI : ListWindowUI
     {
@@ -20,6 +21,7 @@ namespace MindGarden
 
         private const float Height = 1290f, ListBottom = 566f, Width = 896f, Cell = 232f;
         private const float NewSeedChance = 0.6f;       // 보답 씨앗이 아직 못 만난 식물일 확률
+        private const string HelloFish = "바다에서 담아 온 친구예요.\n이웃에게 나누거나 그대로 모아 두어도 괜찮아요.";
         private const string Hello = "나누고 싶은 곳을 골라 주세요.\n그대로 모아 두어도 괜찮아요.";
 
         private class Friend
@@ -36,6 +38,9 @@ namespace MindGarden
         private Button oneButton, allButton;
         private readonly Friend[] friends = new Friend[4];      // 몽이와 반려동물 세 마리까지
         private PlantData picked;
+        private CatchInfo pickedFish;       // 물고기를 골랐을 때 (picked는 null)
+        [SerializeField] private FishBookUI fishBook;
+        private const int FishSun = 1;
 
         protected override int SortingOrder { get { return 12; } }
 
@@ -52,6 +57,7 @@ namespace MindGarden
         public void Open()
         {
             picked = null;
+            pickedFish = null;
             page = null;
             foreach (Transform t in scroll.viewport) if (t.name == "Content") Destroy(t.gameObject);     // 맨 위부터 보여 줘요
             Redraw();
@@ -67,35 +73,57 @@ namespace MindGarden
         {
             List<PlantData> have = new List<PlantData>();
             foreach (PlantData p in plants.Types) if (p != null && p.IsHarvestable && Count(p) > 0) have.Add(p);
-            if (picked == null || Count(picked) <= 0) picked = have.Count > 0 ? have[0] : null;
+            List<CatchInfo> fish = new List<CatchInfo>();
+            foreach (CatchInfo c in CatchBook.All) if (Count(c) > 0) fish.Add(c);
+            if (pickedFish != null && Count(pickedFish) <= 0) pickedFish = null;
+            if (pickedFish != null) picked = null;
+            else if (picked == null || Count(picked) <= 0) picked = have.Count > 0 ? have[0] : null;
+            if (picked == null && pickedFish == null && fish.Count > 0) pickedFish = fish[0];
 
             BeginPage();
             const int columns = 4;
             const float width = (Width - Gap * (columns - 1)) / columns;
-            for (int i = 0; i < have.Count; i++)
+            for (int i = 0; i < have.Count + fish.Count; i++)
             {
-                PlantData p = have[i];
-                Button b = MakeButton("Item_" + p.id, page, null, disabledSprite, null, new Vector2(width, Cell));
-                SetSliced(b.GetComponent<Image>(), p == picked ? buttonSprite : disabledSprite, 2.2f);
+                PlantData p = i < have.Count ? have[i] : null;
+                CatchInfo c = p == null ? fish[i - have.Count] : null;
+                Button b = MakeButton("Item_" + (p != null ? p.id : c.id), page, null, disabledSprite, null, new Vector2(width, Cell));
+                SetSliced(b.GetComponent<Image>(), (p != null ? p == picked : c == pickedFish) ? buttonSprite : disabledSprite, 2.2f);
                 b.transition = Selectable.Transition.None;
-                b.onClick.AddListener(() => { picked = p; Redraw(); Show(Hello); });
+                b.onClick.AddListener(() => { picked = p; pickedFish = c; Redraw(); Show(p != null ? Hello : HelloFish); });
                 Anchor(b.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(i % columns * (width + Gap), -(i / columns) * (Cell + Gap)));
-                Image icon = Picture(b.transform, p.GetHarvestSprite());
+                Image icon = Picture(b.transform, p != null ? p.GetHarvestSprite() : fishBook.PictureOf(c));
                 Row(icon.rectTransform, 76f, 132f, 16f);
                 Text t = MakeText("Name", b.transform, 32, TextAnchor.MiddleCenter);
-                t.text = p.harvestItemName + " " + Count(p);
+                t.text = p != null ? p.harvestItemName + " " + Count(p) : c.name + " " + Count(c);
                 Row(t.rectTransform, 28f, 46f, 10f);
                 FitText(t, 20);
             }
-            y = Mathf.Ceil(have.Count / (float)columns) * (Cell + Gap);
+            y = Mathf.Ceil((have.Count + fish.Count) / (float)columns) * (Cell + Gap);
             EndPage();
 
-            empty.gameObject.SetActive(picked == null);
-            detail.SetActive(picked != null);
-            if (picked != null) ShowPicked();
+            bool any = picked != null || pickedFish != null;
+            empty.gameObject.SetActive(!any);
+            detail.SetActive(any);
+            if (picked != null) ShowPicked(); else if (any) ShowFish();
         }
 
         private int Count(PlantData p) { return plants.Seeds.GetItem(p.harvestItemId); }
+
+        private int Count(CatchInfo c) { return plants.Seeds.GetItem(CatchBook.ItemOf(c)); }
+
+        private void ShowFish()
+        {
+            int n = Count(pickedFish);
+            picture.sprite = fishBook.PictureOf(pickedFish);
+            title.text = pickedFish.name + " " + n + "마리";
+            oneText.text = "1마리 나누기 · 햇살 " + FishSun;
+            allText.text = "모두 나누기 · 햇살 " + FishSun * n;
+            allButton.gameObject.SetActive(n > 1);
+            Anchor(oneButton.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(n > 1 ? -226f : 0f, 62f));
+            foreach (Friend f in friends) f.button.gameObject.SetActive(false);
+            say.text = HelloFish;
+        }
 
         private void ShowPicked()
         {
@@ -192,15 +220,16 @@ namespace MindGarden
         private void Share(bool all)
         {
             PlantData p = picked;
-            if (p == null) return;
-            int n = all ? Count(p) : 1;
-            if (!plants.Seeds.TrySpendItem(p.harvestItemId, n)) return;
-            int sun = p.ShareSunshine * n;
+            CatchInfo c = pickedFish;
+            if (p == null && c == null) return;
+            int n = !all ? 1 : p != null ? Count(p) : Count(c);
+            if (!plants.Seeds.TrySpendItem(p != null ? p.harvestItemId : CatchBook.ItemOf(c), n)) return;
+            int sun = (p != null ? p.ShareSunshine : FishSun) * n;
             Sunshine.Add(sun);
             ProgressStore.Save();
             Redraw();
-            string text = KoreanJosa.Fill("이웃에게 {name:을를} 나눴어요.", p.harvestItemName) + "\n고맙다며 햇살 " + sun + "을 줬어요.";
-            if (picked != null) Show(text);
+            string text = KoreanJosa.Fill("이웃에게 {name:을를} 나눴어요.", p != null ? p.harvestItemName : c.name) + "\n고맙다며 햇살 " + sun + "을 줬어요.";
+            if (picked != null || pickedFish != null) Show(text);
             else messages.Toast(text);
         }
 

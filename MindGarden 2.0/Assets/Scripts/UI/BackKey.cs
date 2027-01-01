@@ -55,6 +55,7 @@ namespace MindGarden
             if (decor.IsActive) { decor.Exit(); return; }
             if (home.Decorating) { home.Decor.Exit(); return; }
             if (VisitController.Active) { visit.AskLeave(); return; }
+            if (Fishing.On) { if (Fishing.Instance != null) Fishing.Instance.End(); return; }
             if (WalkRest.Resting) { if (WalkRest.Current != null) WalkRest.Current.Rise(); return; }
             if (MeadowController.Active) { walk.AskLeave(); return; }
             if (home.Inside) { home.AskLeave(); return; }

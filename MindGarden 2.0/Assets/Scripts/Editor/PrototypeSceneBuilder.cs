@@ -65,6 +65,7 @@ namespace MindGarden.EditorTools
         private const string AudioArt = "Assets/Audio/";
         private const string WalkArt = "Assets/Art/Walk/";
         private const string DreamArt = "Assets/Art/Dream/";
+        private const string CatchArt = DreamArt + "Catch/";
         private const string MongiWearArt = "Assets/Art/Characters/MongiWear/";
         private const string LetterArt = "Assets/Art/UI/Letter/";
         private const string PhotoArt = "Assets/Art/UI/Photo/";
@@ -125,6 +126,7 @@ namespace MindGarden.EditorTools
                 DreamArt + "MG_Party.png", DreamArt + "MG_Party_Table.fbx", DreamArt + "MG_Party_Three.fbx", DreamArt + "MG_Party_Birth.fbx", DreamArt + "MG_Party_Flame.fbx", DreamArt + "MG_Small_1.png", DreamArt + "MG_Small_15.png", DreamArt + "MG_Birth_Cake.png", DreamArt + "MG_Party_Draw.png",
                 DreamArt + "MG_Pier.png", DreamArt + "MG_Pier_0.fbx", DreamArt + "MG_Pier_1.fbx", DreamArt + "MG_Pier_Base.fbx", DreamArt + "MG_Pier_2.fbx", DreamArt + "MG_Pier_3.fbx", DreamArt + "MG_Pier_Boat.fbx", DreamArt + "MG_Dream_Pier.png", DreamArt + "MG_Dream_Pier_1.png", WalkArt + "MG_Walk_Mark_Pier.png", WalkArt + "MG_Walk_Mark_PierSign.png",
                 DreamArt + "MG_Sea.png", DreamArt + "MG_Sea_Sail.fbx", DreamArt + "MG_Sea_Umbrella.fbx", DreamArt + "MG_Sea_Gull.fbx", DreamArt + "MG_Sea_WingL.fbx", DreamArt + "MG_Sea_WingR.fbx", DreamArt + "MG_Sea_Dolphin.fbx", DreamArt + "MG_Sea_WhaleBack.fbx", DreamArt + "MG_Sea_WhaleTail.fbx", DreamArt + "MG_Sea_Island.fbx",
+                CatchArt + "MG_Catch.fbx", CatchArt + "MG_Catch.png", CatchArt + "MG_Catch_Rod.png", CatchArt + "MG_Catch_Book.png", CatchArt + "MG_Catch_Ruler.png", CatchArt + "MG_Catch_Wash_1.png", CatchArt + "Book/MG_Catch_mackerel.png", CatchArt + "Book/MG_Catch_lantern.png", AudioArt + "Sfx/sfx_fish_cast.wav", AudioArt + "Sfx/sfx_fish_splash_2.wav",
                 DreamArt + "MG_Green.png", DreamArt + "MG_Green_0.fbx", DreamArt + "MG_Green_Base.fbx", DreamArt + "MG_Green_1.fbx", DreamArt + "MG_Green_Frame.fbx", DreamArt + "MG_Green_2.fbx", DreamArt + "MG_Green_3.fbx", DreamArt + "MG_Green_Glass.fbx", DreamArt + "MG_Green_Plants.fbx", DreamArt + "MG_Dream_Green_1.png", PlantArt + "MG_Plants_Flowers_Mix.png", WalkArt + "MG_Walk_Mark_Green.png", WalkArt + "MG_Walk_Mark_GreenSign.png",
                 DreamArt + "MG_Tea.png", DreamArt + "MG_Tea_0.fbx", DreamArt + "MG_Tea_Base.fbx", DreamArt + "MG_Tea_1.fbx", DreamArt + "MG_Tea_2.fbx", DreamArt + "MG_Tea_3.fbx", DreamArt + "MG_Dish_1.png", DreamArt + "MG_Dish_14.png", DreamArt + "MG_Dream_Tea_1.png",
                 DreamArt + "MG_Pond.png", DreamArt + "MG_Pond_0.fbx", DreamArt + "MG_Pond_1.fbx", DreamArt + "MG_Pond_2.fbx", DreamArt + "MG_Pond_3.fbx", DreamArt + "MG_Pond_Old.fbx", DreamArt + "MG_Fish.png", DreamArt + "MG_Fish_Gold.fbx", DreamArt + "MG_Fish_Moon.fbx", DreamArt + "MG_Dream_Note.fbx", DreamArt + "MG_Dream_Book.png", DreamArt + "MG_Dream_Pond.png", DreamArt + "MG_Icon_Dream.png",
@@ -1757,6 +1759,55 @@ namespace MindGarden.EditorTools
             NoShadow(isle.gameObject);
             Set(trip, "island", isle);
 
+            // ---------- 낚시와 낚시 수첩 ----------
+            FishBookUI fishBook = new GameObject("FishBookUI").AddComponent<FishBookUI>();
+            SetKit(fishBook);
+            Set(fishBook, "notes", note);
+            Set(fishBook, "messages", picker);
+            Set(fishBook, "bookSprite", IconSprite(CatchArt + "MG_Catch_Book.png"));
+            Set(fishBook, "rulerSprite", IconSprite(CatchArt + "MG_Catch_Ruler.png"));
+            Set(fishBook, "pointerSprite", IconSprite(CatchArt + "MG_Catch_Pointer.png"));
+            Set(fishBook, "cardSprite", BorderSprite(WalkArt + "MG_Walk_Card.png", 34f));
+            Set(fishBook, "tapeSprite", IconSprite("Assets/Art/UI/Diary/MG_Tape_plain.png"));
+            Set(fishBook, "mongiSprite", IconSprite(WalkArt + "MG_Icon_Mongi.png"));
+            SetObjects(fishBook, "washes", new[] { 1, 2 }.Select(n => (Object)IconSprite(CatchArt + "MG_Catch_Wash_" + n + ".png")).ToArray());
+            SetObjects(fishBook, "pictures", CatchBook.All.Select(c => (Object)IconSprite(CatchArt + "Book/MG_Catch_" + c.id + ".png")).ToArray());
+            Set(dreamUi, "fishBook", fishBook);
+            Set(wishUi, "fishBook", fishBook);
+            Set(wishUi, "fishSprite", IconSprite(CatchArt + "Book/MG_Catch_seabream.png"));
+            Set(basket, "fishBook", fishBook);
+            FishingUI fishingUi = new GameObject("FishingUI").AddComponent<FishingUI>();
+            SetKit(fishingUi);
+            Set(fishingUi, "book", fishBook);
+
+            Material catchMat = PlantMat("MG_Catch", plantShader, BakedTexture(CatchArt + "MG_Catch.png"), groundLight, 0f);
+            catchMat.SetFloat("_GlowKind", 1f);      // 밤에 찌와 별빛·등불 물고기가 빛나요
+            catchMat.SetFloat("_Warm", 0.4f);
+            catchMat.SetFloat("_Receive", 0f);
+            EditorUtility.SetDirty(catchMat);
+            Material rodMat = PlantMat("MG_Catch_Rod", plantShader, BakedTexture(CatchArt + "MG_Catch_Rod.png"), groundLight, 0f);
+            rodMat.SetFloat("_Warm", 0.3f);
+            EditorUtility.SetDirty(rodMat);
+            Material thinMat = WalkMat("MG_Catch_Thin", "MindGarden/Catch");
+            EditorUtility.SetDirty(thinMat);
+            GameObject catchModels = Place(CatchArt + "MG_Catch.fbx", walkRoot.transform, "CatchModels", Vector3.zero, 0f, catchMat);
+            catchModels.SetActive(false);
+            foreach (CatchInfo c in CatchBook.All) if (catchModels.transform.Find(c.id) == null) Debug.LogWarning("[낚시] MG_Catch.fbx에 이 물고기가 없어요: " + c.id);
+            Fishing fishing = walkRoot.AddComponent<Fishing>();
+            Set(fishing, "rest", rest);
+            Set(fishing, "mover", mover);
+            Set(fishing, "rig", rig);
+            Set(fishing, "cam", cam);
+            Set(fishing, "animator", pAnim);
+            Set(fishing, "ui", fishingUi);
+            Set(fishing, "walkUi", walkUi);
+            Set(fishing, "plants", plants_);
+            Set(fishing, "fx", fx);
+            Set(fishing, "models", catchModels.transform);
+            Set(fishing, "thinMaterial", thinMat);
+            Set(fishing, "rodMaterial", rodMat);
+            Set(fishing, "dotMaterial", dotMat);
+
             // ---------- 몽이의 꿈: 작은 꿈, 초원 잔치, 생일 파티 ----------
             Sprite partyPaper = BorderSprite(WalkArt + "MG_Walk_Card.png", 34f), partyTape = IconSprite("Assets/Art/UI/Diary/MG_Tape_plain.png"), cakeDrawing = IconSprite(DreamArt + "MG_Birth_Cake.png");
             SmallDreamUI smallUi = new GameObject("SmallDreamUI").AddComponent<SmallDreamUI>();
@@ -2198,6 +2249,10 @@ namespace MindGarden.EditorTools
             Sfx(lib, SfxId.RareRise, 0.75f, 0f, "rare_rise");
             Sfx(lib, SfxId.RareOpen, 0.85f, 0f, "rare_open");
             Sfx(lib, SfxId.Wish, 0.6f, 0.02f, "wish");
+            Sfx(lib, SfxId.FishCast, 0.6f, 0.03f, "fish_cast");
+            Sfx(lib, SfxId.FishBite, 0.9f, 0.03f, "fish_bite");
+            Sfx(lib, SfxId.FishReel, 0.4f, 0.06f, "fish_reel_1", "fish_reel_2", "fish_reel_3");
+            Sfx(lib, SfxId.FishSplash, 0.6f, 0.06f, "fish_splash_1", "fish_splash_2");
             Sfx(lib, SfxId.StepSnow, 0.22f, 0.08f, "step_snow_1", "step_snow_2", "step_snow_3");
             Sfx(lib, SfxId.Card, 0.8f, 0.02f, "card");
             Sfx(lib, SfxId.Write, 0.7f, 0.05f, "write");

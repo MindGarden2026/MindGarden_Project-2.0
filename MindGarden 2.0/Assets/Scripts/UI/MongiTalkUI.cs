@@ -80,6 +80,7 @@ namespace MindGarden
             VisitController.Changed += OnVisit;
             WalkRest.Sat += OnSat;
             SeaTrip.Spoke += Say;
+            Fishing.Spoke += Say;
             WalkFinds.Picked += OnPicked;
             if (home != null && home.Decor != null) home.Decor.Finished += OnDecorated;
             if (gardenDecor != null) gardenDecor.Finished += OnGardenDecorated;
@@ -103,6 +104,7 @@ namespace MindGarden
             VisitController.Changed -= OnVisit;
             WalkRest.Sat -= OnSat;
             SeaTrip.Spoke -= Say;
+            Fishing.Spoke -= Say;
             WalkFinds.Picked -= OnPicked;
             if (home != null && home.Decor != null) home.Decor.Finished -= OnDecorated;
             if (gardenDecor != null) gardenDecor.Finished -= OnGardenDecorated;

@@ -25,7 +25,8 @@ namespace MindGarden
         [SerializeField] private RareSeedUI rare;
         [SerializeField] private DreamUI dreams;
         [SerializeField] private DreamStory dreamStory;
-        [SerializeField] private Sprite noteSprite;
+        [SerializeField] private Sprite noteSprite, fishSprite;
+        [SerializeField] private FishBookUI fishBook;
         [SerializeField] private Sprite bubbleSprite, mongiSprite, sunSprite;
         [SerializeField] private Sprite[] icons = new Sprite[0];
 
@@ -79,6 +80,7 @@ namespace MindGarden
         {
             BeginPage();
             if (MongiDreams.Waiting || MongiDreams.Found) DreamCard();
+            if (FishLog.Any) FishCard();
             foreach (WishSave w in wishes.Today)
             {
                 WishInfo i = WishBook.Find(w.id);
@@ -115,6 +117,16 @@ namespace MindGarden
                 Close();
                 if (MongiDreams.Found) dreams.Open(); else dreamStory.PlayFound();
             });
+        }
+
+        // 낚시 수첩: 바다에서 한 마리라도 만난 뒤부터 보여요
+        private void FishCard()
+        {
+            RectTransform c = Card(156f);
+            Pic(c, fishSprite, 112f, new Vector2(0f, 0.5f), new Vector2(48f, 3f));
+            Line(c, "낚시 수첩", 39, 22f, 58f, 196f, 300f, TextAnchor.MiddleLeft);
+            Line(c, "바다에서 만난 친구들", 31, 82f, 50f, 196f, 300f, TextAnchor.MiddleLeft).color = TextSoft;
+            Small(c, "펼쳐 보기", new Vector2(250f, 96f), new Vector2(1f, 0.5f), new Vector2(-28f, 3f), buttonSprite).onClick.AddListener(() => { Close(); fishBook.Open(); });
         }
 
         private void DoneCard(WishInfo i)

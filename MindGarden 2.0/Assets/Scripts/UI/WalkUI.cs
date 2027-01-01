@@ -60,6 +60,7 @@ namespace MindGarden
         [SerializeField] private WalkFinds finds;
         private GameObject pick, boatPhoto, sailOut;
         private Text riseText;
+        private GameObject fish;
         private RectTransform penDiary, penLetter;
         private RectTransform smallMarker, bigMarker;
         [Tooltip("온실 자리의 팻말과 다 지은 온실")]
@@ -136,8 +137,11 @@ namespace MindGarden
             bool deck = WalkRest.Current != null && WalkRest.Current.At == WalkRest.Place.Deck;
             bool boat = WalkRest.Current != null && WalkRest.Current.At == WalkRest.Place.Boat;
             Arrange(boat);
+            bool fishing = boat || (WalkRest.Current != null && WalkRest.Current.At == WalkRest.Place.Pier);
+            fish.SetActive(fishing);
+            fish.GetComponent<RectTransform>().anchoredPosition = new Vector2(boat ? -182f : 0f, 168f);
             ShowWaterButton(deck, false);
-            riseTime = deck || boat ? 5f : 0f;       // 데크의 [물속 보기]와 배의 [돌아가기]는 처음에 보여 줘요
+            riseTime = deck || fishing ? 5f : 0f;       // 데크의 [물속 보기], 선착장과 배의 [낚시하기]는 처음에 보여 줘요
             rise.alpha = 0f;
             rise.blocksRaycasts = false;
             if (PlayerPrefs.GetInt("walk_hint_write", 0) == 1) return;
@@ -168,15 +172,21 @@ namespace MindGarden
         }
 
         /// <summary>[일기 쓰기], [편지 쓰기], [일어나기]를 잠깐 보여 줘요. 누르지 않으면 다시 사라져요</summary>
-        public void ShowRise() { if (!SeaTrip.Busy) riseTime = 5f; }
+        public void ShowRise() { if (!SeaTrip.Busy && !Fishing.On) riseTime = 5f; }
+
+        /// <summary>단추를 바로 치워요 (낚시를 시작할 때)</summary>
+        public void HideRise()
+        {
+            riseTime = 0f;
+            rise.alpha = 0f;
+            rise.blocksRaycasts = false;
+        }
 
         // 쓰러 가면 단추를 바로 치워요
         private void Write(bool letter)
         {
             if (!WalkRest.Resting || TeaHouse.Busy || SeaTrip.Busy || DreamStory.Running) return;
-            riseTime = 0f;
-            rise.alpha = 0f;
-            rise.blocksRaycasts = false;
+            HideRise();
             if (letter) letters.OpenWrite(); else letters.OpenDiary();
         }
 
@@ -457,6 +467,15 @@ namespace MindGarden
             waterText = water.GetComponentInChildren<Text>();
             waterButton = water.gameObject;
             waterButton.SetActive(false);
+
+            Button rod = MakeButton("Fish", up.transform, "낚시하기", buttonSprite, null, new Vector2(480f, 140f));
+            RectTransform f = rod.GetComponent<RectTransform>();
+            f.anchorMin = f.anchorMax = new Vector2(0.5f, 1f);
+            f.pivot = new Vector2(0.5f, 0f);
+            f.anchoredPosition = new Vector2(0f, 168f);
+            rod.onClick.AddListener(() => { if (Fishing.Instance != null) Fishing.Instance.Begin(); });
+            fish = rod.gameObject;
+            fish.SetActive(false);
 
             // 조이스틱: 왼쪽 아래의 넓은 자리 어디를 눌러도 돼요
             RectTransform area = NewRect("Stick", Safe);

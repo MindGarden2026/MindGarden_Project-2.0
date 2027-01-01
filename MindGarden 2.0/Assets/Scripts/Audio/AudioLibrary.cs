@@ -60,6 +60,10 @@ namespace MindGarden
         RareRise,   // 특별한 씨앗의 빛이 떠오를 때
         RareOpen,   // 특별한 씨앗이 나타날 때
         Wish,       // 몽이의 부탁을 다 들어줬을 때
+        FishCast,   // 낚시: 찌를 드리울 때
+        FishBite,   // 낚시: 찌가 쏙 들어갈 때
+        FishReel,   // 낚시: 줄을 감을 때
+        FishSplash, // 낚시: 물이 튈 때
     }
 
     [Serializable]

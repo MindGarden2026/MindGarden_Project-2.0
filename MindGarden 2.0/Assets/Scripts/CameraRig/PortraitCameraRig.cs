@@ -259,12 +259,14 @@ namespace MindGarden
         // ---------- 앉아서 쉬기 ----------
 
         private bool resting, restTurn;
-        private float restYaw, restZoom, restBlend;
+        private float restYaw, restZoom, restBlend, restTilt;
         private Vector3 restShift;
 
         /// <summary>앉아서 쉬는 동안: 천천히 물러나며 yaw 쪽 풍경을 보여 줘요. 직접 둘러보면 그대로 둬요</summary>
-        public void BeginRest(float yaw, float distance)
+        /// <param name="tilt">아래로 내려다보는 정도 (도)</param>
+        public void BeginRest(float yaw, float distance, float tilt = 0f)
         {
+            restTilt = tilt;
             resting = restTurn = true;
             turnRate = 0f;
             restYaw = yaw;
@@ -327,7 +329,7 @@ namespace MindGarden
                 {
                     float s = 1f - Mathf.Exp(-1.1f * dt);
                     walkYaw += Mathf.DeltaAngle(walkYaw, restYaw) * s;
-                    walkTilt = Mathf.Lerp(walkTilt, 0f, s);
+                    walkTilt = Mathf.Lerp(walkTilt, restTilt, s);
                 }
             }
             else if (Accessibility.WalkTurn < 2) TurnGently(moved, dt);

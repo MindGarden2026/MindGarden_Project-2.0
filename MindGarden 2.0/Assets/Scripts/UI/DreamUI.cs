@@ -24,6 +24,7 @@ namespace MindGarden
         [SerializeField] private Sprite[] pondStages = new Sprite[0], teaStages = new Sprite[0], greenStages = new Sprite[0], pierStages = new Sprite[0];
 
         [SerializeField] private SmallDreamUI small;
+        [SerializeField] private FishBookUI fishBook;
         [SerializeField] private Sprite mongiSprite, cakeSprite, tapeSprite;
 
         private const float Height = 1800f, Width = 1012f, Side = 92f;
@@ -256,6 +257,7 @@ namespace MindGarden
 
             Words(dream.done, 36, 980f, 120f, TextDark, TextAnchor.MiddleCenter);
             Push("그날 이야기 읽기", new Vector2(460f, 124f), new Vector2(0.5f, 1f), new Vector2(0f, -1150f), buttonSprite, 40).onClick.AddListener(() => Read(dream.storyTitle, dream.story, null));
+            if (dream.id == DreamBook.Pier && FishLog.Any) Push("낚시 수첩 보기", new Vector2(460f, 124f), new Vector2(0.5f, 1f), new Vector2(0f, -1296f), disabledSprite, 40).onClick.AddListener(() => { Close(); fishBook.Open(); });
         }
 
         // 이 기기에 남은 기념사진을 붙여요. 없으면 false

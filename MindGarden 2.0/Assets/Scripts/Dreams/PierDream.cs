@@ -186,7 +186,7 @@ namespace MindGarden
                 story.End();
                 building = false;
                 yield return curtain.Fade(0f, 0.4f);
-                ui.Say("작은 선착장이 생겼어요.\n배를 누르면 먼 바다로 나갈 수 있어요.");
+                ui.Say("배를 누르면 먼 바다로 나가고,\n끝에 앉으면 낚시를 할 수 있어요.");
                 yield break;
             }
             mongi.PhotoSpot = null;

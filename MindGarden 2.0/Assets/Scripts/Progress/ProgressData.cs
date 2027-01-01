@@ -96,6 +96,18 @@ namespace MindGarden
         public string day;      // 이룬 날 (yyyy-MM-dd). 수첩을 찾기 전부터 해 온 일이면 비어 있어요
     }
 
+    /// <summary>바다에서 만난 친구 한 가지 (낚시 수첩). 내가 적은 한 줄과 사진은 휴대폰에만 있어서 여기 없어요</summary>
+    [Serializable]
+    public class CatchSave
+    {
+        public string id;       // CatchBook.All의 id
+        public string day;      // 처음 만난 날 (yyyy-MM-dd)
+        public string scene;    // 그날의 모습 ("가을 저녁")
+        public bool sea;        // 먼 바다에서 만났는지 (아니면 선착장)
+        public float size;      // 가장 큰 크기 (cm)
+        public bool glow;       // 노을빛 친구도 만났는지
+    }
+
     /// <summary>저장 파일 하나에 들어가는 전체 진행 상황</summary>
     [Serializable]
     public class ProgressData
@@ -149,6 +161,7 @@ namespace MindGarden
         public List<MixSave> metMix = new List<MixSave>();    // 도감: 온실에서 만난 꽃
         public List<SmallSave> smallDreams = new List<SmallSave>();    // 이뤄진 작은 꿈. 일기와 이어진 꿈은 휴대폰에만 적어서 여기 없어요 (SmallDreams)
         public bool smallSeeded;                              // 수첩을 찾기 전부터 해 온 일을 작은 꿈에 옮겼는지
+        public List<CatchSave> catches = new List<CatchSave>();       // 낚시 수첩: 바다에서 만난 친구
         public string partyDay;                               // 초원 잔치를 한 날 (yyyy-MM-dd)
     }
 }

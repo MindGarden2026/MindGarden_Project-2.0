@@ -161,7 +161,7 @@ namespace MindGarden
         /// <summary>앉을 자리를 눌렀으면 true. 앉아 있을 때는 어디를 눌러도 [일어나기]를 보여 줘요.</summary>
         public bool OnTap(Ray ray, float far = float.MaxValue)
         {
-            if (Resting) { ui.ShowRise(); return true; }
+            if (Resting) { if (!Fishing.On) ui.ShowRise(); return true; }
             foreach (Seat s in Mine)
             {
                 float d;
@@ -247,6 +247,7 @@ namespace MindGarden
 
         private void Finish()
         {
+            if (Fishing.On && Fishing.Instance != null) Fishing.Instance.End();
             on = Resting = false;
             Current = null;
             blend = goal = 0f;

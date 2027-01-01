@@ -9,6 +9,8 @@
 //  3) 산책 시점: 걷는 쪽으로 화면이 저절로 도는 정도. (고정 / 천천히 / 빠르게)
 //     고정이면 저절로 돌지 않고, 화면을 밀어서만 둘러봐요. 어지러운 분을 위한 거예요.
 //
+//  4) 편한 낚시: 줄을 꾹 눌러 감지 않아도, 찌가 들어갈 때 톡 한 번이면 만나요.
+//
 //  ※ 정보를 가리지 않아요. 켜고 꺼도 아무 불이익이 없어요.
 // =============================================================
 using System;
@@ -21,6 +23,7 @@ namespace MindGarden
         private const string SizeKey = "a11y_ui_size";
         private const string MotionKey = "a11y_reduce_motion";
         private const string TurnKey = "a11y_walk_turn";
+        private const string FishKey = "a11y_easy_fishing";
 
         /// <summary>화면 크기 단계별 배율 (보통, 크게, 아주 크게)</summary>
         public static readonly float[] SizeFactors = { 1f, 1.15f, 1.3f };
@@ -57,6 +60,17 @@ namespace MindGarden
         }
 
         public static float SizeFactor { get { return SizeFactors[SizeLevel]; } }
+
+        /// <summary>편한 낚시: 누르고 있지 않아도 톡 한 번으로 만나요</summary>
+        public static bool EasyFishing
+        {
+            get { return PlayerPrefs.GetInt(FishKey, 0) == 1; }
+            set
+            {
+                PlayerPrefs.SetInt(FishKey, value ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+        }
 
         public static bool ReduceMotion
         {

@@ -112,7 +112,7 @@ namespace MindGarden
                     new DreamStep { name = "마루 깔기", now = "말뚝이 튼튼해요. 다음은 마루 깔기예요.", sun = 130, flower = 10, after = "\"바다 위를 걸을 수 있어요!\n저기서는 배도 만들고 있어요.\"" },
                     new DreamStep { name = "작은 선착장", now = "마루까지 깔았어요. 이제 배를 띄울 차례예요.", sun = 160, flower = 10, crop = 10 },
                 },
-                done = "배를 누르면 먼 바다로 나가요.\n끝까지 걸어가면 걸터앉아 쉴 수도 있어요.",
+                done = "배를 누르면 먼 바다로 나가요.\n끝에 걸터앉으면 낚시도 할 수 있어요.",
                 storyTitle = "바다가 가까워진 날",
                 story = new[]
                 {

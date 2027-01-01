@@ -163,6 +163,45 @@ namespace MindGarden
             GreenHouse.Instance.Preview(s);
         }
 
+        private const string Catch = Root + "낚시 (선착장이나 배에 앉은 뒤)/";
+        [MenuItem(Catch + "바로 오게 하기 (켜고 끄기)", false, 1)]
+        private static void Hurry()
+        {
+            if (!Application.isPlaying) { Ready(null); return; }
+            Fishing.Hurry = !Fishing.Hurry;
+            Debug.Log(Fishing.Hurry ? "[낚시] 이제 금방금방 와요." : "[낚시] 평소처럼 기다려요.");
+        }
+
+        [MenuItem(Catch + "마흔 가지를 차례로 만나기 (켜고 끄기)", false, 2)]
+        private static void Parade()
+        {
+            if (!Application.isPlaying) { Ready(null); return; }
+            Fishing.Parade = Fishing.Parade < 0 ? 0 : -1;
+            Fishing.Hurry = Fishing.Parade >= 0;
+            Debug.Log(Fishing.Parade >= 0 ? "[낚시] 고등어부터 차례로 와요." : "[낚시] 평소처럼 와요.");
+        }
+
+        [MenuItem(Catch + "다음은 별빛 물고기", false, 10)] private static void Star() { Next("starlight"); }
+        [MenuItem(Catch + "다음은 무지개 물고기", false, 11)] private static void Rainbow() { Next("rainbow"); }
+        [MenuItem(Catch + "다음은 구름 물고기", false, 12)] private static void Cloud() { Next("cloud"); }
+        [MenuItem(Catch + "다음은 등불 물고기", false, 13)] private static void Lantern() { Next("lantern"); }
+
+        private static void Next(string id)
+        {
+            if (!Application.isPlaying) { Ready(null); return; }
+            Fishing.NextId = id;
+            Debug.Log("[낚시] 다음에 " + CatchBook.Find(id).name + "가 와요.");
+        }
+
+        [MenuItem(Catch + "낚시 수첩 처음부터 (기록을 지워요)", false, 40)]
+        private static void ForgetFish()
+        {
+            if (!Application.isPlaying) { Ready(null); return; }
+            if (!EditorUtility.DisplayDialog("낚시 수첩", "만난 친구와 적어 둔 한 줄, 사진을 모두 지워요.", "지우기", "취소")) return;
+            FishLog.Clear();
+            PlayerPrefs.DeleteKey("fish_hint_seen");
+        }
+
         private const string Sea = Root + "먼 바다 (초원에 나간 뒤)/";
         [MenuItem(Sea + "배 타고 나가기 (선착장이 없어도)", false, 1)]
         private static void Sail()
