@@ -108,7 +108,7 @@ namespace MindGarden
             forest = Mathf.MoveTowards(forest, GardenWeather.Id == EnvironmentId.FireflyForest || PondDream.Near ? 1f : 0f, dt * 0.5f);
 
             int n = 0;
-            if (!hidden && !inside)
+            if (!hidden && !inside && !SeaTrip.Out)
             {
                 float calm = Accessibility.ReduceMotion ? 0.4f : 1f;
                 if (dark > 0.01f)

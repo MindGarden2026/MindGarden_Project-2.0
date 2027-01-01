@@ -79,6 +79,7 @@ namespace MindGarden
             MeadowController.Changed += OnWalk;
             VisitController.Changed += OnVisit;
             WalkRest.Sat += OnSat;
+            SeaTrip.Spoke += Say;
             WalkFinds.Picked += OnPicked;
             if (home != null && home.Decor != null) home.Decor.Finished += OnDecorated;
             if (gardenDecor != null) gardenDecor.Finished += OnGardenDecorated;
@@ -101,6 +102,7 @@ namespace MindGarden
             MeadowController.Changed -= OnWalk;
             VisitController.Changed -= OnVisit;
             WalkRest.Sat -= OnSat;
+            SeaTrip.Spoke -= Say;
             WalkFinds.Picked -= OnPicked;
             if (home != null && home.Decor != null) home.Decor.Finished -= OnDecorated;
             if (gardenDecor != null) gardenDecor.Finished -= OnGardenDecorated;
@@ -323,9 +325,10 @@ namespace MindGarden
             AddWeather(hour);
             if (MeadowController.Active)
             {
+                if (SeaTrip.Out) Add("boat", CharacterDialogue.IdleBoat, 60);
                 if (WalkRest.Resting) Add("rest", CharacterDialogue.IdleRest, 24);
                 else Add("walk", CharacterDialogue.IdleWalk, 7);
-                if (MeadowController.Instance.Nav.ToSea(player.position) < 13f) Add("sea", CharacterDialogue.IdleSea, 24);
+                if (!SeaTrip.Out && MeadowController.Instance.Nav.ToSea(player.position) < 13f) Add("sea", CharacterDialogue.IdleSea, 24);
             }
             else if (VisitController.Active) Add("visit", CharacterDialogue.IdleVisit, 14);
             else if (home != null && home.Inside) Add("room", CharacterDialogue.IdleRoom, 5);

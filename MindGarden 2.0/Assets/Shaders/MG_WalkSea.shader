@@ -37,6 +37,7 @@ Shader "MindGarden/WalkSea"
                 half _Ripple;
             CBUFFER_END
             float _MG_WindStrength;
+            float4 _MG_SeaFlow;      // 배를 타고 가는 동안 물결이 뒤로 흘러간 거리
 
             struct Attributes { float3 positionOS : POSITION; float2 uv : TEXCOORD0; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float2 shore : TEXCOORD1; };
@@ -59,7 +60,7 @@ Shader "MindGarden/WalkSea"
             half4 frag(Varyings i) : SV_Target
             {
                 float t = _Time.y, q = i.shore.x, along = i.shore.y;
-                float2 p = i.positionWS.xz;
+                float2 p = i.positionWS.xz + _MG_SeaFlow.xy;
                 float3 toEye = _WorldSpaceCameraPos - i.positionWS;
                 float dist = length(toEye);
 
@@ -115,6 +116,15 @@ Shader "MindGarden/WalkSea"
                     float side = abs(atan2(dir.x, dir.y) + 0.283);        // 달이 뜬 방향
                     float glint = sin(p.x * 2.3 + t * 1.3) * sin(p.y * 1.1 - t * 0.9 + sin(p.x * 0.7) * 2.0);
                     c += half3(0.62, 0.68, 0.74) * _MG_MoonLight * exp(-side * side * 160.0) * (0.16 + 0.55 * smoothstep(0.25, 0.9, glint)) * smoothstep(4.0, 30.0, dist);
+                }
+
+                // 노을에는 지는 해 아래로 금빛 길이 나요
+                if (_MG_SunSet > 0.01)
+                {
+                    float2 to = -toEye.xz / max(length(toEye.xz), 0.01);
+                    float off = atan2(to.x, to.y) - 1.0647;
+                    float gold = sin(p.x * 2.1 + t * 1.1) * sin(p.y * 1.3 - t * 0.8 + sin(p.x * 0.8) * 2.0);
+                    c += half3(1.0, 0.62, 0.28) * _MG_SunSet * exp(-off * off * 90.0) * (0.14 + 0.62 * smoothstep(0.15, 0.85, gold)) * smoothstep(3.0, 26.0, dist);
                 }
 
                 half3 white = MGDay(half3(0.95, 0.98, 0.98), half3(0.9, 0.9, 0.9), lamps);

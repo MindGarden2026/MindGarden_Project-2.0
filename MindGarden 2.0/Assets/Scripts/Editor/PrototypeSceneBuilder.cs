@@ -124,6 +124,7 @@ namespace MindGarden.EditorTools
                 LetterArt + "MG_Letter_Env_1.png", LetterArt + "MG_Letter_Env_4.png",
                 DreamArt + "MG_Party.png", DreamArt + "MG_Party_Table.fbx", DreamArt + "MG_Party_Three.fbx", DreamArt + "MG_Party_Birth.fbx", DreamArt + "MG_Party_Flame.fbx", DreamArt + "MG_Small_1.png", DreamArt + "MG_Small_15.png", DreamArt + "MG_Birth_Cake.png", DreamArt + "MG_Party_Draw.png",
                 DreamArt + "MG_Pier.png", DreamArt + "MG_Pier_0.fbx", DreamArt + "MG_Pier_1.fbx", DreamArt + "MG_Pier_Base.fbx", DreamArt + "MG_Pier_2.fbx", DreamArt + "MG_Pier_3.fbx", DreamArt + "MG_Pier_Boat.fbx", DreamArt + "MG_Dream_Pier.png", DreamArt + "MG_Dream_Pier_1.png", WalkArt + "MG_Walk_Mark_Pier.png", WalkArt + "MG_Walk_Mark_PierSign.png",
+                DreamArt + "MG_Sea.png", DreamArt + "MG_Sea_Sail.fbx", DreamArt + "MG_Sea_Umbrella.fbx", DreamArt + "MG_Sea_Gull.fbx", DreamArt + "MG_Sea_WingL.fbx", DreamArt + "MG_Sea_WingR.fbx", DreamArt + "MG_Sea_Dolphin.fbx", DreamArt + "MG_Sea_WhaleBack.fbx", DreamArt + "MG_Sea_WhaleTail.fbx", DreamArt + "MG_Sea_Island.fbx",
                 DreamArt + "MG_Green.png", DreamArt + "MG_Green_0.fbx", DreamArt + "MG_Green_Base.fbx", DreamArt + "MG_Green_1.fbx", DreamArt + "MG_Green_Frame.fbx", DreamArt + "MG_Green_2.fbx", DreamArt + "MG_Green_3.fbx", DreamArt + "MG_Green_Glass.fbx", DreamArt + "MG_Green_Plants.fbx", DreamArt + "MG_Dream_Green_1.png", PlantArt + "MG_Plants_Flowers_Mix.png", WalkArt + "MG_Walk_Mark_Green.png", WalkArt + "MG_Walk_Mark_GreenSign.png",
                 DreamArt + "MG_Tea.png", DreamArt + "MG_Tea_0.fbx", DreamArt + "MG_Tea_Base.fbx", DreamArt + "MG_Tea_1.fbx", DreamArt + "MG_Tea_2.fbx", DreamArt + "MG_Tea_3.fbx", DreamArt + "MG_Dish_1.png", DreamArt + "MG_Dish_14.png", DreamArt + "MG_Dream_Tea_1.png",
                 DreamArt + "MG_Pond.png", DreamArt + "MG_Pond_0.fbx", DreamArt + "MG_Pond_1.fbx", DreamArt + "MG_Pond_2.fbx", DreamArt + "MG_Pond_3.fbx", DreamArt + "MG_Pond_Old.fbx", DreamArt + "MG_Fish.png", DreamArt + "MG_Fish_Gold.fbx", DreamArt + "MG_Fish_Moon.fbx", DreamArt + "MG_Dream_Note.fbx", DreamArt + "MG_Dream_Book.png", DreamArt + "MG_Dream_Pond.png", DreamArt + "MG_Icon_Dream.png",
@@ -1711,10 +1712,50 @@ namespace MindGarden.EditorTools
             GameObject pierBoat = new GameObject("PierBoat");       // 물결에 흔들리는 축
             pierBoat.transform.SetParent(walkRoot.transform, false);
             pierBoat.transform.localPosition = PierDream.At(1.62f, -0.17f, 3.05f);
-            Place(DreamArt + "MG_Pier_Boat.fbx", pierBoat.transform, "Boat", Vector3.zero, HomeYaw, pierMat);
+            Material tripMat = PlantMat("MG_Sea", plantShader, BakedTexture(DreamArt + "MG_Sea.png"), groundLight, 0f);      // 배와 바다 친구들
+            tripMat.SetFloat("_GlowKind", 1f);      // 밤에 뱃머리 등이 켜져요
+            tripMat.SetFloat("_SnowTake", 0.5f);
+            tripMat.SetFloat("_Warm", 0.3f);
+            tripMat.SetFloat("_Receive", 0.8f);
+            EditorUtility.SetDirty(tripMat);
+            Place(DreamArt + "MG_Pier_Boat.fbx", pierBoat.transform, "Boat", Vector3.zero, HomeYaw, tripMat);
             SetObjects(pierDream, "parts", pierParts.Cast<Object>().ToArray());
             Set(pierDream, "boat", pierBoat.transform);
             Set(walk, "pier", pierDream);
+
+            // ---------- 배 타고 먼 바다로 ----------
+            SeaTrip trip = walkRoot.AddComponent<SeaTrip>();
+            Set(trip, "rest", rest);
+            Set(trip, "nav", walkRoot.GetComponent<MeadowNav>());
+            Set(trip, "curtain", homeUi);
+            Set(trip, "confirm", confirm);
+            Set(trip, "mover", mover);
+            Set(trip, "mongi", follower);
+            Set(trip, "rig", rig);
+            Set(trip, "cam", cam);
+            Set(trip, "boat", pierBoat.transform);
+            Set(trip, "sail", SeaHold(tripMat, "SailTurn", pierBoat.transform, new Vector3(0f, 0f, 0.22f), "Sail"));
+            Set(trip, "umbrella", SeaHold(tripMat, "UmbrellaHold", pierBoat.transform, new Vector3(0.01f, 0.41f, -0.86f), "Umbrella"));
+            Material boatWakeMat = WalkMat("MG_BoatWake", "MindGarden/BoatWake");
+            EditorUtility.SetDirty(boatWakeMat);
+            Set(trip, "wakeMaterial", boatWakeMat);
+            Set(trip, "dotMaterial", dotMat);
+            SetObjects(trip, "gulls", Enumerable.Range(0, 3).Select(n =>
+            {
+                Transform gull = SeaHold(tripMat, "Gull_" + n, walkRoot.transform, Vector3.zero, "Gull");
+                SeaHold(tripMat, "WingL", gull, new Vector3(-0.05f, 0.03f, 0.02f), "WingL");
+                SeaHold(tripMat, "WingR", gull, new Vector3(0.05f, 0.03f, 0.02f), "WingR");
+                foreach (Renderer feather in gull.GetComponentsInChildren<Renderer>()) feather.shadowCastingMode = ShadowCastingMode.Off;
+                return (Object)gull;
+            }).ToArray());
+            SetObjects(trip, "dolphins", new Object[] { SeaHold(tripMat, "Dolphin_0", walkRoot.transform, Vector3.zero, "Dolphin"), SeaHold(tripMat, "Dolphin_1", walkRoot.transform, Vector3.zero, "Dolphin") });
+            Transform whaleB = SeaHold(tripMat, "WhaleBack", walkRoot.transform, Vector3.zero, "WhaleBack"), whaleT = SeaHold(tripMat, "WhaleTail", walkRoot.transform, Vector3.zero, "WhaleTail");
+            whaleB.localScale = whaleT.localScale = Vector3.one * 1.25f;
+            Set(trip, "whaleBack", whaleB);
+            Set(trip, "whaleTail", whaleT);
+            Transform isle = SeaHold(tripMat, "SeaIsland", walkRoot.transform, Vector3.zero, "Island");
+            NoShadow(isle.gameObject);
+            Set(trip, "island", isle);
 
             // ---------- 몽이의 꿈: 작은 꿈, 초원 잔치, 생일 파티 ----------
             Sprite partyPaper = BorderSprite(WalkArt + "MG_Walk_Card.png", 34f), partyTape = IconSprite("Assets/Art/UI/Diary/MG_Tape_plain.png"), cakeDrawing = IconSprite(DreamArt + "MG_Birth_Cake.png");
@@ -2005,6 +2046,16 @@ namespace MindGarden.EditorTools
                 if (clear) return angle;
             }
             return -52f;
+        }
+
+        // 먼 바다 모델을 움직일 축에 매달아요
+        private static Transform SeaHold(Material mat, string name, Transform parent, Vector3 pos, string model)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+            Place(DreamArt + "MG_Sea_" + model + ".fbx", go.transform, model, Vector3.zero, HomeYaw, mat);
+            return go.transform;
         }
 
         private static Material WalkMat(string name, string shader)

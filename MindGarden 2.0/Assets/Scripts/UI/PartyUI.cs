@@ -50,7 +50,7 @@ namespace MindGarden
             get
             {
                 if (TutorialState.Running || TutorialState.Due || DreamStory.Running || AnyWindowOpen || TitleUI.Showing || LoadingScreen.Covering) return false;
-                if (TeaHouse.Busy || GreenHouse.Busy || MeadowParty.Busy || MeadowParty.On || WalkRest.Resting || VisitController.Active) return false;
+                if (TeaHouse.Busy || GreenHouse.Busy || SeaTrip.Busy || MeadowParty.Busy || MeadowParty.On || WalkRest.Resting || VisitController.Active) return false;
                 if (MeadowController.Active) return !walk.IsMoving;
                 return !home.Inside && !home.IsMoving && !walk.IsMoving;
             }

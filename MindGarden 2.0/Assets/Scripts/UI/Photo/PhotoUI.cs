@@ -68,25 +68,30 @@ namespace MindGarden
 
         protected override int SortingOrder { get { return 28; } }
 
-        private string Where { get { return VisitController.Active ? "친구 정원에서" : MeadowController.Active ? "산책길에서" : home.Inside ? "우리 집에서" : "몽이네 정원에서"; } }
+        private bool afloat;        // 배 위에서 찍는 중. 앉은 채로 찍어서 자세는 고르지 않아요
+
+        private string Where { get { return afloat ? "먼 바다에서" : VisitController.Active ? "친구 정원에서" : MeadowController.Active ? "산책길에서" : home.Inside ? "우리 집에서" : "몽이네 정원에서"; } }
 
         // ---------- 열고 닫기 ----------
 
         public void Open()
         {
             MeadowController walk = MeadowController.Instance;
-            if (open || mover.Busy || home.IsMoving || WalkRest.Resting || TutorialState.Running || visit.IsMoving || (walk != null && walk.IsMoving)) return;
+            if (open || mover.Busy || home.IsMoving || (WalkRest.Resting && !SeaTrip.Out) || SeaTrip.Busy || TutorialState.Running || visit.IsMoving || (walk != null && walk.IsMoving)) return;
             open = true;
             busy = false;
+            afloat = SeaTrip.Out;
             mover.InputLocked = true;
             ShowOthers(false);
 
             startYaw = yaw = cam.transform.eulerAngles.y;       // 보던 쪽을 배경으로 하고, 캐릭터가 카메라를 돌아봐요
             pitch = home.Inside ? 16f : 12f;
-            distance = VisitController.Active ? 2.9f : 2.4f;
+            distance = afloat ? 5f : VisitController.Active ? 2.9f : 2.4f;
             pinch = -1f;
-            side = PickSide();
-            pose.Begin(yaw + 180f);
+            side = afloat ? 1f : PickSide();
+            if (!afloat) pose.Begin(yaw + 180f);
+            foreach (Image b in poseBacks) b.gameObject.SetActive(!afloat);
+            mongiBack.gameObject.SetActive(!afloat);
             withMongi = PlayerPrefs.GetInt(MongiKey, 1) == 1;
             frame = Mathf.Clamp(PlayerPrefs.GetInt(FrameKey, 0), 0, 3);
             look = LookPoint();
@@ -216,6 +221,7 @@ namespace MindGarden
 
         private Vector3 LookPoint()
         {
+            if (afloat && SeaTrip.Instance != null) return SeaTrip.Instance.Middle + Vector3.up * 0.95f;
             Vector3 p = mover.transform.position + Vector3.up * Mathf.Lerp(0.44f, 0.31f, pose.Sitting);
             if (guest != null) p += Quaternion.Euler(0f, startYaw, 0f) * new Vector3((withMongi ? 0.04f : -0.25f) * side, 0f, 0f);
             else if (withMongi && !VisitController.Active) p += Quaternion.Euler(0f, startYaw, 0f) * new Vector3(0.28f * side, 0f, 0f);
@@ -248,7 +254,7 @@ namespace MindGarden
             if (home.Inside) yaw = Mathf.Clamp(yaw, startYaw - RoomTurn, startYaw + RoomTurn);      // 벽 뒤로 넘어가지 않게
         }
 
-        private void Zoom(float ratio) { if (!busy) distance = Mathf.Clamp(distance * ratio, MinDistance, MaxDistance); }
+        private void Zoom(float ratio) { if (!busy) distance = Mathf.Clamp(distance * ratio, afloat ? 2.4f : MinDistance, afloat ? 9f : MaxDistance); }
 
         private void Pinch()
         {
@@ -280,7 +286,7 @@ namespace MindGarden
             base.Update();
             if (!open) return;
             if (shooting.activeSelf && !busy) Pinch();
-            pose.MongiSpot = withMongi ? SpotOn(side) : (Vector3?)null;
+            if (!afloat) pose.MongiSpot = withMongi ? SpotOn(side) : (Vector3?)null;
             if (VisitController.Active)
             {
                 WalkMap nav = WalkMap.Current;

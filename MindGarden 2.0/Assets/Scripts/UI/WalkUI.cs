@@ -58,7 +58,9 @@ namespace MindGarden
         private float riseTime;
         [SerializeField] private WalkRest rest;
         [SerializeField] private WalkFinds finds;
-        private GameObject pick;
+        private GameObject pick, boatPhoto, sailOut;
+        private Text riseText;
+        private RectTransform penDiary, penLetter;
         private RectTransform smallMarker, bigMarker;
         [Tooltip("온실 자리의 팻말과 다 지은 온실")]
         [SerializeField] private Sprite greenSignSprite, greenHouseSprite;
@@ -95,6 +97,7 @@ namespace MindGarden
             if (shoot != null) shoot.SetActive(show);
             if (sit != null && !show) sit.SetActive(false);
             if (pick != null && !show) pick.SetActive(false);
+            if (sailOut != null && !show) sailOut.SetActive(false);
             if (rise != null) rise.gameObject.SetActive(WalkRest.Resting);
             MarkDreams();
             if (mapWindow != null && !MeadowController.Active) mapWindow.root.SetActive(false);
@@ -115,6 +118,14 @@ namespace MindGarden
             if (pick.activeSelf != near) pick.SetActive(near);
         }
 
+        /// <summary>선착장의 배 가까이에 있으면 [배 타기]를 보여 줘요</summary>
+        public void ShowSail(bool near)
+        {
+            if (sailOut == null) return;
+            near = near && !pick.activeSelf && !sit.activeSelf;
+            if (sailOut.activeSelf != near) sailOut.SetActive(near);
+        }
+
         /// <summary>앉거나 일어났을 때</summary>
         public void OnRest(bool on)
         {
@@ -123,8 +134,10 @@ namespace MindGarden
             if (!MeadowController.Active) ShowOthersIf(u => !on || u is MongiTalkUI || u == messages || u is LetterUI || u is DiaryWriteUI || u is DiaryEditUI || u is NoteUI || u is ConfirmUI || u is HelpUI);
             if (!on) return;
             bool deck = WalkRest.Current != null && WalkRest.Current.At == WalkRest.Place.Deck;
+            bool boat = WalkRest.Current != null && WalkRest.Current.At == WalkRest.Place.Boat;
+            Arrange(boat);
             ShowWaterButton(deck, false);
-            riseTime = deck ? 5f : 0f;       // 데크에서는 [물속 보기]가 있다는 걸 처음에 보여 줘요
+            riseTime = deck || boat ? 5f : 0f;       // 데크의 [물속 보기]와 배의 [돌아가기]는 처음에 보여 줘요
             rise.alpha = 0f;
             rise.blocksRaycasts = false;
             if (PlayerPrefs.GetInt("walk_hint_write", 0) == 1) return;
@@ -133,6 +146,18 @@ namespace MindGarden
         }
 
         public void Say(string text) { messages.Toast(text); }
+
+        // 배에서는 [일기 쓰기] [편지 쓰기] / [사진 찍기] [돌아가기]로 놓아요
+        private void Arrange(bool boat)
+        {
+            RectTransform r = rise.GetComponent<RectTransform>();
+            r.sizeDelta = new Vector2(boat ? 344f : 340f, 132f);
+            r.anchoredPosition = new Vector2(boat ? 182f : 0f, 90f);
+            riseText.text = boat ? "돌아가기" : "일어나기";
+            penDiary.anchoredPosition = new Vector2(boat ? -364f : -182f, 20f);
+            penLetter.anchoredPosition = new Vector2(boat ? 0f : 182f, 20f);
+            boatPhoto.SetActive(boat);
+        }
 
         /// <summary>연못 데크에 앉았을 때의 [물속 보기]</summary>
         public void ShowWaterButton(bool on, bool looking)
@@ -143,12 +168,12 @@ namespace MindGarden
         }
 
         /// <summary>[일기 쓰기], [편지 쓰기], [일어나기]를 잠깐 보여 줘요. 누르지 않으면 다시 사라져요</summary>
-        public void ShowRise() { riseTime = 5f; }
+        public void ShowRise() { if (!SeaTrip.Busy) riseTime = 5f; }
 
         // 쓰러 가면 단추를 바로 치워요
         private void Write(bool letter)
         {
-            if (!WalkRest.Resting || TeaHouse.Busy || DreamStory.Running) return;
+            if (!WalkRest.Resting || TeaHouse.Busy || SeaTrip.Busy || DreamStory.Running) return;
             riseTime = 0f;
             rise.alpha = 0f;
             rise.blocksRaycasts = false;
@@ -393,9 +418,16 @@ namespace MindGarden
             pick = take.gameObject;
             pick.SetActive(false);
 
+            Button ship = MakeButton("Sail", Safe, "배 타기", buttonSprite, null, new Vector2(340f, 132f));
+            Anchor(ship.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 212f));
+            ship.onClick.AddListener(() => { if (SeaTrip.Instance != null) SeaTrip.Instance.Ask(); });
+            sailOut = ship.gameObject;
+            sailOut.SetActive(false);
+
             Button up = MakeButton("Rise", Safe, "일어나기", pillSprite, null, new Vector2(340f, 132f));
             Anchor(up.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 90f));
             up.onClick.AddListener(() => { if (WalkRest.Current != null) WalkRest.Current.Rise(); });
+            riseText = up.GetComponentInChildren<Text>();
             rise = up.gameObject.AddComponent<CanvasGroup>();
             up.gameObject.SetActive(false);
             for (int i = 0; i < 2; i++)
@@ -407,7 +439,15 @@ namespace MindGarden
                 r.pivot = new Vector2(0.5f, 0f);
                 r.anchoredPosition = new Vector2(letter ? 182f : -182f, 20f);
                 pen.onClick.AddListener(() => Write(letter));
+                if (letter) penLetter = r; else penDiary = r;
             }
+            Button snap = MakeButton("BoatPhoto", up.transform, "사진 찍기", buttonSprite, null, new Vector2(344f, 132f));
+            RectTransform sr = snap.GetComponent<RectTransform>();
+            sr.anchorMin = sr.anchorMax = sr.pivot = new Vector2(0.5f, 0.5f);
+            sr.anchoredPosition = new Vector2(-364f, 0f);
+            snap.onClick.AddListener(() => { if (SeaTrip.Out && !SeaTrip.Busy) photo.Open(); });
+            boatPhoto = snap.gameObject;
+            boatPhoto.SetActive(false);
             Button water = MakeButton("Water", up.transform, "물속 보기", buttonSprite, null, new Vector2(340f, 132f));
             RectTransform w = water.GetComponent<RectTransform>();
             w.anchorMin = w.anchorMax = new Vector2(0.5f, 1f);

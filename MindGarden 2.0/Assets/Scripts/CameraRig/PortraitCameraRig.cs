@@ -260,6 +260,7 @@ namespace MindGarden
 
         private bool resting, restTurn;
         private float restYaw, restZoom, restBlend;
+        private Vector3 restShift;
 
         /// <summary>앉아서 쉬는 동안: 천천히 물러나며 yaw 쪽 풍경을 보여 줘요. 직접 둘러보면 그대로 둬요</summary>
         public void BeginRest(float yaw, float distance)
@@ -271,6 +272,37 @@ namespace MindGarden
         }
 
         public void EndRest() { resting = false; }
+
+        /// <summary>화면이 가려진 동안 먼 곳으로 옮겨 앉았을 때: 옮겨 가는 모습 없이 바로 그 자리를 비춰요</summary>
+        /// <param name="tilt">아래로 내려다보는 정도 (도)</param>
+        /// <param name="shift">내 캐릭터에서 이만큼 옮긴 곳을 가운데에 둬요</param>
+        public void RestNow(float yaw, float distance, float tilt, Vector3 shift)
+        {
+            BeginRest(yaw, distance);
+            restTurn = false;
+            restBlend = 1f;
+            restShift = shift;
+            Jump(yaw);
+            walkTilt = tilt;
+        }
+
+        /// <summary>화면이 가려진 동안 다시 걸을 자리로 옮겼을 때</summary>
+        public void WalkNow(float yaw)
+        {
+            resting = filming = false;
+            restBlend = filmBlend = 0f;
+            walkZoom = walkDistance;
+            restShift = Vector3.zero;
+            Jump(yaw);
+        }
+
+        private void Jump(float yaw)
+        {
+            walkYaw = yaw;
+            walkTilt = turnRate = 0f;
+            lookedAt = -10f;
+            walkFocus = walkBefore = target.position;
+        }
 
         // 손가락으로 민 만큼 둘러봐요
         private void LookAround(Vector2 delta)
@@ -336,10 +368,10 @@ namespace MindGarden
             cam.fieldOfView = walkFieldOfView;
             float rest = Mathf.SmoothStep(0f, 1f, restBlend), zoom = Mathf.Lerp(walkZoom, restZoom, rest);
             float far = Mathf.Lerp(walkZoom / Mathf.Max(0.1f, walkDistance), 1.12f, rest), high = walkHeight * Mathf.Lerp(0.75f, 1f, far);
-            Vector3 at = walkFocus - Quaternion.Euler(0f, walkYaw, 0f) * Vector3.forward * zoom;
+            Vector3 middle = walkFocus + restShift * rest, at = middle - Quaternion.Euler(0f, walkYaw, 0f) * Vector3.forward * zoom;
             float ground = WalkMap.Current != null ? WalkMap.Current.HeightAt(at) : 0f;
-            at.y = Mathf.Max(walkFocus.y + high, ground + 1.0f);      // 언덕 속으로 들어가지 않게
-            float lift = Mathf.Atan2(at.y - walkFocus.y - high, zoom) * Mathf.Rad2Deg;
+            at.y = Mathf.Max(middle.y + high, ground + 1.0f);      // 언덕 속으로 들어가지 않게
+            float lift = Mathf.Atan2(at.y - middle.y - high, zoom) * Mathf.Rad2Deg;
             cam.transform.SetPositionAndRotation(at, Quaternion.Euler(walkPitch + walkTilt + lift * 0.9f, walkYaw, 0f));
         }
 

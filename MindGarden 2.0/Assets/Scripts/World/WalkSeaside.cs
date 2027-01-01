@@ -58,7 +58,7 @@ namespace MindGarden
         private void Update()
         {
             // 물가 0m에서 가장 크고, 18m 떨어지면 거의 들리지 않아요
-            float near = 1f - Mathf.Clamp01(nav.ToSea(player.position) / 18f);
+            float near = SeaTrip.Out ? 0.6f : 1f - Mathf.Clamp01(nav.ToSea(player.position) / 18f);     // 먼 바다에서는 잔잔하게
             level = Mathf.MoveTowards(level, near * near * 0.96f + 0.04f, Time.unscaledDeltaTime * 0.8f);
             source.volume = level * wavesVolume * AudioManager.AmbientLevel;
 

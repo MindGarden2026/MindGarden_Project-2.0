@@ -163,6 +163,25 @@ namespace MindGarden
             GreenHouse.Instance.Preview(s);
         }
 
+        private const string Sea = Root + "먼 바다 (초원에 나간 뒤)/";
+        [MenuItem(Sea + "배 타고 나가기 (선착장이 없어도)", false, 1)]
+        private static void Sail()
+        {
+            if (!Application.isPlaying || SeaTrip.Instance == null || PierDream.Instance == null) { Debug.Log("[몽이의 꿈] ▶를 누르고 초원으로 산책을 나간 뒤에 골라 주세요."); return; }
+            if (PierDream.Instance.Stage < 3) PierDream.Instance.Preview(3);
+            SeaTrip.Instance.Go();
+        }
+
+        [MenuItem(Sea + "돌고래 부르기", false, 20)] private static void Dolphins() { if (AtSea()) SeaTrip.Instance.CallDolphins(); }
+        [MenuItem(Sea + "고래 부르기", false, 21)] private static void Whale() { if (AtSea()) SeaTrip.Instance.CallWhale(); }
+
+        private static bool AtSea()
+        {
+            if (Application.isPlaying && SeaTrip.Out && SeaTrip.Instance != null) return true;
+            Debug.Log("[몽이의 꿈] 배를 타고 바다에 나간 뒤에 골라 주세요.");
+            return false;
+        }
+
         [MenuItem(Pier + "낡은 말뚝", false, 1)] private static void Pier0() { Dock(0); }
         [MenuItem(Pier + "1단계 말뚝 세우기", false, 2)] private static void Pier1() { Dock(1); }
         [MenuItem(Pier + "2단계 마루 깔기", false, 3)] private static void Pier2() { Dock(2); }

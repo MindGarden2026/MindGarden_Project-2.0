@@ -32,7 +32,7 @@ namespace MindGarden
         protected override void Update()
         {
             base.Update();
-            bool calm = !AnyWindowOpen && !DreamStory.Running && !TeaHouse.Busy && !GreenHouse.Busy && !MeadowParty.Busy && !LoadingScreen.Covering && !TitleUI.Showing;
+            bool calm = !AnyWindowOpen && !DreamStory.Running && !TeaHouse.Busy && !GreenHouse.Busy && !MeadowParty.Busy && !SeaTrip.Busy && !LoadingScreen.Covering && !TitleUI.Showing;
             if (!card.gameObject.activeSelf)
             {
                 if (waiting.Count == 0 || !calm) return;

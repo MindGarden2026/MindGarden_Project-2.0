@@ -51,6 +51,7 @@ namespace MindGarden
             if (place == WalkRest.Place.Deck) return SatDeck;
             if (place == WalkRest.Place.Tea) return SatTea;
             if (place == WalkRest.Place.Pier) return SatPier;
+            if (place == WalkRest.Place.Boat) return SatBoat;
             return place == WalkRest.Place.Bench ? SatBench : place == WalkRest.Place.Tree ? SatTree : SatLog;
         }
 
@@ -66,6 +67,25 @@ namespace MindGarden
             "여기가 우리 가게예요. 헤헤.",
             "차는 천천히 식어요. 우리도 천천히 있어요.",
             "전등이 조르르 걸려 있으니까 마음도 환해져요.",
+        };
+
+        private static readonly string[] SatBoat =
+        {
+            "출발! 노는 안 저어도 돼요. 물결이 데려다줘요.",
+            "흔들흔들. 바다가 안아 주는 것 같아요.",
+            "어디로 가냐고요? 음, 저쪽이요!",
+        };
+
+        // 먼 바다에 떠 있는 동안
+        public static readonly string[] IdleBoat =
+        {
+            "여기선 서두르는 게 하나도 없어요.",
+            "우리 정원이 저기 어딘가에 있어요. 잘 있을 거예요.",
+            "물결 소리를 세다가 까먹었어요. 다시 안 세도 돼요.",
+            "바구니에 간식이 있어요. 배고프면 말해요.",
+            "바다는 대답 대신 찰랑거려요.",
+            "멀리 나온 것 같은데, 마음은 가까워졌어요.",
+            "손끝을 살짝 담가 볼까요? 저는 구경만 할게요.",
         };
 
         private static readonly string[] SatPier =

@@ -156,7 +156,7 @@ namespace MindGarden
         /// <summary>정원으로 돌아갈지 물어봐요</summary>
         public void AskLeave()
         {
-            if (!Active || moving || WalkRest.Resting || TeaHouse.Busy || GreenHouse.Busy || MeadowParty.Busy || MeadowParty.On) return;
+            if (!Active || moving || WalkRest.Resting || TeaHouse.Busy || GreenHouse.Busy || SeaTrip.Busy || MeadowParty.Busy || MeadowParty.On) return;
             confirm.Open("정원으로 돌아갈까요?", "초원은 언제든 다시 나올 수 있어요.", "돌아가기", "더 걷기", () => StartCoroutine(Move(false, null)));
         }
 

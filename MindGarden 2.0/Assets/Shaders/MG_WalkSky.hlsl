@@ -6,6 +6,7 @@
 half4 _MG_SkyTop, _MG_SkyMid, _MG_SkyLow;   // Top.a: 새 하늘색을 섞는 정도, Low.a: 흐린 정도
 half4 _MG_CloudColor;
 half  _MG_Stars, _MG_MoonLight;
+half  _MG_SunSet;              // 먼 바다에서 보는 노을의 해 (0이면 없음)
 
 float MGSkyHash(float2 c, float k)
 {
@@ -49,6 +50,14 @@ half3 MGSky(float2 uv, half4 cloud, half detail)
     }
     // 흐린 날에는 구름 사이까지 뿌옇게
     sky = lerp(sky, _MG_CloudColor.rgb * (0.55 + 0.45 * s), a * 0.92);
-    return lerp(lerp(day, puff, a), sky, _MG_SkyTop.a);
+    half3 whole = lerp(lerp(day, puff, a), sky, _MG_SkyTop.a);
+    if (detail > 0.5 && _MG_SunSet > 0.01)
+    {
+        // 구름 사이로 비치는 지는 해: 오른쪽 앞, 수평선 조금 위
+        float d = length((float2(frac(uv.x - _Time.y * 0.0003 - 0.1694 + 0.5) - 0.5, uv.y) - float2(0.0, 0.195)) * float2(360.0, 64.0));
+        whole += exp(-d / 9.0) * 0.38 * _MG_SunSet * half3(1.0, 0.45, 0.14);
+        whole = lerp(whole, half3(1.0, 0.86, 0.48), saturate((1.5 - d) / 0.18) * smoothstep(0.1, 0.5, _MG_SunSet));
+    }
+    return whole;
 }
 #endif

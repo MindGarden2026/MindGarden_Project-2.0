@@ -7,7 +7,7 @@ namespace MindGarden
     // 바닷가의 작은 선착장 (몽이의 네 번째 꿈)
     //  - 0 낡은 말뚝 → 1 말뚝 → 2 마루 → 3 선착장과 배. 단계마다 모델을 켜고 꺼요.
     //  - 마루가 깔리면 바다 위를 걸을 수 있고 (MeadowNav), 다 지으면 끝에 걸터앉아 쉴 수 있어요 (WalkRest).
-    //  - 배는 물결을 따라 살짝 흔들려요. 움직임 줄이기를 켜면 가만히 있어요.
+    //  - 배를 누르면 먼 바다로 나가요 (SeaTrip). 배는 물결을 따라 살짝 흔들려요. 움직임 줄이기를 켜면 가만히 있어요.
     public class PierDream : MonoBehaviour
     {
         // 선착장의 자리. 모델과 함께 정했어요. u는 오른쪽, v는 바다 쪽, h는 바닷물에서의 높이 (미터)
@@ -37,14 +37,6 @@ namespace MindGarden
 
         private bool building;
         private int preview = -1;
-        private int said;
-
-        private static readonly string[] BoatWords =
-        {
-            "물결이 배를 살랑살랑 흔들어요.",
-            "노란 줄이 들어간 돛은 몽이가 골랐대요.",
-            "찰랑찰랑, 배 밑에서 물소리가 나요.",
-        };
 
         public static PierDream Instance { get; private set; }
         /// <summary>등불이 비추는 곳과 둘레가 번지는 곳 (DayLight가 읽어요)</summary>
@@ -74,6 +66,7 @@ namespace MindGarden
             Lamps.Clear();
             Halos.Clear();
             if (book != null) book.ShowNear(DreamBook.Pier, false);
+            if (ui != null) ui.ShowSail(false);
             if (Instance == this) Instance = null;
         }
 
@@ -107,7 +100,8 @@ namespace MindGarden
             bool free = !building && !DreamStory.Running && !WalkRest.Resting && !MeadowController.Instance.IsMoving;
             book.ShowNear(DreamBook.Pier, free && MongiDreams.Found && preview < 0 && Stage < 3 && Mathf.Abs(at.x) < 3.6f && at.y > -6f);
 
-            if (Stage < 3) return;
+            ui.ShowSail(free && Stage >= 3 && !SeaTrip.Out && !SeaTrip.Busy && Mathf.Abs(at.x) < 0.8f && at.y > 1.2f && at.y < 5.2f);
+            if (Stage < 3 || SeaTrip.Out) return;       // 바다에 나가 있는 동안에는 SeaTrip이 배를 움직여요
             float t = Accessibility.ReduceMotion ? 0f : Time.time;
             boat.localPosition = At(BoatAt.x, BoatAt.y + Mathf.Sin(t * 1.346f) * 0.022f, BoatAt.z);
             boat.localRotation = Quaternion.Euler(Mathf.Sin(t * 0.93f + 0.6f) * 1.1f, -1.7f, 1.1f + Mathf.Sin(t * 1.21f) * 2.0f);
@@ -118,19 +112,19 @@ namespace MindGarden
         /// <summary>아직 다 짓지 않은 자리나 배를 눌렀으면 true</summary>
         public bool OnTap(Ray ray)
         {
-            if (building || preview >= 0) return false;
             int s = Stage;
+            if (building || (preview >= 0 && s < 3)) return false;      // 모습만 보는 중에도 배는 탈 수 있어요
             Vector3 o = transform.position;
             Bounds b = s == 0 ? new Bounds(At(0.1f, 0.25f, 0.5f), new Vector3(2.6f, 1.1f, 6.2f))
                 : s == 1 ? new Bounds(At(0f, 0.45f, 2.3f), new Vector3(2.0f, 1.1f, 10.4f))
                 : s == 2 ? new Bounds(At(-2.75f, 0.75f, -1.75f), new Vector3(2.5f, 1.0f, 2.1f))
-                : new Bounds(At(BoatAt.x + 0.15f, 0.7f, BoatAt.z), new Vector3(1.0f, 1.8f, 2.9f));
+                : new Bounds(At(BoatAt.x + 0.1f, 1.05f, BoatAt.z), new Vector3(1.3f, 2.9f, 3.2f));      // 돛 끝까지
             b.center += o;
             float d;
             if (!b.IntersectRay(ray, out d) || d > 30f) return false;
             if (s >= 3)
             {
-                mover.WalkTo(o + At(0.3f, Top, 3.05f), b.center, () => ui.Say(BoatWords[said++ % BoatWords.Length]));
+                mover.WalkTo(o + At(0.3f, Top, 3.05f), b.center, () => { if (SeaTrip.Instance != null) SeaTrip.Instance.Ask(); });
                 return true;
             }
             mover.WalkTo(o + At(s == 2 ? -1.2f : -0.9f, 0f, -3.7f), b.center, () =>
@@ -192,7 +186,7 @@ namespace MindGarden
                 story.End();
                 building = false;
                 yield return curtain.Fade(0f, 0.4f);
-                ui.Say("작은 선착장이 생겼어요.\n끝까지 걸어가서 걸터앉아 쉬어 보세요.");
+                ui.Say("작은 선착장이 생겼어요.\n배를 누르면 먼 바다로 나갈 수 있어요.");
                 yield break;
             }
             mongi.PhotoSpot = null;

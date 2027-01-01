@@ -81,7 +81,7 @@ namespace MindGarden
             float dt = Time.deltaTime, t = Time.time;
             bool away = (home != null && home.Inside) || (avatar != null && avatar.IsOpen);
             day = Mathf.MoveTowards(day, GardenWeather.Falling ? 0f : 1f - Mathf.Clamp01(DayLight.Night * 2f), dt * 0.5f);
-            bool show = !away && day > 0.01f;
+            bool show = !away && day > 0.01f && !SeaTrip.Out;      // 먼 바다까지는 따라오지 않아요
             foreach (Fly f in flies)
             {
                 if (f.root.gameObject.activeSelf != show) f.root.gameObject.SetActive(show);

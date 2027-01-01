@@ -151,12 +151,19 @@ namespace MindGarden
             Shader.SetGlobalVector(SkyMidId, Over(sky.mid, Mix(w.skyMid, night.skyMid, warm, n), sky, time, bright, 1f));
             Vector4 low = Over(sky.low, Mix(w.skyLow, night.skyLow, warm, n), sky, time, bright, sky.overcast);
             Shader.SetGlobalVector(SkyLowId, low);
+            // 새벽의 먼 바다에는 물안개가 껴요
+            if (outside && SeaTrip.Mist > fog.w)
+            {
+                fog = Vector4.Lerp(low, Vector4.one, 0.25f * bright);
+                fog.w = SeaTrip.Mist;
+                Shader.SetGlobalVector(FogId, fog);
+            }
             // 산책 초원: 먼 언덕일수록 하늘 아래쪽 색에 물들어요. 안개 낀 날은 더 가까이부터요
             Vector4 haze = Vector4.zero;
             if (MeadowController.Active && !dressing)
             {
                 haze = Vector4.Lerp(Linear(farColor, 1f), low, blend);
-                haze.w = 1f / Mathf.Lerp(130f, 26f, Mathf.Clamp01(sky.fog * 2f) * (1f - 0.6f * n));
+                haze.w = 1f / Mathf.Lerp(130f, 26f, Mathf.Max(Mathf.Clamp01(sky.fog * 2f) * (1f - 0.6f * n), SeaTrip.Mist * 3f));
             }
             Shader.SetGlobalVector(HazeId, haze);
             Shader.SetGlobalVector(CloudId, Over(sky.cloud, Mix(w.cloud, night.cloud, warm, n), sky, time, bright, 1f));
@@ -231,6 +238,8 @@ namespace MindGarden
                 Halos.AddRange(GreenHouse.Halos);
                 lamps.AddRange(PierDream.Lamps);
                 Halos.AddRange(PierDream.Halos);
+                lamps.AddRange(SeaTrip.Lamps);
+                Halos.AddRange(SeaTrip.Halos);
                 lamps.AddRange(MeadowParty.Lamps);
                 Halos.AddRange(MeadowParty.Halos);
                 if (MeadowController.Instance.Beacon != null) Halos.Add(At(MeadowController.Instance.Beacon.position, 8f));     // 멀리 있는 등대

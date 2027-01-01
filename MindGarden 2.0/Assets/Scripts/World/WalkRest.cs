@@ -13,7 +13,7 @@ namespace MindGarden
     //  - 앉는 자세는 대기 동작 위에 다리와 팔을 더 움직여서 만들어요 (PlayerActions와 같은 방법).
     public class WalkRest : MonoBehaviour
     {
-        public enum Place { Bench, Tree, Log, GardenBench, Deck, Tea, Pier }
+        public enum Place { Bench, Tree, Log, GardenBench, Deck, Tea, Pier, Boat }
 
         private class Seat
         {
@@ -65,6 +65,13 @@ namespace MindGarden
                 player = PierDream.At(-0.34f, PierDream.Top - 0.215f, 7.462f), mongi = PierDream.At(0.30f, PierDream.Top - 0.03f, 7.23f), pet = PierDream.At(0.95f, 0f, 6.75f), stand = PierDream.At(-0.34f, 0f, 6.85f),
                 yaw = 0f, mongiYaw = 0f, cameraYaw = 46f, cameraDistance = 4.2f, edge = true,
             },
+            new Seat
+            {
+                // 먼 바다의 배. 앉은 자리는 SeaTrip이 배를 따라 옮겨요. 반려동물은 선착장에서 기다려요
+                place = Place.Boat, middle = SeaTrip.SeaAt, size = Vector3.zero,
+                player = SeaTrip.SeaAt, mongi = SeaTrip.SeaAt, pet = PierDream.At(0.2f, 0f, 3.4f), stand = SeaTrip.SeaAt,
+                cameraYaw = 26f, cameraDistance = 4.6f, edge = true,
+            },
         };
 
         // 정원 벤치. 자리는 벤치 가운데에서 본 것이고, 장면 만들기의 벤치 크기(BenchSize)와 함께 정했어요
@@ -98,7 +105,7 @@ namespace MindGarden
         /// <summary>앉아 있는 자리</summary>
         public Place At { get { return seat != null ? seat.place : Place.Bench; } }
 
-        private static bool Ready(Seat s) { return s.place == Place.Deck ? PondDream.HasDeck : s.place == Place.Pier ? PierDream.Open : s.place != Place.Tea || TeaHouse.Open; }
+        private static bool Ready(Seat s) { return s.place == Place.Boat ? false : s.place == Place.Deck ? PondDream.HasDeck : s.place == Place.Pier ? PierDream.Open : s.place != Place.Tea || TeaHouse.Open; }
 
         /// <summary>걸어가지 않고 바로 앉아요 (화면이 가려진 동안 불러 주세요)</summary>
         public void SitNow(Place place)
@@ -173,9 +180,10 @@ namespace MindGarden
             if (s != null && !Resting) Go(s);
         }
 
-        /// <summary>일어나요</summary>
+        /// <summary>일어나요. 배에서는 선착장으로 돌아가요</summary>
         public void Rise()
         {
+            if (on && seat.place == Place.Boat) { if (SeaTrip.Instance != null) SeaTrip.Instance.GoBack(); return; }
             if (!on || goal < 1f) return;
             goal = 0f;
             from = nav.Ground(transform.position + seat.stand);
@@ -234,6 +242,9 @@ namespace MindGarden
             if (Sat != null) Sat(s.place);
         }
 
+        /// <summary>화면이 가려진 동안 바로 일어나요 (배에서 내릴 때)</summary>
+        public void Leave() { if (on) Finish(); }
+
         private void Finish()
         {
             on = Resting = false;
@@ -260,6 +271,7 @@ namespace MindGarden
             if (!on && garden) return;
             if (!on) { ui.ShowSit(!MeadowController.Instance.IsMoving && Nearest() != null); return; }
             blend = Mathf.MoveTowards(blend, goal, Time.deltaTime / SitSeconds);
+            if (seat.place == Place.Boat) return;       // 배를 따라 흔들려요 (SeaTrip)
             float k = Mathf.SmoothStep(0f, 1f, blend);
             Transform t = mover.transform;
             Vector3 p = Vector3.Lerp(from, transform.position + seat.player, k);
