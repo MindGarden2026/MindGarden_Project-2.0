@@ -37,7 +37,7 @@ namespace MindGarden
     // ※ 이야기 글은 AI가 쓴 초안이에요. 출시 전에 사람이 꼭 검수해 주세요
     public static class DreamBook
     {
-        public const string Pond = "pond", Tea = "tea";
+        public const string Pond = "pond", Tea = "tea", Green = "green";
 
         public const string FoundTitle = "수첩을 찾은 날";
         public static readonly string[] Found =
@@ -85,7 +85,24 @@ namespace MindGarden
                     "\"식기 전에 마셔요.\n제가 옆에 있을게요.\"",
                 },
             },
-            new DreamInfo { id = "green", name = "유리 온실", about = "꽃 두 송이를 나란히 심어\n새로운 색 만나기" },
+            new DreamInfo
+            {
+                id = Green, name = "유리 온실", about = "꽃 두 송이를 나란히 심어\n새로운 색 만나기", place = "초원 큰 나무 아래쪽 풀밭", ready = true,
+                steps = new[]
+                {
+                    new DreamStep { name = "터 닦기", now = "아직은 빈 풀밭이에요. 먼저 터를 닦아 볼까요?", sun = 70, after = "\"벽돌을 반듯하게 놓았어요.\n햇빛이 잘 드는 자리예요.\"" },
+                    new DreamStep { name = "뼈대 세우기", now = "반듯한 터가 생겼어요. 다음은 뼈대 세우기예요.", sun = 110, flower = 10, after = "\"하얀 뼈대가 섰어요!\n벌써 꽃이 가득한 것 같아요.\"" },
+                    new DreamStep { name = "유리 온실", now = "뼈대가 튼튼해요. 이제 유리를 끼울 차례예요.", sun = 140, flower = 10, crop = 10 },
+                },
+                done = "꽃 두 송이를 나란히 심으면\n다음 날 새로운 색의 씨앗이 맺혀요.",
+                storyTitle = "온실에 햇살이 든 날",
+                story = new[]
+                {
+                    "\"꽃이 시들면 정원지기님은\n자기 탓을 했어요.\"",
+                    "\"저는 땅속에 사니까 알아요.\n꽃은 진 게 아니라\n뿌리에서 쉬고 있었어요.\"",
+                    "\"그때 이 말을 못 해 줬는데,\n이제야 하네요.\"",
+                },
+            },
         };
 
         /// <summary>순서는 장면 만들기의 물고기 모델·그림 순서와 같아요</summary>

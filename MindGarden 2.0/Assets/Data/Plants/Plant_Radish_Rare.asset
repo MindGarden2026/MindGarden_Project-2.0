@@ -60,3 +60,4 @@ MonoBehaviour:
   rarePetals:
   - {fileID: 21300000, guid: 4197c82bef459ce4b88df524798f0ea7, type: 3}
   rareWreath: {fileID: 21300000, guid: 54d2f5e4f99abf5419ee6b10df674ece, type: 3}
+  mixOf: 

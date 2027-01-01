@@ -73,7 +73,7 @@ namespace MindGarden
                 if (Gap(i, p.x, p.z) < 26f && chunks[i] == null) chunks[i] = Build(i);
         }
 
-        /// <summary>풀이 나는 자리가 바뀌었을 때 (찻집을 지었을 때) 다시 심어요</summary>
+        /// <summary>풀이 나는 자리가 바뀌었을 때 (찻집이나 온실을 지었을 때) 다시 심어요</summary>
         public void Replant(Vector3 around)
         {
             System.Array.Clear(chunks, 0, chunks.Length);

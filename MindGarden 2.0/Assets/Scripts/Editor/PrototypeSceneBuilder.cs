@@ -118,6 +118,7 @@ namespace MindGarden.EditorTools
                 PetArt + "MG_Pet_Cat.fbx", PetArt + "MG_Pet_Dog.fbx", PetArt + "MG_Pet_Rabbit.fbx", PetArt + "MG_Pet_Duck.fbx", PetArt + "MG_Pet_Hedgehog.fbx", PetArt + "MG_Pet_Squirrel.fbx", PetArt + "MG_Pet_Bluebird.fbx", PetArt + "MG_Pet_Frog.fbx", PetArt + "MG_Pet_Fox.fbx", PetArt + "MG_Pet_Fox_1.png", PetArt + "Icons/MG_Icon_Pet_Fox_1.png",
                 GardenArt + "Memory/MG_MemoryTree.bytes", GardenArt + "Memory/MG_MemoryTree.png", GardenArt + "Memory/MG_MemorySign.fbx", PetArt + "Icons/MG_Pet_Heart.png", PetArt + "Icons/MG_Pet_Bowl.png",
                 GardenArt + "Butterflies/MG_Butterfly.png", GardenArt + "Butterflies/MG_Butterfly_1.fbx",
+                DreamArt + "MG_Green.png", DreamArt + "MG_Green_0.fbx", DreamArt + "MG_Green_Base.fbx", DreamArt + "MG_Green_1.fbx", DreamArt + "MG_Green_Frame.fbx", DreamArt + "MG_Green_2.fbx", DreamArt + "MG_Green_3.fbx", DreamArt + "MG_Green_Glass.fbx", DreamArt + "MG_Green_Plants.fbx", DreamArt + "MG_Dream_Green_1.png", PlantArt + "MG_Plants_Flowers_Mix.png", WalkArt + "MG_Walk_Mark_Green.png", WalkArt + "MG_Walk_Mark_GreenSign.png",
                 DreamArt + "MG_Tea.png", DreamArt + "MG_Tea_0.fbx", DreamArt + "MG_Tea_Base.fbx", DreamArt + "MG_Tea_1.fbx", DreamArt + "MG_Tea_2.fbx", DreamArt + "MG_Tea_3.fbx", DreamArt + "MG_Dish_1.png", DreamArt + "MG_Dish_14.png", DreamArt + "MG_Dream_Tea_1.png",
                 DreamArt + "MG_Pond.png", DreamArt + "MG_Pond_0.fbx", DreamArt + "MG_Pond_1.fbx", DreamArt + "MG_Pond_2.fbx", DreamArt + "MG_Pond_3.fbx", DreamArt + "MG_Pond_Old.fbx", DreamArt + "MG_Fish.png", DreamArt + "MG_Fish_Gold.fbx", DreamArt + "MG_Fish_Moon.fbx", DreamArt + "MG_Dream_Note.fbx", DreamArt + "MG_Dream_Book.png", DreamArt + "MG_Dream_Pond.png", DreamArt + "MG_Icon_Dream.png",
                 WalkArt + "MG_Walk_Ground.fbx", WalkArt + "MG_Walk_Trees.fbx", WalkArt + "MG_Walk_Gate.fbx", WalkArt + "MG_Walk_Map.bytes", WalkArt + "MG_Walk_Sea.fbx", WalkArt + "MG_Walk_Beach.fbx", WalkArt + "MG_Walk_Beach.png", WalkArt + "MG_Walk_Lighthouse.fbx", AudioArt + "Ambient/amb_waves.ogg", AudioArt + "Main/bgm_walk_day.ogg", AudioArt + "Main/bgm_walk_night.ogg", WalkArt + "Finds/MG_Walk_Finds.png", WalkArt + "Finds/MG_Find_Sparkle.png", WalkArt + "Finds/MG_Find_Acorn.fbx", WalkArt + "MG_Walk_Clouds.png", WalkArt + "MG_Icon_Mongi.png", WalkArt + "MG_Walk_Stick_Base.png", WalkArt + "MG_Walk_Stick_Knob.png", WalkArt + "MG_Walk_Card.png", WalkArt + "MG_Walk_Minimap.png", WalkArt + "MG_Walk_Marker.png", WalkArt + "MG_Walk_Mark_Tea.png", WalkArt + "MG_Walk_Mark_TeaSign.png", WalkArt + "MG_Walk_Props.png",
@@ -172,6 +173,7 @@ namespace MindGarden.EditorTools
             Material cropMat = LeafMat("MG_Plants_Crops", plantShader, groundLight), treeMat = LeafMat("MG_Plants_Trees", plantShader, groundLight);
             Material leafRare = LeafMat("MG_Plants_Rare", plantShader, groundLight), flowerRare = LeafMat("MG_Plants_Flowers_Rare", plantShader, groundLight);
             Material cropRare = LeafMat("MG_Plants_Crops_Rare", plantShader, groundLight), nightRare = LeafMat("MG_Plants_Flowers_Rare", plantShader, groundLight, "MG_Plants_Night");
+            Material flowerMix = LeafMat("MG_Plants_Flowers_Mix", plantShader, groundLight);      // 온실에서 만나는 꽃
             nightRare.SetFloat("_NightGlow", 0.8f);     // 밤에 은은하게 빛나요
             // 파일, id, 이름, 소개, 새싹·성장·완성 시간, 씨앗 값, 수확물. 처음에 씨앗을 주는 건 민들레·토마토·묘목뿐이에요
             // (이미 만들어진 식물 파일의 시간·값·글은 덮어쓰지 않아요. 고칠 때는 Assets/Data/Plants 에서)
@@ -223,6 +225,13 @@ namespace MindGarden.EditorTools
                          RareWhen.Snow, "눈 오는 날에 무를 거두면\n하얀 서리 옷을 입은 무가 있대요.", "눈 내리는 밭에서 찾았어요", "#223A78", "#8CBDFA", "#D9F2FF", "#EBFAFF", 1),
                 MakeRare(PlantKind.Flower, "Sunflower", "sunflower", "sun_sunflower", "햇님 해바라기", "노을처럼 붉은 꽃잎을 둘렀어요. 흐린 날에도 해가 뜬 것 같아요.", 2f, 8f, 18f, 10, "햇님 해바라기 꽃", flowerRare,
                          RareWhen.Sunny, "맑은 낮에 해바라기를 거두면\n해를 쏙 빼닮은 꽃을 만난대요.", "맑은 낮 해바라기에서 찾았어요", "#6C280A", "#FF9433", "#FFD173", "#FFE699", 1),
+                // 온실에서 만나는 꽃: 꽃 두 송이를 나란히 심으면 씨앗이 맺혀요. 짝은 GreenBook.cs에 있어요
+                MakeMix("Rose", "rose", "apricot_rose", "살구 장미", "잘 익은 살구처럼 포근한 빛이에요. 가까이 가면 향도 달콤해요.", 3f, 9f, 20f, 8, "살구 장미 꽃", flowerMix),
+                MakeMix("Tulip", "tulip", "sunset_tulip", "노을 튤립", "꽃잎 끝에 저녁 하늘이 묻어 있어요. 저녁마다 혼자 한 번 더 노을이 져요.", 0.5f, 2f, 4f, 3, "노을 튤립 꽃", flowerMix),
+                MakeMix("Cosmos", "cosmos", "lemon_cosmos", "레몬 코스모스", "보기만 해도 상큼해요. 바람이 불면 노란 나비 떼 같아요.", 1f, 4f, 8f, 4, "레몬 코스모스 꽃", flowerMix),
+                MakeMix("Sunflower", "sunflower", "cream_sunflower", "크림 해바라기", "한낮보다 아침 해를 닮았어요. 목소리가 작은 해바라기예요.", 2f, 8f, 18f, 7, "크림 해바라기 꽃", flowerMix),
+                MakeMix("Lavender", "lavender", "pink_lavender", "분홍 라벤더", "볼이 발그레한 라벤더예요. 잠들기 전에 곁에 두고 싶은 색이에요.", 2f, 6f, 12f, 5, "분홍 라벤더 다발", flowerMix),
+                MakeMix("Hydrangea", "hydrangea", "apple_hydrangea", "풋사과 수국", "연두와 분홍이 사이좋게 섞였어요. 아직 덜 익은 사과 같아요.", 2f, 7f, 16f, 6, "풋사과 수국 꽃", flowerMix),
             };
             GameObject plotPrefab = MakePlotPrefab(plotMat);
             Material cellMat = LoadOrCreate("MG_CellOverlay", cellShader, out _);
@@ -1176,6 +1185,8 @@ namespace MindGarden.EditorTools
             Set(walkUi, "markerSprite", IconSprite(WalkArt + "MG_Walk_Marker.png"));
             Set(walkUi, "teaSignSprite", IconSprite(WalkArt + "MG_Walk_Mark_TeaSign.png"));
             Set(walkUi, "teaHouseSprite", IconSprite(WalkArt + "MG_Walk_Mark_Tea.png"));
+            Set(walkUi, "greenSignSprite", IconSprite(WalkArt + "MG_Walk_Mark_GreenSign.png"));
+            Set(walkUi, "greenHouseSprite", IconSprite(WalkArt + "MG_Walk_Mark_Green.png"));
             Set(walkUi, "mongiIcon", IconSprite(WalkArt + "MG_Icon_Mongi.png"));
             Set(walkUi, "stickBase", IconSprite(WalkArt + "MG_Walk_Stick_Base.png"));
             Set(walkUi, "stickKnob", IconSprite(WalkArt + "MG_Walk_Stick_Knob.png"));
@@ -1542,6 +1553,46 @@ namespace MindGarden.EditorTools
             teaFloor.transform.SetParent(teaParts[4].transform, true);
             SetObjects(teaHouse, "parts", teaParts.Cast<Object>().ToArray());
             Set(walk, "tea", teaHouse);
+
+            // ---------- 몽이의 꿈: 유리 온실 ----------
+            Material greenMat = PlantMat("MG_Green", plantShader, BakedTexture(DreamArt + "MG_Green.png"), groundLight, 0f);
+            greenMat.SetFloat("_GlowKind", 1f);     // 밤에 줄 전구가 켜져요
+            greenMat.SetFloat("_SnowTake", 0.6f);
+            greenMat.SetFloat("_Warm", 0.45f);
+            greenMat.SetFloat("_Receive", 0.8f);
+            EditorUtility.SetDirty(greenMat);
+            Material glassMat = LoadOrCreate("MG_Glass", Shader.Find("MindGarden/Glass"), out _);
+            Material pottedMat = LeafMat("MG_Plants_Flowers", plantShader, groundLight, "MG_Green_Plants");      // 화분의 꽃: 안쪽이라 바람과 눈을 덜 받아요
+            pottedMat.SetFloat("_Surface", 0f);
+            pottedMat.SetFloat("_WindAmount", 0.12f);
+            pottedMat.SetFloat("_SnowTake", 0f);
+            EditorUtility.SetDirty(pottedMat);
+            GreenUI greenUi = new GameObject("GreenUI").AddComponent<GreenUI>();
+            SetKit(greenUi);
+            Set(greenUi, "plants", plants_);
+            Set(greenUi, "mongiSprite", IconSprite(WalkArt + "MG_Icon_Mongi.png"));
+            Set(greenUi, "cardSprite", BorderSprite(WalkArt + "MG_Walk_Card.png", 34f));
+            Set(greenUi, "tapeSprite", IconSprite("Assets/Art/UI/Diary/MG_Tape_plain.png"));
+            SetObjects(dreamUi, "greenStages", new[] { 1, 2, 3 }.Select(n => (Object)IconSprite(DreamArt + "MG_Dream_Green_" + n + ".png")).ToArray());
+
+            GreenHouse greenHouse = walkRoot.AddComponent<GreenHouse>();
+            Set(greenHouse, "nav", walkRoot.GetComponent<MeadowNav>());
+            Set(greenHouse, "grass", walkRoot.GetComponent<MeadowGrass>());
+            Set(greenHouse, "story", dreamStory);
+            Set(greenHouse, "book", dreamUi);
+            Set(greenHouse, "table", greenUi);
+            Set(greenHouse, "curtain", homeUi);
+            Set(greenHouse, "mover", mover);
+            Set(greenHouse, "mongi", follower);
+            Set(greenHouse, "plants", plants_);
+            Set(greenHouse, "rig", rig);
+            Set(greenHouse, "cam", cam);
+            Set(greenHouse, "fx", fx);
+            Set(greenHouse, "ui", walkUi);
+            GameObject[] greenParts = new[] { "0", "Base", "1", "Frame", "2", "3", "Glass", "Plants" }.Select(n => Place(DreamArt + "MG_Green_" + n + ".fbx", walkRoot.transform, "Green_" + n, Vector3.zero, HomeYaw, n == "Glass" ? glassMat : n == "Plants" ? pottedMat : greenMat)).ToArray();
+            NoShadow(greenParts[6]);
+            SetObjects(greenHouse, "parts", greenParts.Cast<Object>().ToArray());
+            Set(walk, "green", greenHouse);
             Set(wishUi, "dreams", dreamUi);
             Set(wishUi, "dreamStory", dreamStory);
             Set(wishUi, "noteSprite", IconSprite(DreamArt + "MG_Icon_Dream.png"));
@@ -2553,6 +2604,17 @@ namespace MindGarden.EditorTools
             d.rareGlow = Hex(glow);
             d.rarePetals = Enumerable.Range(1, petals).Select(n => IconSprite("Assets/Art/UI/Rare/MG_Rare_" + file + "_P" + n + ".png")).ToArray();
             d.rareWreath = IconSprite("Assets/Art/UI/Rare/MG_Rare_" + file + "_Wreath.png");
+            EditorUtility.SetDirty(d);
+            return d;
+        }
+
+        // 온실에서 만나는 꽃: file 꽃의 모델에 다른 재질을 입혀요
+        private static PlantData MakeMix(string file, string of, string id, string displayName, string description,
+                                         float sprout, float growing, float complete, int sunshine, string harvestName, Material mat)
+        {
+            PlantData d = MakePlant(PlantKind.Flower, file, id, displayName, description, sprout, growing, complete, 0, id, harvestName, mat, 0, "_Mix");
+            d.harvestSunshine = sunshine;
+            d.mixOf = of;
             EditorUtility.SetDirty(d);
             return d;
         }

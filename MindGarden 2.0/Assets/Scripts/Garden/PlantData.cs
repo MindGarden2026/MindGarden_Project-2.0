@@ -86,6 +86,16 @@ namespace MindGarden
         /// <summary>특별한 식물인지. 가게에서 팔지 않고, 거두다가 드물게 씨앗이 나와요</summary>
         public bool IsRare { get { return !string.IsNullOrEmpty(rareOf); } }
 
+        [Header("온실에서 만나는 꽃 (보통 식물은 비워 두세요)")]
+        [Tooltip("어떤 꽃에 새 색이 든 것인지 (그 꽃의 id)")]
+        public string mixOf = "";
+
+        /// <summary>온실에서 만나는 꽃인지. 가게에서 팔지 않고, 꽃 두 송이를 나란히 심으면 씨앗이 맺혀요</summary>
+        public bool IsMix { get { return !string.IsNullOrEmpty(mixOf); } }
+
+        /// <summary>특별한 식물이나 온실 꽃인지 (가게와 재료에서 빼요)</summary>
+        public bool IsSpecial { get { return IsRare || IsMix; } }
+
         /// <summary>수확할 수 있는 식물인지</summary>
         public bool IsHarvestable { get { return !string.IsNullOrEmpty(harvestItemId); } }
 

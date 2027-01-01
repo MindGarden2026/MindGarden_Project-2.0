@@ -166,7 +166,7 @@ namespace MindGarden
 
         private static void Ask(List<Call> calls, PlantData plant, Vector3 at)
         {
-            string id = plant.IsRare ? plant.rareOf : plant.id;
+            string id = plant.IsRare ? plant.rareOf : plant.IsMix ? plant.mixOf : plant.id;
             foreach (GuestInfo g in Book)
                 if (Array.IndexOf(g.plants, id) >= 0) calls.Add(new Call { info = g, at = at, line = g.come.Replace("{plant}", plant.displayName) });
         }

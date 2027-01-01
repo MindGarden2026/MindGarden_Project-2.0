@@ -44,7 +44,7 @@ namespace MindGarden
         /// <summary>찻집 재료로 쓸 수 있는지</summary>
         public static bool CanUse(PlantData p)
         {
-            return p != null && p.IsHarvestable && !p.IsRare && p.id != "tulip" && p.id != "hydrangea";
+            return p != null && p.IsHarvestable && !p.IsSpecial && p.id != "tulip" && p.id != "hydrangea";
         }
 
         public static Dish Brew(PlantData x, PlantData y)

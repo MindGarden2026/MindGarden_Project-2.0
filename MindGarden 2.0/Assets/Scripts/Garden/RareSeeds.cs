@@ -6,7 +6,7 @@ namespace MindGarden
     // 특별한 씨앗: 거둘 때 드물게 나와요
     //  - 거둘 때마다 8%. 못 만나도 열다섯 번째에는 꼭 나오고, 첫 씨앗은 세 번 안에 나와요.
     //  - 거둔 식물의 특별한 짝이 나와요 (튤립 → 하늘 튤립). 짝이 없거나 때가 아니면 언제든 만나는 것 가운데 하나가 나와요.
-    //  - 특별한 식물을 거둘 때는 새로 나오지 않아요. 대신 그 씨앗을 돌려받아요.
+    //  - 특별한 식물과 온실 꽃을 거둘 때는 새로 나오지 않아요. 대신 그 씨앗을 돌려받아요.
     public static class RareSeeds
     {
         private const float Chance = 0.08f;
@@ -15,7 +15,7 @@ namespace MindGarden
         /// <summary>이번 수확에 나온 특별한 씨앗. 없으면 null</summary>
         public static PlantData Roll(PlantData[] types, PlantData reaped)
         {
-            if (reaped == null || reaped.IsRare || !reaped.IsHarvestable || TutorialState.Running) return null;
+            if (reaped == null || reaped.IsSpecial || !reaped.IsHarvestable || TutorialState.Running) return null;
             ProgressData d = ProgressStore.Data;
             d.rareMisses++;
             int most = d.metRare.Count == 0 ? FirstWithin : Most;

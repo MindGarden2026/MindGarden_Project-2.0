@@ -24,7 +24,7 @@ namespace MindGarden
         private const float StepTop = -0.05f;
         private bool[] plain = new bool[0];     // 아무것도 짓지 않았을 때의 막힌 자리
         private bool deck;
-        private int tea;
+        private int tea, green;
 
         /// <summary>데크가 생기면 그 위를 걸을 수 있게 해요</summary>
         public void SetDeck(bool on)
@@ -45,6 +45,16 @@ namespace MindGarden
             return true;
         }
 
+        /// <summary>온실의 단계에 맞춰 길을 막고 열어요. 바뀌었으면 true (풀도 다시 심어 주세요)</summary>
+        public bool SetGreen(int stage)
+        {
+            Load();
+            if (green == stage) return false;
+            green = stage;
+            Rebuild();
+            return true;
+        }
+
         private void Rebuild()
         {
             if (plain.Length == 0) plain = (bool[])block.Clone();
@@ -54,6 +64,7 @@ namespace MindGarden
                 bool shut = plain[i];
                 if (deck && ((c.x > -6.7f && c.x < -3.8f && Mathf.Abs(c.z + 3.3f) < 0.44f) || (c.x > -7.9f && c.x < -6.45f && c.z > -4.28f && c.z < -2.32f))) shut = false;
                 if (tea > 0) shut |= TeaShut(TeaHouse.Local(c.x, c.z));
+                if (green > 0) shut |= GreenShut(GreenHouse.Local(c.x, c.z));
                 block[i] = shut;
             }
         }
@@ -96,6 +107,45 @@ namespace MindGarden
             if (Mathf.Abs(p.x) < 1.62f && p.y > (tea == 1 ? -1.25f : -2.75f)) return true;
             if (tea < 3 && p.x > 1.6f && p.y > -2.5f && p.y < -1.5f) return true;
             return p.y < -1f && Mathf.Abs(p.x - 0.30f - 0.22f * Mathf.Sin(p.y * 1.3f)) < 0.36f;
+        }
+
+        // ---------- 유리 온실. 자리는 모델과 함께 정했어요 (GreenHouse의 u, v) ----------
+
+        private bool GreenShut(Vector2 p)
+        {
+            float side = Mathf.Abs(p.x), depth = Mathf.Abs(p.y);
+            if (green < 3)
+            {
+                if (side < 1.80f && depth < 1.60f) return true;      // 짓는 자리
+                if (green == 1) return Near(p, -2.2f, -1.5f, 0.7f) || (p.x > 1.5f && p.x < 2.8f && p.y > -1.15f && p.y < -0.5f);      // 손수레와 벽돌 더미
+                return (p.x > 1.5f && p.x < 2.8f && p.y > 0.1f && p.y < 0.75f) || (p.x > -2.5f && p.x < -1.7f && p.y > -1.65f && p.y < -0.65f) || Near(p, 1.05f, -1.85f, 0.35f);      // 벽돌, 유리, 사다리
+            }
+            if (side > 1.72f || depth > 1.95f) return false;
+            if (side > 1.34f && depth < 1.50f) return true;             // 옆벽
+            if (p.y > 0.27f) return p.y < 1.50f;                        // 꽃 심는 자리와 뒷벽
+            if (p.y > -1.14f) return side > 0.74f;                      // 양쪽 선반
+            return side > 0.40f && p.y > -1.90f;                        // 앞벽, 열린 문, 화분
+        }
+
+        private float GreenHeight(float x, float z)
+        {
+            if (green < 3) return -9f;
+            Vector2 p = GreenHouse.Local(x, z);
+            float floor = GreenHouse.At(0f, GreenHouse.Floor, 0f).y;
+            if (Mathf.Abs(p.x) < 1.6f && Mathf.Abs(p.y) < 1.38f) return floor;
+            return Mathf.Abs(p.x) < 0.48f && p.y > -1.75f && p.y < -1.3f ? floor - 0.035f : -9f;      // 문 앞 디딤돌
+        }
+
+        private bool GreenBare(float x, float z)
+        {
+            if (green < 1) return false;
+            Vector2 p = GreenHouse.Local(x, z);
+            float side = Mathf.Abs(p.x);
+            if (p.y > 1.7f || p.y < -7.2f || side > 2.9f) return false;
+            if (side < 1.74f && p.y > (green >= 3 ? -1.92f : -1.58f) && p.y < 1.56f) return true;
+            if (green == 1 && p.x > 1.5f && p.y > -1.2f && p.y < -0.4f) return true;
+            if (green == 2 && ((p.x > 1.5f && p.y > 0.05f && p.y < 0.8f) || (p.x < -1.7f && p.y > -1.7f && p.y < -0.6f))) return true;
+            return p.y < -1f && Mathf.Abs(p.x - 0.16f * Mathf.Sin(p.y * 1.3f)) < 0.36f;
         }
 
         /// <summary>이 자리가 데크 위인지</summary>
@@ -148,6 +198,7 @@ namespace MindGarden
             float land = u >= v ? a + (b - a) * u + (c - b) * v : a + (c - d) * u + (d - a) * v;
             if (deck) land = Mathf.Max(land, DeckAt(p.x - Origin.x, p.z - Origin.z));
             if (tea >= 3) land = Mathf.Max(land, TeaHeight(p.x - Origin.x, p.z - Origin.z));
+            if (green >= 3) land = Mathf.Max(land, GreenHeight(p.x - Origin.x, p.z - Origin.z));
             return Origin.y + land;
         }
 
@@ -156,7 +207,7 @@ namespace MindGarden
         {
             if (grass.Length == 0) return 0f;
             if (x > -7.6f && x < -3.9f && Mathf.Abs(z + 3.3f) < 0.95f) return 0f;      // 연못 데크로 가는 길
-            if (TeaBare(x, z)) return 0f;
+            if (TeaBare(x, z) || GreenBare(x, z)) return 0f;
             int gx = (int)((x + half) / (half * 2f) * grassSide), gz = (int)((z + half) / (half * 2f) * grassSide);
             if (gx < 0 || gz < 0 || gx >= grassSide || gz >= grassSide) return 0f;
             return grass[gz * grassSide + gx] / 255f * 1.2f;

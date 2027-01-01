@@ -17,16 +17,19 @@ namespace MindGarden
         {
             "dandelion", "tulip", "cosmos", "lavender", "hydrangea", "sunflower", "rose",
             "pink_dandelion", "sky_tulip", "star_cosmos", "white_lavender", "drop_hydrangea", "sun_sunflower", "moon_rose",
+            "apricot_rose", "sunset_tulip", "lemon_cosmos", "cream_sunflower", "pink_lavender", "apple_hydrangea",
         };
         public static readonly string[] FlowerFiles =
         {
             "Dandelion", "Tulip", "Cosmos", "Lavender", "Hydrangea", "Sunflower", "Rose",
             "Dandelion_Rare", "Tulip_Rare", "Cosmos_Rare", "Lavender_Rare", "Hydrangea_Rare", "Sunflower_Rare", "Rose_Rare",
+            "Rose_Mix", "Tulip_Mix", "Cosmos_Mix", "Sunflower_Mix", "Lavender_Mix", "Hydrangea_Mix",
         };
         public static readonly string[] FlowerNames =
         {
             "민들레", "튤립", "코스모스", "라벤더", "수국", "해바라기", "장미",
             "분홍 민들레", "하늘 튤립", "별빛 코스모스", "하얀 라벤더", "물방울 수국", "햇님 해바라기", "달빛 장미",
+            "살구 장미", "노을 튤립", "레몬 코스모스", "크림 해바라기", "분홍 라벤더", "풋사과 수국",
         };
 
         [SerializeField] private Sprite[] papers = new Sprite[0], tapes = new Sprite[0], stickers = new Sprite[0], finds = new Sprite[0], flowers = new Sprite[0];

@@ -8,6 +8,7 @@ namespace MindGarden
     public static class DreamPreview
     {
         private const string Tea = "MindGarden/몽이의 꿈 보기/찻집 모습만 보기 (저장은 그대로)/";
+        private const string Green = "MindGarden/몽이의 꿈 보기/온실 모습만 보기 (저장은 그대로)/";
         private const string Root = "MindGarden/몽이의 꿈 보기/", Pond = Root + "연못 모습만 보기 (저장은 그대로)/", Fish = Root + "물고기 부르기 (데크에 앉은 뒤)/";
 
         [MenuItem(Root + "수첩을 찾은 날 장면", false, 1)]
@@ -26,13 +27,21 @@ namespace MindGarden
 
         [MenuItem(Root + "연못: 지금 단계 재료 모두 채우기", false, 3)] private static void FillPond() { Fill(DreamBook.Pond); }
         [MenuItem(Root + "찻집: 지금 단계 재료 모두 채우기", false, 4)] private static void FillTea() { Fill(DreamBook.Tea); }
+        [MenuItem(Root + "온실: 지금 단계 재료 모두 채우기", false, 4)] private static void FillGreen() { Fill(DreamBook.Green); }
+
+        [MenuItem(Root + "온실: 하루 지난 것으로 하기 (씨앗이 맺혀요)", false, 6)]
+        private static void Tomorrow()
+        {
+            if (!Application.isPlaying) { Ready(null); return; }
+            Debug.Log(GreenBook.SkipDay() ? "[몽이의 꿈] 하루가 지났어요. 온실에서 [씨앗 받기]를 눌러 보세요." : "[몽이의 꿈] 먼저 온실에 꽃 두 송이를 나란히 심어 주세요.");
+        }
 
         [MenuItem(Root + "바구니에 꽃과 채소 다섯 개씩 넣기", false, 5)]
         private static void Harvest()
         {
             GardenPlants g = GardenPlants.Instance;
             if (!Application.isPlaying || g == null) { Ready(null); return; }
-            foreach (PlantData p in g.Types) if (p != null && p.IsHarvestable && !p.IsRare) g.Seeds.AddItem(p.harvestItemId, 5);
+            foreach (PlantData p in g.Types) if (p != null && p.IsHarvestable && !p.IsSpecial) g.Seeds.AddItem(p.harvestItemId, 5);
             ProgressStore.Save();
             Debug.Log("[몽이의 꿈] 바구니에 다섯 개씩 넣었어요.");
         }
@@ -57,17 +66,20 @@ namespace MindGarden
         private static void Clear()
         {
             if (!Application.isPlaying) { Ready(null); return; }
-            if (!EditorUtility.DisplayDialog("몽이의 꿈", "수첩과 연못, 찻집, 만난 물고기와 차 기록을 처음으로 되돌려요.\n담은 재료는 돌아오지 않아요.", "되돌리기", "취소")) return;
+            if (!EditorUtility.DisplayDialog("몽이의 꿈", "수첩과 연못, 찻집, 온실, 만난 물고기와 차, 온실 꽃 기록을 처음으로 되돌려요.\n담은 재료는 돌아오지 않아요.", "되돌리기", "취소")) return;
             ProgressData d = ProgressStore.Data;
             d.dreamFound = false;
             d.dreams = new List<DreamSave>();
             d.metFish = new List<string>();
             d.metDishes = new List<string>();
+            d.green = new GreenSave();
+            d.metMix = new List<MixSave>();
             foreach (DreamInfo i in DreamBook.Big) if (System.IO.File.Exists(MongiDreams.PhotoPath(i.id))) System.IO.File.Delete(MongiDreams.PhotoPath(i.id));
             ProgressStore.Save();
             MongiDreams.Tell();
             if (PondDream.Instance != null) PondDream.Instance.Preview(-1);
             if (TeaHouse.Instance != null) TeaHouse.Instance.Preview(-1);
+            if (GreenHouse.Instance != null) GreenHouse.Instance.Preview(-1);
         }
 
         [MenuItem(Tea + "빈 풀밭", false, 1)] private static void Tea0() { House(0); }
@@ -80,6 +92,18 @@ namespace MindGarden
         {
             if (!Application.isPlaying || TeaHouse.Instance == null) { Debug.Log("[몽이의 꿈] ▶를 누르고 초원으로 산책을 나간 뒤에 골라 주세요."); return; }
             TeaHouse.Instance.Preview(s);
+        }
+
+        [MenuItem(Green + "빈 풀밭", false, 1)] private static void Green0() { Glass(0); }
+        [MenuItem(Green + "1단계 터 닦기", false, 2)] private static void Green1() { Glass(1); }
+        [MenuItem(Green + "2단계 뼈대 세우기", false, 3)] private static void Green2() { Glass(2); }
+        [MenuItem(Green + "3단계 유리 온실", false, 4)] private static void Green3() { Glass(3); }
+        [MenuItem(Green + "내 온실로 되돌리기", false, 30)] private static void GreenMine() { Glass(-1); }
+
+        private static void Glass(int s)
+        {
+            if (!Application.isPlaying || GreenHouse.Instance == null) { Debug.Log("[몽이의 꿈] ▶를 누르고 초원으로 산책을 나간 뒤에 골라 주세요."); return; }
+            GreenHouse.Instance.Preview(s);
         }
 
         [MenuItem(Pond + "풀이 우거진 물가", false, 1)] private static void Stage0() { Stage(0); }

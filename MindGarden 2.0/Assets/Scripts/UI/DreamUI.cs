@@ -9,7 +9,7 @@ namespace MindGarden
     // 꿈 수첩
     //  - [큰 꿈]: 이루고 싶은 꿈을 고르고, 원할 때 재료를 조금씩 담아요. 남은 양을 막대로 재촉하지 않아요.
     //  - [이야기]: 지난 이야기를 다시 읽어요.
-    //  - 여는 길: 몽이의 부탁 창, 초원의 연못과 찻집 자리 (누르거나 가까이 가면 나오는 [꿈 수첩]).
+    //  - 여는 길: 몽이의 부탁 창, 초원의 연못, 찻집, 온실 자리 (누르거나 가까이 가면 나오는 [꿈 수첩]).
     //  - 데크에서 만난 물고기를 알려 주는 작은 칸도 여기서 그려요.
     public class DreamUI : GardenUIBase
     {
@@ -19,8 +19,8 @@ namespace MindGarden
         [SerializeField] private Sprite bookSprite, sunSprite, flowerSprite, cropSprite, cardSprite;
         [Tooltip("DreamBook.Big과 같은 순서의 몽이 그림")]
         [SerializeField] private Sprite[] drawings = new Sprite[0];
-        [Tooltip("연못과 찻집의 1~3단계 모습")]
-        [SerializeField] private Sprite[] pondStages = new Sprite[0], teaStages = new Sprite[0];
+        [Tooltip("연못, 찻집, 온실의 1~3단계 모습")]
+        [SerializeField] private Sprite[] pondStages = new Sprite[0], teaStages = new Sprite[0], greenStages = new Sprite[0];
 
         private const float Height = 1800f, Width = 1012f, Side = 92f;
         private static readonly Color TitleColor = new Color(0.41f, 0.26f, 0.16f);
@@ -86,7 +86,7 @@ namespace MindGarden
             if (near.activeSelf != show) near.SetActive(show);
         }
 
-        private Sprite[] Stages { get { return dream.id == DreamBook.Tea ? teaStages : pondStages; } }
+        private Sprite[] Stages { get { return dream.id == DreamBook.Tea ? teaStages : dream.id == DreamBook.Green ? greenStages : pondStages; } }
 
         // ---------- 그리기 ----------
 
@@ -216,7 +216,12 @@ namespace MindGarden
             Push(here ? "함께 돌보기" : "산책 가기", new Vector2(460f, 132f), new Vector2(0.5f, 1f), new Vector2(0f, -764f), buttonSprite, 44).onClick.AddListener(() =>
             {
                 Close();
-                if (MeadowController.Active) { if (dream.id == DreamBook.Tea) { if (TeaHouse.Instance != null) TeaHouse.Instance.Tend(); } else if (PondDream.Instance != null) PondDream.Instance.Tend(); }
+                if (MeadowController.Active)
+                {
+                    if (dream.id == DreamBook.Tea) { if (TeaHouse.Instance != null) TeaHouse.Instance.Tend(); }
+                    else if (dream.id == DreamBook.Green) { if (GreenHouse.Instance != null) GreenHouse.Instance.Tend(); }
+                    else if (PondDream.Instance != null) PondDream.Instance.Tend();
+                }
                 else if (home.Inside) messages.Toast("정원으로 나가면 산책을 갈 수 있어요.");
                 else MeadowController.Instance.AskGo();
             });
@@ -291,7 +296,7 @@ namespace MindGarden
 
             List<PlantData> list = new List<PlantData>();
             foreach (PlantData p in plants.Types)
-                if (p != null && p.kind == picking && p.IsHarvestable && !p.IsRare && plants.Seeds.GetItem(p.harvestItemId) > 0) list.Add(p);
+                if (p != null && p.kind == picking && p.IsHarvestable && !p.IsSpecial && plants.Seeds.GetItem(p.harvestItemId) > 0) list.Add(p);
             if (list.Count == 0)
             {
                 Words(flower ? "바구니에 꽃이 없어요.\n정원에서 꽃을 거두면 담을 수 있어요." : "바구니가 비어 있어요.\n채소나 열매를 거두면 담을 수 있어요.", 36, 640f, 130f, TextSoft, TextAnchor.MiddleCenter);

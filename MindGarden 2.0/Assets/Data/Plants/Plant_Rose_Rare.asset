@@ -61,3 +61,4 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 50c5d6a5401561f4e8d4827d47ac4776, type: 3}
   - {fileID: 21300000, guid: 30e3bd9cc9d8bcb41a8a6687af401b22, type: 3}
   rareWreath: {fileID: 21300000, guid: c5ed1d9d91f7191478b3a0b7ffd0de7d, type: 3}
+  mixOf: 

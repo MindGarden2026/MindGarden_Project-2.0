@@ -71,6 +71,23 @@ namespace MindGarden
         public string day;      // 다 이룬 날 (yyyy-MM-dd)
     }
 
+    /// <summary>온실에 나란히 심어 둔 꽃 두 송이</summary>
+    [Serializable]
+    public class GreenSave
+    {
+        public string a = "";   // 꽃의 id (PlantData.id). 비어 있으면 심지 않은 것
+        public string b = "";
+        public string day = ""; // 심은 날 (yyyy-MM-dd). 날짜가 바뀌면 씨앗이 맺혀요
+    }
+
+    /// <summary>온실에서 만난 꽃과 처음 만난 짝</summary>
+    [Serializable]
+    public class MixSave
+    {
+        public string id;       // GreenBook.Mixes의 id
+        public string a, b;
+    }
+
     /// <summary>저장 파일 하나에 들어가는 전체 진행 상황</summary>
     [Serializable]
     public class ProgressData
@@ -120,5 +137,7 @@ namespace MindGarden
         public List<DreamSave> dreams = new List<DreamSave>();    // 큰 꿈을 어디까지 이뤘는지
         public List<string> metFish = new List<string>();     // 도감: 연못에서 만난 물고기 (DreamBook.Fish의 id)
         public List<string> metDishes = new List<string>();   // 도감: 찻집에서 만들어 본 차와 간식 (TeaBook.Menu의 id)
+        public GreenSave green = new GreenSave();             // 온실에 나란히 심어 둔 꽃
+        public List<MixSave> metMix = new List<MixSave>();    // 도감: 온실에서 만난 꽃
     }
 }

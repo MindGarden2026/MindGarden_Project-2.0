@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a1f0c80ff9aff448f178c4d0b313fc, type: 3}
+  m_Name: Plant_Hydrangea_Mix
+  m_EditorClassIdentifier: Assembly-CSharp::MindGarden.PlantData
+  id: apple_hydrangea
+  displayName: "\uD48B\uC0AC\uACFC \uC218\uAD6D"
+  kind: 0
+  description: "\uC5F0\uB450\uC640 \uBD84\uD64D\uC774 \uC0AC\uC774\uC88B\uAC8C \uC11E\uC600\uC5B4\uC694. \uC544\uC9C1 \uB35C \uC775\uC740 \uC0AC\uACFC \uAC19\uC544\uC694."
+  hoursToSprout: 2
+  hoursToGrowing: 7
+  hoursToComplete: 16
+  stageModels:
+  - {fileID: 2562508634214892127, guid: 8fe635a2c880d3d44aefc4c9036cad53, type: 3}
+  - {fileID: 5426492123764955239, guid: 781152c5429b3b84a88788e71446e91a, type: 3}
+  - {fileID: 5794596996416833001, guid: 959073e991476e14e9e273f47d61f14d, type: 3}
+  - {fileID: 5195235311376084832, guid: 298ece00cc252fa45b99ef1b8b57b0cb, type: 3}
+  stageSprites:
+  - {fileID: 21300000, guid: 7c620ea3d15dd7d4aa0bfbc0e1a218e5, type: 3}
+  - {fileID: 21300000, guid: 97995c8132ceace4d9bf217607c37658, type: 3}
+  - {fileID: 21300000, guid: 32f12248a432eb64f812f476201f3814, type: 3}
+  - {fileID: 21300000, guid: 3d2b68f9d2f6d294e905afacce38e81c, type: 3}
+  stageScales:
+  - 0.3
+  - 0.5
+  - 0.85
+  - 1.15
+  stageColors:
+  - {r: 0.55, g: 0.4, b: 0.3, a: 1}
+  - {r: 0.65, g: 0.85, b: 0.5, a: 1}
+  - {r: 0.45, g: 0.75, b: 0.4, a: 1}
+  - {r: 1, g: 0.85, b: 0.3, a: 1}
+  seedIcon: {fileID: 21300000, guid: 6d35ced42dc8eb7438e444b8e3701491, type: 3}
+  seedPicture: {fileID: 21300000, guid: 745a02cf0a3ecf74eb2239014e737e01, type: 3}
+  starterSeeds: 0
+  seedsReturned: 1
+  seedPrice: 0
+  harvestItemId: apple_hydrangea
+  harvestItemName: "\uD48B\uC0AC\uACFC \uC218\uAD6D \uAF43"
+  harvestIcon: {fileID: 21300000, guid: d34da3cd1e00e5449918fd71937a5e49, type: 3}
+  harvestSunshine: 6
+  harvestAmount: 1
+  rareOf: 
+  rareWhen: 0
+  rareHint: 
+  rareFound: 
+  rareDeep: {r: 0, g: 0, b: 0, a: 1}
+  rareMid: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  rareRay: {r: 1, g: 1, b: 1, a: 1}
+  rareGlow: {r: 1, g: 1, b: 1, a: 1}
+  rarePetals: []
+  rareWreath: {fileID: 0}
+  mixOf: hydrangea

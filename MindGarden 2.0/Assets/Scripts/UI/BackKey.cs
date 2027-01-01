@@ -42,10 +42,10 @@ namespace MindGarden
             if (last >= 0f && Time.unscaledTime - last < 0.3f) return;      // 두 길로 함께 와도 한 번만
             last = Time.unscaledTime;
             if (LoadingScreen.Covering) return;
-            if (TeaHouse.Busy) return;
+            if (TeaHouse.Busy || GreenHouse.Busy) return;
             if (GardenUIBase.CloseTopWindow()) return;
             if (TitleUI.Showing) { Leave(); return; }
-            if (TutorialState.Running || DreamStory.Running || TeaHouse.Busy) return;
+            if (TutorialState.Running || DreamStory.Running) return;
             if (breathe.Running) { breathe.Stop(); return; }
 
             MeadowController walk = MeadowController.Instance;

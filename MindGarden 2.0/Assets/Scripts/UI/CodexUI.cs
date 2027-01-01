@@ -10,6 +10,7 @@ namespace MindGarden
     //  - [발견] 산책길에서 주워 본 물건과 연못에서 만난 물고기, 찻집에서 만들어 본 차와 간식만 보여요.
     //  - [물건] 가지고 있는 정원 가구, 방 가구, 꾸미기만 보여요.
     //  - [특별한 식물] 씨앗을 만난 것만 보여요. 남은 것이 있으면 몽이가 어디서 만날지 귀띔해 줘요.
+    //  - [온실에서 만난 꽃] 온실에서 씨앗을 얻은 꽃만 보여요. 누르면 처음 만난 짝도 볼 수 있어요.
     //  - "다 모아야 한다"는 부담이 없도록 모은 개수(3/18), 완성 보상, 빈칸은 만들지 않아요. 만나면 조용히 생겨요.
     public class CodexUI : GardenUIBase
     {
@@ -46,6 +47,10 @@ namespace MindGarden
         private Image picture, seedPicture, harvestPicture;
         private readonly Image[] stages = new Image[PlantData.StageCount];
         private Text facts, about, harvestName, treeText;
+        private const float PairHeight = 268f;
+        private RectTransform lower, pairView;
+        private readonly Image[] pairPictures = new Image[2];
+        private Text pairName;
 
         protected override int SortingOrder { get { return 18; } }
 
@@ -90,11 +95,18 @@ namespace MindGarden
         {
             List<string> met = ProgressStore.Data.metPlants;
             FillRare(met.Count > 0);
+            List<PlantData> mixes = new List<PlantData>();
+            foreach (PlantData p in plants.Types) if (p != null && p.IsMix && GreenBook.Met(p.id) != null) mixes.Add(p);
+            if (mixes.Count > 0)
+            {
+                Header("온실에서 만난 꽃");
+                PlantGrid(mixes);
+            }
             for (int k = 0; k < KindNames.Length; k++)
             {
                 List<PlantData> list = new List<PlantData>();
                 foreach (PlantData p in plants.Types)
-                    if (p != null && !p.IsRare && (int)p.kind == k && met.Contains(p.id)) list.Add(p);
+                    if (p != null && !p.IsSpecial && (int)p.kind == k && met.Contains(p.id)) list.Add(p);
                 if (list.Count == 0) continue;
                 Header(KindNames[k]);
                 PlantGrid(list);
@@ -146,7 +158,7 @@ namespace MindGarden
         {
             window.title.text = p.displayName;
             picture.sprite = p.GetSprite(PlantData.StageCount - 1);
-            facts.text = (p.IsRare ? "특별한 " : "") + KindNames[(int)p.kind] + " · 자라는 데 약 " + Mathf.Max(1, Mathf.RoundToInt(p.hoursToComplete)) + "시간 · 햇살 " + p.HarvestSunshine;
+            facts.text = (p.IsRare ? "특별한 " : p.IsMix ? "온실에서 만난 " : "") + KindNames[(int)p.kind] + " · 자라는 데 약 " + Mathf.Max(1, Mathf.RoundToInt(p.hoursToComplete)) + "시간 · 햇살 " + p.HarvestSunshine;
             about.text = p.description.Replace(". ", ".\n");     // 한 문장씩 줄을 바꿔요
             for (int i = 0; i < stages.Length; i++) stages[i].sprite = p.GetSprite(i);
             seedPicture.sprite = p.seedPicture != null ? p.seedPicture : p.GetSeedSprite();
@@ -161,12 +173,30 @@ namespace MindGarden
                 harvestPicture.sprite = p.GetHarvestSprite();
                 harvestName.text = p.harvestItemName;
             }
+            ShowPair(p.IsMix ? GreenBook.Met(p.id) : null);
             listView.SetActive(false);
             detailView.SetActive(true);
         }
 
+        // 온실 꽃: 처음 만난 짝을 보여 주고, 그만큼 창을 늘려요
+        private void ShowPair(MixSave pair)
+        {
+            pairView.gameObject.SetActive(pair != null);
+            Row(window.panel, 30f, pair != null ? Height + PairHeight : Height, 30f);
+            lower.offsetMin = lower.offsetMax = new Vector2(0f, pair != null ? -PairHeight : 0f);
+            if (pair != null)
+            {
+                PlantData a = GreenBook.Plant(plants.Types, pair.a), b = GreenBook.Plant(plants.Types, pair.b);
+                pairPictures[0].sprite = a != null ? a.GetHarvestSprite() : null;
+                pairPictures[1].sprite = b != null ? b.GetHarvestSprite() : null;
+                pairName.text = a != null && b != null ? KoreanJosa.Fill("{name:과와} ", a.displayName) + b.displayName : "";
+            }
+            if (window.root.activeSelf) ShowWindow(window);      // 낮은 화면에서는 창을 다시 맞춰요
+        }
+
         private void ShowList()
         {
+            if (pairView != null) ShowPair(null);
             window.title.text = "도감";
             detailView.SetActive(false);
             listView.SetActive(true);
@@ -424,6 +454,39 @@ namespace MindGarden
             TopRow(about.rectTransform, 656f, 130f, 80f);
             FitText(about, 28);
 
+            pairView = NewRect("Pair", p);
+            Fill(pairView);
+            Label(pairView, "나란히 심은 꽃", 800f);
+            RectTransform card = NewRect("Card", pairView);
+            TopRow(card, 862f, 190f, 62f);
+            SetSliced(card.gameObject.AddComponent<Image>(), disabledSprite, 1.9f);
+            for (int i = 0; i < 2; i++)
+            {
+                pairPictures[i] = MakeImage("Flower", card);
+                pairPictures[i].rectTransform.sizeDelta = new Vector2(140f, 140f);
+                Anchor(pairPictures[i].rectTransform, new Vector2(0f, 0.5f), new Vector2(64f + i * 226f, 4f));
+            }
+            Text plus = MakeText("Plus", card, 60, TextAnchor.MiddleCenter);
+            plus.text = "+";
+            plus.color = TextSoft;
+            plus.rectTransform.sizeDelta = new Vector2(70f, 90f);
+            Anchor(plus.rectTransform, new Vector2(0f, 0.5f), new Vector2(212f, 4f));
+            pairName = MakeText("Name", card, 38, TextAnchor.MiddleLeft);
+            Text small = MakeText("Small", card, 30, TextAnchor.MiddleLeft);
+            small.text = "처음 만난 짝이에요";
+            small.color = TextSoft;
+            foreach (Text t in new[] { pairName, small })
+            {
+                TopRow(t.rectTransform, t == pairName ? 36f : 98f, 56f, 0f);
+                t.rectTransform.offsetMin = new Vector2(468f, t.rectTransform.offsetMin.y);
+                t.rectTransform.offsetMax = new Vector2(-28f, t.rectTransform.offsetMax.y);
+                FitText(t, 22);
+            }
+            pairView.gameObject.SetActive(false);
+
+            lower = NewRect("Lower", p);
+            Fill(lower);
+            p = lower;
             Label(p, "자라는 모습", 800f);
             const float w = (Width - Gap * 3f) / 4f;
             for (int i = 0; i < stages.Length; i++)

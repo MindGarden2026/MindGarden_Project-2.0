@@ -45,6 +45,7 @@ namespace MindGarden
         [SerializeField] private WalkFinds finds;
         [SerializeField] private PondDream pond;
         [SerializeField] private TeaHouse tea;
+        [SerializeField] private GreenHouse green;
 
         // 초원 가운데에서 본 자리
         private static readonly Vector3 GateAt = new Vector3(0f, 0f, -19f), Entrance = new Vector3(0.9f, 0f, -14.4f), MongiEntrance = new Vector3(1.35f, 0f, -15.0f);
@@ -107,6 +108,7 @@ namespace MindGarden
                 if (rest.OnTap(ray)) return true;
                 if (pond.OnTap(ray)) return true;
                 if (tea.OnTap(ray)) return true;
+                if (green.OnTap(ray)) return true;
                 Vector3 at = nav.Ground(meadow.transform.position + GateAt);
                 if (!new Bounds(at + Vector3.up * 0.95f, new Vector3(2.2f, 2.1f, 0.8f)).IntersectRay(ray, out d) || d > nearest) return false;
                 mover.WalkTo(meadow.transform.position + new Vector3(0f, 0f, -18.1f), at, AskLeave);
@@ -142,7 +144,7 @@ namespace MindGarden
         /// <summary>정원으로 돌아갈지 물어봐요</summary>
         public void AskLeave()
         {
-            if (!Active || moving || WalkRest.Resting || TeaHouse.Busy) return;
+            if (!Active || moving || WalkRest.Resting || TeaHouse.Busy || GreenHouse.Busy) return;
             confirm.Open("정원으로 돌아갈까요?", "초원은 언제든 다시 나올 수 있어요.", "돌아가기", "더 걷기", () => StartCoroutine(Move(false, null)));
         }
 

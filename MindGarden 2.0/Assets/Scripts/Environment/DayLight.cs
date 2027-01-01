@@ -227,6 +227,8 @@ namespace MindGarden
                 Halos.AddRange(PondDream.Halos);
                 lamps.AddRange(TeaHouse.Lamps);
                 Halos.AddRange(TeaHouse.Halos);
+                lamps.AddRange(GreenHouse.Lamps);
+                Halos.AddRange(GreenHouse.Halos);
                 if (MeadowController.Instance.Beacon != null) Halos.Add(At(MeadowController.Instance.Beacon.position, 8f));     // 멀리 있는 등대
             }
             else if (inside)
