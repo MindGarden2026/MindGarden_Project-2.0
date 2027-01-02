@@ -23,7 +23,7 @@ namespace MindGarden
             public float yaw, mongiYaw;
             public float cameraYaw, cameraDistance;
             public bool ground;                         // 땅바닥에 다리를 뻗고 앉아요
-            public bool edge;                           // 마루 끝에 걸터앉아요. 종아리가 마루를 뚫지 않게 끝에서 3cm 안쪽에 앉아요
+            public bool edge;                           // 끝에 걸터앉아 종아리를 조금 앞으로 내밀어요. 더 안쪽에 앉으면 종아리가 앞쪽 널빤지를 뚫어요
         }
 
         // 자리는 초원 모델과 함께 정했어요. 모델을 바꾸면 높이도 다시 맞춰야 해요
@@ -32,8 +32,8 @@ namespace MindGarden
             new Seat
             {
                 place = Place.Bench, middle = new Vector3(1.55f, 2.35f, 6.6f), size = new Vector3(1.7f, 1.1f, 1.6f),
-                player = new Vector3(1.72f, 2.078f, 6.33f), mongi = new Vector3(1.28f, 2.213f, 6.74f), pet = new Vector3(2.16f, 0f, 5.68f), stand = new Vector3(1.11f, 0f, 5.87f),
-                yaw = -142f, mongiYaw = -142f, cameraYaw = -122f, cameraDistance = 4.6f,      // 큰 나무가 가리지 않는 쪽
+                player = new Vector3(1.646f, 2.078f, 6.235f), mongi = new Vector3(1.28f, 2.213f, 6.74f), pet = new Vector3(2.16f, 0f, 5.68f), stand = new Vector3(1.11f, 0f, 5.87f),
+                yaw = -142f, mongiYaw = -142f, cameraYaw = -122f, cameraDistance = 4.6f, edge = true,      // 큰 나무가 가리지 않는 쪽
             },
             new Seat
             {
@@ -44,8 +44,8 @@ namespace MindGarden
             new Seat
             {
                 place = Place.Log, middle = new Vector3(-0.08f, -0.45f, 22.6f), size = new Vector3(2.3f, 0.7f, 1.3f),
-                player = new Vector3(-0.515f, -0.555f, 22.515f), mongi = new Vector3(0.07f, -0.457f, 22.67f), pet = new Vector3(-1.18f, 0f, 22.77f), stand = new Vector3(-0.47f, 0f, 23.26f),
-                yaw = -21.3f, mongiYaw = -21.3f, cameraYaw = -14f, cameraDistance = 5.4f,
+                player = new Vector3(-0.522f, -0.555f, 22.534f), mongi = new Vector3(0.07f, -0.457f, 22.67f), pet = new Vector3(-1.18f, 0f, 22.77f), stand = new Vector3(-0.47f, 0f, 23.26f),
+                yaw = -21.3f, mongiYaw = -21.3f, cameraYaw = -14f, cameraDistance = 5.4f, edge = true,
             },
             new Seat
             {
@@ -56,8 +56,8 @@ namespace MindGarden
             new Seat
             {
                 place = Place.Tea, middle = TeaHouse.At(-0.62f, 0.45f, -1.72f), size = new Vector3(1.25f, 0.8f, 1.25f),
-                player = TeaHouse.At(-1.10f, TeaHouse.Floor + 0.115f, -1.84f), mongi = TeaHouse.At(-0.13f, TeaHouse.Floor + 0.27f, -1.84f), pet = TeaHouse.At(0.25f, 0f, -2.15f), stand = TeaHouse.At(-0.62f, 0f, -2.30f),
-                yaw = TeaHouse.Yaw + 114f, mongiYaw = TeaHouse.Yaw - 118f, cameraYaw = TeaHouse.Yaw, cameraDistance = 4f,
+                player = TeaHouse.At(-1.039f, TeaHouse.Floor + 0.115f, -1.90f), mongi = TeaHouse.At(-0.13f, TeaHouse.Floor + 0.27f, -1.84f), pet = TeaHouse.At(0.25f, 0f, -2.15f), stand = TeaHouse.At(-0.62f, 0f, -2.30f),
+                yaw = TeaHouse.Yaw + 114f, mongiYaw = TeaHouse.Yaw - 118f, cameraYaw = TeaHouse.Yaw, cameraDistance = 4f, edge = true,
             },
             new Seat
             {
@@ -68,8 +68,8 @@ namespace MindGarden
             new Seat
             {
                 place = Place.Diner, middle = SeaDiner.At(3.35f, 0.50f, 0.25f), size = new Vector3(1.9f, 0.9f, 1.5f),
-                player = SeaDiner.At(3.12f, SeaDiner.Floor + 0.085f, 0.06f), mongi = SeaDiner.At(3.66f, SeaDiner.Floor + 0.30f, 0.08f), pet = SeaDiner.At(3.95f, 0f, -0.72f), stand = SeaDiner.At(3.30f, 0f, -0.62f),
-                yaw = SeaDiner.Yaw, mongiYaw = SeaDiner.Yaw + 6f, cameraYaw = SeaDiner.Yaw - 17f, cameraDistance = 4f,
+                player = SeaDiner.At(3.12f, SeaDiner.Floor + 0.085f, 0.12f), mongi = SeaDiner.At(3.66f, SeaDiner.Floor + 0.30f, 0.08f), pet = SeaDiner.At(3.95f, 0f, -0.72f), stand = SeaDiner.At(3.30f, 0f, -0.62f),
+                yaw = SeaDiner.Yaw, mongiYaw = SeaDiner.Yaw + 6f, cameraYaw = SeaDiner.Yaw - 17f, cameraDistance = 4f, edge = true,
             },
             new Seat
             {
@@ -86,8 +86,8 @@ namespace MindGarden
             new Seat
             {
                 place = Place.GardenBench, middle = new Vector3(0f, 0.34f, 0f), size = new Vector3(1.2f, 0.7f, 0.8f),
-                player = new Vector3(0.268f, 0.107f, -0.035f), mongi = new Vector3(-0.215f, 0.242f, -0.110f), stand = new Vector3(0.43f, 0f, -0.48f),
-                yaw = 160f, mongiYaw = 160f, cameraYaw = -20f, cameraDistance = 4.2f,
+                player = new Vector3(0.282f, 0.107f, -0.073f), mongi = new Vector3(-0.215f, 0.242f, -0.110f), stand = new Vector3(0.43f, 0f, -0.48f),
+                yaw = 160f, mongiYaw = 160f, cameraYaw = -20f, cameraDistance = 4.2f, edge = true,
             },
         };
 
