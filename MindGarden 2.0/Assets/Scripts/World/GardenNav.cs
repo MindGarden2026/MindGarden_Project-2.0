@@ -1,10 +1,11 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MindGarden
 {
     // 정원의 걸어 다닐 수 있는 자리: 나무·바위·벤치·집을 돌아가요 (길 찾기는 WalkMap).
     //  - 고정 장애물은 장면을 만들 때 구워 두고, 나무·집·가구는 놓고 옮길 때마다 다시 반영해요.
-    //  - 밭은 막지 않고 밟고 지나가요. 밭으로 둘러싸인 밭도 돌볼 수 있어요. 나무틀과 흙 높이만큼 올라서요.
+    //  - 밭과 꽃 화단은 막지 않고 밟고 지나가요. 밭으로 둘러싸인 밭도 돌볼 수 있어요. 나무틀과 흙 높이만큼 올라서요.
     public class GardenNav : WalkMap
     {
         public const int N = 80;               // 16m를 20cm 칸으로
@@ -22,6 +23,10 @@ namespace MindGarden
         [SerializeField] private GardenFurniture furniture;
         [SerializeField] private MemoryTree memory;
 
+        /// <summary>나무 밑동의 반지름. 밑동에 바짝 붙어 지나가게 작게 잡아요 (친구 정원도 같아요)</summary>
+        public const float Trunk = 0.03f;
+
+        private readonly List<Rect> beds = new List<Rect>();    // 꽃 화단 자리
         private readonly bool[] solid = new bool[N * N];    // 고정 장애물
 
         /// <summary>섬의 고정 장애물 (친구 정원도 같은 섬이라 VisitNav가 가져다 써요)</summary>
@@ -64,16 +69,24 @@ namespace MindGarden
         public override float HeightAt(Vector3 p)
         {
             float top = 0f;
+            for (int i = 0; i < beds.Count; i++) top = Mathf.Max(top, Rise(FromBed(beds[i], p)));
             if (plots == null) return top;
-            foreach (GardenPlots.Plot plot in plots.All)
-            {
-                float far = FromPlot(plot, p);
-                if (far >= Outside) continue;
-                float h = far > FrameOut ? Frame * Mathf.InverseLerp(Outside, FrameOut, far)
-                    : far > FrameIn ? Frame : Mathf.Lerp(Soil, Frame, Mathf.InverseLerp(Bed, FrameIn, far));
-                top = Mathf.Max(top, h);
-            }
+            foreach (GardenPlots.Plot plot in plots.All) top = Mathf.Max(top, Rise(FromPlot(plot, p)));
             return top;
+        }
+
+        /// <summary>밭이나 화단의 가장자리(0.5)에서 이만큼 떨어진 곳의 높이. 화단도 테두리와 흙 높이가 밭과 같아요</summary>
+        public static float Rise(float far)
+        {
+            if (far >= Outside) return 0f;
+            return far > FrameOut ? Frame * Mathf.InverseLerp(Outside, FrameOut, far)
+                : far > FrameIn ? Frame : Mathf.Lerp(Soil, Frame, Mathf.InverseLerp(Bed, FrameIn, far));
+        }
+
+        /// <summary>화단에서 떨어진 거리. 밭과 같이 0.5가 가장자리이고, 안쪽일수록 작아요</summary>
+        public static float FromBed(Rect bed, Vector3 p)
+        {
+            return 0.5f + Mathf.Max(Mathf.Abs(p.x - bed.center.x) - bed.width * 0.5f, Mathf.Abs(p.z - bed.center.y) - bed.height * 0.5f);
         }
 
         // 네모난 밭의 가운데에서 떨어진 거리 (0.5가 밭의 가장자리)
@@ -85,6 +98,7 @@ namespace MindGarden
         public override bool CanRest(Vector3 p)
         {
             if (!IsFree(p)) return false;
+            for (int i = 0; i < beds.Count; i++) if (FromBed(beds[i], p) < 0.5f + bodyRadius) return false;
             if (plots != null) foreach (GardenPlots.Plot plot in plots.All) if (FromPlot(plot, p) < 0.5f + bodyRadius) return false;
             return true;
         }
@@ -119,11 +133,14 @@ namespace MindGarden
         private void Rebuild()
         {
             solid.CopyTo(block, 0);
+            beds.Clear();
+            if (furniture != null)
+                foreach (FurnitureField.Piece p in furniture.All) if (FurnitureField.IsBed(p.item)) beds.Add(furniture.BedOf(p));
             if (trees != null)
                 foreach (GardenTrees.Tree t in trees.All)
                 {
                     Vector3 c = GardenPlots.CellCenter(t.Cell);
-                    float r = 0.14f + bodyRadius;       // 나무 밑동
+                    float r = Trunk + bodyRadius;       // 나무 밑동
                     for (int i = 0; i < block.Length; i++)
                         if ((Center(i) - c).sqrMagnitude < r * r) block[i] = true;
                 }

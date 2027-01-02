@@ -172,7 +172,7 @@ namespace MindGarden
 
             // 친구는 집 앞이나 정원 가운데에서 기다려요
             Vector3 spot = HasHouse ? HouseCenter + new Vector3(0.35f, 0f, -2.45f) : new Vector3(0f, 0f, -0.8f);
-            spot = nav.NearestFree(nav.Clamp(spot));
+            spot = nav.NearestRest(nav.Ground(nav.Clamp(spot)));      // 화단 위에는 서지 않아요
             nav.AddRound(spot, 0.16f);
             WalkMap.Current = nav;
 
@@ -252,7 +252,7 @@ namespace MindGarden
                 Vector2Int cell = new Vector2Int(t.gx, t.gy);
                 trees.Show(t.id, cell, root);
                 grass.Add(GardenTrees.AreaOf(cell));
-                nav.AddRound(GardenPlots.CellCenter(cell), 0.14f);
+                nav.AddRound(GardenPlots.CellCenter(cell), GardenNav.Trunk);
             }
         }
 
@@ -267,7 +267,8 @@ namespace MindGarden
                 FurnitureField.Piece p = furniture.Show(item, f.gx, f.gy, ((f.turn % 4) + 4) % 4, root);
                 pieces.Add(p);
                 grass.Add(furniture.AreaOf(p));
-                nav.Add(at => furniture.BlockedBy(p, at, nav.Body));
+                if (FurnitureField.IsBed(item)) nav.AddBed(furniture.BedOf(p));
+                else nav.Add(at => furniture.BlockedBy(p, at, nav.Body));
             }
         }
 

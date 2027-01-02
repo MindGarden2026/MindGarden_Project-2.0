@@ -73,6 +73,16 @@ namespace MindGarden
         /// <summary>러그나 돌길처럼 밟고 지나가는 가구인지</summary>
         public static bool IsFlat(ShopItem item) { return item.flat || item.walkable; }
 
+        /// <summary>밭처럼 밟고 넘어가는 낮은 화단인지 (고르기와 놓기는 다른 가구와 같아요)</summary>
+        public static bool IsBed(ShopItem item) { return item.id == "furn_flowerbed"; }
+
+        /// <summary>화단이 차지한 자리 (월드의 X, Z)</summary>
+        public Rect BedOf(Piece p)
+        {
+            Vector2 h = SolidHalf(p);
+            return new Rect(p.view.position.x - h.x, p.view.position.z - h.y, h.x * 2f, h.y * 2f);
+        }
+
         /// <summary>차지하는 칸들의 가운데 (월드)</summary>
         public Vector3 CenterOf(ShopItem item, int gx, int gy, int turn)
         {
@@ -98,7 +108,7 @@ namespace MindGarden
         /// <summary>이 가구 하나가 자리를 막는지</summary>
         public bool BlockedBy(Piece k, Vector3 world, float margin)
         {
-            if (IsFlat(k.item)) return false;
+            if (IsFlat(k.item) || IsBed(k.item)) return false;
             Vector3 c = k.view.position;
             Vector2 h = SolidHalf(k);
             float dx = Mathf.Abs(world.x - c.x), dz = Mathf.Abs(world.z - c.z);
