@@ -14,7 +14,7 @@ namespace MindGarden
         private const float Height = 1556f;
         private const string Checked = "2026년 12월";
 
-        [Tooltip("전화번호 글꼴. 손글씨는 숫자를 잘못 읽을 수 있어서 또렷한 글꼴을 써요")]
+        [Tooltip("전화번호 글꼴. 손글씨는 9와 7을 잘못 읽을 수 있어서 또렷한 글꼴을 써요. 숫자와 하이픈만 들어 있어요")]
         [SerializeField] private Font numberFont;
 
         [SerializeField] private ConfirmUI confirm;
@@ -55,7 +55,7 @@ namespace MindGarden
             Note("혼자 견디지 않아도 괜찮아요.\n말로 꺼내기 어려우면 문자로도 이야기할 수 있어요.", 112f);
             Place("자살예방 상담전화", "109", "24시간 · 마음이 많이 힘들 때", "109", "109");
             Place("정신건강 상담전화", "1577-0199", "24시간 · 마음 건강이 걱정될 때", "15770199", null);
-            Place("청소년상담 1388", "문자 1388", "24시간 · 9~24세와 보호자\n휴대폰으로 전화할 때는 지역번호 + 1388", null, "1388");
+            Place("청소년상담 1388", "1388", "24시간 · 9~24세와 보호자\n휴대폰으로 전화할 때는 지역번호 + 1388", null, "1388");
             Place("지금 다쳤거나 위험할 때", "119", "바로 도움이 필요하면 망설이지 마세요", "119", null);
             Note("단추를 누르면 전화나 문자 앱이 열려요. 바로 걸리지는 않아요.\n이 창을 본 것은 어디에도 적지 않아요.\n몽이네 정원은 상담이나 치료를 대신하지 않아요.\n번호를 확인한 때  " + Checked, 210f);
             EndPage();
@@ -71,7 +71,7 @@ namespace MindGarden
             if (numberFont != null)
             {
                 n.font = numberFont;
-                n.fontSize = n.resizeTextMaxSize = 50;
+                n.fontSize = n.resizeTextMaxSize = 56;
                 n.verticalOverflow = VerticalWrapMode.Overflow;
             }
             Text t = Line(card, about, 28, 134f, 64f, 40f, right, TextAnchor.UpperLeft);

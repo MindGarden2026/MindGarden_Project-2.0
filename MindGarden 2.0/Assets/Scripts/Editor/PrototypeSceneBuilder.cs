@@ -35,6 +35,7 @@ namespace MindGarden.EditorTools
         private const string PlantArt = GardenArt + "Plants/";
         private const string PlantDataFolder = "Assets/Data/Plants";
         private const string FontPath = "Assets/Fonts/NotoSansKR-Regular.ttf";
+        private const string NumberFontPath = "Assets/Fonts/MG_Number.ttf";       // [도움받을 곳]의 전화번호 (주아에서 숫자만)
         // 화면 글꼴. 다시 나눠 줄 수 없는 글꼴이라 GitHub에는 올리지 않아요. 파일이 없으면 위의 Noto Sans로 만들어요
         private const string HandFontPath = "Assets/Fonts/Ownglyph_ParkDaHyun.ttf";
         private static Font MainFont
@@ -109,7 +110,7 @@ namespace MindGarden.EditorTools
                 Art + "Flora/MG_Grass_Blade_01.fbx", Art + "Flora/MG_Grass_Blade_02.fbx", Art + "Flora/MG_Grass_Blade_03.fbx",
                 Art + "Flora/MG_Flower_White.fbx", Art + "Flora/MG_Flower_Blue.fbx", Art + "Flora/MG_Flower_Yellow.fbx", Art + "Flora/MG_Flower_Pink.fbx",
                 Art + "Flora/MG_Flowers.mat",
-                GardenArt + PlotModel + ".fbx", GardenArt + "MG_Plot.png", FontPath, UiKit, "Assets/Art/UI/Hud/MG_Hud_Bar.png", "Assets/Art/UI/Hud/MG_Hud_Garden.png", "Assets/Art/UI/Hud/MG_Hud_Photo.png", PhotoArt + "MG_Photo_Instant.png", PhotoArt + "MG_Photo_Flower.png", PhotoArt + "MG_Photo_Mongi.png", PhotoArt + "MG_Photo_Thumb_Plain.png",
+                GardenArt + PlotModel + ".fbx", GardenArt + "MG_Plot.png", FontPath, NumberFontPath, UiKit, "Assets/Art/UI/Hud/MG_Hud_Bar.png", "Assets/Art/UI/Hud/MG_Hud_Garden.png", "Assets/Art/UI/Hud/MG_Hud_Photo.png", PhotoArt + "MG_Photo_Instant.png", PhotoArt + "MG_Photo_Flower.png", PhotoArt + "MG_Photo_Mongi.png", PhotoArt + "MG_Photo_Thumb_Plain.png",
                 PlantArt + "MG_Plants.png", PlantArt + "MG_Plants_Flowers.png", PlantArt + "MG_Plants_Crops.png", PlantArt + "MG_Plants_Trees.png",
                 PlantArt + "MG_Plants_Rare.png", PlantArt + "MG_Plants_Flowers_Rare.png", PlantArt + "MG_Plants_Crops_Rare.png", "Assets/Art/UI/Rare/MG_Rare_Rays.png", "Assets/Art/UI/Wish/MG_Wish_Bubble.png", "Assets/Art/UI/Diary/MG_Paper_line.png", "Assets/Art/UI/Diary/MG_Diary_Shadow.png", "Assets/Art/UI/Diary/MG_Diary_Wide.png", "Assets/Art/UI/Diary/MG_Diary_Find.png", "Assets/Art/UI/Diary/MG_Diary_Ink.png", "Assets/Art/UI/Diary/MG_Memo_yellow.png", "Assets/Art/UI/Mood/MG_Mood_Note.png", AudioArt + "Sfx/sfx_rare_open.wav",
                 GardenArt + "MG_WateringCan.fbx", GardenArt + "MG_WateringCan.png", GardenArt + "MG_Icon_Sunshine.png",
@@ -1063,7 +1064,7 @@ namespace MindGarden.EditorTools
             // ---------- 도움받을 곳 ----------
             HelpUI help = new GameObject("HelpUI").AddComponent<HelpUI>();
             SetKit(help);
-            Set(help, "numberFont", AssetDatabase.LoadAssetAtPath<Font>(FontPath));
+            Set(help, "numberFont", AssetDatabase.LoadAssetAtPath<Font>(NumberFontPath));
             Set(help, "confirm", confirm);
             Set(mood, "help", help);
             Set(journal, "help", help);

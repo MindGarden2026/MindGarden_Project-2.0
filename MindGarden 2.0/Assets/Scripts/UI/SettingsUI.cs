@@ -344,7 +344,7 @@ namespace MindGarden
 
             Header("만든 사람들");
             Note("기획·제작  몽이네 정원\n\n"
-                + "글꼴  온글잎 박다현체 (보이저엑스)\n보조 글꼴  Noto Sans KR, 로고 주아 (SIL Open Font License 1.1)\n"
+                + "글꼴  온글잎 박다현체 (보이저엑스)\n보조 글꼴  Noto Sans KR, 로고와 전화번호 주아 (SIL Open Font License 1.1)\n"
                 + "산책 음악의 악기 소리  FluidR3 GM (MIT License)\nCopyright (c) 2000-2002, 2008 Frank Wen\n"
                 + "날씨 자료  기상청\n서버  Firebase, Cloudflare", 455f);
         }
