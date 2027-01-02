@@ -5,7 +5,7 @@ using UnityEngine;
 namespace MindGarden
 {
     // 튜토리얼을 진행해요. 말하는 이는 몽이예요. 문구는 아래에 모여 있어요.
-    //  - 처음 켰을 때: 이야기 네 장면 → 밭 놓기 → 집 자리 → 돌길 → 민들레 심기·물주기·수확 → 화면 안내 → 선물로 받은 햇살로 옷 골라 보기
+    //  - 처음 켰을 때: 이야기 네 장면 → 밭 놓기 → 집 자리 → 돌길 → 걷기와 뛰기 → 민들레 심기·물주기·수확 → 화면 안내 → 선물로 받은 햇살로 옷 골라 보기
     //  - 처음 집에 들어왔을 때: 방 꾸미기와 반려동물 안내 (한 번만)
     //  - 시간제한도 점수도 없어요. 언제든 [건너뛰기]를 누를 수 있고, [설정 > 안내]에서 다시 볼 수 있어요.
     //  - 이야기 장면은 그림 대신 진짜 정원을 카메라로 비춰요 (Film).
@@ -39,6 +39,8 @@ namespace MindGarden
         private const string HouseText = "이번에는 집이에요.\n옮기고 싶으면 집을 누른 다음 밝은 칸을 눌러 보세요.";
         private const string PathText = "돌길을 놓아 볼까요?\n밝은 칸을 누르면 한 칸씩 깔려요.";
         private const string PathMore = "예쁜 길이 생겼어요!\n더 놓아도 좋고, 다 되면 [완료]를 눌러 주세요.";
+        private const string WalkText = "땅을 톡 눌러 보세요.\n그 자리로 천천히 걸어가요.";
+        private const string RunText = "이번에는 땅을 꾹 눌러 보세요.\n누르고 있는 동안 손가락을 따라 뛰어요.";
         private const string PlantText = "빛나는 밭을 톡 눌러 보세요.\n민들레를 심어 볼 거예요.";
         private const string SeedText = "민들레 씨앗을 톡 눌러 주세요.";
         private const string WaterText = "심은 자리를 다시 눌러서\n물을 줘 보세요. 한 번이면 충분해요.";
@@ -136,9 +138,10 @@ namespace MindGarden
 
             bool layout = first && plots.Count < TutorialState.FirstPlots;
             GardenPlots.Plot empty = FindEmpty();
-            steps = (layout ? 3 : 0) + (layout || empty != null ? 3 : 0) + (first ? 7 : 6);
+            steps = 2 + (layout ? 3 : 0) + (layout || empty != null ? 3 : 0) + (first ? 7 : 6);
             step = 0;
             if (layout) yield return Layout();
+            yield return Stroll();
             if (layout || empty != null) yield return Dandelion();
             yield return Tour();
             if (!first) { Finish(false); yield break; }
@@ -235,6 +238,64 @@ namespace MindGarden
             int n = 0;
             foreach (PlacedFurniture p in ProgressStore.Data.shop.placed) if (p.id == "furn_stonepath") n++;
             return n;
+        }
+
+        // ---------- 걷기와 뛰기 ----------
+
+        private IEnumerator Stroll()
+        {
+            ui.ShowOnly(u => false);
+            Vector3? spot = null;
+            Camera cam = Camera.main;
+            Func<Rect?> area = () =>
+            {
+                if (!spot.HasValue || cam == null) return null;
+                Vector3 s = cam.WorldToScreenPoint(spot.Value);
+                float r = Screen.width * 0.06f;
+                return s.z > 0f ? new Rect(s.x - r, s.y - r * 0.7f, r * 2f, r * 1.4f) : (Rect?)null;
+            };
+
+            // 톡: 걷기
+            TutorialState.Set(TutorialStage.Walk);
+            pass = false;
+            ui.Say(new TutorialView { text = WalkText, progress = Count(), top = 184f, pass = "넘어가기", area = area });
+            yield return new WaitForSecondsRealtime(0.7f);      // 카메라가 제자리로 돌아온 다음에 누를 자리를 비춰요
+            spot = Somewhere(cam);
+            Vector3 from = mover.transform.position;
+            while (!pass && (mover.transform.position - from).sqrMagnitude < 0.2f) yield return null;
+            spot = null;
+            for (float t = 0f; !pass && t < 3f && mover.CurrentSpeed > 0.1f; t += Time.unscaledDeltaTime) yield return null;
+
+            // 꾹: 뛰기
+            TutorialState.Set(TutorialStage.Run);
+            pass = false;
+            ui.Say(new TutorialView { text = RunText, progress = Count(), top = 184f, pass = "넘어가기", area = area });
+            spot = Somewhere(cam);
+            for (float ran = 0f; !pass && ran < 0.8f; )
+            {
+                if (mover.IsRunning) { ran += Time.unscaledDeltaTime; spot = null; }
+                yield return null;
+            }
+            spot = null;
+            for (float t = 0f; !pass && t < 4f && mover.IsRunning; t += Time.unscaledDeltaTime) yield return null;      // 손을 뗄 때까지
+            StopWalking();
+        }
+
+        // 화면 가운데쯤에 보이는, 걸어갈 만한 자리
+        private Vector3? Somewhere(Camera cam)
+        {
+            WalkMap map = WalkMap.Current;
+            if (map == null || cam == null) return null;
+            Vector3 me = mover.transform.position;
+            for (float far = 1.5f; far > 0.8f; far -= 0.3f)
+                for (int i = 0; i < 8; i++)
+                {
+                    Vector3 p = me + Quaternion.Euler(0f, 150f + i * 45f, 0f) * Vector3.forward * far;
+                    if (!map.IsFree(p)) continue;
+                    Vector3 v = cam.WorldToViewportPoint(p);
+                    if (v.z > 0f && v.x > 0.15f && v.x < 0.85f && v.y > 0.15f && v.y < 0.6f) return p;
+                }
+            return null;
         }
 
         // ---------- 민들레 ----------

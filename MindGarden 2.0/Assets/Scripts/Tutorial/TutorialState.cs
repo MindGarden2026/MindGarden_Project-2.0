@@ -4,7 +4,7 @@ using UnityEngine;
 namespace MindGarden
 {
     /// <summary>튜토리얼에서 지금 하고 있는 것</summary>
-    public enum TutorialStage { None, Story, Plots, House, Path, Plant, Water, Harvest, Info, Room }
+    public enum TutorialStage { None, Story, Plots, House, Path, Plant, Water, Harvest, Info, Room, Walk, Run }
 
     // 튜토리얼이 지금 어디쯤인지 다른 화면에 알려 줘요. 진행은 TutorialGuide가 해요.
     public static class TutorialState
@@ -53,6 +53,9 @@ namespace MindGarden
                 return d.tutorialState != 2;
             }
         }
+
+        /// <summary>땅을 눌러 마음대로 걷고 뛰어 보는 중인지</summary>
+        public static bool Strolling { get { return Stage == TutorialStage.Walk || Stage == TutorialStage.Run; } }
 
         /// <summary>지금 이 밭을 눌러도 되는지</summary>
         public static bool Allows(GardenPlots.Plot plot, bool planted)

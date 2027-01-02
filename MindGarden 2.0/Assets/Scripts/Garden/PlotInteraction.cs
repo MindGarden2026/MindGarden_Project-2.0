@@ -279,6 +279,7 @@ namespace MindGarden
         // 꾹 누르기: 정보 창을 띄웠으면 true
         private bool OnHold(Ray ray)
         {
+            if (TutorialState.Strolling) return false;      // 튜토리얼: 꾹 눌러 뛰어 보는 중
             if (TutorialState.Running) return true;
             float far;
             if (MeadowController.Active || VisitController.Active)
@@ -311,6 +312,7 @@ namespace MindGarden
         {
             float far;
             float petFar;
+            if (TutorialState.Strolling) return false;      // 튜토리얼: 땅을 눌러 걸어 보는 중
             if (TutorialState.Running)          // 튜토리얼: 지금 돌볼 밭만 누를 수 있어요
             {
                 GardenPlots.Plot p = FindPlot(ray, out far);

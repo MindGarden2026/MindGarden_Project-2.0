@@ -13,11 +13,12 @@ namespace MindGarden
         [SerializeField] private PlayerMover3D mover;
         [Tooltip("내 캐릭터의 Animator. 걷는 동작에 발소리를 맞춰요")]
         [SerializeField] private Animator walker;
-        [Tooltip("걷는 동작 한 바퀴에서 발이 땅에 닿는 때 (0~0.5). 발소리가 발과 어긋나면 조금씩 바꿔 보세요")]
-        [Range(0f, 0.5f)] [SerializeField] private float stepAt = 0f;
+        [Tooltip("걷는 동작 한 바퀴에서 소리를 낼 발이 땅에 닿는 때 (0~1). 발소리가 발과 어긋나면 조금씩 바꿔 보세요")]
+        [Range(0f, 1f)] [SerializeField] private float stepAt = 0f;
 
         private int sunshine = -1;     // -1: 아직 시작 전 (처음 받는 햇살에는 소리를 내지 않아요)
         private int step;
+        private float stepTime;
 
         private void OnEnable()
         {
@@ -84,16 +85,23 @@ namespace MindGarden
 
         // ---------- 발소리 ----------
 
+        private const float GrassLead = 0.14f;      // '사'에서 '박'까지 (초)
+
         private void Update()
         {
             if (walker == null) return;
-            // 걷는 동작 한 바퀴에 두 걸음
-            int now = Mathf.FloorToInt((walker.GetCurrentAnimatorStateInfo(0).normalizedTime - stepAt) * 2f);
-            if (now == step) return;
-            step = now;
+            // 다리가 짧아서 종종걸음이에요. 두 발에 모두 소리를 내면 너무 바빠서, 한 바퀴에 한 번(한쪽 발)만 내요.
+            // 풀 밟는 소리는 스치는 소리(사)가 먼저 나서, 눌리는 소리(박)가 발에 맞게 그만큼 일찍 시작해요
+            AnimatorStateInfo now = walker.GetCurrentAnimatorStateInfo(0);
+            float early = now.length > 0.05f ? Mathf.Min(0.4f, GrassLead / now.length) : 0f;
+            int turn = Mathf.FloorToInt(now.normalizedTime - stepAt + early);
+            if (turn == step || turn == step - 1) return;       // 걷다가 뛸 때 박자가 살짝 뒤로 밀려도 두 번 나지 않게
+            step = turn;
+            if (Time.time - stepTime < 0.25f) return;
             if (mover.CurrentSpeed < 0.35f || home.IsMoving || (MeadowController.Instance != null && MeadowController.Instance.IsMoving) || (VisitController.Instance != null && VisitController.Instance.IsMoving)) return;
             SfxId id = home.Inside || (MeadowController.Active && MeadowController.Instance.Nav.OnPier(mover.transform.position)) ? SfxId.StepFloor : GardenWeather.Snow > 0.4f ? SfxId.StepSnow : MeadowController.Active && MeadowController.Instance.Nav.OnSand(mover.transform.position) ? SfxId.StepSand : SfxId.StepGrass;
-            AudioManager.Play(id, 0f, mover.IsRunning ? 1f : 0.7f);
+            stepTime = Time.time;
+            AudioManager.Play(id, id == SfxId.StepGrass ? 0f : GrassLead, mover.IsRunning ? 1f : 0.7f);
         }
     }
 }
