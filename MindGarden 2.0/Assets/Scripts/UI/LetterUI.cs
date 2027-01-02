@@ -516,9 +516,7 @@ namespace MindGarden
             input.placeholder = hint;
             input.lineType = InputField.LineType.MultiLineNewline;
             input.characterLimit = Letters.MaxLength;
-            input.customCaretColor = true;
-            input.caretColor = new Color(0.37f, 0.55f, 0.24f);
-            input.caretWidth = 4;
+            TypingCare.Apply(input);
             input.onValueChanged.AddListener(Count);
             counter = MakeText("Counter", writing.rect, 29, TextAnchor.MiddleRight);
             counter.color = TextSoft;

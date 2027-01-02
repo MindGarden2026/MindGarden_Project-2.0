@@ -272,6 +272,7 @@ namespace MindGarden
             f.placeholder = empty;
             f.contentType = InputField.ContentType.Password;
             f.characterLimit = 64;
+            TypingCare.Apply(f);
             return f;
         }
 

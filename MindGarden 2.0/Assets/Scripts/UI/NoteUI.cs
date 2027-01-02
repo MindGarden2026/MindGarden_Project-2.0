@@ -127,6 +127,7 @@ namespace MindGarden
             input.textComponent = text;
             input.placeholder = hint;
             input.lineType = InputField.LineType.MultiLineNewline;
+            TypingCare.Apply(input);
             input.onValueChanged.AddListener(ShowCount);
 
             counter = MakeText("Counter", panel, 28, TextAnchor.MiddleRight);

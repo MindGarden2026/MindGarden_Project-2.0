@@ -457,6 +457,7 @@ namespace MindGarden
             input.placeholder = hint;
             input.lineType = InputField.LineType.SingleLine;
             input.characterLimit = 30;
+            TypingCare.Apply(input);
             input.onValueChanged.AddListener(Typed);
             Button gone = MakeButton("Clear", box, null, null, null, new Vector2(80f, 80f));
             gone.GetComponent<Image>().sprite = closeSprite;

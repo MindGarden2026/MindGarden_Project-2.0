@@ -348,9 +348,7 @@ namespace MindGarden
             input.placeholder = hint;
             input.lineType = InputField.LineType.MultiLineNewline;
             input.characterLimit = EncryptedEmotionStore.MaxMemoLength;
-            input.customCaretColor = true;
-            input.caretColor = new Color(0.37f, 0.55f, 0.24f);
-            input.caretWidth = 4;
+            TypingCare.Apply(input);
             input.onValueChanged.AddListener(Count);
 
             Text foot = MakeText("Foot", panel, 28, TextAnchor.MiddleLeft);
