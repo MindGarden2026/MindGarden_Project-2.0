@@ -32,7 +32,18 @@ namespace MindGarden
             if (TryRead(path, out ProgressData data) || TryRead(backupPath, out data))
                 return data;
 
+            KeepBroken();
             return new ProgressData(); // 첫 실행이거나 읽을 수 없으면 빈 상태로 시작
+        }
+
+        // 두 파일이 있는데도 모두 읽지 못하면, 새 정원이 덮어쓰기 전에 따로 남겨 둬요 (나중에 되살려 볼 수 있게)
+        private void KeepBroken()
+        {
+            foreach (string file in new[] { path, backupPath })
+            {
+                try { if (File.Exists(file)) File.Copy(file, file + ".broken", true); }
+                catch (Exception e) { Debug.LogWarning("[ProgressRepo] 깨진 파일을 남겨 두지 못했어요: " + e.Message); }
+            }
         }
 
         public void Save(ProgressData data)

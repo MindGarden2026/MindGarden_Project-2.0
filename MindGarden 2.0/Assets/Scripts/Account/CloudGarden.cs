@@ -19,7 +19,10 @@ namespace MindGarden
     [Serializable]
     public class CloudGarden
     {
-        public const int CurrentVersion = 1;
+        /// <summary>저장 형식 번호. ProgressData에 새로 기억할 것이 생긴 채로 출시할 때마다 1씩 올려요.
+        /// 예전 앱이 새 정원을 불러오면 모르는 것을 버리고 다시 저장해서, 번호가 더 크면 불러오지 않게 막아요.
+        /// 1: 0.2.0까지, 2: 몽이의 꿈, 낚시 수첩, 식당</summary>
+        public const int CurrentVersion = 2;
 
         public ProgressData progress;
         public string house, room;

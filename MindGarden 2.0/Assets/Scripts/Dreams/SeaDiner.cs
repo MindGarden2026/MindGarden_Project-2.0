@@ -179,7 +179,8 @@ namespace MindGarden
             List<PetDefinition> met = guests.Met();
             List<DinerGuest> list = new List<DinerGuest>();
             int day = (int)(DateTime.Now.Date - new DateTime(2026, 1, 1)).TotalDays;
-            for (int i = 0; i < Mathf.Min(Most, met.Count); i++)
+            int left = Most - d.dinerServed.Count;      // 그 사이 새 손님을 만나 차례가 바뀌어도 하루 셋을 넘지 않아요
+            for (int i = 0; i < Mathf.Min(Most, met.Count) && list.Count < left; i++)
             {
                 PetDefinition k = met[(day + i) % met.Count];
                 if (d.dinerServed.Contains(k.id)) continue;
