@@ -38,6 +38,8 @@ namespace MindGarden
             now = r;
             window.title.text = r.title;
             note.text = r.note;
+            bool two = r.note != null && r.note.Contains("\n");        // 두 줄이면 자리를 넓혀요
+            TopRow(note.rectTransform, PanelTop + (two ? 74f : 86f), two ? 86f : 50f, 60f);
             hint.text = r.placeholder;
             leftText.text = r.left;
             never.SetActive(r.onNever != null);

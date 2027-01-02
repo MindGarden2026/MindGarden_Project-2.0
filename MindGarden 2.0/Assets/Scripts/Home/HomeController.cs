@@ -85,7 +85,7 @@ namespace MindGarden
         public void AskLeave()
         {
             if (!Inside || moving || Decorating) return;
-            confirm.Open("정원으로 이동하시겠습니까?", "몽이도 같이 나가요.\n언제든 다시 들어올 수 있어요.", "나가기", "더 있기", () => StartCoroutine(Move(false)));
+            confirm.Open("정원으로 나갈까요?", "몽이도 같이 나가요.\n언제든 다시 들어올 수 있어요.", "나가기", "더 있기", () => StartCoroutine(Move(false)));
         }
 
         private IEnumerator Move(bool enter)

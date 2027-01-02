@@ -171,7 +171,7 @@ namespace MindGarden
             note.Open(new NoteUI.Request
             {
                 title = "제가 뭐라고 불러 드리면 될까요?",
-                note = "몽이가 나를 부를 때 쓰는 이름이에요. 이 기기에만 저장돼요.",
+                note = "몽이가 나를 부를 때 쓰는 이름이에요. 이 휴대폰에만 저장돼요.",
                 placeholder = "예: 지수",
                 text = PlayerProfile.MyName,
                 maxLength = PlayerProfile.MyNameMaxLength,

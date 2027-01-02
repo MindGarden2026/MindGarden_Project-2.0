@@ -8,7 +8,7 @@ namespace MindGarden
     //  - 정원: 집 위에 작은 이름표. 누르면 집 이름을 바꿀 수 있어요.
     //  - 집 안: 왼쪽 위 방 이름 (누르면 바꾸기). [방 꾸미기]와 [정원으로]는 아래 메뉴에 있어요 (GardenEditUI)
     //  - 드나들 때 화면이 부드럽게 가려졌다 나타나요.
-    //  - 집과 방 이름은 이 기기에만 저장돼요.
+    //  - 집과 방 이름은 이 기기에 저장하고, 구글 계정을 연결했으면 서버에도 저장해요 (CloudGarden).
     public class HomeUI : GardenUIBase
     {
         [SerializeField] private HomeController home;
@@ -95,7 +95,7 @@ namespace MindGarden
             note.Open(new NoteUI.Request
             {
                 title = title,
-                note = "이름은 이 기기에만 저장돼요.",
+                note = "이 휴대폰에 저장해요.\n구글 계정을 연결했다면 나만 볼 수 있게 서버에도 저장해요.",
                 placeholder = first,
                 text = now,
                 maxLength = HomeNames.MaxLength,

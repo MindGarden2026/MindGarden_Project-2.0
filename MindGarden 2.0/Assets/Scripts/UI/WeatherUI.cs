@@ -79,7 +79,7 @@ namespace MindGarden
                 chooseButton.GetComponentInChildren<Text>().text = region != null ? region.Label + (region.name.EndsWith("군") ? "으로" : "로") + " 다시 켜기" : "지역 고르기";
                 body.text = "고른 지역의 실제 날씨가 정원에 찾아와요.\n비가 오면 비가, 눈이 오면 눈이 내려요.\n\n"
                     + "마음을 기록한 날에는 지금처럼\n마음에 어울리는 날씨가 보여요.\n\n"
-                    + "휴대폰의 위치는 묻지 않아요.\n고른 지역은 이 기기에만 저장돼요. 날씨를 물을 때는\n지역의 칸 번호와 이름 없는 로그인 번호만 써요.";
+                    + "휴대폰의 위치는 묻지 않아요.\n고른 지역은 이 휴대폰에만 저장돼요. 날씨를 물을 때는\n지역의 칸 번호와 이름 없는 로그인 번호만 써요.";
                 return;
             }
             bool mood = GardenWeather.FollowsMood;

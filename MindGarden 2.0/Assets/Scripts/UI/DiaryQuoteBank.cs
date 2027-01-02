@@ -39,7 +39,7 @@ namespace MindGarden
             Q(l, "구름 뒤에는\n여전히 해가 빛나고 있다.", "롱펠로", Sad, Anxious, Lonely);
             Q(l, "울고 싶은 날엔 울어도 괜찮아요.\n그것도 마음이 일하는 방식이에요.", "", Sad, Other);
             Q(l, "오늘 마음이 무거웠다면,\n그만큼 열심히 느낀 하루였어요.", "", Sad, Tired, Other);
-            Q(l, "비 온 뒤에 땅이 굳는다.", "속담", Sad, Angry, Anxious);
+            Q(l, "비 온 뒤에 땅이 굳는다.", "속담", Angry, Anxious);
 
             // ---- 외로움 ----
             Q(l, "멈춰 있는 것 같은 날에도\n마음은 제 속도로 가고 있어요.", "", Lonely, Tired);
@@ -56,7 +56,7 @@ namespace MindGarden
             Q(l, "우리를 괴롭히는 것은 사건이 아니라\n그것에 대한 생각이다.", "에픽테토스", Anxious, Angry);
             Q(l, "한 번에 한 가지만.\n지금 숨 한 번이면 충분해요.", "", Anxious, Other);
             Q(l, "걱정은 내일의 슬픔을 비우지 못하고\n오늘의 힘을 비울 뿐이다.", "알렉산더 매클래런", Anxious);
-            Q(l, "시작이 반이다.", "속담", Anxious, Numb, Tired);
+            Q(l, "시작이 반이다.", "속담", Anxious, Numb);
             Q(l, "모르는 채로 오늘을 보내도 괜찮아요.\n내일의 내가 이어서 걸어 줄 거예요.", "", Anxious, Other);
 
             // ---- 피곤 ----
@@ -65,7 +65,6 @@ namespace MindGarden
             Q(l, "오늘 한 일이 적어도 괜찮아요.\n하루를 버틴 것도 큰 일이에요.", "", Tired, Sad, Numb);
             Q(l, "활을 늘 당겨 두면\n시위가 끊어진다.", "오래된 격언", Tired, Angry);
             Q(l, "잘 자는 것도 오늘의 중요한 일이에요.", "", Tired, Other);
-            Q(l, "고생 끝에 낙이 온다.", "속담", Tired, Sad);
             Q(l, "물은 멈춰 쉬는 동안\n다시 맑아져요.", "", Tired, Anxious, Calm);
 
             // ---- 화남 ----
@@ -83,7 +82,7 @@ namespace MindGarden
             Q(l, "작은 새싹도\n흙 속에서 한참 기다려요.", "", Numb, Tired, Sad);
             Q(l, "오늘의 빈 칸도\n일기의 한 쪽이에요.", "", Numb, Other);
             Q(l, "물 한 잔, 창밖 하늘 한 번.\n그걸로도 오늘은 충분해요.", "", Numb, Tired, Lonely);
-            Q(l, "인간은 노력하는 한 방황한다.", "괴테", Numb, Sad, Anxious);
+            Q(l, "인간은 노력하는 한 방황한다.", "괴테", Numb, Anxious);
 
             // ---- 평온 ----
             Q(l, "스스로를 사랑하는 것은\n평생 이어지는 로맨스의 시작이다.", "오스카 와일드", Calm, Joy);

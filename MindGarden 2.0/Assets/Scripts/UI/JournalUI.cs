@@ -32,7 +32,7 @@ namespace MindGarden
 
         private const int MaxLength = EncryptedEmotionStore.MaxMemoLength;
         private const float RowWidth = 880f, SmallWidth = 280f;
-        private const string LocalOnly = "적은 글은 이 기기에만 저장돼요. 안 적어도 괜찮아요.";
+        private const string LocalOnly = "적은 글은 이 휴대폰에만 저장돼요. 안 적어도 괜찮아요.";
         private static readonly string[] Weekdays = { "일", "월", "화", "수", "목", "금", "토" };
 
         private class Cell

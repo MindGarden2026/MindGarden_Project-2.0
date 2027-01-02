@@ -205,9 +205,9 @@ namespace MindGarden
         {
             if (a == LinkAnswer.Cancelled) Close();
             else if (a == LinkAnswer.NoAccount) Tell("구글 계정이 없어요", "휴대폰 설정에서 구글 계정을\n먼저 추가해 주세요.");
-            else if (a == LinkAnswer.NotReady) Tell("아직 준비 중이에요", "이 버전에서는 구글 로그인을\n쓸 수 없어요.");
+            else if (a == LinkAnswer.NotReady) Tell("지금은 쓸 수 없어요", "이 버전에서는 구글 로그인을\n쓸 수 없어요.");
             else if (a == LinkAnswer.Offline) Tell("인터넷이 되지 않아요", "연결을 확인하고\n다시 해 주세요.");
-            else Tell("잘 되지 않았어요", "잠시 뒤에 다시 해 주세요.\n계속 안 되면 [안내]에서 문의해 주세요." + (string.IsNullOrEmpty(AccountService.Trouble) ? "" : "\n(번호 " + AccountService.Trouble + ")"));
+            else Tell("잘 되지 않았어요", "잠시 뒤에 다시 해 주세요.\n계속 안 되면 [설정 > 안내]에서 문의해 주세요." + (string.IsNullOrEmpty(AccountService.Trouble) ? "" : "\n(번호 " + AccountService.Trouble + ")"));
         }
 
         // ---------- 창 ----------

@@ -61,7 +61,7 @@ namespace MindGarden
             W("give_cosmos", WishGroup.Give, "", 2, 7, WishAct.Give, "Met:cosmos", "item:cosmos_flower", "코스모스 꽃 두 개만 나눠 줄래요?", "코스모스 꽃",
               "책갈피로 눌러 말릴 거예요.", "바람 냄새가 나는 꽃이에요.", "목도리에 하나 꽂아 볼래요."),
             W("give_lavender", WishGroup.Give, "", 1, 7, WishAct.Give, "Met:lavender", "item:lavender_flower", "라벤더 다발 하나만 나눠 줄래요?", "라벤더 다발",
-              "베개 옆에 두면 잠이 잘 와요.", "주머니에 넣어 향기를 가지고 다닐래요.", "오늘은 푹 자고 싶어요."),
+              "베개 옆에 두면 잠이 잘 온대요.", "주머니에 넣어 향기를 가지고 다닐래요.", "오늘은 푹 자고 싶어요."),
             W("give_hydrangea", WishGroup.Give, "", 1, 7, WishAct.Give, "Met:hydrangea", "item:hydrangea_flower", "수국 꽃 하나만 나눠 줄래요?", "수국 꽃",
               "동그란 꽃을 식탁에 놓고 싶어요.", "비 냄새가 나는 것 같아서 좋아해요.", "한참 보고 있어도 안 질려요."),
             W("give_sunflower", WishGroup.Give, "", 1, 8, WishAct.Give, "Met:sunflower", "item:sunflower_flower", "해바라기 꽃 하나만 나눠 줄래요?", "해바라기 꽃",

@@ -200,7 +200,7 @@ namespace MindGarden
             DateTime end = DateTimeOffset.FromUnixTimeSeconds(n.until).LocalDateTime;
             giftUntil.text = n.GiftTaken ? "" : end.Month + "월 " + end.Day + "일까지";
             take.interactable = known && !wait && !n.GiftTaken;
-            take.GetComponentInChildren<Text>().text = n.GiftTaken ? "선물을 받았어요" : !known ? "새 버전에서 받을 수 있어요" : wait ? "튜토리얼 뒤에 받을 수 있어요" : "선물 받기";
+            take.GetComponentInChildren<Text>().text = n.GiftTaken ? "선물을 받았어요" : !known ? "새 버전에서 받을 수 있어요" : wait ? "처음 안내를 마치면 받을 수 있어요" : "선물 받기";
         }
 
         /// <summary>선물 칸들을 가운데에 나란히 그려요. 앞서 그린 칸은 지워요. 모르는 물건은 편지 그림으로 보여 줘요</summary>

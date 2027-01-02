@@ -253,7 +253,7 @@ namespace MindGarden
             GuestbookSticker heart = catalog.FindSticker("heart");
             if (heart != null && heart.sprite != null) Picture(card, heart.sprite, 104f, new Vector2(0f, 1f), new Vector2(32f, -30f));
             Text title = MakeText("Title", card, 40, TextAnchor.MiddleLeft);
-            title.text = "정원지기가 보낸 선물";
+            title.text = "몽이네 정원에서 보낸 선물";
             Put(title, 30f, 58f, 152f, 48f);
             Text words = MakeText("Words", card, 30, TextAnchor.MiddleLeft);
             words.text = GuestbookServer.WordsOf(c) + " · " + DayOf(c.createdUnix);

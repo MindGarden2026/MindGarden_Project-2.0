@@ -84,7 +84,7 @@ namespace MindGarden
                 note.Open(new NoteUI.Request
                 {
                     title = "한 줄로 적어 볼까요?",
-                    note = "적은 글은 이 기기에만 저장돼요. 안 적어도 괜찮아요.",
+                    note = "적은 글은 이 휴대폰에만 저장돼요. 안 적어도 괜찮아요.",
                     placeholder = "예: 설명하기 어려운 하루였어요",
                     maxLength = 100,
                     left = "글 없이 기록",

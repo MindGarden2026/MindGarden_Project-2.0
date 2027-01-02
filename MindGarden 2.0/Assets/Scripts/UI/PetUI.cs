@@ -95,7 +95,7 @@ namespace MindGarden
             note.Open(new NoteUI.Request
             {
                 title = "이름을 지어 볼까요?",
-                note = "이름은 이 기기에만 저장돼요. (" + PetNames.MaxLength + "글자까지)",
+                note = "이 휴대폰에 저장해요. (" + PetNames.MaxLength + "글자까지)\n구글 계정을 연결했다면 나만 볼 수 있게 서버에도 저장해요.",
                 placeholder = "예: 콩이",
                 text = now ?? "",
                 maxLength = PetNames.MaxLength,

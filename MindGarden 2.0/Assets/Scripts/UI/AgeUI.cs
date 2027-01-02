@@ -171,7 +171,7 @@ namespace MindGarden
             Big(young.panel, "알겠어요", 520f).onClick.AddListener(() => young.root.SetActive(false));
 
             google = MakeWindow(canvas, "구글 계정에 연결할까요?", 1080f, () => google.root.SetActive(false));
-            Say(google.panel, "휴대폰을 바꿔도 정원을 되찾을 수 있어요.\n\n서버에 저장되고 나만 볼 수 있어요.\n· 구글 메일 주소와 이름, 프로필 사진 주소\n· 밭과 식물, 햇살, 물건, 반려동물\n\n마음 기록과 일기는 올라가지 않아요.\n언제든 [설정]에서 끊거나 지울 수 있어요.", 36, 200f, 540f);
+            Say(google.panel, "휴대폰을 바꿔도 정원을 되찾을 수 있어요.\n\n서버에 저장되고 나만 볼 수 있어요.\n· 구글 메일 주소와 이름, 프로필 사진 주소\n· 밭과 식물, 햇살, 물건, 반려동물, 지어 준 이름\n· 이룬 꿈과 낚시 수첩\n\n마음 기록과 일기는 올라가지 않아요.\n언제든 [설정]에서 끊거나 지울 수 있어요.", 36, 200f, 540f);
             PolicyButton(google.panel, 218f);
             Big(google.panel, "연결하기", 520f).onClick.AddListener(() =>
             {

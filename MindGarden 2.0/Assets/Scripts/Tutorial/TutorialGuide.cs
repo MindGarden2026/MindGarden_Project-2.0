@@ -44,11 +44,11 @@ namespace MindGarden
         private const string WaterText = "심은 자리를 다시 눌러서\n물을 줘 보세요. 한 번이면 충분해요.";
         private const string HarvestText = "와, 벌써 다 자랐어요!\n민들레를 톡 눌러서 거둬 보세요.";
         private const string GrowText = "이번 민들레는 특별히 빨리 자랐어요.\n식물은 원래 몇 시간에 걸쳐 천천히 자라요.\n앱을 꺼 둔 동안에도 자라니까\n기다리지 않아도 괜찮아요.";
-        private const string SunText = "물을 주거나 수확하면 햇살이 모여요.\n씨앗과 가구, 옷을 만날 때 쓸 수 있어요.\n모자라도 불이익은 없어요.";
+        private const string SunText = "물을 주거나 수확하면 햇살이 모여요.\n씨앗과 가구, 옷을 만날 때 쓸 수 있어요.\n모자라도 괜찮아요.";
         private const string MenuText = "정원을 가꾸고 꾸미는 메뉴예요.\n남은 밭을 놓거나 집을 옮기는 건\n[정원 가꾸기]에서 언제든 할 수 있어요.";
         private const string CareText = "마음을 돌보고 싶을 때는 여기예요.\n일기를 쓰고, 위로 카드를 뽑고,\n천천히 숨을 골라 보세요.";
         private const string OutText = "저와 산책을 나가거나\n친구 정원에 놀러 갈 수도 있어요.";
-        private const string MoodText = "마음이 무거운 날엔\n지금 기분을 살짝 알려 주세요.\n기록은 이 기기에만 저장돼요.\n안 해도 괜찮아요. 저는 여기 있을게요.";
+        private const string MoodText = "마음이 무거운 날엔\n지금 기분을 살짝 알려 주세요.\n기록은 이 휴대폰에만 저장돼요.\n안 해도 괜찮아요. 저는 여기 있을게요.";
         private const string DressText = "처음 오신 선물로 햇살을 조금 모아 뒀어요.\n[꾸미기]에서 마음에 드는 옷을\n하나 골라 볼까요? 입어 보는 건 공짜예요.";
         private const string SkipToast = "[설정 > 안내]에서 언제든\n다시 볼 수 있어요.";
 

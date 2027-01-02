@@ -191,7 +191,7 @@ namespace MindGarden
 
             Header("친구가 할 수 있는 것");
             Toggle("내 정원에 놀러 오기", !PlayerProfile.VisitClosed, () => PlayerProfile.VisitClosed = !PlayerProfile.VisitClosed);
-            Toggle("방명록에 인사 남기기", !GuestbookSettings.Closed, () => GuestbookSettings.Closed = !GuestbookSettings.Closed);
+            Toggle("우편함에 인사 남기기", !GuestbookSettings.Closed, () => GuestbookSettings.Closed = !GuestbookSettings.Closed);
 
             List<BlockedUser> blocked = FriendServer.Instance.GetBlocked();
             if (blocked.Count > 0) Header("차단한 사람");
@@ -338,7 +338,7 @@ namespace MindGarden
             note.Open(new NoteUI.Request
             {
                 title = "친구 메모",
-                note = (fresh ? "새 친구 " : "") + nickname + " · 메모는 나만 보고, 이 기기에만 저장돼요.",
+                note = (fresh ? "새 친구 " : "") + nickname + " · 메모는 나만 보고, 이 휴대폰에만 저장돼요.",
                 placeholder = "예: 회사 동기 지수, 게임에서 만난 하늘",
                 text = FriendMemoStore.Get(id),
                 maxLength = FriendMemoStore.MaxLength,

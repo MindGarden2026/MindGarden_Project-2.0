@@ -254,7 +254,7 @@ MonoBehaviour:
     art: {fileID: 0}
     reviewed: 0
   - id: joy_11
-    text: "\uC88B\uC740 \uC77C\uC774 \uC0DD\uAE34 \uAC74 \uC6B0\uC5F0\uC774 \uC544\uB2C8\uB77C, \uB2F9\uC2E0\uC774 \uAC78\uC5B4\uC628 \uAE38 \uC704\uC5D0\uC11C \uC77C\uC5B4\uB09C \uC77C\uC774\uC5D0\uC694."
+    text: "\uC88B\uC740 \uC77C\uC774 \uC0DD\uAE34 \uB0A0\uC774\uB124\uC694. \uAE4C\uB2ED\uC744 \uCC3E\uC9C0 \uC54A\uACE0 \uAE30\uBED0\uD574\uB3C4 \uB3FC\uC694."
     anyEmotion: 0
     emotion: 1
     art: {fileID: 0}
@@ -428,7 +428,7 @@ MonoBehaviour:
     art: {fileID: 0}
     reviewed: 0
   - id: sad_12
-    text: "\uBE44 \uC628 \uB4A4 \uB545\uC774 \uB2E8\uB2E8\uD574\uC9C0\uB4EF, \uB9C8\uC74C\uB3C4 \uCC9C\uCC9C\uD788 \uB2E8\uB2E8\uD574\uC9C8 \uAC70\uC608\uC694."
+    text: "\uBE44\uAC00 \uC5B8\uC81C \uADF8\uCE60\uC9C0 \uBAB0\uB77C\uB3C4 \uAD1C\uCC2E\uC544\uC694. \uADF8\uB3D9\uC548 \uC5EC\uAE30 \uC788\uC5B4\uB3C4 \uB3FC\uC694."
     anyEmotion: 0
     emotion: 3
     art: {fileID: 0}
@@ -446,13 +446,13 @@ MonoBehaviour:
     art: {fileID: 0}
     reviewed: 0
   - id: sad_15
-    text: "\uC624\uB298\uC740 \uD558\uB298\uC774 \uB300\uC2E0 \uC6B8\uC5B4 \uC8FC\uB294 \uAC78\uC9C0\uB3C4 \uBAB0\uB77C\uC694."
+    text: "\uB208\uBB3C\uC774 \uB098\uBA74 \uD758\uB824\uB3C4 \uB3FC\uC694. \uCC38\uB290\uB77C \uC560\uC4F0\uC9C0 \uC54A\uC544\uB3C4 \uB3FC\uC694."
     anyEmotion: 0
     emotion: 3
     art: {fileID: 0}
     reviewed: 0
   - id: sad_16
-    text: "\uC2AC\uD514 \uACC1\uC5D0 \uBA38\uBB3C\uB7EC \uC900 \uB2F9\uC2E0, \uB300\uB2E8\uD574\uC694."
+    text: "\uC624\uB298\uC758 \uC2AC\uD514\uC744 \uBAA8\uB978 \uCC99\uD558\uC9C0 \uC54A\uC544 \uC918\uC11C \uACE0\uB9C8\uC6CC\uC694."
     anyEmotion: 0
     emotion: 3
     art: {fileID: 0}
@@ -464,7 +464,7 @@ MonoBehaviour:
     art: {fileID: 0}
     reviewed: 0
   - id: anxious_4
-    text: "\uAC71\uC815\uC740 \uB300\uBD80\uBD84 \uC544\uC9C1 \uC77C\uC5B4\uB098\uC9C0 \uC54A\uC740 \uC77C\uC774\uC5D0\uC694. \uC9C0\uAE08\uC73C\uB85C \uB3CC\uC544\uC640\uC694."
+    text: "\uAC71\uC815\uC740 \uC7A0\uC2DC \uC606\uC5D0 \uB450\uC5B4\uB3C4 \uB3FC\uC694. \uC9C0\uAE08 \uB4E4\uB9AC\uB294 \uC18C\uB9AC \uD558\uB098\uB9CC \uCC3E\uC544\uBD10\uC694."
     anyEmotion: 0
     emotion: 4
     art: {fileID: 0}
@@ -488,7 +488,7 @@ MonoBehaviour:
     art: {fileID: 0}
     reviewed: 0
   - id: anxious_8
-    text: "\uBD88\uC548\uD55C \uB9C8\uC74C\uC740 \uB2F9\uC2E0\uC744 \uC9C0\uD0A4\uB824\uACE0 \uC560\uC4F0\uB294 \uC911\uC774\uC5D0\uC694. \uACE0\uB9D9\uB2E4\uACE0 \uB9D0\uD574 \uC918\uC694."
+    text: "\uBD88\uC548\uD55C \uB9C8\uC74C\uB3C4 \uB2F9\uC2E0\uC744 \uC9C0\uD0A4\uB824\uACE0 \uC560\uC4F0\uB294 \uC911\uC77C\uC9C0 \uBAB0\uB77C\uC694."
     anyEmotion: 0
     emotion: 4
     art: {fileID: 0}
@@ -542,7 +542,7 @@ MonoBehaviour:
     art: {fileID: 0}
     reviewed: 0
   - id: angry_3
-    text: "\uD654\uAC00 \uB09C \uAC74 \uB2F9\uC2E0\uC758 \uACBD\uACC4\uAC00 \uAC74\uB4DC\uB824\uC84C\uB2E4\uB294 \uC2E0\uD638\uC608\uC694."
+    text: "\uD654\uAC00 \uB09C \uAC74, \uC9C0\uD0A4\uACE0 \uC2F6\uC740 \uAC83\uC774 \uC788\uB2E4\uB294 \uB73B\uC77C\uC9C0\uB3C4 \uBAB0\uB77C\uC694."
     anyEmotion: 0
     emotion: 5
     art: {fileID: 0}
@@ -572,7 +572,7 @@ MonoBehaviour:
     art: {fileID: 0}
     reviewed: 0
   - id: angry_8
-    text: "\uD654 \uBC11\uC5D0\uB294 \uC11C\uC6B4\uD568\uC774\uB098 \uC9C0\uCE68\uC774 \uC228\uC5B4 \uC788\uC744 \uB54C\uAC00 \uB9CE\uC544\uC694. \uC0B4\uC9DD \uB4E4\uC5EC\uB2E4\uBD10\uC694."
+    text: "\uD654 \uC606\uC5D0 \uC11C\uC6B4\uD568\uC774\uB098 \uC9C0\uCE5C \uB9C8\uC74C\uC774 \uAC19\uC774 \uC788\uC744 \uB54C\uB3C4 \uC788\uC5B4\uC694."
     anyEmotion: 0
     emotion: 5
     art: {fileID: 0}
@@ -602,7 +602,7 @@ MonoBehaviour:
     art: {fileID: 0}
     reviewed: 0
   - id: angry_13
-    text: "\uC2DC\uAC04\uC774 \uC9C0\uB098\uBA74 \uAC00\uB77C\uC549\uC544\uC694. \uADF8\uB54C\uAE4C\uC9C0 \uACC1\uC5D0 \uC788\uC744\uAC8C\uC694."
+    text: "\uAC00\uB77C\uC549\uB294 \uB370 \uC2DC\uAC04\uC774 \uAC78\uB824\uB3C4 \uAD1C\uCC2E\uC544\uC694. \uACC1\uC5D0 \uC788\uC744\uAC8C\uC694."
     anyEmotion: 0
     emotion: 5
     art: {fileID: 0}
@@ -656,7 +656,7 @@ MonoBehaviour:
     art: {fileID: 0}
     reviewed: 0
   - id: lonely_8
-    text: "\uC774 \uC4F8\uC4F8\uD568\uC774 \uC601\uC6D0\uD558\uC9C0 \uC54A\uC544\uC694. \uC624\uB298\uC740 \uADF8\uB0E5 \uAC19\uC774 \uC788\uC5B4\uC694."
+    text: "\uC4F8\uC4F8\uD55C \uB0A0\uC774\uB124\uC694. \uC624\uB298\uC740 \uADF8\uB0E5 \uAC19\uC774 \uC788\uC5B4\uC694."
     anyEmotion: 0
     emotion: 6
     art: {fileID: 0}
@@ -668,7 +668,7 @@ MonoBehaviour:
     art: {fileID: 0}
     reviewed: 0
   - id: lonely_10
-    text: "\uB2F9\uC2E0\uC744 \uB5A0\uC62C\uB9AC\uB294 \uC0AC\uB78C\uC774 \uC5B4\uB518\uAC00\uC5D0 \uC788\uC744 \uAC70\uC608\uC694."
+    text: "\uC624\uB298\uC740 \uB5A0\uC624\uB974\uB294 \uC0AC\uB78C\uC774 \uC5C6\uC5B4\uB3C4 \uAD1C\uCC2E\uC544\uC694. \uC815\uC6D0\uC5D0 \uC549\uC544 \uC788\uC5B4\uC694."
     anyEmotion: 0
     emotion: 6
     art: {fileID: 0}
@@ -686,7 +686,7 @@ MonoBehaviour:
     art: {fileID: 0}
     reviewed: 0
   - id: lonely_13
-    text: "\uB2F9\uC2E0\uC740 \uB204\uAD70\uAC00\uC5D0\uAC8C \uC18C\uC911\uD55C \uC0AC\uB78C\uC774\uC5D0\uC694. \uC9C0\uAE08 \uB290\uB07C\uC9C0 \uBABB\uD574\uB3C4\uC694."
+    text: "\uC774 \uC815\uC6D0\uC5D0\uC11C \uB2F9\uC2E0\uC740 \uB298 \uBC18\uAC00\uC6B4 \uC0AC\uB78C\uC774\uC5D0\uC694."
     anyEmotion: 0
     emotion: 6
     art: {fileID: 0}
@@ -746,7 +746,7 @@ MonoBehaviour:
     art: {fileID: 0}
     reviewed: 0
   - id: numb_9
-    text: "\uD145 \uBE48 \uB290\uB08C\uC740 \uC601\uC6D0\uD558\uC9C0 \uC54A\uC544\uC694. \uCC9C\uCC9C\uD788 \uB3CC\uC544\uC62C \uAC70\uC608\uC694."
+    text: "\uD145 \uBE48 \uB290\uB08C\uC774 \uB4DC\uB294 \uB0A0\uB3C4 \uC788\uC5B4\uC694. \uBB34\uC5C7\uC73C\uB85C \uCC44\uC6B0\uC9C0 \uC54A\uC544\uB3C4 \uB3FC\uC694."
     anyEmotion: 0
     emotion: 7
     art: {fileID: 0}
@@ -818,7 +818,7 @@ MonoBehaviour:
     art: {fileID: 0}
     reviewed: 0
   - id: any_7
-    text: "\uC624\uB298 \uD558\uB8E8\uB3C4 \uC0B4\uC544\uB0B8 \uB2F9\uC2E0\uC5D0\uAC8C \uACE0\uB9C8\uC6CC\uC694."
+    text: "\uC624\uB298 \uD558\uB8E8\uB97C \uC9C0\uB098\uC628 \uB2F9\uC2E0, \uC560\uC37C\uC5B4\uC694."
     anyEmotion: 1
     emotion: 0
     art: {fileID: 0}
@@ -830,7 +830,7 @@ MonoBehaviour:
     art: {fileID: 0}
     reviewed: 0
   - id: any_9
-    text: "\uC791\uC740 \uAC83 \uD558\uB098\uB97C \uD574\uB0B8 \uAC83\uB3C4 \uD574\uB0B8 \uAC70\uC608\uC694."
+    text: "\uC791\uC740 \uC77C \uD558\uB098\uB3C4 \uD574\uB0B8 \uC77C\uC774\uC5D0\uC694."
     anyEmotion: 1
     emotion: 0
     art: {fileID: 0}
@@ -842,7 +842,7 @@ MonoBehaviour:
     art: {fileID: 0}
     reviewed: 0
   - id: any_11
-    text: "\uC544\uBB34\uB3C4 \uBCF4\uC9C0 \uC54A\uC544\uB3C4 \uB2F9\uC2E0\uC740 \uCDA9\uBD84\uD788 \uAC00\uCE58 \uC788\uC5B4\uC694."
+    text: "\uB204\uAC00 \uC54C\uC544\uC8FC\uC9C0 \uC54A\uC544\uB3C4, \uC624\uB298 \uC560\uC4F4 \uAC74 \uADF8\uB300\uB85C \uB0A8\uC544 \uC788\uC5B4\uC694."
     anyEmotion: 1
     emotion: 0
     art: {fileID: 0}
@@ -992,7 +992,7 @@ MonoBehaviour:
     art: {fileID: 0}
     reviewed: 0
   - id: any_36
-    text: "\uD53C\uC5B4\uB098\uB294 \uC2DC\uAE30\uB294 \uBAA8\uB450 \uB2EC\uB77C\uC694. \uB2F9\uC2E0\uC758 \uB54C\uAC00 \uC624\uACE0 \uC788\uC5B4\uC694."
+    text: "\uD53C\uC5B4\uB098\uB294 \uB54C\uB294 \uBAA8\uB450 \uB2EC\uB77C\uC694. \uB2A6\uC740 \uAC8C \uC544\uB2C8\uC5D0\uC694."
     anyEmotion: 1
     emotion: 0
     art: {fileID: 0}

@@ -245,7 +245,7 @@ namespace MindGarden
         private void Finish(int entries, int pages)
         {
             Close();
-            messages.Toast(entries + pages > 0 ? "마음 기록과 일기를 불러왔어요.\n원래 있던 것은 그대로예요." : "새로 더할 기록이 없었어요.\n이미 모두 이 기기에 있어요.");
+            messages.Toast(entries + pages > 0 ? "마음 기록과 일기를 불러왔어요.\n원래 있던 것은 그대로예요." : "새로 더할 기록이 없었어요.\n이미 모두 이 휴대폰에 있어요.");
         }
 
         // ---------- 화면 만들기 ----------
