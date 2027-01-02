@@ -10,6 +10,7 @@ namespace MindGarden
         private const string Tea = "MindGarden/몽이의 꿈 보기/찻집 모습만 보기 (저장은 그대로)/";
         private const string Green = "MindGarden/몽이의 꿈 보기/온실 모습만 보기 (저장은 그대로)/";
         private const string Pier = "MindGarden/몽이의 꿈 보기/선착장 모습만 보기 (저장은 그대로)/";
+        private const string Diner = "MindGarden/몽이의 꿈 보기/식당 모습만 보기 (저장은 그대로)/";
         private const string Root = "MindGarden/몽이의 꿈 보기/", Pond = Root + "연못 모습만 보기 (저장은 그대로)/", Fish = Root + "물고기 부르기 (데크에 앉은 뒤)/";
 
         [MenuItem(Root + "수첩을 찾은 날 장면", false, 1)]
@@ -30,6 +31,28 @@ namespace MindGarden
         [MenuItem(Root + "찻집: 지금 단계 재료 모두 채우기", false, 4)] private static void FillTea() { Fill(DreamBook.Tea); }
         [MenuItem(Root + "온실: 지금 단계 재료 모두 채우기", false, 4)] private static void FillGreen() { Fill(DreamBook.Green); }
         [MenuItem(Root + "선착장: 지금 단계 재료 모두 채우기", false, 4)] private static void FillPier() { Fill(DreamBook.Pier); }
+        [MenuItem(Root + "식당: 지금 단계 재료 모두 채우기", false, 4)] private static void FillDiner() { Fill(DreamBook.Diner); }
+
+        [MenuItem(Root + "식당: 바구니에 물고기 두 마리씩 넣기", false, 6)]
+        private static void SeaBasket()
+        {
+            GardenPlants g = GardenPlants.Instance;
+            if (!Application.isPlaying || g == null) { Ready(null); return; }
+            foreach (string id in new[] { "jack", "mackerel", "crab", "shrimp", "squid", "octopus", "seabream" }) if (CatchBook.Find(id) != null) g.Seeds.AddItem(CatchBook.ItemOf(CatchBook.Find(id)), 2);
+            ProgressStore.Save();
+            Debug.Log("[몽이의 꿈] 바구니에 물고기를 두 마리씩 넣었어요.");
+        }
+
+        [MenuItem(Root + "식당: 오늘의 손님 셋 다시 부르기 (만난 손님으로 적어요)", false, 6)]
+        private static void Guests()
+        {
+            if (!Application.isPlaying) { Ready(null); return; }
+            ProgressData d = ProgressStore.Data;
+            for (int i = 0; i < 3 && i < GardenGuests.Book.Length; i++) if (!d.metGuests.Contains(GardenGuests.Book[i].id)) d.metGuests.Add(GardenGuests.Book[i].id);
+            d.dinerDay = "";
+            ProgressStore.Save();
+            Debug.Log("[몽이의 꿈] 오늘의 손님을 다시 불렀어요. 식당에서 [요리하기]를 눌러 보세요.");
+        }
 
         [MenuItem(Root + "온실: 하루 지난 것으로 하기 (씨앗이 맺혀요)", false, 6)]
         private static void Tomorrow()
@@ -120,12 +143,15 @@ namespace MindGarden
         private static void Clear()
         {
             if (!Application.isPlaying) { Ready(null); return; }
-            if (!EditorUtility.DisplayDialog("몽이의 꿈", "수첩과 연못, 찻집, 온실, 선착장, 만난 물고기와 차, 온실 꽃, 작은 꿈과 잔치 기록을 처음으로 되돌려요.\n담은 재료는 돌아오지 않아요.", "되돌리기", "취소")) return;
+            if (!EditorUtility.DisplayDialog("몽이의 꿈", "수첩과 연못, 찻집, 온실, 선착장, 식당, 만난 물고기와 차, 요리, 온실 꽃, 작은 꿈과 잔치 기록을 처음으로 되돌려요.\n담은 재료는 돌아오지 않아요.", "되돌리기", "취소")) return;
             ProgressData d = ProgressStore.Data;
             d.dreamFound = false;
             d.dreams = new List<DreamSave>();
             d.metFish = new List<string>();
             d.metDishes = new List<string>();
+            d.metMeals = new List<string>();
+            d.meal = new MealSave();
+            d.dinerDay = "";
             d.green = new GreenSave();
             d.metMix = new List<MixSave>();
             SmallDreams.Clear();
@@ -137,6 +163,19 @@ namespace MindGarden
             if (TeaHouse.Instance != null) TeaHouse.Instance.Preview(-1);
             if (GreenHouse.Instance != null) GreenHouse.Instance.Preview(-1);
             if (PierDream.Instance != null) PierDream.Instance.Preview(-1);
+            if (SeaDiner.Instance != null) SeaDiner.Instance.Preview(-1);
+        }
+
+        [MenuItem(Diner + "헌 배와 팻말", false, 1)] private static void Diner0() { Cook(0); }
+        [MenuItem(Diner + "1단계 화덕과 터", false, 2)] private static void Diner1() { Cook(1); }
+        [MenuItem(Diner + "2단계 뼈대와 마루", false, 3)] private static void Diner2() { Cook(2); }
+        [MenuItem(Diner + "3단계 몽이네 식당", false, 4)] private static void Diner3() { Cook(3); }
+        [MenuItem(Diner + "내 식당으로 되돌리기", false, 30)] private static void DinerMine() { Cook(-1); }
+
+        private static void Cook(int s)
+        {
+            if (!Application.isPlaying || SeaDiner.Instance == null) { Debug.Log("[몽이의 꿈] ▶를 누르고 초원으로 산책을 나간 뒤에 골라 주세요."); return; }
+            SeaDiner.Instance.Preview(s);
         }
 
         [MenuItem(Tea + "빈 풀밭", false, 1)] private static void Tea0() { House(0); }

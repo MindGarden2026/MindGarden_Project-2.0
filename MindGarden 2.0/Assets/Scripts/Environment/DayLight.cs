@@ -238,6 +238,8 @@ namespace MindGarden
                 Halos.AddRange(GreenHouse.Halos);
                 lamps.AddRange(PierDream.Lamps);
                 Halos.AddRange(PierDream.Halos);
+                lamps.AddRange(SeaDiner.Lamps);
+                Halos.AddRange(SeaDiner.Halos);
                 lamps.AddRange(SeaTrip.Lamps);
                 Halos.AddRange(SeaTrip.Halos);
                 lamps.AddRange(MeadowParty.Lamps);

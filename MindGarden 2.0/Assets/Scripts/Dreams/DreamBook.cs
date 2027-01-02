@@ -37,7 +37,7 @@ namespace MindGarden
     // ※ 이야기 글은 AI가 쓴 초안이에요. 출시 전에 사람이 꼭 검수해 주세요
     public static class DreamBook
     {
-        public const string Pond = "pond", Tea = "tea", Green = "green", Pier = "pier";
+        public const string Pond = "pond", Tea = "tea", Green = "green", Pier = "pier", Diner = "diner";
 
         public const string FoundTitle = "수첩을 찾은 날";
         public static readonly string[] Found =
@@ -119,6 +119,24 @@ namespace MindGarden
                     "\"정원지기님은 바다를 좋아했어요.\n늘 '다음에 가자'고 했고요.\"",
                     "\"그 '다음'이 오늘인가 봐요.\n바다가 이렇게 가까웠네요.\"",
                     "\"빨리 안 가도 되는 배예요.\n물결이 미는 만큼만\n가면 되거든요.\"",
+                },
+            },
+            new DreamInfo
+            {
+                id = Diner, name = "바닷가 식당", about = "바다가 준 것으로 요리해\n천천히 나눠 먹기", place = "언덕 너머 바닷가", ready = true,
+                steps = new[]
+                {
+                    new DreamStep { name = "화덕과 터", now = "헌 배 한 척이 쉬고 있어요. 먼저 화덕과 터를 만들어 볼까요?", sun = 110, crop = 6, after = "\"화덕에서 벌써\n고소한 냄새가 나는 것 같아요.\"" },
+                    new DreamStep { name = "뼈대와 마루", now = "화덕이 생겼어요. 다음은 뼈대와 마루예요.", sun = 150, flower = 10, after = "\"마루가 넓어요!\n다 같이 앉아도 되겠어요.\"" },
+                    new DreamStep { name = "몽이네 식당", now = "마루가 튼튼해요. 이제 식당 문을 열 차례예요.", sun = 180, crop = 14 },
+                },
+                done = "바다 재료 하나와 요리법 하나면 충분해요.\n손님에게 내거나, 둘이 앉아 먹어요.",
+                storyTitle = "식당 문을 연 날",
+                story = new[]
+                {
+                    "\"정원지기님은\n밥을 늘 서서 먹었어요.\n바쁘다고요.\"",
+                    "\"그래서 이 식당에는\n약속이 하나 있어요.\n꼭 앉아서, 천천히 먹기.\"",
+                    "\"첫 손님은 우리예요.\n배고프죠?\n얼른 앉아요.\"",
                 },
             },
         };

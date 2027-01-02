@@ -24,7 +24,7 @@ namespace MindGarden
         private const float StepTop = -0.05f;
         private bool[] plain = new bool[0];     // 아무것도 짓지 않았을 때의 막힌 자리
         private bool deck;
-        private int tea, green, party, pier;
+        private int tea, green, party, pier, diner = -1;
 
         /// <summary>데크가 생기면 그 위를 걸을 수 있게 해요</summary>
         public void SetDeck(bool on)
@@ -74,6 +74,15 @@ namespace MindGarden
             Rebuild();
         }
 
+        /// <summary>바닷가 식당의 단계에 맞춰 길을 막고 열어요 (-1 아직 아무것도 없음, 0 헌 배). 마루가 생기면 그 위를 걸을 수 있어요</summary>
+        public void SetDiner(int stage)
+        {
+            Load();
+            if (diner == stage) return;
+            diner = stage;
+            Rebuild();
+        }
+
         private void Rebuild()
         {
             if (plain.Length == 0) plain = (bool[])block.Clone();
@@ -86,6 +95,7 @@ namespace MindGarden
                 if (green > 0) shut |= GreenShut(GreenHouse.Local(c.x, c.z));
                 if (party > 0) shut |= PartyShut(MeadowParty.Local(c.x, c.z));
                 if (pier > 0) shut = PierShut(PierDream.Local(c.x, c.z), shut);
+                if (diner >= 0) shut |= DinerShut(SeaDiner.Local(c.x, c.z));
                 block[i] = shut;
             }
         }
@@ -198,7 +208,32 @@ namespace MindGarden
         }
 
         /// <summary>나무 마루 위인지 (발소리)</summary>
-        public bool OnPier(Vector3 p) { return PierAt(p.x - Origin.x, p.z - Origin.z); }
+        public bool OnPier(Vector3 p) { return PierAt(p.x - Origin.x, p.z - Origin.z) || DinerHeight(p.x - Origin.x, p.z - Origin.z) > -5f; }
+
+        // ---------- 바닷가 식당. 자리는 모델과 함께 정했어요 (SeaDiner의 u, v) ----------
+
+        private bool DinerShut(Vector2 p)
+        {
+            if (diner == 0) return Near(p, 0.9f, 0.5f, 1.15f) || Near(p, 0.5f, 0.15f, 0.9f) || Near(p, 1.3f, 0.85f, 0.9f) || Near(p, 0f, -1.1f, 0.3f);      // 뒤집힌 헌 배와 팻말
+            if (diner < 3)      // 짓는 자리, 나무 더미, 손수레
+                return (p.x > -1.9f && p.x < 4.7f && Mathf.Abs(p.y) < 1.6f) || (p.x > 2.1f && p.x < 4.0f && p.y > -2.2f && p.y < -1.2f) || Near(p, -2.15f, -1.35f, 0.7f);
+            if (Mathf.Abs(p.x) < 1.64f && p.y > -1.32f && p.y < 1.10f) return true;                       // 부엌
+            if (p.x > 1.5f && p.x < 4.65f && p.y > -1.60f && p.y < -1.22f && (p.x < 2.82f || p.x > 3.68f)) return true;      // 마루의 앞. 디딤판으로만 올라가요
+            if (p.x > 4.22f && p.x < 4.65f && Mathf.Abs(p.y) < 1.6f) return true;                         // 오른쪽 난간
+            if (p.x > 1.5f && p.x < 4.65f && p.y > 1.12f && p.y < 1.6f) return true;                      // 바다 쪽 난간
+            if (p.x > 2.60f && p.x < 4.10f && p.y > -0.08f && p.y < 1.2f) return true;                    // 긴 식탁과 의자
+            return Near(p, 2.25f, -0.62f, 0.44f) || Near(p, 1.78f, -0.78f, 0.24f) || Near(p, 2.62f, -1.02f, 0.22f) || Near(p, 2.72f, -0.36f, 0.22f)      // 통 식탁과 걸상
+                || Near(p, 1.95f, -1.95f, 0.34f) || Near(p, -1.95f, -0.72f, 0.36f) || Near(p, -1.72f, -1.15f, 0.28f);                                     // 차림표, 과일 상자, 화분
+        }
+
+        private float DinerHeight(float x, float z)
+        {
+            if (diner < 3) return -9f;
+            Vector2 p = SeaDiner.Local(x, z);
+            float floor = SeaDiner.At(0f, SeaDiner.Floor, 0f).y;
+            if (p.x > -1.5f && p.x < 4.5f && p.y > -1.40f && p.y < 1.40f) return p.x < 1.5f && p.y < -0.95f ? -9f : floor;
+            return p.x > 2.75f && p.x < 3.75f && p.y > -1.72f && p.y <= -1.40f ? floor - 0.075f : -9f;     // 디딤판
+        }
 
         // ---------- 잔칫상. 자리는 모델과 함께 정했어요 (MeadowParty의 u, v) ----------
 
@@ -278,6 +313,7 @@ namespace MindGarden
             if (deck) land = Mathf.Max(land, DeckAt(p.x - Origin.x, p.z - Origin.z));
             if (tea >= 3) land = Mathf.Max(land, TeaHeight(p.x - Origin.x, p.z - Origin.z));
             if (green >= 3) land = Mathf.Max(land, GreenHeight(p.x - Origin.x, p.z - Origin.z));
+            if (diner >= 3) land = Mathf.Max(land, DinerHeight(p.x - Origin.x, p.z - Origin.z));
             if (PierAt(p.x - Origin.x, p.z - Origin.z)) land = Mathf.Max(land, PierDream.Sea + PierDream.Top);
             return Origin.y + Mathf.Max(land, PierDream.Sea);      // 바다 위에서는 물 높이예요
         }

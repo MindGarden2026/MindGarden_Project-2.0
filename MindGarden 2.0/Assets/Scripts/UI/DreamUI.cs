@@ -10,7 +10,7 @@ namespace MindGarden
     //  - [큰 꿈]: 이루고 싶은 꿈을 고르고, 원할 때 재료를 조금씩 담아요. 남은 양을 막대로 재촉하지 않아요.
     //  - [작은 꿈]: 지내다 보면 이뤄지는 추억. 몽이가 요즘 바라는 것과, 이뤄진 꿈만 보여요. 몇 가지인지는 적지 않아요.
     //  - [이야기]: 지난 이야기와 초원 잔치, 해마다 받은 생일 카드를 다시 봐요.
-    //  - 여는 길: 몽이의 부탁 창, 초원의 연못, 찻집, 온실 자리 (누르거나 가까이 가면 나오는 [꿈 수첩]).
+    //  - 여는 길: 몽이의 부탁 창, 초원의 연못, 찻집, 온실, 선착장, 식당 자리 (누르거나 가까이 가면 나오는 [꿈 수첩]).
     //  - 데크에서 만난 물고기를 알려 주는 작은 칸도 여기서 그려요.
     public class DreamUI : GardenUIBase
     {
@@ -20,8 +20,8 @@ namespace MindGarden
         [SerializeField] private Sprite bookSprite, sunSprite, flowerSprite, cropSprite, cardSprite;
         [Tooltip("DreamBook.Big과 같은 순서의 몽이 그림")]
         [SerializeField] private Sprite[] drawings = new Sprite[0];
-        [Tooltip("연못, 찻집, 온실의 1~3단계 모습")]
-        [SerializeField] private Sprite[] pondStages = new Sprite[0], teaStages = new Sprite[0], greenStages = new Sprite[0], pierStages = new Sprite[0];
+        [Tooltip("연못, 찻집, 온실, 선착장, 식당의 1~3단계 모습")]
+        [SerializeField] private Sprite[] pondStages = new Sprite[0], teaStages = new Sprite[0], greenStages = new Sprite[0], pierStages = new Sprite[0], dinerStages = new Sprite[0];
 
         [SerializeField] private SmallDreamUI small;
         [SerializeField] private FishBookUI fishBook;
@@ -30,6 +30,8 @@ namespace MindGarden
         private const float Height = 1800f, Width = 1012f, Side = 92f;
         private static readonly Color TitleColor = new Color(0.41f, 0.26f, 0.16f);
         private static readonly Color Green = new Color(0.31f, 0.45f, 0.14f);
+
+        private float listAt;       // 큰 꿈 목록을 넘겨 본 자리
 
         private enum Page { List, Dream, Pick, Story, Read, Small, One, Card }
 
@@ -95,7 +97,7 @@ namespace MindGarden
             if (near.activeSelf != show) near.SetActive(show);
         }
 
-        private Sprite[] Stages { get { return dream.id == DreamBook.Tea ? teaStages : dream.id == DreamBook.Green ? greenStages : dream.id == DreamBook.Pier ? pierStages : pondStages; } }
+        private Sprite[] Stages { get { return dream.id == DreamBook.Tea ? teaStages : dream.id == DreamBook.Green ? greenStages : dream.id == DreamBook.Pier ? pierStages : dream.id == DreamBook.Diner ? dinerStages : pondStages; } }
 
         // ---------- 그리기 ----------
 
@@ -129,10 +131,26 @@ namespace MindGarden
             Words("우리의 꿈", 62, 84f, 88f, TitleColor, TextAnchor.MiddleLeft, 260f);
             Words("하나씩, 천천히. 안 해도 괜찮아요.", 34, 174f, 52f, TextSoft, TextAnchor.MiddleLeft);
             float[] turns = { 2.5f, -2f, 1.6f, -1.8f };
+            const float step = 345f;
+            ScrollRect scroll = MakeItemList(body, 196f, Height - 196f - 232f);      // 위아래로 넘겨 봐요
+            RectTransform all = body, view = scroll.viewport;
+            view.offsetMin = new Vector2(0f, view.offsetMin.y);
+            view.offsetMax = new Vector2(0f, view.offsetMax.y);
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            RectTransform page = NewRect("Content", view);
+            page.anchorMin = new Vector2(0f, 1f);
+            page.anchorMax = Vector2.one;
+            page.pivot = new Vector2(0.5f, 1f);
+            page.sizeDelta = new Vector2(0f, DreamBook.Big.Length * step + 24f);
+            page.anchoredPosition = new Vector2(0f, listAt);
+            scroll.content = page;
+            scroll.onValueChanged.AddListener(v => listAt = Mathf.Max(0f, page.anchoredPosition.y));
+            body = page;
             for (int i = 0; i < DreamBook.Big.Length; i++)
             {
                 DreamInfo d = DreamBook.Big[i];
-                float top = 240f + i * 345f;
+                float top = 16f + i * step;
                 Image pic = Picture(drawings[i], new Vector2(400f, 323f), new Vector2(Side - 16f, -top));
                 pic.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -turns[i % turns.Length]);
                 const float left = Side + 430f;
@@ -151,6 +169,7 @@ namespace MindGarden
                 pic.raycastTarget = true;
                 whole.onClick.AddListener(() => OpenDream(d.id));
             }
+            body = all;
         }
 
         private void DrawDream()
@@ -231,6 +250,7 @@ namespace MindGarden
                 {
                     if (dream.id == DreamBook.Tea) { if (TeaHouse.Instance != null) TeaHouse.Instance.Tend(); }
                     else if (dream.id == DreamBook.Green) { if (GreenHouse.Instance != null) GreenHouse.Instance.Tend(); }
+                    else if (dream.id == DreamBook.Diner) { if (SeaDiner.Instance != null) SeaDiner.Instance.Tend(); }
                     else if (dream.id == DreamBook.Pier) { if (PierDream.Instance != null) PierDream.Instance.Tend(); }
                     else if (PondDream.Instance != null) PondDream.Instance.Tend();
                 }

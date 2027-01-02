@@ -21,6 +21,7 @@ namespace MindGarden
         [SerializeField] private GardenGuests guests;
         [SerializeField] private PondFish fish;
         [SerializeField] private TeaUI tea;
+        [SerializeField] private DinerUI diner;
 
         private static readonly string[] TabNames = { "식물", "친구들", "발견", "물건" };
         private static readonly string[] KindNames = { "꽃", "채소·열매", "나무" };     // PlantKind 순서
@@ -280,6 +281,15 @@ namespace MindGarden
                 if (!titled) Header("찻집에서");
                 titled = true;
                 FindCard(d.id, tea.IconOf(d.id), d.name, d.about);
+            }
+            if (titled) y += 14f;
+            titled = false;
+            foreach (MealInfo m in DinerBook.Menu)
+            {
+                if (!ProgressStore.Data.metMeals.Contains(m.id)) continue;
+                if (!titled) Header("식당에서");
+                titled = true;
+                FindCard(m.id, diner.IconOf(m), m.name, m.about);
             }
         }
 

@@ -108,6 +108,15 @@ namespace MindGarden
         public bool glow;       // 노을빛 친구도 만났는지
     }
 
+    /// <summary>식당에서 만들어 둔 요리. fish가 비어 있으면 없는 거예요</summary>
+    [Serializable]
+    public class MealSave
+    {
+        public string fish;     // CatchBook.All의 id
+        public string veg;      // PlantData.id. 안 넣었으면 비어 있어요
+        public int how;         // Cook
+    }
+
     /// <summary>저장 파일 하나에 들어가는 전체 진행 상황</summary>
     [Serializable]
     public class ProgressData
@@ -162,6 +171,10 @@ namespace MindGarden
         public List<SmallSave> smallDreams = new List<SmallSave>();    // 이뤄진 작은 꿈. 일기와 이어진 꿈은 휴대폰에만 적어서 여기 없어요 (SmallDreams)
         public bool smallSeeded;                              // 수첩을 찾기 전부터 해 온 일을 작은 꿈에 옮겼는지
         public List<CatchSave> catches = new List<CatchSave>();       // 낚시 수첩: 바다에서 만난 친구
+        public MealSave meal = new MealSave();                // 식당에서 만들어 두고 아직 내지 않은 요리
+        public List<string> metMeals = new List<string>();    // 도감: 식당에서 만들어 본 요리 (DinerBook.Menu의 id)
+        public string dinerDay;                               // 아래 손님을 대접한 날 (yyyy-MM-dd)
+        public List<string> dinerServed = new List<string>(); // 그날 식당에서 대접한 손님 (PetDefinition.id)
         public string partyDay;                               // 초원 잔치를 한 날 (yyyy-MM-dd)
     }
 }

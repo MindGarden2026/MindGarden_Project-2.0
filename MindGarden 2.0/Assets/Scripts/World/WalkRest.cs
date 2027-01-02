@@ -13,7 +13,7 @@ namespace MindGarden
     //  - 앉는 자세는 대기 동작 위에 다리와 팔을 더 움직여서 만들어요 (PlayerActions와 같은 방법).
     public class WalkRest : MonoBehaviour
     {
-        public enum Place { Bench, Tree, Log, GardenBench, Deck, Tea, Pier, Boat }
+        public enum Place { Bench, Tree, Log, GardenBench, Deck, Tea, Pier, Boat, Diner }
 
         private class Seat
         {
@@ -67,6 +67,12 @@ namespace MindGarden
             },
             new Seat
             {
+                place = Place.Diner, middle = SeaDiner.At(3.35f, 0.50f, 0.25f), size = new Vector3(1.9f, 0.9f, 1.5f),
+                player = SeaDiner.At(3.12f, SeaDiner.Floor + 0.085f, 0.06f), mongi = SeaDiner.At(3.66f, SeaDiner.Floor + 0.30f, 0.08f), pet = SeaDiner.At(3.95f, 0f, -0.72f), stand = SeaDiner.At(3.30f, 0f, -0.62f),
+                yaw = SeaDiner.Yaw, mongiYaw = SeaDiner.Yaw + 6f, cameraYaw = SeaDiner.Yaw - 17f, cameraDistance = 4f,
+            },
+            new Seat
+            {
                 // 먼 바다의 배. 앉은 자리는 SeaTrip이 배를 따라 옮겨요. 반려동물은 선착장에서 기다려요
                 place = Place.Boat, middle = SeaTrip.SeaAt, size = Vector3.zero,
                 player = SeaTrip.SeaAt, mongi = SeaTrip.SeaAt, pet = PierDream.At(0.2f, 0f, 3.4f), stand = SeaTrip.SeaAt,
@@ -105,7 +111,7 @@ namespace MindGarden
         /// <summary>앉아 있는 자리</summary>
         public Place At { get { return seat != null ? seat.place : Place.Bench; } }
 
-        private static bool Ready(Seat s) { return s.place == Place.Boat ? false : s.place == Place.Deck ? PondDream.HasDeck : s.place == Place.Pier ? PierDream.Open : s.place != Place.Tea || TeaHouse.Open; }
+        private static bool Ready(Seat s) { return s.place == Place.Boat ? false : s.place == Place.Deck ? PondDream.HasDeck : s.place == Place.Pier ? PierDream.Open : s.place == Place.Diner ? SeaDiner.Open : s.place != Place.Tea || TeaHouse.Open; }
 
         /// <summary>걸어가지 않고 바로 앉아요 (화면이 가려진 동안 불러 주세요)</summary>
         public void SitNow(Place place)
@@ -262,7 +268,7 @@ namespace MindGarden
         private void EndView()
         {
             if (garden) { rig.EndFilm(); return; }
-            if (seat != null && seat.place == Place.Tea) rig.EndFilm();
+            if (seat != null && (seat.place == Place.Tea || seat.place == Place.Diner)) rig.EndFilm();
             pets.RestSpot = null;
             rig.EndRest();
         }
@@ -280,6 +286,7 @@ namespace MindGarden
             t.SetPositionAndRotation(p, goal > 0f ? Quaternion.Slerp(fromTurn, Quaternion.Euler(0f, seat.yaw, 0f), k) : Quaternion.Euler(0f, seat.yaw, 0f));
             if (garden && goal > 0f) rig.Film(transform.position + new Vector3(0f, 0.45f, 0f), seat.cameraYaw, 20f, seat.cameraDistance, 0f);     // 벤치 앞에서 낮게 바라봐요
             if (seat.place == Place.Tea && goal > 0f && !DreamStory.Running && !TeaHouse.Busy && TeaHouse.Instance != null) TeaHouse.Instance.FilmTable(true);     // 테이블이 다 보이는 앞쪽에서
+            if (seat.place == Place.Diner && goal > 0f && !DreamStory.Running && !SeaDiner.Busy && SeaDiner.Instance != null) SeaDiner.Instance.FilmTable(true);     // 식탁 너머로 바다가 보이는 쪽에서
             if (goal <= 0f && blend <= 0f) Finish();
         }
 

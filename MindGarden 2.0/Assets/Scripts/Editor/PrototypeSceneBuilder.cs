@@ -125,6 +125,7 @@ namespace MindGarden.EditorTools
                 LetterArt + "MG_Letter_Env_1.png", LetterArt + "MG_Letter_Env_4.png",
                 DreamArt + "MG_Party.png", DreamArt + "MG_Party_Table.fbx", DreamArt + "MG_Party_Three.fbx", DreamArt + "MG_Party_Birth.fbx", DreamArt + "MG_Party_Flame.fbx", DreamArt + "MG_Small_1.png", DreamArt + "MG_Small_15.png", DreamArt + "MG_Birth_Cake.png", DreamArt + "MG_Party_Draw.png",
                 DreamArt + "MG_Pier.png", DreamArt + "MG_Pier_0.fbx", DreamArt + "MG_Pier_1.fbx", DreamArt + "MG_Pier_Base.fbx", DreamArt + "MG_Pier_2.fbx", DreamArt + "MG_Pier_3.fbx", DreamArt + "MG_Pier_Boat.fbx", DreamArt + "MG_Dream_Pier.png", DreamArt + "MG_Dream_Pier_1.png", WalkArt + "MG_Walk_Mark_Pier.png", WalkArt + "MG_Walk_Mark_PierSign.png",
+                DreamArt + "MG_Diner.png", DreamArt + "MG_Diner_0.fbx", DreamArt + "MG_Diner_1.fbx", DreamArt + "MG_Diner_Base.fbx", DreamArt + "MG_Diner_2.fbx", DreamArt + "MG_Diner_3.fbx", DreamArt + "MG_Meal.fbx", DreamArt + "MG_Meal.png", DreamArt + "MG_Meal_1.png", DreamArt + "MG_Meal_16.png", DreamArt + "MG_Dream_Diner.png", DreamArt + "MG_Dream_Diner_1.png", WalkArt + "MG_Walk_Mark_Diner.png", WalkArt + "MG_Walk_Mark_DinerSign.png", AudioArt + "Sfx/sfx_sizzle.wav", AudioArt + "Sfx/sfx_simmer.wav",
                 DreamArt + "MG_Sea.png", DreamArt + "MG_Sea_Sail.fbx", DreamArt + "MG_Sea_Umbrella.fbx", DreamArt + "MG_Sea_Gull.fbx", DreamArt + "MG_Sea_WingL.fbx", DreamArt + "MG_Sea_WingR.fbx", DreamArt + "MG_Sea_Dolphin.fbx", DreamArt + "MG_Sea_WhaleBack.fbx", DreamArt + "MG_Sea_WhaleTail.fbx", DreamArt + "MG_Sea_Island.fbx",
                 CatchArt + "MG_Catch.fbx", CatchArt + "MG_Catch.png", CatchArt + "MG_Catch_Rod.png", CatchArt + "MG_Catch_Book.png", CatchArt + "MG_Catch_Ruler.png", CatchArt + "MG_Catch_Wash_1.png", CatchArt + "Book/MG_Catch_mackerel.png", CatchArt + "Book/MG_Catch_lantern.png", AudioArt + "Sfx/sfx_fish_cast.wav", AudioArt + "Sfx/sfx_fish_splash_2.wav",
                 DreamArt + "MG_Green.png", DreamArt + "MG_Green_0.fbx", DreamArt + "MG_Green_Base.fbx", DreamArt + "MG_Green_1.fbx", DreamArt + "MG_Green_Frame.fbx", DreamArt + "MG_Green_2.fbx", DreamArt + "MG_Green_3.fbx", DreamArt + "MG_Green_Glass.fbx", DreamArt + "MG_Green_Plants.fbx", DreamArt + "MG_Dream_Green_1.png", PlantArt + "MG_Plants_Flowers_Mix.png", WalkArt + "MG_Walk_Mark_Green.png", WalkArt + "MG_Walk_Mark_GreenSign.png",
@@ -1258,6 +1259,8 @@ namespace MindGarden.EditorTools
             Set(walkUi, "greenHouseSprite", IconSprite(WalkArt + "MG_Walk_Mark_Green.png"));
             Set(walkUi, "pierSignSprite", IconSprite(WalkArt + "MG_Walk_Mark_PierSign.png"));
             Set(walkUi, "pierSprite", IconSprite(WalkArt + "MG_Walk_Mark_Pier.png"));
+            Set(walkUi, "dinerSignSprite", IconSprite(WalkArt + "MG_Walk_Mark_DinerSign.png"));
+            Set(walkUi, "dinerSprite", IconSprite(WalkArt + "MG_Walk_Mark_Diner.png"));
             Set(walkUi, "mongiIcon", IconSprite(WalkArt + "MG_Icon_Mongi.png"));
             Set(walkUi, "stickBase", IconSprite(WalkArt + "MG_Walk_Stick_Base.png"));
             Set(walkUi, "stickKnob", IconSprite(WalkArt + "MG_Walk_Stick_Knob.png"));
@@ -1538,7 +1541,7 @@ namespace MindGarden.EditorTools
             Set(dreamUi, "flowerSprite", IconSprite("Assets/Art/UI/Stickers/MG_Sticker_Flower.png"));
             Set(dreamUi, "cropSprite", IconSprite(hud + "Basket.png"));
             Set(dreamUi, "cardSprite", BorderSprite(WalkArt + "MG_Walk_Card.png", 34f));
-            SetObjects(dreamUi, "drawings", new[] { "Pond", "Tea", "Green", "Pier" }.Select(n => (Object)IconSprite(DreamArt + "MG_Dream_" + n + ".png")).ToArray());
+            SetObjects(dreamUi, "drawings", new[] { "Pond", "Tea", "Green", "Pier", "Diner" }.Select(n => (Object)IconSprite(DreamArt + "MG_Dream_" + n + ".png")).ToArray());
             SetObjects(dreamUi, "pondStages", new[] { 1, 2, 3 }.Select(n => (Object)IconSprite(DreamArt + "MG_Dream_Pond_" + n + ".png")).ToArray());
 
             DreamStory dreamStory = new GameObject("DreamStory").AddComponent<DreamStory>();
@@ -1776,6 +1779,57 @@ namespace MindGarden.EditorTools
             Set(wishUi, "fishBook", fishBook);
             Set(wishUi, "fishSprite", IconSprite(CatchArt + "Book/MG_Catch_seabream.png"));
             Set(basket, "fishBook", fishBook);
+
+            // ---------- 몽이의 꿈: 바닷가 식당 ----------
+            Material dinerMat = PlantMat("MG_Diner", plantShader, BakedTexture(DreamArt + "MG_Diner.png"), groundLight, 0f);
+            dinerMat.SetFloat("_GlowKind", 1f);     // 밤에 화덕과 줄 전구가 켜져요
+            dinerMat.SetFloat("_SnowTake", 0.6f);
+            dinerMat.SetFloat("_Warm", 0.35f);
+            dinerMat.SetFloat("_Receive", 0.8f);
+            EditorUtility.SetDirty(dinerMat);
+            Material mealMat = PlantMat("MG_Meal", plantShader, BakedTexture(DreamArt + "MG_Meal.png"), groundLight, 0f);
+            mealMat.SetFloat("_SnowTake", 0f);      // 음식에는 눈이 쌓이지 않아요
+            mealMat.SetFloat("_Warm", 0.35f);
+            mealMat.SetFloat("_Receive", 0f);
+            EditorUtility.SetDirty(mealMat);
+            DinerUI dinerUi = new GameObject("DinerUI").AddComponent<DinerUI>();
+            SetKit(dinerUi);
+            Set(dinerUi, "plants", plants_);
+            Set(dinerUi, "fishBook", fishBook);
+            Set(dinerUi, "mongiSprite", IconSprite(WalkArt + "MG_Icon_Mongi.png"));
+            SetObjects(dinerUi, "icons", Enumerable.Range(1, DinerBook.Menu.Length).Select(n => (Object)IconSprite(DreamArt + "MG_Meal_" + n + ".png")).ToArray());
+            SetObjects(dreamUi, "dinerStages", new[] { 1, 2, 3 }.Select(n => (Object)IconSprite(DreamArt + "MG_Dream_Diner_" + n + ".png")).ToArray());
+            Set(codex, "diner", dinerUi);
+
+            SeaDiner seaDiner = walkRoot.AddComponent<SeaDiner>();
+            Set(seaDiner, "nav", walkRoot.GetComponent<MeadowNav>());
+            Set(seaDiner, "rest", rest);
+            Set(seaDiner, "story", dreamStory);
+            Set(seaDiner, "book", dreamUi);
+            Set(seaDiner, "kitchen", dinerUi);
+            Set(seaDiner, "curtain", homeUi);
+            Set(seaDiner, "mover", mover);
+            Set(seaDiner, "mongi", follower);
+            Set(seaDiner, "pets", petKeeper);
+            Set(seaDiner, "guests", guests);
+            Set(seaDiner, "rig", rig);
+            Set(seaDiner, "cam", cam);
+            Set(seaDiner, "fx", fx);
+            Set(seaDiner, "ui", walkUi);
+            Set(seaDiner, "mongiSprite", IconSprite(WalkArt + "MG_Icon_Mongi.png"));
+            Set(seaDiner, "steamMaterial", haloMat);
+            GameObject[] dinerParts = new[] { "0", "1", "Base", "2", "3" }.Select(n => Place(DreamArt + "MG_Diner_" + n + ".fbx", walkRoot.transform, "Diner_" + n, Vector3.zero, HomeYaw, dinerMat)).ToArray();
+            GameObject dinerFloor = new GameObject("DinerFloor");       // 마루를 눌러 걸어갈 수 있게
+            dinerFloor.transform.SetParent(walkRoot.transform, false);
+            dinerFloor.transform.localPosition = SeaDiner.At(3.0f, SeaDiner.Floor - 0.05f, 0f);
+            dinerFloor.transform.localRotation = Quaternion.Euler(0f, SeaDiner.Yaw, 0f);
+            dinerFloor.AddComponent<BoxCollider>().size = new Vector3(2.9f, 0.1f, 2.7f);
+            dinerFloor.transform.SetParent(dinerParts[4].transform, true);
+            SetObjects(seaDiner, "parts", dinerParts.Cast<Object>().ToArray());
+            GameObject meals = Place(DreamArt + "MG_Meal.fbx", walkRoot.transform, "Meals", SeaDiner.At(3.35f, SeaDiner.Floor + 0.458f, 0.55f), HomeYaw + SeaDiner.Yaw, mealMat);      // 식탁 위의 요리. 낸 것만 켜요
+            Set(seaDiner, "dishes", meals.transform);
+            Set(walk, "diner", seaDiner);
+
             FishingUI fishingUi = new GameObject("FishingUI").AddComponent<FishingUI>();
             SetKit(fishingUi);
             Set(fishingUi, "book", fishBook);
@@ -2253,6 +2307,8 @@ namespace MindGarden.EditorTools
             Sfx(lib, SfxId.FishBite, 0.9f, 0.03f, "fish_bite");
             Sfx(lib, SfxId.FishReel, 0.4f, 0.06f, "fish_reel_1", "fish_reel_2", "fish_reel_3");
             Sfx(lib, SfxId.FishSplash, 0.6f, 0.06f, "fish_splash_1", "fish_splash_2");
+            Sfx(lib, SfxId.Sizzle, 0.55f, 0.03f, "sizzle");
+            Sfx(lib, SfxId.Simmer, 0.6f, 0.03f, "simmer");
             Sfx(lib, SfxId.StepSnow, 0.22f, 0.08f, "step_snow_1", "step_snow_2", "step_snow_3");
             Sfx(lib, SfxId.Card, 0.8f, 0.02f, "card");
             Sfx(lib, SfxId.Write, 0.7f, 0.05f, "write");
