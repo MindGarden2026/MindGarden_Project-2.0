@@ -59,7 +59,7 @@ namespace MindGarden
         protected override void Redraw()
         {
             List<Thing> have = new List<Thing>();
-            foreach (Dish d in TeaBook.Menu) have.Add(new Thing { id = d.id, name = d.name, picture = tea.IconOf(d.id) });
+            if (CloudGarden.NewPolicy) foreach (Dish d in TeaBook.Menu) have.Add(new Thing { id = d.id, name = d.name, picture = tea.IconOf(d.id) });
             foreach (PlantData p in plants.Types) if (p != null && p.IsHarvestable) have.Add(new Thing { id = p.harvestItemId, name = p.harvestItemName, picture = p.GetHarvestSprite() });
             have.RemoveAll(x => Have(x) <= 0);
             picked = picked != null ? have.Find(x => x.id == picked.id) : null;

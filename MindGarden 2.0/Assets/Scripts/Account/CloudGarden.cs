@@ -14,6 +14,7 @@ namespace MindGarden
     }
 
     // 서버에 저장하는 내 정원 한 벌. 본인만 읽을 수 있어요.
+    //  - 1월 9일 전에는 꿈과 낚시 수첩을 빼고 저장해요 (NewPolicy)
     //  - 들어가는 것: 밭과 식물, 햇살, 씨앗과 수확물, 가구, 옷, 반려동물, 도감, 집·방·반려동물 이름
     //  - 들어가지 않는 것: 마음 기록과 일기, 몽이가 부르는 내 이름, 친구 메모, 날씨 지역, 화면 설정
     [Serializable]
@@ -24,7 +25,12 @@ namespace MindGarden
         /// 1: 0.2.0까지, 2: 몽이의 꿈, 낚시 수첩, 식당</summary>
         public const int CurrentVersion = 2;
 
+        /// <summary>새 처리방침이 적용되는 2027년 1월 9일부터 꿈과 낚시 수첩도 서버에 저장하고, 찻집의 차와 간식도 선물할 수 있어요.
+        /// 그 전까지는 이전 처리방침대로 휴대폰에만 둬요.</summary>
+        public static bool NewPolicy { get { return DateTime.Now >= new DateTime(2027, 1, 9); } }
+
         public ProgressData progress;
+        public bool partial;        // 꿈과 낚시 수첩을 빼고 저장한 정원
         public string house, room;
         public List<PetNameSave> petNames = new List<PetNameSave>();
 
@@ -32,6 +38,12 @@ namespace MindGarden
         public static CloudGarden Now()
         {
             CloudGarden g = new CloudGarden { progress = ProgressStore.Data };
+            if (!NewPolicy)
+            {
+                g.progress = JsonUtility.FromJson<ProgressData>(JsonUtility.ToJson(g.progress));     // 지금 정원은 건드리지 않게 따로 만들어요
+                CopyDreams(new ProgressData(), g.progress);
+                g.partial = true;
+            }
             g.house = HomeNames.House == HomeNames.DefaultHouse ? "" : HomeNames.House;
             g.room = HomeNames.Room == HomeNames.DefaultRoom ? "" : HomeNames.Room;
             List<PetEntry> pets = g.progress.shop.pets;
@@ -49,7 +61,22 @@ namespace MindGarden
             HomeNames.SetHouse(house);
             HomeNames.SetRoom(room);
             foreach (PetNameSave p in petNames) PetNames.Set(p.index, p.defId, p.name);
+            if (partial) CopyDreams(ProgressStore.Data, progress);      // 저장된 정원에 없는 것은 이 휴대폰의 것을 그대로 둬요
             ProgressStore.Replace(progress);
+        }
+
+        private static void CopyDreams(ProgressData from, ProgressData to)
+        {
+            to.dreamFound = from.dreamFound;
+            to.dreams = from.dreams;
+            to.smallDreams = from.smallDreams;
+            to.smallSeeded = from.smallSeeded;
+            to.green = from.green;
+            to.catches = from.catches;
+            to.meal = from.meal;
+            to.dinerDay = from.dinerDay;
+            to.dinerServed = from.dinerServed;
+            to.partyDay = from.partyDay;
         }
 
         /// <summary>고를 때 보여 줄 한 줄</summary>

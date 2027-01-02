@@ -73,13 +73,18 @@ namespace MindGarden
             y += 280f;
         }
 
-        /// <summary>칸 없이 적는 안내 글</summary>
+        /// <summary>칸 없이 적는 안내 글. 글이 height보다 길면 아래 칸과 겹치지 않게 자리를 늘려요</summary>
         protected void Note(string text, float height)
         {
             Text t = MakeText("Note", page, 32, TextAnchor.UpperLeft);
             t.text = text;
             FontLook.Lines(t, 1.15f);
             TopRow(t.rectTransform, y + 6f, height, 24f);
+            if (t.rectTransform.rect.width > 100f && t.preferredHeight + 8f > height)       // 폭이 정해진 뒤에만 잴 수 있어요
+            {
+                height = Mathf.Ceil(t.preferredHeight + 8f);
+                TopRow(t.rectTransform, y + 6f, height, 24f);
+            }
             y += height + 20f;
         }
 

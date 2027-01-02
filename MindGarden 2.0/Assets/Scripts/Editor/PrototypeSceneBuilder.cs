@@ -2500,16 +2500,23 @@ namespace MindGarden.EditorTools
         }
 
         // 집과 방: 색과 그늘을 한 장에 구워 둔 그림. 멀리서 지글거리지 않게 밉맵을 켜요
+        //  - 집과 방, 가구, 꿈 장소, 산책길은 한 단계 더 눌러 담아요 (내려받는 크기가 40MB쯤 줄어요).
+        //    가까이서 보는 캐릭터와 반려동물, 그늘과 길을 담은 그림은 선명하게 둬요.
+        private static readonly string[] Packed = { "House", "Room", "Room_Basics", "Room_More", "Room_Furniture3", "Garden_Furniture", "Garden_Furniture2",
+            "Pond", "Tea", "Green", "Pier", "Sea", "Diner", "Meal", "Party", "Catch", "Walk_Finds", "Walk_Props", "Walk_Beach" };
+
         private static Texture2D BakedTexture(string path)
         {
             TextureImporter t = AssetImporter.GetAtPath(path) as TextureImporter;
-            if (t != null && (t.anisoLevel != 4 || t.wrapMode != TextureWrapMode.Clamp || t.textureCompression != TextureImporterCompression.CompressedHQ))
+            TextureImporterCompression pack = Packed.Contains(System.IO.Path.GetFileNameWithoutExtension(path).Substring(3))
+                ? TextureImporterCompression.Compressed : TextureImporterCompression.CompressedHQ;
+            if (t != null && (t.anisoLevel != 4 || t.wrapMode != TextureWrapMode.Clamp || t.textureCompression != pack))
             {
                 t.maxTextureSize = 2048;
                 t.mipmapEnabled = true;
                 t.anisoLevel = 4;
                 t.wrapMode = TextureWrapMode.Clamp;
-                t.textureCompression = TextureImporterCompression.CompressedHQ;
+                t.textureCompression = pack;
                 t.SaveAndReimport();
             }
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
@@ -2644,13 +2651,13 @@ namespace MindGarden.EditorTools
         {
             TextureImporter t = AssetImporter.GetAtPath(path) as TextureImporter;
             TextureWrapMode wrap = repeat ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
-            if (t != null && (t.anisoLevel != 4 || t.wrapMode != wrap || t.textureCompression != TextureImporterCompression.CompressedHQ))
+            if (t != null && (t.anisoLevel != 4 || t.wrapMode != wrap || t.textureCompression != TextureImporterCompression.Compressed))
             {
                 t.maxTextureSize = 2048;
                 t.mipmapEnabled = true;
                 t.anisoLevel = 4;
                 t.wrapMode = wrap;
-                t.textureCompression = TextureImporterCompression.CompressedHQ;
+                t.textureCompression = TextureImporterCompression.Compressed;
                 t.SaveAndReimport();
             }
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
