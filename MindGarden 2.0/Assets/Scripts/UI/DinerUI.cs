@@ -313,7 +313,7 @@ namespace MindGarden
         {
             window = MakeWindow(canvas, "", Height, Close);
             Button open = MakeButton("Near", Safe, "요리하기", buttonSprite, null, new Vector2(340f, 132f));
-            Anchor(open.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 364f));
+            Anchor(open.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-Edge, 364f));
             open.onClick.AddListener(() => { if (SeaDiner.Instance != null) SeaDiner.Instance.GoIn(); });
             near = open.gameObject;
             near.transform.SetAsFirstSibling();

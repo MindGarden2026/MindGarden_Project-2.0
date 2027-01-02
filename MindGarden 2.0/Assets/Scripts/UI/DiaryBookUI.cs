@@ -338,7 +338,7 @@ namespace MindGarden
         {
             window = MakeWindow(canvas, "", 1290f, Close);
             RectTransform panel = window.panel;
-            Row(panel, 210f, 1290f, 30f);       // 종이를 위로 올려 아래에 버튼 자리를 만들어요
+            SizePanel(panel, 1290f, 210f);       // 종이를 위로 올려 아래에 버튼 자리를 만들어요
 
             // 아래에 쌓인 종이
             for (int i = 3; i >= 1; i--)

@@ -1084,10 +1084,12 @@ namespace MindGarden
             if (size.y < 1f || (laid - size).sqrMagnitude < 0.5f) return;
             laid = size;
             const float top = 184f;
-            float low = Mathf.Clamp(size.y * 0.32f, 520f, 700f), room = size.y - top - low - TabTop - 58f;
+            float low = Mathf.Clamp(size.y * 0.32f, 520f, 700f), room = size.y - top - low - TabTop - 74f;
             float k = Mathf.Min(0.95f, room / DiaryPage.Height, (size.x - 60f) / DiaryPage.Width);
-            Row(panel, 14f, low, 14f);
-            Row(tabRow, low + 14f + 22f, TabTop, 30f);      // 나무 틀과 나뭇잎 장식에 닿지 않게 띄워요
+            const float shrink = (1080f - Edge * 2f) / 1052f;       // 안의 배치를 그대로 두고 통째로 조금 줄여요
+            panel.localScale = new Vector3(shrink, shrink, 1f);
+            Row(panel, 30f, low / shrink, 14f);
+            Row(tabRow, low + 30f + 22f, TabTop, 30f);      // 나무 틀과 나뭇잎 장식에 닿지 않게 띄워요
             pageBox.localScale = new Vector3(k, k, 1f);
             pageBox.anchoredPosition = new Vector2(-DiaryPage.Width * k * 0.5f, -top - Mathf.Max(0f, room - DiaryPage.Height * k) * 0.5f);
         }
@@ -1107,18 +1109,18 @@ namespace MindGarden
             FitText(title, 32);
             Button x = MakeButton("Close", safe, null, null, null, new Vector2(110f, 110f));
             x.GetComponent<Image>().sprite = closeSprite;
-            Anchor(x.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(34f, -42f));
+            Anchor(x.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(Edge, -42f));
             x.onClick.AddListener(Cancel);
             Button done = MakeButton("Done", safe, "다 했어요", buttonSprite, null, new Vector2(206f, 100f));
             SetSliced(done.GetComponent<Image>(), buttonSprite, 2.1f);
             FontLook.Size(done.GetComponentInChildren<Text>(), 37);
-            Anchor(done.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-34f, -46f));
+            Anchor(done.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-Edge, -46f));
             done.onClick.AddListener(Done);
 
             undoButton = MakeButton("Undo", safe, "되돌리기", disabledSprite, null, new Vector2(214f, 100f));
             SetSliced(undoButton.GetComponent<Image>(), disabledSprite, 2.1f);
             FontLook.Size(undoButton.GetComponentInChildren<Text>(), 34);
-            Anchor(undoButton.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(158f, -46f));
+            Anchor(undoButton.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(168f, -46f));
             undoButton.interactable = false;
             undoButton.onClick.AddListener(Undo);
 
@@ -1150,8 +1152,8 @@ namespace MindGarden
             for (int i = 0; i < TabNames.Length; i++)
             {
                 int index = i;
-                Button t = MakeButton("Tab_" + i, tabRow, TabNames[i], disabledSprite, null, new Vector2(134f, TabTop));
-                Anchor(t.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2((i - 3f) * 147f, 0f));
+                Button t = MakeButton("Tab_" + i, tabRow, TabNames[i], disabledSprite, null, new Vector2(130f, TabTop));
+                Anchor(t.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2((i - 3f) * 143f, 0f));
                 t.transition = Selectable.Transition.None;
                 FontLook.Size(t.GetComponentInChildren<Text>(), 30);
                 t.onClick.AddListener(() => ShowTab(index));
@@ -1159,6 +1161,7 @@ namespace MindGarden
                 SetSliced(tabs[i], disabledSprite, 2.4f);
             }
             panel = NewRect("Panel", safe);
+            panel.pivot = new Vector2(0.5f, 0f);
             SetSliced(panel.gameObject.AddComponent<Image>(), panelSprite, 1.6f);
             tabRow.SetAsLastSibling();
             hint = MakeText("Hint", panel, 30, TextAnchor.MiddleCenter);

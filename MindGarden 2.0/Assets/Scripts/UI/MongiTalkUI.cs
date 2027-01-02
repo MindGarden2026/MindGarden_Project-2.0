@@ -603,7 +603,7 @@ namespace MindGarden
 
             Rect r = canvasRect.rect;
             Vector2 at = new Vector2(head.x + side, head.y + 26f * K);
-            at.x = Mathf.Clamp(at.x, r.xMin + size.x * 0.5f + 8f, r.xMax - size.x * 0.5f - 8f);
+            at.x = Mathf.Clamp(at.x, r.xMin + size.x * 0.5f + 30f, r.xMax - size.x * 0.5f - 30f);
             at.y = Mathf.Clamp(at.y, r.yMin + 420f, r.yMax - size.y - 420f);
             bubble.anchoredPosition = at;
             tail.anchoredPosition = new Vector2(Mathf.Clamp(head.x - at.x, -size.x * 0.5f + 96f * K, size.x * 0.5f - 96f * K), 24f * K);

@@ -84,7 +84,7 @@ namespace MindGarden
             Vector2 screen = cam.WorldToScreenPoint(anchor);
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, null, out local)) return;
             Rect r = canvasRect.rect;
-            local.x = Mathf.Clamp(local.x, r.xMin + Size.x * 0.5f + 20f, r.xMax - Size.x * 0.5f - 20f);
+            local.x = Mathf.Clamp(local.x, r.xMin + Size.x * 0.5f + Edge, r.xMax - Size.x * 0.5f - Edge);
             local.y = Mathf.Clamp(local.y, r.yMin + 200f, r.yMax - Size.y - 160f);
             card.anchoredPosition = local;
         }

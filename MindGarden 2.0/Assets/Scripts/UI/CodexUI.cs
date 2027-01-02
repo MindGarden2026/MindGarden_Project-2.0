@@ -183,7 +183,7 @@ namespace MindGarden
         private void ShowPair(MixSave pair)
         {
             pairView.gameObject.SetActive(pair != null);
-            Row(window.panel, 30f, pair != null ? Height + PairHeight : Height, 30f);
+            SizePanel(window.panel, pair != null ? Height + PairHeight : Height);
             lower.offsetMin = lower.offsetMax = new Vector2(0f, pair != null ? -PairHeight : 0f);
             if (pair != null)
             {

@@ -68,7 +68,7 @@ namespace MindGarden
             if (p.root.activeSelf != on) p.root.SetActive(on);
             if (!on) return;
             p.label.text = text + " " + number;
-            p.rect.anchoredPosition = new Vector2((at - (count - 1) * 0.5f) * (Width + Gap), 284f);
+            p.rect.anchoredPosition = new Vector2((at - (count - 1) * 0.5f) * (Width + Gap), 306f);
             at++;
         }
 

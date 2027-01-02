@@ -180,12 +180,12 @@ namespace MindGarden
 
             Button stop = MakeButton("Quit", Safe, "그만하기", pillSprite, null, new Vector2(262f, 112f));
             FontLook.Size(stop.GetComponentInChildren<Text>(), 38);
-            Anchor(stop.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-36f, -48f));
+            Anchor(stop.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-Edge, -48f));
             stop.onClick.AddListener(() => { if (onQuit != null) onQuit(); });
             quit = stop.gameObject;
             Button open = MakeButton("Book", Safe, "낚시 수첩", pillSprite, null, new Vector2(262f, 112f));
             FontLook.Size(open.GetComponentInChildren<Text>(), 38);
-            Anchor(open.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-36f, -176f));
+            Anchor(open.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-Edge, -176f));
             open.onClick.AddListener(() => book.Open());
             notes = open.gameObject;
 

@@ -16,7 +16,7 @@ namespace MindGarden
         [SerializeField] private GardenPlotEditor editor;
         [SerializeField] private Sprite bubbleSprite;
 
-        private const float Size = 176f, SideMargin = 120f, Gap = 24f;
+        private const float Size = 176f, SideMargin = 132f, Gap = 24f;
 
         private RectTransform canvasRect, bubble, picture;
         private Camera cam;
@@ -91,7 +91,7 @@ namespace MindGarden
         private void Avoid(string top, float away, ref float y)
         {
             float above = Above(top, y);
-            if (y < above) y = Mathf.Lerp(y, above, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(400f, 280f, away)));
+            if (y < above) y = Mathf.Lerp(y, above, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(428f, 308f, away)));
         }
 
         // 그 단추 바로 위의 높이. 단추가 없으면 other

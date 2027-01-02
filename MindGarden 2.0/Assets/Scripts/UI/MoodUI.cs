@@ -118,9 +118,9 @@ namespace MindGarden
 
         private void BuildPill()
         {
-            Button b = MakeButton("Mood", Safe, null, pillSprite, null, new Vector2(560f, 108f));
+            Button b = MakeButton("Mood", Safe, null, pillSprite, null, new Vector2(540f, 108f));
             SetSliced(b.GetComponent<Image>(), pillSprite, 1.9f);
-            Anchor(b.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(22f, -28f));
+            Anchor(b.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(Edge, -52f));
             b.onClick.AddListener(Open);
             pill = b.gameObject;
             Spots["mood"] = b.GetComponent<RectTransform>();

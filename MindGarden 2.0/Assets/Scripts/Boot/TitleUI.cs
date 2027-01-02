@@ -163,7 +163,7 @@ namespace MindGarden
             Button paper = MakeButton("News", Safe, "소식", disabledSprite, null, new Vector2(236f, 92f));
             SetSliced(paper.GetComponent<Image>(), disabledSprite, 2.4f);
             RectTransform spot = paper.GetComponent<RectTransform>();
-            Anchor(spot, Vector2.one, new Vector2(-26f, -40f));
+            Anchor(spot, Vector2.one, new Vector2(-Edge, -52f));
             Text word = paper.GetComponentInChildren<Text>();
             FontLook.Size(word, 36);
             word.alignment = TextAnchor.MiddleLeft;

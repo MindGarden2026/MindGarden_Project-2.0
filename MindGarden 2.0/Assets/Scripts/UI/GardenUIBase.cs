@@ -24,6 +24,11 @@ namespace MindGarden
         /// <summary>작은 설명 글자색</summary>
         protected static readonly Color TextSoft = new Color(0.40f, 0.25f, 0.13f);
 
+        /// <summary>화면 가장자리에서 띄우는 여백. 단추와 창이 모두 이 줄에 맞아요</summary>
+        protected const float Edge = 44f;
+        // 창 그림의 너비는 1020이에요. 안의 배치를 그대로 두고 통째로 조금 줄여서 양옆 여백을 Edge로 맞춰요
+        private const float PanelSide = 30f, PanelScale = (1080f - Edge * 2f) / (1080f - PanelSide * 2f);
+
         protected RectTransform Safe { get; private set; }
         private Rect lastSafe;
         private Canvas screen;
@@ -284,10 +289,15 @@ namespace MindGarden
         protected RectTransform MakePanel(string name, float height)
         {
             RectTransform panel = NewRect(name, Safe);
-            Row(panel, 30f, height, 30f);
+            panel.pivot = new Vector2(0.5f, 0f);
+            panel.localScale = new Vector3(PanelScale, PanelScale, 1f);
+            SizePanel(panel, height);
             SetSliced(panel.gameObject.AddComponent<Image>(), panelSprite, 1.6f);
             return panel;
         }
+
+        /// <summary>창의 높이를 정해요 (bottom: 아래 여백)</summary>
+        protected static void SizePanel(RectTransform panel, float height, float bottom = Edge) { Row(panel, bottom, height, PanelSide); }
 
         /// <summary>화면을 덮는 창 하나</summary>
         protected class Window
@@ -350,7 +360,7 @@ namespace MindGarden
         // 태블릿처럼 낮은 화면이나 자판이 큰 휴대폰에서는 창이 잘리지 않게 줄여요
         private static void FitWindow(Window w)
         {
-            float need = w.panel.offsetMax.y + 30f, have = w.holder.rect.height;
+            float need = w.panel.offsetMin.y + (w.panel.offsetMax.y - w.panel.offsetMin.y) * w.panel.localScale.y + 30f, have = w.holder.rect.height;
             float k = have > 1f ? Mathf.Min(1f, have / need) : 1f;
             w.holder.localScale = new Vector3(k, k, 1f);
         }

@@ -145,7 +145,7 @@ namespace MindGarden
 
             // 처음이면 선물로 받은 햇살로 옷을 골라 보게 해요. 다음에 해도 괜찮아요
             next = pass = false;
-            ui.Say(new TutorialView { text = DressText, progress = Count(), top = 900f, keep = 290f, dim = true, spots = new[] { "slot_2" }, next = "옷 보러 가기", pass = "다음에" });
+            ui.Say(new TutorialView { text = DressText, progress = Count(), top = 900f, keep = 312f, dim = true, spots = new[] { "slot_2" }, next = "옷 보러 가기", pass = "다음에" });
             while (!next && !pass) yield return null;
             bool dress = next;
             Finish(false);
@@ -203,7 +203,7 @@ namespace MindGarden
             TutorialState.Set(TutorialStage.Plots);
             editor.Only = GardenPlotEditor.Part.Plots;
             editor.Enter();
-            ui.Say(new TutorialView { text = " ", progress = Count(), top = 24f });
+            ui.Say(new TutorialView { text = " ", progress = Count(), top = 44f });
             for (done = false; !done; )
             {
                 ui.SetText(plots.Count >= TutorialState.FirstPlots ? PlotsMore
@@ -213,7 +213,7 @@ namespace MindGarden
 
             editor.Only = GardenPlotEditor.Part.House;
             TutorialState.Set(TutorialStage.House);
-            ui.Say(new TutorialView { text = HouseText, progress = Count(), top = 24f });
+            ui.Say(new TutorialView { text = HouseText, progress = Count(), top = 44f });
             for (done = false; !done; ) yield return null;
             editor.Exit();
 
@@ -221,7 +221,7 @@ namespace MindGarden
             ui.ShowOnly(u => u is DecorUI || u is ConfirmUI);
             decor.Enter();
             decor.Pick(decor.Furniture.Shop.Catalog_Find("furn_stonepath"));
-            ui.Say(new TutorialView { text = PathText, progress = Count(), top = 24f });
+            ui.Say(new TutorialView { text = PathText, progress = Count(), top = 44f });
             int before = CountPaths();
             while (decor.IsActive)
             {
@@ -248,7 +248,7 @@ namespace MindGarden
             TutorialState.Target = null;
             TutorialState.Set(TutorialStage.Plant);
             planted = pass = false;
-            ui.Say(new TutorialView { text = PlantText, progress = Count(), top = 160f, pass = "넘어가기", plot = () => GardenUIBase.AnyWindowOpen ? null : Nearest() });
+            ui.Say(new TutorialView { text = PlantText, progress = Count(), top = 184f, pass = "넘어가기", plot = () => GardenUIBase.AnyWindowOpen ? null : Nearest() });
             while (!planted && !pass)
             {
                 ui.SetText(GardenUIBase.AnyWindowOpen ? SeedText : PlantText);
@@ -260,7 +260,7 @@ namespace MindGarden
             // 물주기: 한 번이면 바로 다 자라요
             TutorialState.Set(TutorialStage.Water);
             watered = pass = false;
-            ui.Say(new TutorialView { text = WaterText, progress = Count(), top = 160f, pass = "넘어가기", plot = () => TutorialState.Target });
+            ui.Say(new TutorialView { text = WaterText, progress = Count(), top = 184f, pass = "넘어가기", plot = () => TutorialState.Target });
             while (!watered && !pass) yield return null;
             if (!watered) { StopWalking(); step += 1; yield break; }
             plants.Ripen(TutorialState.Target);
@@ -270,7 +270,7 @@ namespace MindGarden
             TutorialState.BonusSeed = first;
             TutorialState.Set(TutorialStage.Harvest);
             harvested = pass = false;
-            ui.Say(new TutorialView { text = HarvestText, progress = Count(), top = 160f, pass = "넘어가기", plot = () => TutorialState.Target });
+            ui.Say(new TutorialView { text = HarvestText, progress = Count(), top = 184f, pass = "넘어가기", plot = () => TutorialState.Target });
             while (!harvested && !pass) yield return null;
             TutorialState.BonusSeed = false;
             StopWalking();
@@ -310,12 +310,12 @@ namespace MindGarden
         {
             ui.ShowOnly(u => true);
             TutorialState.Set(TutorialStage.Info);
-            yield return Info(GrowText, 420f, 300f);
-            yield return Info(SunText, 270f, 300f, "sunshine");
-            yield return Info(MenuText, 900f, 290f, "menu");
-            yield return Info(CareText, 560f, 860f, "side_Journal", "side_Cards", "side_Breathe");
-            yield return Info(OutText, 640f, 680f, "side_Friends", "side_Walk");
-            yield return Info(MoodText, 270f, 300f, "mood");
+            yield return Info(GrowText, 420f, 322f);
+            yield return Info(SunText, 280f, 322f, "sunshine");
+            yield return Info(MenuText, 900f, 312f, "menu");
+            yield return Info(CareText, 560f, 882f, "side_Journal", "side_Cards", "side_Breathe");
+            yield return Info(OutText, 640f, 702f, "side_Friends", "side_Walk");
+            yield return Info(MoodText, 280f, 322f, "mood");
         }
 
         // top: 말풍선이 위에서부터 내려온 거리, keep: 아래에 꼭 비워 둘 높이
@@ -402,13 +402,13 @@ namespace MindGarden
             step = 0;
             steps = 3;
             next = false;
-            ui.Say(new TutorialView { text = RoomText, progress = Count(), top = 420f, keep = 300f, dim = true, next = "다음" });
+            ui.Say(new TutorialView { text = RoomText, progress = Count(), top = 420f, keep = 322f, dim = true, next = "다음" });
             while (!next) yield return null;
             next = false;
-            ui.Say(new TutorialView { text = RoomDecorText, progress = Count(), top = 900f, keep = 270f, dim = true, spots = new[] { "slot_0" }, next = "다음" });
+            ui.Say(new TutorialView { text = RoomDecorText, progress = Count(), top = 900f, keep = 292f, dim = true, spots = new[] { "slot_0" }, next = "다음" });
             while (!next) yield return null;
             next = pass = false;
-            ui.Say(new TutorialView { text = pets.Pets.Count > 0 ? RoomPetMore : RoomPetFirst, progress = Count(), top = 900f, keep = 270f, dim = true, spots = new[] { "slot_3" }, next = "친구 만나기", pass = "다음에" });
+            ui.Say(new TutorialView { text = pets.Pets.Count > 0 ? RoomPetMore : RoomPetFirst, progress = Count(), top = 900f, keep = 292f, dim = true, spots = new[] { "slot_3" }, next = "친구 만나기", pass = "다음에" });
             while (!next && !pass) yield return null;
             bool meet = next;
             Finish(false);

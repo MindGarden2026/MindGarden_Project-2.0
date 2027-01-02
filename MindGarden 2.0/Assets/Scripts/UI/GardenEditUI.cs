@@ -189,7 +189,7 @@ namespace MindGarden
 
             // 아래 나무판
             RectTransform bar = NewRect("Bar", m);
-            Row(bar, 22f, BarHeight, 18f);
+            Row(bar, Edge, BarHeight, Edge);
             Spots["menu"] = bar;
             Image wood = bar.gameObject.AddComponent<Image>();
             wood.sprite = barSprite;
@@ -214,7 +214,7 @@ namespace MindGarden
             // 오른쪽 위: 설정
             Button gear = MakeButton("Settings", m, null, badgeSprite, null, new Vector2(112f, 112f));
             gear.GetComponent<Image>().type = Image.Type.Simple;
-            Anchor(gear.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-22f, -26f));
+            Anchor(gear.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-Edge, -50f));
             Picture(gear.transform, Pic.Settings, 74f, new Vector2(0f, 4f));
             gear.onClick.AddListener(() => { if (!home.IsMoving) settings.Open(); });
 
@@ -297,7 +297,7 @@ namespace MindGarden
             Button b = MakeButton("Side_" + pic, parent, null, null, null, new Vector2(168f, 172f));
             b.GetComponent<Image>().color = Color.clear;
             Spots["side_" + pic] = b.GetComponent<RectTransform>();
-            Anchor(b.GetComponent<RectTransform>(), new Vector2(side, 0f), new Vector2(side < 0.5f ? 14f : -14f, 282f + row * 184f));
+            Anchor(b.GetComponent<RectTransform>(), new Vector2(side, 0f), new Vector2(side < 0.5f ? Edge - 2f : 2f - Edge, 304f + row * 184f));
             Image badge = NewRect("Badge", b.transform).gameObject.AddComponent<Image>();
             badge.sprite = badgeSprite;
             badge.raycastTarget = false;

@@ -300,7 +300,7 @@ namespace MindGarden
             // 짧은 글은 가운데에, 긴 글은 창을 키우고 왼쪽에 맞춰요. 그래도 길면 넘겨서 읽어요
             notice.body.alignment = text < 330f ? TextAnchor.UpperCenter : TextAnchor.UpperLeft;
             float height = Mathf.Clamp(NoticeText + text + NoticeButton, 1010f, Height);
-            Row(notice.w.panel, 30f, height, 30f);
+            SizePanel(notice.w.panel, height);
             TopRow(notice.scroll.viewport, NoticeText, height - NoticeText - NoticeButton, 76f);
             ShowWindow(notice.w);           // 창의 높이가 바뀌어서 화면에 다시 맞춰요
             NewsBoard.MarkTold(n);

@@ -374,7 +374,7 @@ namespace MindGarden
                 choices[i].onClick.AddListener(AudioManager.Tap);
                 choices[i].onClick.AddListener(() => { menu.root.SetActive(false); act(); });
             }
-            Row(menu.panel, 30f, 58f + count * 122f + 200f, 30f);
+            SizePanel(menu.panel, 58f + count * 122f + 200f);
             ShowWindow(menu);
         }
 

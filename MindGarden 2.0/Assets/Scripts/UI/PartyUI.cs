@@ -464,7 +464,7 @@ namespace MindGarden
             BuildShot(canvas);
 
             Button open = MakeButton("Near", Safe, "잔치 열기", buttonSprite, null, new Vector2(340f, 132f));
-            Anchor(open.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 364f));
+            Anchor(open.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-Edge, 364f));
             open.onClick.AddListener(() => party.Begin());
             near = open.gameObject;
             nearText = open.GetComponentInChildren<Text>();

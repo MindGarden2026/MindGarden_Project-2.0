@@ -240,8 +240,8 @@ namespace MindGarden
             bool feel = now.y - low - 392f > 620f;
             moodRow.gameObject.SetActive(feel);
             below.gameObject.SetActive(!typing);
-            panel.offsetMin = new Vector2(14f, low);
-            panel.offsetMax = new Vector2(-14f, feel ? -392f : -176f);
+            panel.offsetMin = new Vector2(Edge - 14f, low);
+            panel.offsetMax = new Vector2(14f - Edge, feel ? -392f : -176f);
             page.offsetMax = new Vector2(-Side - 26f, ask.Length > 0 ? -214f : -84f);
             Rule();
         }
@@ -269,12 +269,12 @@ namespace MindGarden
             FitText(title, 32);
             Button x = MakeButton("Close", safe, null, null, null, new Vector2(110f, 110f));
             x.GetComponent<Image>().sprite = closeSprite;
-            Anchor(x.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(34f, -42f));
+            Anchor(x.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(Edge, -42f));
             x.onClick.AddListener(Leave);
             Button done = MakeButton("Done", safe, "다 썼어요", buttonSprite, null, new Vector2(206f, 100f));
             SetSliced(done.GetComponent<Image>(), buttonSprite, 2.1f);
             FontLook.Size(done.GetComponentInChildren<Text>(), 37);
-            Anchor(done.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-34f, -46f));
+            Anchor(done.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-Edge, -46f));
             done.onClick.AddListener(Done);
 
             moodRow = NewRect("Moods", safe);

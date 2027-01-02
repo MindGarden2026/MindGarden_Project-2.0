@@ -366,7 +366,7 @@ namespace MindGarden
             TopRow(title.rectTransform, 50f, 92f, 250f);
             Button x = MakeButton("Close", safe, null, null, null, new Vector2(110f, 110f));
             x.GetComponent<Image>().sprite = closeSprite;
-            Anchor(x.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(34f, -42f));
+            Anchor(x.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(Edge, -42f));
             x.onClick.AddListener(Shut);
 
             BuildInput(safe);

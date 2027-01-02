@@ -99,7 +99,7 @@ namespace MindGarden
             paper.SetActive(!must);
             words.gameObject.SetActive(must);
             later.gameObject.SetActive(!must);
-            Row(panel, 30f, must ? TallMust : TallOptional, 30f);
+            SizePanel(panel, must ? TallMust : TallOptional);
             RectTransform r = go.GetComponent<RectTransform>();
             r.sizeDelta = new Vector2(must ? 560f : 440f, 132f);
             Anchor(r, new Vector2(must ? 0.5f : 1f, 0f), new Vector2(must ? 0f : -80f, 60f));

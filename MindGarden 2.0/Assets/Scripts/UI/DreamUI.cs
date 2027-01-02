@@ -692,7 +692,7 @@ namespace MindGarden
 
             // 연못 가까이에서 나오는 단추 ([앉아서 쉬기]와 같은 자리)
             Button open = MakeButton("Near", Safe, "꿈 수첩", buttonSprite, null, new Vector2(340f, 132f));
-            Anchor(open.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 364f));
+            Anchor(open.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-Edge, 364f));
             open.onClick.AddListener(() => { if (nearId != null) OpenDream(nearId); });
             near = open.gameObject;
             near.transform.SetAsFirstSibling();

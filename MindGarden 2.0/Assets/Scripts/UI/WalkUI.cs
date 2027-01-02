@@ -228,7 +228,7 @@ namespace MindGarden
         {
             // 작은 지도
             RectTransform small = PicturePart("Map", Safe, mapSprite, SmallMap);
-            Anchor(small, new Vector2(1f, 1f), new Vector2(-30f, -30f));
+            Anchor(small, new Vector2(1f, 1f), new Vector2(-Edge, -Edge));
             Image face = small.GetComponent<Image>();
             face.raycastTarget = true;
             Button open = small.gameObject.AddComponent<Button>();
@@ -250,7 +250,7 @@ namespace MindGarden
             // 지도 아래의 사진 단추
             Button take = MakeButton("Photo", Safe, null, null, null, new Vector2(168f, 172f));
             take.GetComponent<Image>().color = Color.clear;
-            Anchor(take.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-77f, -308f));
+            Anchor(take.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-91f, -322f));
             RectTransform badge = PicturePart("Badge", take.transform, badgeSprite, 138f);
             badge.anchoredPosition = new Vector2(0f, 19f);
             take.targetGraphic = badge.GetComponent<Image>();
@@ -419,25 +419,25 @@ namespace MindGarden
             go.onClick.AddListener(Go);
 
             Button back = MakeButton("Leave", Safe, "정원으로", pillSprite, null, new Vector2(340f, 132f));
-            Anchor(back.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 60f));
+            Anchor(back.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-Edge, 60f));
             back.onClick.AddListener(() => walk.AskLeave());
             leave = back.gameObject;
             leave.SetActive(false);
 
             Button down = MakeButton("Sit", Safe, "앉아서 쉬기", buttonSprite, null, new Vector2(340f, 132f));
-            Anchor(down.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 212f));
+            Anchor(down.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-Edge, 212f));
             down.onClick.AddListener(() => rest.SitNear());
             sit = down.gameObject;
             sit.SetActive(false);
 
             Button take = MakeButton("Pick", Safe, "주워 보기", buttonSprite, null, new Vector2(340f, 132f));
-            Anchor(take.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 212f));
+            Anchor(take.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-Edge, 212f));
             take.onClick.AddListener(() => finds.PickNear());
             pick = take.gameObject;
             pick.SetActive(false);
 
             Button ship = MakeButton("Sail", Safe, "배 타기", buttonSprite, null, new Vector2(340f, 132f));
-            Anchor(ship.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 212f));
+            Anchor(ship.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-Edge, 212f));
             ship.onClick.AddListener(() => { if (SeaTrip.Instance != null) SeaTrip.Instance.Ask(); });
             sailOut = ship.gameObject;
             sailOut.SetActive(false);

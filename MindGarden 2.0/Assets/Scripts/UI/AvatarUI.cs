@@ -726,12 +726,12 @@ namespace MindGarden
             Button x = MakeButton("Close", safe, null, null, null, new Vector2(120f, 120f));
             x.GetComponent<Image>().sprite = closeSprite;
             x.GetComponent<Image>().type = Image.Type.Simple;
-            Anchor(x.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(30f, -30f));
+            Anchor(x.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(Edge, -Edge));
             x.onClick.AddListener(Close);
 
             RectTransform pill = NewRect("Sunshine", safe);
             pill.sizeDelta = new Vector2(270f, 108f);
-            Anchor(pill, new Vector2(1f, 1f), new Vector2(-30f, -30f));
+            Anchor(pill, new Vector2(1f, 1f), new Vector2(-Edge, -Edge));
             Image bg = pill.gameObject.AddComponent<Image>();
             SetSliced(bg, disabledSprite, 1.9f);
             bg.raycastTarget = false;
@@ -753,7 +753,7 @@ namespace MindGarden
             {
                 int index = i;
                 Button b = MakeButton("Who_" + i, safe, whoNames[i], disabledSprite, null, new Vector2(196f, 104f));
-                Anchor(b.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-324f - (1 - i) * 208f, -32f));
+                Anchor(b.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-338f - (1 - i) * 208f, -46f));
                 b.transition = Selectable.Transition.None;
                 FontLook.Size(b.GetComponentInChildren<Text>(), 40);
                 b.onClick.AddListener(() => { if (who != index && !moving) SelectWho(index); });

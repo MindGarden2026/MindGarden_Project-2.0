@@ -10,7 +10,7 @@ namespace MindGarden
         public string text;
         public string progress;         // "3 / 12"
         public float top;               // 위에서부터 내려온 거리
-        public float keep = 24f;        // 아래에 꼭 비워 둘 높이
+        public float keep = 44f;        // 아래에 꼭 비워 둘 높이
         public bool dim;                // 주위를 어둡게 하고 다른 곳은 못 누르게
         public string next;             // 오른쪽 버튼 글자 (없으면 숨겨요)
         public string pass;             // 왼쪽 버튼 글자 (없으면 숨겨요)
@@ -42,7 +42,7 @@ namespace MindGarden
         private TutorialView view;
         private Camera cam;
 
-        private const float BodyTop = 126f, Side = 30f;
+        private const float BodyTop = 126f, Side = Edge, StoryBottom = 80f;
 
         protected override int SortingOrder { get { return 50; } }
 
@@ -108,7 +108,7 @@ namespace MindGarden
             float width = Safe.rect.width - (Side + 50f) * 2f;
             float text = body.cachedTextGeneratorForLayout.GetPreferredHeight(body.text, body.GetGenerationSettings(new Vector2(width, 0f))) / body.pixelsPerUnit;
             float height = BodyTop + text + (view.next != null || view.pass != null ? 172f : 50f);
-            float top = Mathf.Clamp(view.top, 24f, Mathf.Max(24f, Safe.rect.height - height - view.keep));
+            float top = Mathf.Clamp(view.top, Edge, Mathf.Max(Edge, Safe.rect.height - height - view.keep));
             TopRow(bubble, top, height, Side);
         }
 
@@ -293,10 +293,11 @@ namespace MindGarden
             RectTransform touch = NewRect("Cover", root);
             Fill(touch);
             touch.gameObject.AddComponent<Image>().color = Color.clear;     // 뒤의 정원은 누르지 못하게
-            MakeSkip(root, new Vector2(-30f, -36f));
+            MakeSkip(root, new Vector2(-Edge, -52f));
 
             RectTransform paper = MakePanel("Paper", 690f);
             paper.SetParent(root, false);
+            SizePanel(paper, 690f, StoryBottom);
             storyText = MakeText("Text", paper, 42, TextAnchor.MiddleCenter);
             FontLook.Lines(storyText, 1.12f);
             TopRow(storyText.rectTransform, PanelTop, 405f, 70f);

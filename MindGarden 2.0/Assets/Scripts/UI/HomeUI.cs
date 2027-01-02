@@ -123,7 +123,7 @@ namespace MindGarden
 
             Button r = MakeButton("RoomName", Safe, HomeNames.DefaultRoom, disabledSprite, null, new Vector2(300f, 92f));
             SetSliced(r.GetComponent<Image>(), disabledSprite, 2.2f);
-            Anchor(r.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(26f, -244f));
+            Anchor(r.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(Edge, -270f));
             roomText = r.GetComponentInChildren<Text>();
             roomText.rectTransform.offsetMin = new Vector2(30f, 8f);
             roomText.rectTransform.offsetMax = new Vector2(-30f, 0f);

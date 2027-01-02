@@ -576,7 +576,7 @@ namespace MindGarden
             Button no = MakeButton("Remove", readSafe, "지우기", disabledSprite, null, new Vector2(140f, 88f));
             SetSliced(no.GetComponent<Image>(), disabledSprite, 2.4f);
             FontLook.Size(no.GetComponentInChildren<Text>(), 31);
-            Anchor(no.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-36f, -64f));
+            Anchor(no.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-Edge, -64f));
             no.onClick.AddListener(AskRemove);
             Big(readSafe, "답장 쓰기", buttonSprite, new Vector2(420f, 128f), new Vector2(-226f, 70f)).onClick.AddListener(Reply);
             Big(readSafe, "잘 읽었어", disabledSprite, new Vector2(420f, 128f), new Vector2(226f, 70f)).onClick.AddListener(CloseRead);

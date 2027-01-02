@@ -385,7 +385,7 @@ namespace MindGarden
             paper.color = new Color(1f, 0.975f, 0.92f);
 
             Button open = MakeButton("Near", Safe, "꽃 심기", buttonSprite, null, new Vector2(340f, 132f));
-            Anchor(open.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 364f));
+            Anchor(open.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-Edge, 364f));
             open.onClick.AddListener(() => { if (House != null) House.GoIn(); });
             near = open.gameObject;
             nearText = open.GetComponentInChildren<Text>();

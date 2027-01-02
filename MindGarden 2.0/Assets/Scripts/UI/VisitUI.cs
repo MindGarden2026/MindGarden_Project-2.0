@@ -78,22 +78,22 @@ namespace MindGarden
             Anchor(title, new Vector2(0.5f, 1f), new Vector2(0f, -40f));
 
             Button back = MakeButton("Leave", Safe, "내 정원으로", pillSprite, null, new Vector2(340f, 132f));
-            Anchor(back.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 60f));
+            Anchor(back.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-Edge, 60f));
             back.onClick.AddListener(() => visit.AskLeave());
             leave = back.gameObject;
 
             Button hello = MakeButton("Greet", Safe, "인사 남기기", buttonSprite, null, new Vector2(340f, 132f));
-            Anchor(hello.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 208f));
+            Anchor(hello.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-Edge, 208f));
             hello.onClick.AddListener(() => book.OpenWrite());
             greet = hello.gameObject;
 
             Button present = MakeButton("Gift", Safe, "선물하기", buttonSprite, null, new Vector2(340f, 132f));
-            Anchor(present.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 356f));
+            Anchor(present.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-Edge, 356f));
             present.onClick.AddListener(() => gift.Open());
             give = present.gameObject;
 
             Button take = MakeButton("Photo", Safe, "사진 찍기", pillSprite, null, new Vector2(340f, 132f));
-            Anchor(take.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-40f, 504f));
+            Anchor(take.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-Edge, 504f));
             take.onClick.AddListener(() => photo.Open());
             shoot = take.gameObject;
         }
