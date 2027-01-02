@@ -236,7 +236,7 @@ namespace MindGarden
             walkYaw = yaw;
             walkTilt = 0f;
             walkZoom = walkDistance;
-            lookedAt = -10f;
+            lookedAt = headedAt = -10f;
             turnRate = 0f;
             resting = false;
             restBlend = 0f;
@@ -302,16 +302,18 @@ namespace MindGarden
         {
             walkYaw = yaw;
             walkTilt = turnRate = 0f;
-            lookedAt = -10f;
+            lookedAt = headedAt = -10f;
             walkFocus = walkBefore = target.position;
         }
 
-        // 손가락으로 민 만큼 둘러봐요
+        // 손가락으로 민 만큼 둘러봐요. 위아래는 앉아서 쉴 때만 볼 수 있어요
+        private const float LookSpeed = 85f;        // 화면 너비만큼 밀 때 도는 각도
+
         private void LookAround(Vector2 delta)
         {
             restTurn = false;
-            walkYaw -= delta.x / Mathf.Max(1, Screen.width) * 130f;
-            walkTilt = Mathf.Clamp(walkTilt + delta.y / Mathf.Max(1, Screen.height) * 70f, -14f, 20f);
+            walkYaw -= delta.x / Mathf.Max(1, Screen.width) * LookSpeed;
+            if (resting) walkTilt = Mathf.Clamp(walkTilt + delta.y / Mathf.Max(1, Screen.height) * 50f, -14f, 20f);
             lookedAt = Time.time;
         }
 
@@ -321,7 +323,6 @@ namespace MindGarden
             Vector3 moved = target.position - walkBefore;
             moved.y = 0f;
             walkBefore = target.position;
-            // 걷는 쪽으로 천천히 돌아가요. 직접 둘러본 뒤에는 잠깐 그대로 두고, 이쪽으로 걸어올 때는 거의 돌지 않아요
             restBlend = Mathf.MoveTowards(restBlend, resting ? 1f : 0f, dt / (resting ? 4.5f : 1.6f));
             if (resting)
             {
@@ -332,36 +333,44 @@ namespace MindGarden
                     walkTilt = Mathf.Lerp(walkTilt, restTilt, s);
                 }
             }
-            else if (Accessibility.WalkTurn < 2) TurnGently(moved, dt);
-            else if (dt > 0f && moved.magnitude / dt > 0.3f && Time.time - lookedAt > 2.5f)
+            else
             {
-                float turn = Mathf.DeltaAngle(walkYaw, Quaternion.LookRotation(moved).eulerAngles.y);
-                float ease = Mathf.InverseLerp(175f, 90f, Mathf.Abs(turn));
-                // 조이스틱은 화면 방향대로 걷기 때문에, 빨리 돌면 제자리에서 맴돌아요. 그래서 더 천천히 돌아요
-                walkYaw += turn * ease * (1f - Mathf.Exp(-(WalkStick.Held ? 0.45f : 0.9f) * dt));
-                walkTilt = Mathf.Lerp(walkTilt, 0f, 1f - Mathf.Exp(-0.5f * dt));
+                FollowHeading(moved, dt);
+                walkTilt = Mathf.Lerp(walkTilt, 0f, 1f - Mathf.Exp(-3f * dt));      // 걸을 때는 위아래로 기울지 않아요
             }
             walkFocus = Vector3.Lerp(walkFocus, target.position, 1f - Mathf.Exp(-7f * dt));
         }
 
-        private const float MostTurn = 20f, TurnGain = 0.5f, TurnStart = 16f;      // 1초에 도는 각도, 남은 각도에 곱하는 정도, 빨라지는 정도
-        private float turnRate;
+        // 걷는 쪽을 따라 도는 정도. [천천히]와 [빠르게]의 가장 빠른 값 (1초에 도는 각도)
+        private const float SlowTurn = 45f, FastTurn = 90f, TurnGain = 1.2f;
+        private const float StickTurn = 0.6f;       // 조이스틱을 미는 동안에는 이만큼 더 천천히 돌아요 (옆으로 밀면 계속 돌기 때문에)
+        private const float LookHold = 1.5f;        // 직접 둘러본 뒤 그대로 두는 시간 (초)
+        private float turnRate, heading, headedAt = -10f;
 
-        // 어지럽지 않게: 도는 빠르기를 묶어 두고, 서서히 돌기 시작해서 서서히 멈춰요. [고정]이면 돌지 않아요
-        private void TurnGently(Vector3 moved, float dt)
+        // 캐릭터가 걷는 쪽이 화면 앞에 오게 따라 돌아요. 서서히 돌기 시작해서 서서히 멈추고, [고정]이면 돌지 않아요.
+        //  - 조이스틱을 옆으로 밀면 그쪽으로 둥글게 돌아 걸어요.
+        //  - 조이스틱을 뒤로 밀면 이쪽으로 걸어오고, 손을 떼면 그쪽을 바라봐요 (미는 동안 돌면 제자리에서 맴돌아서)
+        private void FollowHeading(Vector3 moved, float dt)
         {
             if (dt <= 0f) return;
-            float want = 0f;
-            if (Accessibility.WalkTurn == 0) turnRate = 0f;
-            else if (moved.magnitude / dt > 0.3f && Time.time - lookedAt > 4f)
+            bool walks = moved.magnitude / dt > 0.3f;
+            if (walks)
             {
-                float turn = Mathf.DeltaAngle(walkYaw, Quaternion.LookRotation(moved).eulerAngles.y), size = Mathf.Abs(turn);
-                // 조금 비껴 걷는 것은 그대로 둬요. 옆이나 뒤로 걸을 때는 거의 돌지 않아요 (조이스틱으로 옆을 밀면 맴돌게 돼서)
-                float ease = WalkStick.Held ? Mathf.InverseLerp(100f, 50f, size) : Mathf.InverseLerp(170f, 100f, size);
-                if (size > 10f) want = Mathf.Clamp((size - 10f) * TurnGain, 0f, MostTurn) * Mathf.Sign(turn) * ease;
-                walkTilt = Mathf.Lerp(walkTilt, 0f, 1f - Mathf.Exp(-0.3f * dt));
+                heading = Quaternion.LookRotation(moved).eulerAngles.y;
+                headedAt = Time.time;
             }
-            turnRate = Mathf.MoveTowards(turnRate, want, dt * (Time.time - lookedAt < 0.2f ? 400f : TurnStart));
+            float want = 0f, most = Accessibility.WalkTurn == 2 ? FastTurn : SlowTurn;
+            bool settling = Time.time - headedAt < 6f && lookedAt < headedAt;       // 멈춘 뒤에도 마저 돌아요. 서서 둘러봤으면 그대로 둬요
+            if (Accessibility.WalkTurn == 0) turnRate = 0f;
+            else if (Time.time - lookedAt > LookHold && (walks || settling))
+            {
+                float turn = Mathf.DeltaAngle(walkYaw, heading), size = Mathf.Abs(turn);
+                float way = size > 150f && Mathf.Abs(turnRate) > 1f ? Mathf.Sign(turnRate) : Mathf.Sign(turn);     // 거의 뒤쪽일 때 이쪽저쪽으로 흔들리지 않게
+                bool stick = WalkStick.Held;
+                float ease = stick ? Mathf.InverseLerp(165f, 125f, size) : 1f;
+                want = Mathf.Clamp((size - (stick ? 8f : 2f)) * TurnGain, 0f, most) * way * ease * (stick ? StickTurn : 1f);
+            }
+            turnRate = Mathf.MoveTowards(turnRate, want, dt * (Time.time - lookedAt < 0.2f ? 400f : most * 1.7f));
             walkYaw += turnRate * dt;
         }
 

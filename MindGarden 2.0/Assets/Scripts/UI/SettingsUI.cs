@@ -117,7 +117,7 @@ namespace MindGarden
                 Small(walk, Accessibility.WalkTurnNames[i], new Vector2(262f, 84f), new Vector2(0.5f, 0f), new Vector2((i - 1) * 276f, 72f), i == Accessibility.WalkTurn ? buttonSprite : disabledSprite)
                     .onClick.AddListener(() => { Accessibility.WalkTurn = index; Redraw(); });
             }
-            Line(walk, Accessibility.WalkTurn == 0 ? "저절로 돌지 않아요. 화면을 밀어서 둘러봐요." : "어지러우면 [고정]으로 바꿔 주세요.", 30, 172f, 46f, 40f, 40f, TextAnchor.MiddleLeft).color = TextSoft;
+            Line(walk, Accessibility.WalkTurn == 0 ? "저절로 돌지 않아요. 화면을 밀어서 둘러봐요." : "걷는 쪽을 따라 돌아요. 어지러우면 [고정]으로 바꿔 주세요.", 30, 172f, 46f, 40f, 40f, TextAnchor.MiddleLeft).color = TextSoft;
 
             Toggle("편한 낚시", Accessibility.EasyFishing, () => Accessibility.EasyFishing = !Accessibility.EasyFishing, "꾹 누르지 않아도 톡 한 번이면 만나요.");
 
