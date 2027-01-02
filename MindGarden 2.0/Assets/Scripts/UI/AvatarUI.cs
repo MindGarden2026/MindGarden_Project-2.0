@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace MindGarden
 {
     // 캐릭터 꾸미기 화면
-    //  - 작은 옷방에서 내 캐릭터를 크게 보여 줘요. 손가락으로 밀면 빙글 돌아요.
+    //  - 작은 옷방에서 내 캐릭터를 크게 보여 줘요. 손가락으로 밀면 빙글 돌고, 위아래로 밀면 보는 높이가 바뀌어요.
     //  - 가진 것은 누르면 바로 바뀌고, 없는 것은 먼저 입어 본 다음 살 수 있어요. 입은 것을 한 번 더 누르면 벗어요.
     //  - 여러 부위를 섞어 입어 볼 수 있어요. [모두 사기]는 무엇을 사는지 먼저 보여 주고, 하나씩 뺄 수도 있어요.
     //  - 마음에 든 모습은 네 칸까지 담아 둬요. 작은 사진은 이 휴대폰에만 있고, 없으면 물건 그림으로 보여 줘요.
@@ -39,6 +39,7 @@ namespace MindGarden
         };
         private static readonly string[] SlotNames = { "옷", "머리", "머리색", "모자", "얼굴", "손", "피부" };
         private static readonly Color Background = new Color(0.76f, 0.84f, 0.78f);
+        private const float TopTilt = 22f;          // 머리와 모자는 조금 위에서 봐요 (도). 나머지는 정면
         private const float DollYaw = 135f;         // 카메라를 마주 보는 방향
 
         private static readonly string[] MongiNames = { "머리", "얼굴", "목", "옷", "등", "손" };
@@ -282,13 +283,17 @@ namespace MindGarden
                 MongiSlot m = Now.mongi;
                 float height = m == MongiSlot.Face ? 0.33f : m == MongiSlot.Hat ? 0.36f : m == MongiSlot.Hand ? 0.31f : 0.25f;
                 float size = m == MongiSlot.Face ? 0.42f : m == MongiSlot.Hat ? 0.56f : m == MongiSlot.Hand ? 0.78f : 0.62f;
-                rig.Portrait(mongiDoll.transform.position, height, size / room, middle);
+                if (m == MongiSlot.Hat) rig.Portrait(mongiDoll.transform.position, height, size / room, middle, TopTilt);
+                else rig.Portrait(mongiDoll.transform.position, height, size / room, middle);
                 return;
             }
             AvatarSlot slot = Now.slot;
             bool whole = slot == AvatarSlot.Top || slot == AvatarSlot.Hand;
             float tall = whole ? 0.98f : slot == AvatarSlot.Hat ? 0.80f : 0.62f;        // 모자는 챙이 넓어서 조금 멀리서
-            rig.Portrait(doll.transform.position, whole ? 0.42f : slot == AvatarSlot.Hat ? 0.64f : 0.60f, tall / room, middle);
+            float at = whole ? 0.42f : slot == AvatarSlot.Hat ? 0.64f : 0.60f;
+            bool top = slot == AvatarSlot.Hair || slot == AvatarSlot.HairColor || slot == AvatarSlot.Hat;
+            if (top) rig.Portrait(doll.transform.position, at, tall / room, middle, TopTilt);
+            else rig.Portrait(doll.transform.position, at, tall / room, middle);
         }
 
         // 가진 것은 바로 입고, 없는 것은 입어 봐요. 입은 것을 한 번 더 누르면 벗어요
@@ -387,7 +392,7 @@ namespace MindGarden
             title.text = focus != null ? focus.displayName : now.name;
             line.text = notice != null ? notice
                 : focus == null ? "마음에 드는 것을 골라 보세요."
-                : wearing ? (must ? "지금 모습이에요.\n손가락으로 밀면 빙글 돌아봐요." : "지금 모습이에요.\n한 번 더 누르면 벗어요.") : "가지고 있어요.";
+                : wearing ? (must ? "지금 모습이에요.\n위아래, 좌우로 밀어서 돌려 봐요." : "지금 모습이에요.\n한 번 더 누르면 벗어요.") : "가지고 있어요.";
             act.gameObject.SetActive(focus != null && !(wearing && must));
             actText.text = wearing ? "벗기" : "입기";
         }
@@ -700,10 +705,14 @@ namespace MindGarden
         private class Spin : MonoBehaviour, IDragHandler
         {
             public Transform target;
+            public PortraitCameraRig rig;
 
+            // 좌우로 밀면 돌고, 위아래로 밀면 보는 높이가 바뀌어요. 비스듬히 밀 때는 많이 움직인 쪽만 따라가요
             public void OnDrag(PointerEventData e)
             {
-                if (target != null) target.Rotate(0f, -e.delta.x * 360f / Mathf.Max(1, Screen.width), 0f, Space.World);
+                float x = Mathf.Abs(e.delta.x), y = Mathf.Abs(e.delta.y);
+                if (rig != null && y > x) rig.TiltPortrait(-e.delta.y * 150f / Mathf.Max(1, Screen.height));
+                else if (target != null) target.Rotate(0f, -e.delta.x * 360f / Mathf.Max(1, Screen.width), 0f, Space.World);
             }
         }
 
@@ -719,6 +728,7 @@ namespace MindGarden
             touch.gameObject.AddComponent<Image>().color = Color.clear;
             spin = touch.gameObject.AddComponent<Spin>();
             spin.target = doll.transform;
+            spin.rig = rig;
 
             Transform safe = Safe;
             safe.SetParent(whole, false);

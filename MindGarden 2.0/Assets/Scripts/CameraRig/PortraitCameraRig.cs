@@ -73,6 +73,8 @@ namespace MindGarden
         private bool portrait;              // 캐릭터 꾸미기: 가까이서 마주 보기
         private Vector3 portraitAt;
         private float faceY, faceView, faceScreen, faceYNow, faceViewNow, faceScreenNow;
+        private const float FaceLow = 8f, FaceHigh = 45f;      // 정면에서 볼 때와 가장 위에서 볼 때 (도)
+        private float faceTilt = FaceLow, faceTiltNow = FaceLow;
 
         private bool decorating;
         private float decorBlend, decorZoom;
@@ -136,20 +138,26 @@ namespace MindGarden
         /// <summary>
         /// 캐릭터 꾸미기: at에 선 캐릭터를 마주 봐요. height(미터) 높이가 화면 아래에서 screenY(0~1) 자리에 오고,
         /// 화면 위아래로 view미터가 보여요. 처음에는 바로, 그다음부터는 부드럽게 옮겨 가요.
+        /// tilt(도)는 내려다보는 각도예요. 8이면 거의 정면이에요.
         /// </summary>
-        public void Portrait(Vector3 at, float height, float view, float screenY)
+        public void Portrait(Vector3 at, float height, float view, float screenY, float tilt = FaceLow)
         {
             portraitAt = at;
             faceY = height;
             faceView = view;
             faceScreen = screenY;
+            faceTilt = Mathf.Clamp(tilt, FaceLow, FaceHigh);
             if (portrait) return;
             portrait = true;
             faceYNow = height;
             faceViewNow = view;
             faceScreenNow = screenY;
+            faceTiltNow = faceTilt;
             Apply();
         }
+
+        /// <summary>캐릭터 꾸미기: 보는 높이를 바꿔요. 더하면 더 위에서 내려다봐요 (도)</summary>
+        public void TiltPortrait(float add) { faceTilt = Mathf.Clamp(faceTilt + add, FaceLow, FaceHigh); }
 
         public void EndPortrait()
         {
@@ -440,6 +448,7 @@ namespace MindGarden
                 faceYNow = Mathf.Lerp(faceYNow, faceY, s);
                 faceViewNow = Mathf.Lerp(faceViewNow, faceView, s);
                 faceScreenNow = Mathf.Lerp(faceScreenNow, faceScreen, s);
+                faceTiltNow = Mathf.Lerp(faceTiltNow, faceTilt, s);
                 Apply();
                 return;
             }
@@ -510,7 +519,7 @@ namespace MindGarden
             cam.fieldOfView = fieldOfView;
             if (portrait)
             {
-                Quaternion face = Quaternion.Euler(8f, roomYaw, 0f);
+                Quaternion face = Quaternion.Euler(faceTiltNow, roomYaw, 0f);
                 Vector3 middle = portraitAt + Vector3.up * faceYNow - face * Vector3.up * (faceViewNow * (faceScreenNow - 0.5f));
                 float back = faceViewNow * 0.5f / Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad);
                 cam.transform.SetPositionAndRotation(middle - face * Vector3.forward * back, face);
